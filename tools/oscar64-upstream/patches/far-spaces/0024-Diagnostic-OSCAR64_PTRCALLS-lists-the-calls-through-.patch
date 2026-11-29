@@ -1,0 +1,69 @@
+From 05f86fcf95c32039b59a25947af3729c7d3fed76 Mon Sep 17 00:00:00 2001
+From: Jolyon Brown <jolyon@limilo.com>
+Date: Sun, 29 Nov 2026 21:21:11 +0000
+Subject: [PATCH 24/24] Diagnostic: OSCAR64_PTRCALLS lists the calls through
+ pointers
+
+With OSCAR64_PTRCALLS set, CheckFastcall prints one line to stderr for each
+call through a pointer: the caller, how many address-taken functions of the
+pointer's type it may call, the type, and up to four of those functions. A
+call that may reach none, or misses the function it really reaches, keeps
+no parameter area clear of that function's (as with unions before the last
+commit), so the whole-program link can be checked for such calls. Nothing
+changes in the output.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ oscar64/GlobalAnalyzer.cpp | 18 ++++++++++++++++++
+ 1 file changed, 18 insertions(+)
+
+diff --git a/oscar64/GlobalAnalyzer.cpp b/oscar64/GlobalAnalyzer.cpp
+index b4a10e9..bbae4ce 100644
+--- a/oscar64/GlobalAnalyzer.cpp
++++ b/oscar64/GlobalAnalyzer.cpp
+@@ -1,4 +1,7 @@
+ #include "GlobalAnalyzer.h"
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
+ 
+ GlobalAnalyzer::GlobalAnalyzer(Errors* errors, Linker* linker)
+ 	: mErrors(errors), mLinker(linker), mCalledFunctions(nullptr), mCallingFunctions(nullptr), mVariableFunctions(nullptr), mFunctions(nullptr), mGlobalVariables(nullptr), mTopoFunctions(nullptr), mCompilerOptions(COPT_DEFAULT),
+@@ -879,6 +882,8 @@ void GlobalAnalyzer::CheckFastcall(Declaration* procDec)
+ 
+ 		if (cf->mType == DT_TYPE_FUNCTION)
+ 		{
++			int	nmay = 0;
++			char	maynames[200] = "";
+ 			for (int j = 0; j < mVariableFunctions.Size(); j++)
+ 			{
+ 				Declaration* vf = mVariableFunctions[j];
+@@ -886,12 +891,25 @@ void GlobalAnalyzer::CheckFastcall(Declaration* procDec)
+ 				if (vf->mBase->IsSame(cf))
+ 				{
+ 					CheckFastcallCallee(node, vf);
++					if (nmay < 4 && vf->mQualIdent)
++					{
++						strncat(maynames, " ", sizeof(maynames) - strlen(maynames) - 1);
++						strncat(maynames, vf->mQualIdent->mString, sizeof(maynames) - strlen(maynames) - 1);
++					}
++					nmay++;
+ 
+ 					if (!procDec->mMayCall.Contains(vf))
+ 						procDec->mMayCall.Push(vf);
+ 				}
+ 			}
+ 			node->mCallees.Push(cf);
++
++			// OSCAR64_PTRCALLS=1: each call through a pointer and how many address-taken
++			// functions it may call.  None means no function's parameter area is kept clear
++			// of this caller's, which is right only if the pointer is never called with one.
++			static const char* ptrcalls = getenv("OSCAR64_PTRCALLS");
++			if (ptrcalls && *ptrcalls)
++				fprintf(stderr, "ptrcall %s %d %s :%s\n", procDec->mQualIdent ? procDec->mQualIdent->mString : "?", nmay, cf->MangleIdent()->mString, maynames);
+ 		}
+ 		else
+ 			again = CheckFastcallCallee(node, cf);
+-- 
+2.43.0
+

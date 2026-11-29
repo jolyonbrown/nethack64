@@ -81,7 +81,11 @@ Jolyon has read its explanation and said yes. Until then, branches stay local.
   by a test where a small one exists: r86, r87, r89, compat #95, #96, #97 and #99 (r92).
   The series moved onto pin 99 without them: 22 commits, its 17th now only the far part of
   r86's fix. Pin + far-spaces on v1.32.273 give the fork's compiler and library sources
-  as they were at 53e86f0 (the desktop's far31), plus the pin's five new tests.)
+  as they were at 53e86f0 (the desktop's far31), plus the pin's five new tests.
+  2026-11-29, the desktop's far32: a 23rd commit, not far-specific, compares unions as
+  structs are, by tag and size (r80, r82 and r94, compat #83, #85, #102:
+  `autotest/unionfiletest.c`), and a 24th prints each call through a pointer and what it
+  may call with `OSCAR64_PTRCALLS=1`, output unchanged. The 23rd is a candidate for the pin.)
 - **Reproducible output.** v1.32.273 and the eight-commit pin read several
   members of their own data structures before anything has written them, so what
   they emit can depend on what the compiler's heap held: the install path, the
