@@ -33,14 +33,13 @@ seed width and the clock source are not, and nor are the moon phase, Friday the 
 replays and testing, but not true to the game. Changing that is game behaviour, so it needs
 an ADR.
 
-### Wizard mode on the C128
-*Open since 2026-11-28.* Special levels are tested by poking `flags.debug` through VICE's
-monitor, then teleporting with `^V`. A way in for play-testing (Unix's `-D`, for instance the
-name `wizard` at "Who are you?", or a key held at start-up) would let anyone try the deep
-levels without the monitor. Recommendation: keep it monitor-only for now. Testing works this
-way, and a way in changes what players can reach.
-
 ## Decided
+
+### Wizard mode on the C128: monitor-only
+*Decided 2026-11-29. Jolyon: "monitor only sounds fine", to the recommendation.* Special
+levels are tested by poking `flags.debug` through VICE's monitor, then teleporting with `^V`.
+There is no way in from the game itself (no Unix `-D`, no `wizard` name at "Who are you?", no
+key held at start-up), so players reach only what a normal game reaches.
 
 ### ADR-0010 (far characters) accepted as built
 *Decided 2026-11-27. Jolyon: "Ok that sounds good to me", to the recommendation to mark
