@@ -722,6 +722,32 @@ error(const char *s, ...)
 	sys_debug_exit(1);	/* no BASIC to return to: VICE's debug cartridge, or a halt */
 }
 
+/* end.c's terminate(), as the MS-DOS and OS/2 ports have it. Oscar64's exit() puts back the
+ * stack pointer it found and returns to BASIC's SYS, which cannot work here: the game keeps
+ * BASIC's ROM mapped out and its zero page used, so the return ran into the ROMs with
+ * nothing set up and stopped in the monitor. Instead the last screen (the score list) stays
+ * up until a key, then the KERNAL's reset. The cartridge's banks carry no CBM signature, so
+ * that ends in BASIC. The reset has to run from RAM below $4000: switching the ROMs in
+ * replaces the cartridge bank this code runs from, so its three instructions go to the
+ * bottom of the hardware stack page, far below the stack's few dozen bytes at this point. */
+typedef void (*nh_code)(void);	/* a cast to (void (*)(void)) is compat #8 */
+
+void
+nethack_exit(int status)
+{
+	volatile unsigned char *p = (volatile unsigned char *) 0x0100;
+
+	(void) status;
+	nh_puts("");
+	nh_puts("Press a key to reset the C128.");
+	(void) sys_waitkey();
+	p[0] = 0x78;			/* sei */
+	p[1] = 0xa9, p[2] = 0x00;	/* lda #$00: the KERNAL's configuration */
+	p[3] = 0x8d, p[4] = 0x00, p[5] = 0xff;	/* sta $ff00 */
+	p[6] = 0x6c, p[7] = 0xfc, p[8] = 0xff;	/* jmp ($fffc) */
+	((nh_code) 0x0100)();
+}
+
 /* a file name the file layer takes: letters, digits and '_' only */
 void
 regularize(char *s)
