@@ -40,8 +40,8 @@ How it fits (the C128 build, fc57):
 | Linking the whole game | one Oscar64 run, peak 13.7 GB of RAM, so it runs on a desktop |
 
 **The compiler.** Oscar64 is pinned at v1.32.273 plus 99 commits of fixes and features
-(ADR-0007, `tools/oscar64-upstream/patches/pin/`). The far-data support is 22 more commits on
-top (`patches/far-spaces/`). Each compiler bug found has a minimal repro: there are 93 in
+(ADR-0007, `tools/oscar64-upstream/patches/pin/`). The far-data support is 24 more commits on
+top (`patches/far-spaces/`). Each compiler bug found has a minimal repro: there are 94 in
 `tests/oscar64-repros/`, catalogued in `docs/OSCAR64-COMPAT.md`. Nothing goes upstream until
 the port is done.
 
@@ -51,7 +51,10 @@ the port is done.
   level loads, since fc59 Medusa's too (a compiler bug in our far-data fork and a KERNAL
   call, both fixed), and since fc62 the castle, the Valley, Sokoban and Minetown (an Oscar64
   bug that misread special levels' random entries, compat #101, and Minetown's rooms moved
-  off the near heap). The Mines' end, the quest and the planes are still to be tried.
+  off the near heap). Since fc63 the Mines' end, the quest, Fort Ludios, Vlad's Tower and
+  the Planes load too. fc63 also fixes an Oscar64 bug in every menu: a call to `add_menu()`
+  could overwrite its caller's arguments (compat #102). Each was reached by wizard-mode
+  teleport; none has been played through yet.
 - Speed. Since 2026-11-27 the game runs at 2 MHz, and the port's own code (the RAM disk, the
   heap) is on cartridge banks instead of REU banks it had to be copied from, 16 KB at a time:
   start-up takes 1.9 s instead of 15.4, the first level 24.5 s instead of 81 at 1 MHz, and a

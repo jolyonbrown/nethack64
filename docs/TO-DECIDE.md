@@ -33,6 +33,21 @@ seed width and the clock source are not, and nor are the moon phase, Friday the 
 replays and testing, but not true to the game. Changing that is game behaviour, so it needs
 an ADR.
 
+### Pin addition: unions compared as structs are (r80, r82, r94)
+*Raised 2026-11-29 (Claude).* The question of 2026-11-22 again, now with wrong code behind
+it. Oscar64 takes two files' copies of one union for different types. Besides the two
+errors seen then (r80, r82, worked around in `wintty.h` and `wintty.c`), a call through a
+pointer whose type has a union parameter then misses its callee in the call graph. The
+callee's own calls get parameter areas that overlap the caller's and overwrite them (r94,
+compat #102). In the game that is every `add_menu()` call: on the C128 the level menu lost
+`print_branch()`'s pointer and incremented a counter elsewhere in memory. The fix (six lines
+in `Declaration.cpp`, with a test) is the far-spaces fork's commit 23. The game is linked
+with that fork, so it already has the fix (fc63). On the fork, `make check` has no failures, and
+all 1,244 corpus programs that both compilers build are byte for byte the same; the pin
+would get the same runs before the commits go in. Recommendation: yes, into the pin as two
+commits (the fix, the test), like 88-99.
+Then the C64 build gets it too, and the workarounds for r80 and r82 can go.
+
 ## Decided
 
 ### Wizard mode on the C128: monitor-only

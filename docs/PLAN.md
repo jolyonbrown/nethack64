@@ -16,6 +16,9 @@ Medusa's level loads (a far-fill compiler bug, compat #100, and a KERNAL call in
 scanf); 2026-11-29, the castle, the Valley, Sokoban and Minetown load (compat #101 in
 `sp_lev.c`'s random entries, Minetown's rooms on the far heap), and the game's end returns to
 BASIC instead of the monitor; `tools/play_c128.py` plays a linked build in a VICE window.
+The same day, every special level reached by wizard-mode teleport loads: the Mines' end,
+the quest's home, Fort Ludios, Vlad's Tower, the Planes of Earth and Astral (fc63). fc63
+is linked with a fork fix for a compiler bug that broke every `add_menu()` call (compat #102).
 The C64 squeeze follows (ADR-0003, amendment of 2026-11-21). The README carries the same
 summary; keep the two in step.
 

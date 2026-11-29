@@ -893,7 +893,17 @@ Add new tasks at the bottom of the right section.
       rest; watchmen, gnomes, doors) load. Also: the game's end no longer drops into the
       monitor (`nethack_exit()`: the score list, a key, the KERNAL's reset; fc60). Open: a
       panic in wizard mode writes an error save first, and after the heap ran out that save
-      reset the machine. Next: the Mines' end, the quest, Fort Ludios, the planes; a shop.
+      reset the machine. Then the wizard-mode level menu on fc62 repeated letters and left out the
+      Mines' stair: compat #102 (r94). A call through `windowprocs.win_add_menu` did not count
+      `tty_add_menu()` as a callee, because Oscar64 compares two files' copies of a union by
+      identity (#83). So `tty_add_menu()`'s own call overwrote `print_branch()`'s `lchoices`
+      parameter, and every `add_menu()` caller was exposed. Fixed in the far-spaces fork,
+      commit 23 (far32); commit 24's `OSCAR64_PTRCALLS` lists the whole game's 852 calls
+      through pointers: none reaches no function, and each reaches its tty function. fc63
+      (fc62's sources and plan, far32): the menu is as on Linux, and the Mines' end (13), the
+      Valkyrie quest's home ("Home 1"), Fort Ludios (21), Vlad's Tower (35), the Plane of Earth
+      and the Astral Plane load, with 2,188-2,364 bytes of the near heap free.
+      Next: a shop purchase; longer play on these levels; the error save after a panic.
 
 ## Phase 3 — first light
 
