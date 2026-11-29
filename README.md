@@ -80,7 +80,8 @@ tools/host-build.sh && tests/host_smoke.py   # port/ still plays as Linux NetHac
 `make`, `make prg128` and `make test` build the hardware layer and its self-tests, not
 the game. The whole game is linked by `tools/bank/build_c64.py --target c128` with the
 far-spaces compiler. It needs a machine with more than 16 GB of RAM; see T2.13 in
-`docs/TASKS.md`.
+`docs/TASKS.md`. To play a linked build in a VICE window, run `tools/play_c128.py`
+(x128, a 4 MB REU; saves are kept in `build/play-c128/` between runs).
 
 ## Map
 

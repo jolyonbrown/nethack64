@@ -42,6 +42,25 @@ def build(files):
     return img, nxt
 
 
+def read_files(img):
+    """The disk's files as (name, data), in directory order (tools/play_c128.py keeps a
+    player's saves across builds with this)."""
+    fat = struct.unpack_from("<%dH" % NBLK, img, FATBLK * BLK)
+    out = []
+    for i in range(NDIR):
+        e = img[i * DIRSZ:(i + 1) * DIRSZ]
+        if not e[30]:
+            continue
+        name = e[:NAMESZ].split(b"\0")[0].decode("latin-1")
+        size, b = struct.unpack_from("<LH", e, NAMESZ)
+        data = bytearray()
+        while b != END and len(data) < size and b < NBLK:
+            data += img[b * BLK:(b + 1) * BLK]
+            b = fat[b]
+        out.append((name, bytes(data[:size])))
+    return out
+
+
 def listing(img):
     fat = struct.unpack_from("<%dH" % NBLK, img, FATBLK * BLK)
     for i in range(NDIR):
