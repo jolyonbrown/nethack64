@@ -7,7 +7,7 @@ A long-term labour of love by Jolyon, built with Claude Code and Codex.
 x128), then gets squeezed onto the **C64 + EasyFlash + REU** (VICE, the Ultimate family,
 C64 Ultimate). Stock C64 is the white whale (ADR-0003, amended 2026-11-21).
 
-## Where it stands (2026-11-26)
+## Where it stands (2026-11-29)
 
 **NetHack plays on the C128.** The whole of NetHack 3.4.3, compiled from its own C, runs in
 x128 on a Magic Desk 128 cartridge with a 4 MB REU:
@@ -41,7 +41,7 @@ How it fits (the C128 build, fc57):
 
 **The compiler.** Oscar64 is pinned at v1.32.273 plus 99 commits of fixes and features
 (ADR-0007, `tools/oscar64-upstream/patches/pin/`). The far-data support is 22 more commits on
-top (`patches/far-spaces/`). Each compiler bug found has a minimal repro: there are 92 in
+top (`patches/far-spaces/`). Each compiler bug found has a minimal repro: there are 93 in
 `tests/oscar64-repros/`, catalogued in `docs/OSCAR64-COMPAT.md`. Nothing goes upstream until
 the port is done.
 
@@ -49,7 +49,9 @@ the port is done.
 - The rest of the game in play: special levels, the Mines, Sokoban, the quest, shops. The
   near heap used to run out on the first special level; since fc57 (T2.15) the Oracle's
   level loads, since fc59 Medusa's too (a compiler bug in our far-data fork and a KERNAL
-  call, both fixed); the castle's does not yet.
+  call, both fixed), and since fc62 the castle, the Valley, Sokoban and Minetown (an Oscar64
+  bug that misread special levels' random entries, compat #101, and Minetown's rooms moved
+  off the near heap). The Mines' end, the quest and the planes are still to be tried.
 - Speed. Since 2026-11-27 the game runs at 2 MHz, and the port's own code (the RAM disk, the
   heap) is on cartridge banks instead of REU banks it had to be copied from, 16 KB at a time:
   start-up takes 1.9 s instead of 15.4, the first level 24.5 s instead of 81 at 1 MHz, and a

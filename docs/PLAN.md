@@ -7,13 +7,15 @@ first draft survives as the acceptance checklist in `docs/FEATURES.md`.
 
 Each phase has exit criteria that can be checked by running something.
 
-**Where we are (2026-11-27):** the whole game plays on the C128 in x128 (Magic Desk 128 +
+**Where we are (2026-11-29):** the whole game plays on the C128 in x128 (Magic Desk 128 +
 REU; first level 2026-11-23, saves and level changes 2026-11-24). Phases 2 and 3 are done
 for the C128 apart from the items left open below; Phase 4's play-testing is under way:
 2026-11-27, the start-up and first level several times faster (the bank plan), and the
 near heap's panics on long texts and the first special levels fixed (T2.15); 2026-11-28,
 Medusa's level loads (a far-fill compiler bug, compat #100, and a KERNAL call in the port's
-scanf); the castle's is the next failure.
+scanf); 2026-11-29, the castle, the Valley, Sokoban and Minetown load (compat #101 in
+`sp_lev.c`'s random entries, Minetown's rooms on the far heap), and the game's end returns to
+BASIC instead of the monitor; `tools/play_c128.py` plays a linked build in a VICE window.
 The C64 squeeze follows (ADR-0003, amendment of 2026-11-21). The README carries the same
 summary; keep the two in step.
 

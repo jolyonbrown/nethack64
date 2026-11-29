@@ -882,10 +882,18 @@ Add new tasks at the bottom of the right section.
       own `fgetc()`, which reads through the KERNAL and so maps the C128's ROMs over the game:
       the first `fscanf()` of a file (`tt_oname()`, naming Medusa's statues from the record
       file) crashed; it uses the file layer's `nh_fgetc()` now (fc59), and the heap gained
-      176 bytes with Oscar64's I/O gone. fc59: Medusa's level loads (2,308 bytes free). Next:
-      the castle (26) panics "create_object: unexpected object class 'a'", with its
-      description read right (robjects "%)*[", 59 objects of classes -1 to -4, '(' and '/');
-      then Gehennom, the Mines and Sokoban.
+      176 bytes with Oscar64's I/O gone. fc59: Medusa's level loads (2,308 bytes free).
+      2026-11-29: the castle's panic (class 'a') was compat #101 (r93): Oscar64 drops a signed
+      char's sign in `tab[-(c + 1)]`, so `robjects[]` was read 255 bytes early; `sp_lev.c`'s
+      six such indexes (objects, places, monster classes, alignments) use `tab[-1 - c]` (fc61).
+      Minetown then ran the near heap out ("cannot get 11 bytes" in `minetn-1.lev`, nothing
+      free, 1,664 bytes of it the level's sixteen rooms): `sp_lev.c`'s rooms are filled near
+      and kept on the far heap (space 8, fc62). fc62 in x128, wizard-mode teleports: the castle
+      (26), the Valley (27), Sokoban's first level (9) and Minetown (7: 2,372 bytes free at
+      rest; watchmen, gnomes, doors) load. Also: the game's end no longer drops into the
+      monitor (`nethack_exit()`: the score list, a key, the KERNAL's reset; fc60). Open: a
+      panic in wizard mode writes an error save first, and after the heap ran out that save
+      reset the machine. Next: the Mines' end, the quest, Fort Ludios, the planes; a shop.
 
 ## Phase 3 — first light
 

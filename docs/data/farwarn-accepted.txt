@@ -58,3 +58,24 @@ timeout.c	} else if (!stop_timer(BURN_OBJECT, (genericptr_t) obj))	a far object'
 dungeon.c	NH_DGN_READ(pd.tmpdungeon[i], tmpdungeon_s);	Fread() into a near local of a far type (struct type nh_r)
 dungeon.c	NH_DGN_READ(pd.tmplevel[cl], tmplevel_s);	Fread() into a near local of a far type (struct type nh_r)
 dungeon.c	NH_DGN_READ(pd.tmpbranch[cb], tmpbranch_s);	Fread() into a near local of a far type (struct type nh_r)
+sp_lev.c	Fread((genericptr_t) &r->chance, 1, sizeof(r->chance), fd);	load_rooms: r is the near local rnear, a far type (struct _room), filled before its copy to the far heap
+sp_lev.c	Fread((genericptr_t) &r->filled, 1, sizeof(r->filled), fd);	load_rooms: r is the near local rnear, a far type (struct _room), filled before its copy to the far heap
+sp_lev.c	Fread((genericptr_t) &r->h, 1, sizeof(r->h), fd);	load_rooms: r is the near local rnear, a far type (struct _room), filled before its copy to the far heap
+sp_lev.c	Fread((genericptr_t) &r->naltar, 1, sizeof(r->naltar), fd);	load_rooms: r is the near local rnear, a far type (struct _room), filled before its copy to the far heap
+sp_lev.c	Fread((genericptr_t) &r->ndoor, 1, sizeof(r->ndoor), fd);	load_rooms: r is the near local rnear, a far type (struct _room), filled before its copy to the far heap
+sp_lev.c	Fread((genericptr_t) &r->nengraving, 1,	load_rooms: r is the near local rnear, a far type (struct _room), filled before its copy to the far heap
+sp_lev.c	Fread((genericptr_t) &r->nfountain, 1,	load_rooms: r is the near local rnear, a far type (struct _room), filled before its copy to the far heap
+sp_lev.c	Fread((genericptr_t) &r->ngold, 1, sizeof(r->ngold), fd);	load_rooms: r is the near local rnear, a far type (struct _room), filled before its copy to the far heap
+sp_lev.c	Fread((genericptr_t) &r->nmonster, 1, sizeof(r->nmonster), fd);	load_rooms: r is the near local rnear, a far type (struct _room), filled before its copy to the far heap
+sp_lev.c	Fread((genericptr_t) &r->nobject, 1, sizeof(r->nobject), fd);	load_rooms: r is the near local rnear, a far type (struct _room), filled before its copy to the far heap
+sp_lev.c	Fread((genericptr_t) &r->npool, 1, sizeof(r->npool), fd);	load_rooms: r is the near local rnear, a far type (struct _room), filled before its copy to the far heap
+sp_lev.c	Fread((genericptr_t) &r->nsink, 1, sizeof(r->nsink), fd);	load_rooms: r is the near local rnear, a far type (struct _room), filled before its copy to the far heap
+sp_lev.c	Fread((genericptr_t) &r->nstair, 1, sizeof(r->nstair), fd);	load_rooms: r is the near local rnear, a far type (struct _room), filled before its copy to the far heap
+sp_lev.c	Fread((genericptr_t) &r->ntrap, 1, sizeof(r->ntrap), fd);	load_rooms: r is the near local rnear, a far type (struct _room), filled before its copy to the far heap
+sp_lev.c	Fread((genericptr_t) &r->rlit, 1, sizeof(r->rlit), fd);	load_rooms: r is the near local rnear, a far type (struct _room), filled before its copy to the far heap
+sp_lev.c	Fread((genericptr_t) &r->rtype, 1, sizeof(r->rtype), fd);	load_rooms: r is the near local rnear, a far type (struct _room), filled before its copy to the far heap
+sp_lev.c	Fread((genericptr_t) &r->w, 1, sizeof(r->w), fd);	load_rooms: r is the near local rnear, a far type (struct _room), filled before its copy to the far heap
+sp_lev.c	Fread((genericptr_t) &r->x, 1, sizeof(r->x), fd);	load_rooms: r is the near local rnear, a far type (struct _room), filled before its copy to the far heap
+sp_lev.c	Fread((genericptr_t) &r->xalign, 1, sizeof(r->xalign), fd);	load_rooms: r is the near local rnear, a far type (struct _room), filled before its copy to the far heap
+sp_lev.c	Fread((genericptr_t) &r->y, 1, sizeof(r->y), fd);	load_rooms: r is the near local rnear, a far type (struct _room), filled before its copy to the far heap
+sp_lev.c	Fread((genericptr_t) &r->yalign, 1, sizeof(r->yalign), fd);	load_rooms: r is the near local rnear, a far type (struct _room), filled before its copy to the far heap

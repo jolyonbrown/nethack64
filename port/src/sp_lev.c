@@ -1551,7 +1551,7 @@ free_rooms(room **ro, int n)
 				Free(r->engravings[j]);
 			Free(r->engravings);
 		}
-		Free(r);
+		NH_DGNFREE(r, room);
 	}
 	Free(ro);
 }
@@ -1785,8 +1785,15 @@ load_rooms(dlb *fd)
 	tmproom = NewTab(room,nrooms);
 	for (i=0;i<nrooms;i++) {
 		room *r;
+#ifdef NH_FAR_HEAP_SPACES
+		/* T2.15: a room is filled here, near, and kept on the far heap (space 8): Minetown's
+		 * sixteen took 1.6 KB of the near heap's 2.7 */
+		room rnear;
 
+		r = &rnear;
+#else
 		r = tmproom[i] = New(room);
+#endif
 
 		/* Let's see if this room has a name */
 		Fread((genericptr_t) &size, 1, sizeof(size), fd);
@@ -1938,7 +1945,10 @@ load_rooms(dlb *fd)
 		    }
 		} else
 		    r->engravings = 0;
-
+#ifdef NH_FAR_HEAP_SPACES
+		tmproom[i] = NH_DGNALLOC(room);
+		NH_HCOPY(tmproom[i], 8, r, 0, sizeof(room));
+#endif
 	}
 
 	/* Now that we have loaded all the rooms, search the
