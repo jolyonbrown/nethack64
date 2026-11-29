@@ -180,8 +180,9 @@ get_location(schar *x, schar *y, int humidity)
 		*x += xstart;
 		*y += ystart;
 	} else if (*x > -11) {		/* special locations */
-		*y = ystart + rloc_y[ - *y - 1];
-		*x = xstart + rloc_x[ - *x - 1];
+		/* [-1 - v], not [- v - 1]: Oscar64 drops v's sign there (tests/oscar64-repros/r93) */
+		*y = ystart + rloc_y[-1 - *y];
+		*x = xstart + rloc_x[-1 - *x];
 	} else {			/* random location */
 	    do {
 		*x = xstart + rn2((int)xsize);
@@ -750,7 +751,7 @@ create_monster(monster *m, struct mkroom_s *croom)
 	if (m->class >= 0)
 	    class = (char) def_char_to_monclass((char)m->class);
 	else if (m->class > -11)
-	    class = (char) def_char_to_monclass(rmonst[- m->class - 1]);
+	    class = (char) def_char_to_monclass(rmonst[-1 - m->class]);
 	else
 	    class = 0;
 
@@ -762,7 +763,7 @@ create_monster(monster *m, struct mkroom_s *croom)
 		(m->align == AM_SPLEV_NONCO) ?
 			Align2amask(noncoalignment(u.ualignbase[A_ORIGINAL])) :
 		(m->align <= -11) ? induced_align(80) :
-		(m->align < 0 ? ralign[-m->align-1] : m->align);
+		(m->align < 0 ? ralign[-1 - m->align] : m->align);
 
 	if (!class)
 	    pm = (struct permonst *) 0;
@@ -913,7 +914,7 @@ create_object(object *o, struct mkroom_s *croom)
 	if (o->class >= 0)
 	    c = o->class;
 	else if (o->class > -11)
-	    c = robjects[ -(o->class+1)];
+	    c = robjects[-1 - o->class];	/* not -(o->class+1): r93 */
 	else
 	    c = 0;
 
@@ -1106,7 +1107,7 @@ create_altar(altar *a, struct mkroom_s *croom)
 		(a->align == AM_SPLEV_NONCO) ?
 			Align2amask(noncoalignment(u.ualignbase[A_ORIGINAL])) :
 		(a->align == -11) ? induced_align(80) :
-		(a->align < 0 ? ralign[-a->align-1] : a->align);
+		(a->align < 0 ? ralign[-1 - a->align] : a->align);
 
 	levl[x][y].typ = ALTAR;
 	levl[x][y].altarmask = amask;
