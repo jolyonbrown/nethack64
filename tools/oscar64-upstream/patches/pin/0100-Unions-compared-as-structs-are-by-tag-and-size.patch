@@ -1,0 +1,58 @@
+From 73e9482d09ee6eec916aca4d4d1df80e6a51e150 Mon Sep 17 00:00:00 2001
+From: Jolyon Brown <jolyon@limilo.com>
+Date: Tue, 1 Dec 2026 00:48:26 +0000
+Subject: [PATCH 100/101] Unions compared as structs are: by tag and size
+
+Declaration::IsSame() took a struct of the same tag and size for the same
+type but a union only if it was the same object, and CanAssign() did not
+compare unions at all. Each file parses its own copy of a union, so:
+
+- a prototype with a union parameter, seen in two files, "differed"
+  (error 3025, nethack64 r80);
+- a const union could not be assigned to a union of its type (error 3012,
+  r82);
+- a call through a pointer whose type has a union parameter did not count
+  an address-taken function of another file as a possible callee, so
+  CheckFastcall gave that function's callees parameter areas overlapping
+  the caller's, and the call overwrote the caller's parameters (wrong
+  code, no diagnostic, r94).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ oscar64/Declaration.cpp | 6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/oscar64/Declaration.cpp b/oscar64/Declaration.cpp
+index 2827ca0..e5bd054 100644
+--- a/oscar64/Declaration.cpp
++++ b/oscar64/Declaration.cpp
+@@ -3150,7 +3150,7 @@ bool Declaration::IsSame(const Declaration* dec) const
+ 	if ((mFlags & (DTF_SIGNED | DTF_CONST | DTF_VOLATILE)) != (dec->mFlags & (DTF_SIGNED | DTF_CONST | DTF_VOLATILE)))
+ 		return false;
+ 
+-	if (!(mFlags & dec->mFlags & DTF_DEFINED) && mType == DT_TYPE_STRUCT)
++	if (!(mFlags & dec->mFlags & DTF_DEFINED) && (mType == DT_TYPE_STRUCT || mType == DT_TYPE_UNION))
+ 		return mIdent == dec->mIdent;
+ 
+ 	if (mSize != dec->mSize)
+@@ -3181,7 +3181,7 @@ bool Declaration::IsSame(const Declaration* dec) const
+ 	}
+ 	else if (IsReference())
+ 		return mBase->IsSame(dec->mBase);
+-	else if (mType == DT_TYPE_STRUCT)
++	else if (mType == DT_TYPE_STRUCT || mType == DT_TYPE_UNION)
+ 		return mScope == dec->mScope || (mQualIdent == dec->mQualIdent && mSize == dec->mSize);
+ 	else if (mType == DT_TYPE_FUNCTION)
+ 	{
+@@ -3332,6 +3332,8 @@ bool Declaration::CanAssign(const Declaration* fromType) const
+ 		if (fromType->IsNumericType())
+ 			return true;
+ 	}
++	else if (mType == DT_TYPE_UNION && fromType->mType == DT_TYPE_UNION)
++		return mScope == fromType->mScope || (mIdent == fromType->mIdent && mSize == fromType->mSize);
+ 	else if (mType == DT_TYPE_STRUCT && fromType->mType == DT_TYPE_STRUCT)
+ 	{
+ 		if (mScope == fromType->mScope || (mIdent == fromType->mIdent && mSize == fromType->mSize))
+-- 
+2.43.0
+

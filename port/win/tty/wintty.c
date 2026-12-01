@@ -8,7 +8,6 @@
  * h+ 930227
  */
 
-#define NH_WINTTY_C	/* wintty.h: tty_add_menu()'s prototype on the C64 (r80) */
 #include "hack.h"
 #include "dlb.h"
 #ifdef SHORT_FILENAMES
@@ -2123,8 +2122,7 @@ tty_add_menu(winid window,
 	len = (int) ttyDisplay->cols - 2;
     item = NH_MIALLOC(sizeof(tty_menu_item) + len);
     /* the union through its widest member, a pointer: a far item takes no struct
-     * copy (T2.14), and Oscar64 takes a const union for another type (r82,
-     * OSCAR64-COMPAT.md #85) */
+     * copy (T2.14) */
     item->identifier.a_void = identifier->a_void;
     item->count = -1L;
     item->selected = preselected;

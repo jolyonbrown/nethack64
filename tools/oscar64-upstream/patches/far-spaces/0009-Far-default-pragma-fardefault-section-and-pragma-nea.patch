@@ -1,7 +1,7 @@
-From f38e8a93188f6cde95339d2e6420c3e5ede01a7d Mon Sep 17 00:00:00 2001
+From 5e23f2f28ac2ebe46832712d61e4fa6a6991859b Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Fri, 20 Nov 2026 22:00:47 +0000
-Subject: [PATCH] Far default: #pragma fardefault(section) and #pragma
+Subject: [PATCH 09/23] Far default: #pragma fardefault(section) and #pragma
  near(name, ...)
 
 A program with many small globals that code reads by name, NetHack's, can put them in
@@ -132,7 +132,7 @@ index 0000000..4b40ac4
 +	return fails;
 +}
 diff --git a/autotest/makefile b/autotest/makefile
-index f6f9db6..4991e57 100644
+index c370932..12d3f6a 100644
 --- a/autotest/makefile
 +++ b/autotest/makefile
 @@ -50,6 +50,14 @@ bitshifttest: bitshifttest.c
@@ -151,7 +151,7 @@ index f6f9db6..4991e57 100644
  farspacetest: farspacetest.c
  	$(OSCAR64_CC) -ea -g -n $<
 diff --git a/oscar64/Declaration.cpp b/oscar64/Declaration.cpp
-index 3cc7611..e2db3be 100644
+index 80935cd..1126770 100644
 --- a/oscar64/Declaration.cpp
 +++ b/oscar64/Declaration.cpp
 @@ -1491,7 +1491,7 @@ Declaration::Declaration(const Location& loc, DecType type)

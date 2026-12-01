@@ -1,8 +1,8 @@
-From a09bef8962320e3c5d5ef9d13fb0fdf18f202746 Mon Sep 17 00:00:00 2001
+From e959b6731b434a610d17efd692ef4c2ed159cbdf Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Tue, 17 Nov 2026 11:12:04 +0000
-Subject: [PATCH] Far spaces: offsets, provenance, built-ins, warning 2026,
- bytecode error
+Subject: [PATCH 02/23] Far spaces: offsets, provenance, built-ins, warning
+ 2026, bytecode error
 
 - farxoN: the address in A and X plus an offset under 256 in Y,
   translated, for accesses at an offset (13 bytes a call instead of an
@@ -162,7 +162,7 @@ index 0000000..6fcbf56
 +	return fails;
 +}
 diff --git a/autotest/makefile b/autotest/makefile
-index 9115ee4..73d3310 100644
+index 3215a95..5fd961d 100644
 --- a/autotest/makefile
 +++ b/autotest/makefile
 @@ -51,6 +51,13 @@ bitshifttest: bitshifttest.c

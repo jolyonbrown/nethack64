@@ -17,8 +17,9 @@
  * branch pointer was lost and the Mines' stair never listed. Every menu built by a
  * function with parameters live across add_menu() is exposed.
  * Expect when fixed: "Emulation result 0".
- * Workaround: none in source that keeps add_menu()'s type. Fixed in the far-spaces fork
- * (unions compared as structs are, by tag and size: r80's scratch fix, 2026-11-29).
+ * Workaround: none in source that keeps add_menu()'s type. Fixed by the pin's commit 100
+ * (2026-12-01; the far-spaces fork's commit 23, 2026-11-29): unions compared as structs
+ * are, by tag and size, r80's scratch fix.
  * The second file is r94_union_param_pointer_call.inc.
  * FLAGS: -e -n
  */

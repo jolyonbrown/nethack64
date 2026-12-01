@@ -1,7 +1,7 @@
-From 5b9eaa042bc76184d52aeb79410507a0563bb36a Mon Sep 17 00:00:00 2001
+From 45c136ea70325ad42913cc8cc64d2200f491ef93 Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Mon, 23 Nov 2026 02:58:34 +0000
-Subject: [PATCH] Far spaces: an access through a pointer variable is
+Subject: [PATCH 20/23] Far spaces: an access through a pointer variable is
  translated
 
 FarSpaceOfOperand() kept an access near when its memory base was a
@@ -169,7 +169,7 @@ index 0000000..9f31018
 +	return calls == 5 ? 0 : (calls > 99 ? 99 : calls);
 +}
 diff --git a/autotest/makefile b/autotest/makefile
-index bd2d822..6cf941a 100644
+index cf29e8f..33fe43c 100644
 --- a/autotest/makefile
 +++ b/autotest/makefile
 @@ -76,6 +76,13 @@ farcharstest: farcharstest.c

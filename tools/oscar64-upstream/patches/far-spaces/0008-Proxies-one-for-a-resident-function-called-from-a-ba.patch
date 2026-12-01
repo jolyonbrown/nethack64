@@ -1,8 +1,8 @@
-From 325d5f85533f641a5e315545716fb94935ec919b Mon Sep 17 00:00:00 2001
+From f99c825fb0fa5cbc9bc071d238580c59cc8271ce Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Fri, 20 Nov 2026 18:55:24 +0000
-Subject: [PATCH] Proxies: one for a resident function called from a bank goes
- into the calling bank
+Subject: [PATCH 08/23] Proxies: one for a resident function called from a bank
+ goes into the calling bank
 
 A proxy (a function's entry that loads constant arguments shared by several calls) went
 into the callee's section.  For a resident function called from cartridge banks that put

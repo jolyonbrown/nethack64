@@ -9,8 +9,9 @@
  * compiles the tty port (Phase 3): every file after the first that includes wintty.h.
  * Found 2026-11-22, measuring wintty.c, topl.c, getline.c in the C64 configuration.
  * Expect when fixed: compiles, "Emulation result 0".
- * Workaround: on the C64 only wintty.c, which defines and calls tty_add_menu() (every
- * other file calls it through windowprocs), sees its prototype (wintty.h, NH_WINTTY_C).
+ * Fixed by the pin's commit 100 (2026-12-01, from the far-spaces fork's commit 23):
+ * unions compared as structs are, by tag and size. The workaround (only wintty.c saw
+ * tty_add_menu()'s prototype on the C64, NH_WINTTY_C) is gone.
  * The second file is r80_union_param_two_files.inc (not a .c, so run.py takes it as no
  * repro of its own).
  * FLAGS: -e

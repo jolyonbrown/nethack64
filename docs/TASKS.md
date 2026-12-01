@@ -788,7 +788,9 @@ Add new tasks at the bottom of the right section.
       hot set and libc out of resident code, then strings.
       — 2026-11-26: the far-spaces series, 22 commits on pin 99
       (`tools/oscar64-upstream/patches/far-spaces/`), builds the C128 game that plays. Left:
-      whether and when the series joins the pin.
+      whether and when the series joins the pin. 2026-12-01: its union fix (commit 23) joined
+      the pin as 100-101; the series is 23 commits on pin 101, the same compiler sources as
+      far32.
 - [ ] T2.13 The C128 platform (ADR-0003, amendment of 2026-11-21: the whole game runs first on
       a C128 + Magic Desk 128 + REU in x128, the C64 build kept working): a `-tm=c128` build of
       the banked game with its banks on a Magic Desk 128 image (16 KB at `$8000`, `$DE00`) and

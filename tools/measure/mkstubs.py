@@ -358,8 +358,8 @@ for ret, name, args in protos:
     lines.append("__noinline %s %s(%s) {%s}" % (ret, name, params, body))
 
 for name in undeclared:
-    # a union parameter: a second file's prototype of it stops Oscar64 (r80); the C64
-    # build's wintty.h hides tty_add_menu's for that reason, and tty_procs refers to it
+    # a union parameter: a second file's prototype of it stops an Oscar64 without the
+    # pin's commit 100 (r80), so the harness leaves it out and builds with either
     if "-DC64" in cfg and re.search(r"\b(union|anything)\b", own_decls[name]):
         continue
     lines.append("extern %s;" % own_decls[name])

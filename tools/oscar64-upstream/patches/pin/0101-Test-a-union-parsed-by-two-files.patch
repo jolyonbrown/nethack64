@@ -1,0 +1,131 @@
+From 59e927ff302c549d904f3316db080a9d93cd364d Mon Sep 17 00:00:00 2001
+From: Jolyon Brown <jolyon@limilo.com>
+Date: Tue, 1 Dec 2026 00:48:26 +0000
+Subject: [PATCH 101/101] Test a union parsed by two files
+
+autotest/unionfiletest.c, with its second file unionfiletest_part.c (left
+out of the makefile's SRCS): a prototype with a union parameter in both
+files, a const union assigned, and a call through a table of pointers whose
+callee's own call must not overwrite the caller's parameters. Without the
+fix it does not compile (error 3025).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ autotest/autotest.bat         |  3 +++
+ autotest/makefile             |  2 +-
+ autotest/unionfiletest.c      | 44 +++++++++++++++++++++++++++++++++++
+ autotest/unionfiletest_part.c | 27 +++++++++++++++++++++
+ 4 files changed, 75 insertions(+), 1 deletion(-)
+ create mode 100644 autotest/unionfiletest.c
+ create mode 100644 autotest/unionfiletest_part.c
+
+diff --git a/autotest/autotest.bat b/autotest/autotest.bat
+index 31e0bb9..d61a020 100644
+--- a/autotest/autotest.bat
++++ b/autotest/autotest.bat
+@@ -483,6 +483,9 @@ rem @echo off
+ @call :test jointaxalogictest.c
+ @if %errorlevel% neq 0 goto :error
+ 
++@call :test unionfiletest.c
++@if %errorlevel% neq 0 goto :error
++
+ @exit /b 0
+ 
+ :error
+diff --git a/autotest/makefile b/autotest/makefile
+index 9115ee4..3215a95 100644
+--- a/autotest/makefile
++++ b/autotest/makefile
+@@ -1,4 +1,4 @@
+-SRCS=$(filter-out ambiguousoverload_trigger.c opp_part1.cpp opp_part2.cpp, $(wildcard *.c *.cpp))
++SRCS=$(filter-out ambiguousoverload_trigger.c unionfiletest_part.c opp_part1.cpp opp_part2.cpp, $(wildcard *.c *.cpp))
+ EXES=$(patsubst %.c,%,$(SRCS))
+ EXES:=$(patsubst %.cpp,%,$(EXES))
+ 
+diff --git a/autotest/unionfiletest.c b/autotest/unionfiletest.c
+new file mode 100644
+index 0000000..79c1751
+--- /dev/null
++++ b/autotest/unionfiletest.c
+@@ -0,0 +1,44 @@
++// Unions are compared as structs are: by tag and size, so the same union
++// parsed by two files is one type.  This file and unionfiletest_part.c both
++// declare union u_s, a table of function pointers taking it and a function
++// with it in its prototype.  Before, the prototype "differed" between the two
++// files, a const union could not be assigned to one, and a call through the
++// table did not count part_add() as a possible callee: its callees' parameter
++// areas overlapped the caller's, and the call overwrote them.
++
++#include <assert.h>
++
++union u_s { int a; char b; };
++struct procs { int (*add)(int, const union u_s *); };
++
++extern struct procs wprocs;
++int part_get(union u_s *p);
++
++union u_s dst;
++
++int put(const union u_s *src)
++{
++	dst = *src;
++	return dst.a;
++}
++
++__noinline int caller(int x, int y, int z)
++{
++	union u_s u;
++	u.a = x;
++	wprocs.add(y, &u);
++	return x + y + z;
++}
++
++#pragma compile("unionfiletest_part.c")
++
++int main(void)
++{
++	union u_s v;
++
++	v.a = 7;
++	assert(part_get(&v) == 7);
++	assert(put(&v) == 7);
++	assert(caller(1, 2, 3) == 6);
++	return 0;
++}
+diff --git a/autotest/unionfiletest_part.c b/autotest/unionfiletest_part.c
+new file mode 100644
+index 0000000..82bd935
+--- /dev/null
++++ b/autotest/unionfiletest_part.c
+@@ -0,0 +1,27 @@
++// unionfiletest.c's second file: the same union and declarations, as a second
++// file including one header has them.
++
++union u_s { int a; char b; };
++struct procs { int (*add)(int, const union u_s *); };
++
++int part_get(union u_s *p);
++
++volatile int part_sink;
++
++int part_get(union u_s *p)
++{
++	return p->a;
++}
++
++__noinline int part_deep(int a, int b, int c)
++{
++	part_sink = a + b + c;
++	return a - b;
++}
++
++int part_add(int n, const union u_s *p)
++{
++	return part_deep(n * 3, p->a * 5, 77);
++}
++
++struct procs wprocs = { part_add };
+-- 
+2.43.0
+

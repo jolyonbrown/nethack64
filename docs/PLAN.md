@@ -184,7 +184,8 @@ Exit: FEATURES.md checklist ticked by scripted or manual play.
    by an upstream fix the pin carries. Pinned: v1.32.273 plus the commits
    ADR-0007 lists (eight accepted 2026-11-12, more added since); the build uses it
    since 2026-11-13 (T1.20). 2026-11-26: 92 repros, the pin at 99 commits, and the
-   far-spaces series 22 more; many of the later bugs were found by playing the game, not compiling it.
+   far-spaces series 22 more; 2026-12-01: 94 repros, the pin at 101 (the union fix, r94),
+   the series 23 more; many of the later bugs were found by playing the game, not compiling it.
 4. **EF + REU bus conflict on real hardware** — sub-type 1 on Ultimate; REU-only fallback.
 5. **Speed** — NetHack waits for input; vision recalculation and level
    creation are the hot spots to profile (Oscar64 `-ep` profiler, VICE).

@@ -1,8 +1,8 @@
-From f93f45da725fbf9e783c5eb949846977f8c482a4 Mon Sep 17 00:00:00 2001
+From 9252ddd75305b046d7106940dab176abff971e5f Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Wed, 18 Nov 2026 03:45:00 +0000
-Subject: [PATCH] Far spaces: a page translation in five bytes (farxzN), single
- accesses by page
+Subject: [PATCH 05/23] Far spaces: a page translation in five bytes (farxzN),
+ single accesses by page
 
 An access alone within its far object now translates only the page, as a
 group does (an object keeps to a page), and keeps the field's offset in
@@ -52,7 +52,7 @@ index a6236ee..43a81b4 100644
  unsigned char xoff, xlo;
  
 diff --git a/autotest/makefile b/autotest/makefile
-index 73d3310..f6f9db6 100644
+index 5fd961d..c370932 100644
 --- a/autotest/makefile
 +++ b/autotest/makefile
 @@ -57,6 +57,11 @@ farspacetest: farspacetest.c

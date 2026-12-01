@@ -1,7 +1,8 @@
-From f5648ea9bf4090b03cdb91b20a37626d28a51cbc Mon Sep 17 00:00:00 2001
+From bfbb8b3ac0cbd455091ccf946ba72c555eb2e5a7 Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Tue, 17 Nov 2026 10:49:38 +0000
-Subject: [PATCH] Far spaces: typed far data, translated at each access (WIP)
+Subject: [PATCH 01/23] Far spaces: typed far data, translated at each access
+ (WIP)
 
 #pragma farspace(n, tag, ...) puts struct types in far space n, and
 #pragma farsection(section, n) puts a section's objects there. The
@@ -48,7 +49,7 @@ index 939b52f..3b2fbee 100644
  		// cartridge banks go through it (Linker::InsertBankCalls)
  		Declaration* bkdec = mCompilationUnits->mRuntimeScope->Lookup(Ident::Unique("bankcall"));
 diff --git a/oscar64/Declaration.cpp b/oscar64/Declaration.cpp
-index 2827ca0..3cc7611 100644
+index e5bd054..80935cd 100644
 --- a/oscar64/Declaration.cpp
 +++ b/oscar64/Declaration.cpp
 @@ -1510,6 +1510,38 @@ Declaration::~Declaration(void)

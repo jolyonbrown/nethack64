@@ -85,7 +85,10 @@ Jolyon has read its explanation and said yes. Until then, branches stay local.
   2026-11-29, the desktop's far32: a 23rd commit, not far-specific, compares unions as
   structs are, by tag and size (r80, r82 and r94, compat #83, #85, #102:
   `autotest/unionfiletest.c`), and a 24th prints each call through a pointer and what it
-  may call with `OSCAR64_PTRCALLS=1`, output unchanged. The 23rd is a candidate for the pin.)
+  may call with `OSCAR64_PTRCALLS=1`, output unchanged. On 2026-12-01 the 23rd joined the
+  pin as 100-101 (the fix, then its test, now also in `autotest.bat`; Jolyon: "Happy to
+  follow your recommendation on the Union fix"), and the series moved onto pin 101 without
+  it: 23 commits, the compiler sources of far32.)
 - **Reproducible output.** v1.32.273 and the eight-commit pin read several
   members of their own data structures before anything has written them, so what
   they emit can depend on what the compiler's heap held: the install path, the

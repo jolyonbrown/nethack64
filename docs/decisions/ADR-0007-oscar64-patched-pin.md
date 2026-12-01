@@ -637,3 +637,34 @@ The far-spaces series is now 22 commits on these 99. Its 17th keeps only the far
 fix, the far object in the returned reference. With the pin it gives the compiler and library
 sources of the fork's 53e86f0, the compiler the C128 game is linked with (far31), plus the five
 new tests.
+
+Added on 2026-12-01 (commits 100-101; Jolyon, on the pin addition in `docs/TO-DECIDE.md`:
+"Happy to follow your recommendation on the Union fix"). From the far-spaces fork's commit
+23 (2026-11-29), not far-specific:
+- 100: r80, r82 and r94; compat #83, #85 and #102. `Declaration::IsSame()` took a struct of
+  the same tag and size for the same type but a union only if it was the same object, and
+  `CanAssign()` did not compare unions at all. Each file parses its own copy of a union, so a
+  prototype with a union parameter "differed" between two files (error 3025), a const union
+  could not be assigned (error 3012), and a call through a pointer whose type has a union
+  parameter missed an address-taken callee of another file in `CheckFastcall`: its callees'
+  parameter areas overlapped the caller's, and the call overwrote them. That was every
+  `add_menu()` call (the C128's level menu, fc62). Unions are now compared as structs are.
+- 101: `autotest/unionfiletest.c`, with its second file `unionfiletest_part.c` left out of
+  the makefile's `SRCS`. It does not compile on 99 commits (error 3025) in any of the ten
+  configurations.
+
+Results 2026-12-01 (101 commits; the patch files give tree 38f90e3, the installed compiler's):
+- Autotest: 1,701 emulations, all 0.
+- Corpus against 99 commits, over the autotests and the repros (266 files x 5): 1,184 of
+  1,185 identical. The other is r94 at -n -O0, the bug's own configuration. Status changes:
+  r80, r82 and the new test, error to ok in all five.
+- Repros: 56 of 94 (r80, r82 and r94 fixed).
+- nethack64: `.crt`, `.prg`, `nethack128.prg`, `test.prg`, `test-ef.crt` and `test128.prg`
+  are byte-identical to 99 commits' builds. `make test` 6/6.
+- The workarounds for r80 (`wintty.h` showed `tty_add_menu()`'s prototype only to
+  `wintty.c` on the C64) and r82 (a cast in `wintty.c`) are gone; `wintty.c` still copies
+  the identifier through `a_void`, for T2.14's far menu item.
+
+The far-spaces series is now 23 commits on these 101, without its copy of the fix. With the
+pin it gives the compiler and library sources of the fork's 05f86fc (far32, which linked
+fc63), plus the test's line in `autotest.bat`.

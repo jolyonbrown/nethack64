@@ -1,8 +1,8 @@
-From 4ebe92f99e55f2e123ee677011f97ba0aef724c9 Mon Sep 17 00:00:00 2001
+From d3935fde967bc083a203fa23a634491730222c6f Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Sun, 22 Nov 2026 13:38:22 +0000
-Subject: [PATCH] Linker: a string literal named by an initializer is constant,
- so equal ones merge
+Subject: [PATCH 14/23] Linker: a string literal named by an initializer is
+ constant, so equal ones merge
 
 Linker::CombineSameConst() merges equal constant objects. A string
 literal in code gets LOBJF_CONST from its const char array type, but
@@ -54,7 +54,7 @@ index 0000000..4f38fca
 +	return 0;
 +}
 diff --git a/autotest/makefile b/autotest/makefile
-index a8ad486..0523dfd 100644
+index 5d89f61..5b7cd31 100644
 --- a/autotest/makefile
 +++ b/autotest/makefile
 @@ -76,6 +76,18 @@ farcharstest: farcharstest.c

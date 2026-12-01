@@ -8,8 +8,8 @@
  * menu item's identifier), in the C64 build since Phase 3.
  * Found 2026-11-22, measuring wintty.c in the C64 configuration.
  * Expect when fixed: compiles, "Emulation result 0".
- * Workaround: the const cast away, `*(anything *) identifier` (wintty.c, a comment
- * pointing here).
+ * Fixed by the pin's commit 100 (2026-12-01, from the far-spaces fork's commit 23), with
+ * r80. wintty.c copies the union through its widest member for T2.14's far menu item.
  */
 union u_s { int a; char b; };
 
