@@ -905,7 +905,12 @@ Add new tasks at the bottom of the right section.
       (fc62's sources and plan, far32): the menu is as on Linux, and the Mines' end (13), the
       Valkyrie quest's home ("Home 1"), Fort Ludios (21), Vlad's Tower (35), the Plane of Earth
       and the Astral Plane load, with 2,188-2,364 bytes of the near heap free.
-      Next: a shop purchase; longer play on these levels; the error save after a panic.
+      2026-12-01, fc63, a Tourist teleported to Minetown (Bazaar Town, minetn-7): Izchak's
+      lighting store greets her ("Aloha, shopper!"), prices 4 candles at 68 zorkmids, takes 68
+      gold for them ($920 -> $852) and buys one back for 3 ($855). On the way, monkeys stole
+      items and a watchman in the way asked "Really attack the watchman?".
+      Next: longer play on these levels; the error save after a panic; a save and restore
+      inside a shop.
 
 ## Phase 3 — first light
 
