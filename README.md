@@ -54,7 +54,9 @@ the port is done.
   off the near heap). Since fc63 the Mines' end, the quest, Fort Ludios, Vlad's Tower and
   the Planes load too. fc63 also fixes an Oscar64 bug in every menu: a call to `add_menu()`
   could overwrite its caller's arguments (compat #102). Each was reached by wizard-mode
-  teleport; none has been played through yet.
+  teleport; none has been played through yet. Shops work: on 2026-12-01 Minetown's lighting
+  store sold candles, bought one back, and kept a bill through a save and restore. fc64
+  ends a panic within a panic with a key and a reset, as the game's own end does.
 - Speed. Since 2026-11-27 the game runs at 2 MHz, and the port's own code (the RAM disk, the
   heap) is on cartridge banks instead of REU banks it had to be copied from, 16 KB at a time:
   start-up takes 1.9 s instead of 15.4, the first level 24.5 s instead of 81 at 1 MHz, and a

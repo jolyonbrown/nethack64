@@ -914,7 +914,22 @@ Add new tasks at the bottom of the right section.
       the save carried over (save/1shopper, 26,922 bytes) restored her in the shop with the
       same bill, and `p` paid it ($920 -> $813, "Thank you for shopping in Izchak's lighting
       store!").
-      Next: longer play on these levels; the error save after a panic.
+      The panic path (fc63 and fc64, wizard mode by the monitor): `#panic` gives "Oops...",
+      "Suddenly, the dungeon collapses.", the message and "Press a key to reset the C128.",
+      with the error save (`save/NAME.e`) and `paniclog` written on the RAM disk. A panic
+      within a panic went to `NH_abort()`, Oscar64's `abort()`: `exit(-1)`, which on the C128
+      returns into whatever started the program (the monitor, as #quit did before fc60).
+      fc61's reset at Minetown's out-of-heap panic is not reproducible since fc62; this is
+      its likely way out. `end.c`: on the C64 port `NH_abort()` is `nethack_exit()`. fc64,
+      with that path forced (panic's guard patched in RAM): "Press a key to reset the C128.",
+      then BASIC. Also found: the wizard-mode commands (`#panic` and nine others) were never
+      found by name on the C128. `cmd.c`'s `debug_extcmdlist` was a bank's read-only table
+      (bank_data) whose entries `add_debug_extended_commands()` copies whole into the near
+      `extcmdlist`, their names pointers to literals in that bank. bankgen leaves near (far
+      default) a struct table an element of which is copied whole ("element copied"; only
+      this table in the plan). fc64: `#panic` by name; near heap at the first level 2,340
+      bytes free (fc63: 2,332); 852 pointer calls, none reaching nothing.
+      Next: longer play on these levels.
 
 ## Phase 3 — first light
 

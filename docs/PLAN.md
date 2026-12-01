@@ -19,6 +19,9 @@ BASIC instead of the monitor; `tools/play_c128.py` plays a linked build in a VIC
 The same day, every special level reached by wizard-mode teleport loads: the Mines' end,
 the quest's home, Fort Ludios, Vlad's Tower, the Planes of Earth and Astral (fc63). fc63
 is linked with a fork fix for a compiler bug that broke every `add_menu()` call (compat #102).
+2026-12-01: the union fix joined the pin (101 commits); a shop purchase, a sale, and a save
+and restore with a bill owed, in Minetown; a panic's error save checked, and a panic within a
+panic ending with a key and a reset instead of a bare exit (fc64).
 The C64 squeeze follows (ADR-0003, amendment of 2026-11-21). The README carries the same
 summary; keep the two in step.
 

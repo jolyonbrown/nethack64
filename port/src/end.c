@@ -62,7 +62,14 @@ extern void FDECL(nethack_exit,(int));
   #ifdef WIN32
  #define NH_abort()	win32_abort()
   #else
+   #if defined(__OSCAR64C__) && defined(NH_PORT_SYS)
+ /* the C64 port: Oscar64's abort() is exit(-1), which returns to whatever started the
+  * program (on the C128 the monitor, where #quit ended before nethack_exit(), fc60); a
+  * panic within a panic ends as a game does, with a key and a reset */
+ #define NH_abort()	nethack_exit(EXIT_FAILURE)
+   #else
  #define NH_abort()	abort()
+   #endif
   #endif
  #endif
 #endif

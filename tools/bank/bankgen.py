@@ -105,6 +105,7 @@ def definitions(toks):
                            "static": any(x == "static" for x, _ in toks[start:k - 1]),
                            "decl": [x for x, _ in toks[start:i]], "calls": set(), "idents": set(),
                            "passed": set(), "bare": set(), "callstack": [], "fieldstores": set(),
+                           "elemcopies": set(),
                            "stmt": i + 1,
                            "fnptrs": {toks[j + 2][0] for j in range(start, i - 3)
                                       if toks[j][0] == "(" and toks[j + 1][0] == "*"
@@ -136,6 +137,19 @@ def definitions(toks):
                     # (name, an element of it rather than the name itself)
                     cur["fieldstores"].add((toks[k][0], k + 1 < len(toks) and toks[k + 1][0] == "["))
                 k += 1
+        if cur is not None and depth > 0 and t == "=" and toks[i - 1][0] not in ("=", "!", "<", ">") and \
+                i + 2 < len(toks) and IDENT.match(toks[i + 1][0]) and toks[i + 2][0] == "[":
+            # a whole element copied (`extcmdlist[j] = debug_extcmdlist[i]`): a struct's
+            # pointers into the bank go with it
+            k, d = i + 2, 0
+            while k < len(toks):
+                d += toks[k][0] == "["
+                d -= toks[k][0] == "]"
+                if d == 0:
+                    break
+                k += 1
+            if k + 1 < len(toks) and toks[k + 1][0] in (";", ",", ")"):
+                cur["elemcopies"].add(toks[i + 1][0])
         if cur is not None and depth > 0 and IDENT.match(t):
             cur["idents"].add(t)
             # an object passed on in a call: not an element read (t[i]), or an element's
@@ -196,6 +210,8 @@ def data_definitions(toks):
                           "const": "const" in words[:k] and ("*" not in words[:k] or
                                                             words[k - 1] == "const"),
                           # its elements are values, not pointers: an int or char table
+                          # its elements are structs, by value
+                          "structs": "struct" in words[:k] and "*" not in words[:k],
                           "values": "*" not in words[:k] and "struct" not in words[:k] and
                                     any(w in ("char", "int", "short", "long", "uchar", "schar",
                                               "xchar", "boolean", "unsigned") for w in words[:k]),
@@ -610,6 +626,11 @@ def main():
             # its element, a pointer into the bank, could be kept in a struct and read
             # with another bank mapped (NH_KEEP covers variables, not members)
             report["data_left"][key] = "stored in a member"
+        elif d["structs"] and any(name in u["elemcopies"] for uf in scope for u in info[uf]):
+            # an element copied whole takes the bank's pointers (its strings) along, and
+            # what reads the copy has another bank mapped (cmd.c's debug_extcmdlist: the
+            # C128's wizard-mode commands were never found by name, 2026-12-01)
+            report["data_left"][key] = "element copied"
         elif away and len(banks) == 1:
             report["data_left"][key] = "passed to " + ", ".join(away)
         elif named:
