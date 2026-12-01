@@ -52,6 +52,14 @@ chapter "Binary monitor" (`doc/vice.texi` in the VICE sources).
 - `keys` feeds the KERNAL buffer in chunks of 8 (it holds 10); programs that
   scan the keyboard matrix directly will not see these keys — another reason
   `src/hal` uses KERNAL `GETIN`.
+- No key in the buffer gives NetHack's `^T` (ASCII 20): PETSCII 20 is DEL, which
+  `src/hal` turns into backspace. A real CTRL+T reaches the game through the C128's
+  matrix scan; an agent teleports by walking or with `^V` (2026-12-01).
+- `wait-text` takes text beginning with `--` (`--More--`) as an option; pass
+  `-- "More--"`.
+- `launch --reuimage` never writes the REU back (`+reuimagerw`). To keep a game's
+  save past `quit`, add `-- -reuimagerw` (it comes later on VICE's command line and
+  wins), as `tools/play_c128.py` does with its own copy.
 - Writes to `$D7FF` without `-debugcart` hit a VIC-II mirror register on real
   hardware; only AUTOTEST builds do that.
 - Oscar64 labels are prefixed with `.` in `.lbl` files; `vice.py` strips it.

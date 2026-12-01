@@ -909,8 +909,12 @@ Add new tasks at the bottom of the right section.
       lighting store greets her ("Aloha, shopper!"), prices 4 candles at 68 zorkmids, takes 68
       gold for them ($920 -> $852) and buys one back for 3 ($855). On the way, monkeys stole
       items and a watchman in the way asked "Really attack the watchman?".
-      Next: longer play on these levels; the error save after a panic; a save and restore
-      inside a shop.
+      The same day, a save and restore inside the shop: 7 candles picked up unpaid ("You owe
+      Izchak 107 zorkmids"), `S` there, VICE quit; a new run from the build's REU with only
+      the save carried over (save/1shopper, 26,922 bytes) restored her in the shop with the
+      same bill, and `p` paid it ($920 -> $813, "Thank you for shopping in Izchak's lighting
+      store!").
+      Next: longer play on these levels; the error save after a panic.
 
 ## Phase 3 — first light
 
