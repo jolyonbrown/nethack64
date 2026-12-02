@@ -1,0 +1,110 @@
+#!/usr/bin/env python3
+"""replay.py LOG.json BUILD [--stop N --extra K ...]: the keys of a host.py game typed into
+BUILD's C128 game in x128 (headless, warp, a copy of its REU image). After each command,
+once the game waits for a key again (the keyboard buffer empty and the program counter in
+sys_waitkey()), the VDC screen and the generator's state (nh_rng_x) are compared with the
+host's; the first difference stops the replay (exit 1 for a screen, 3 for the state).
+
+--stop N stops before command N instead and types each --extra key (escapes allowed),
+printing the screen and state after each: for looking at one command closely, with
+tools/parity/host_at.py doing the same on the host.
+"""
+import argparse
+import json
+import os
+import re
+import sys
+import time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import common  # noqa: E402
+from common import vice  # noqa: E402
+
+
+def mem(addr, n=1):
+    w = vice('mem', hex(addr), str(n)).split()
+    return [int(x, 16) for x in w[1:1 + n]]
+
+
+def pc():
+    for line in vice('regs').splitlines():
+        if line.startswith('PC'):
+            return int(line.split()[1], 16)
+    return -1
+
+
+def idle(lo, hi, limit=600):
+    t0, seen = time.time(), 0
+    while time.time() - t0 < limit:
+        if mem(0xd0)[0] == 0 and lo <= pc() < hi:
+            seen += 1
+            if seen >= 3:
+                return True
+        else:
+            seen = 0
+        time.sleep(0.05)
+    return False
+
+
+def norm(screen):
+    rows = (screen.split('\n') + [''] * 25)[:25]
+    return [re.sub(r'last build [^.]*\.', 'last build X.', r).rstrip() for r in rows]
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
+    ap.add_argument('log')
+    ap.add_argument('build')
+    ap.add_argument('--stop', type=int)
+    ap.add_argument('--extra', nargs='*', default=[])
+    a = ap.parse_args()
+    d = json.load(open(a.log))
+    log = d['log']
+    sym = common.symbols(a.build)
+    lo, hi = sym['waitkey']
+
+    def state():
+        return ''.join('%02x' % b for b in reversed(mem(sym['rng'], 6)))
+
+    common.boot_c128(a.build, os.path.join(common.WORK, 'replay.reu'))
+    vice('wait-text', '--vdc', '--timeout', '280', 'Who are you')
+    if d.get('wizard'):
+        vice('poke', hex(sym['flags'] + 7), '1')        # flags.debug
+    vice('keys', ('wizard' if d.get('wizard') else 'Agent') + '\n')
+    t0 = time.time()
+    for i, e in enumerate(log):
+        if a.stop is not None and i == a.stop:
+            for x in a.extra:
+                vice('keys', x.encode().decode('unicode_escape'))
+                idle(lo, hi, 120)
+                print('--- after %r: generator state %s' % (x, state()))
+                print('\n'.join(norm(vice('screen', '--vdc'))))
+            return 0
+        vice('keys', e['keys'])
+        if not idle(lo, hi):
+            print('command %d (keys %r): the C128 did not come back to a key wait%s' % (
+                i, e['keys'], ' (the host game ended here)' if e.get('eof') else ''))
+            return 0 if e.get('eof') else 2
+        cx = state()
+        if e.get('rng') and cx != e['rng'][1]:
+            prev = log[i - 1].get('rng') if i else None
+            print('command %d (keys %r): generator state differs: host %s (draw %d, the command '
+                  'before ended at draw %s), C128 %s' % (i, e['keys'], e['rng'][1], e['rng'][0],
+                                                         prev[0] if prev else '?', cx))
+            return 3
+        c, h = norm(vice('screen', '--vdc')), norm(e['screen'])
+        diff = [r for r in range(25) if c[r] != h[r]]
+        if diff:
+            print('command %d (keys %r): screens differ in rows %s' % (i, e['keys'], diff))
+            for r in diff[:12]:
+                print(' %2d host %r\n    c128 %r' % (r, h[r], c[r]))
+            return 1
+        if i % 25 == 0:
+            st = [r for r in c if r.startswith('Dlvl')]
+            print('%5d  %6.0f s  %s' % (i, time.time() - t0, st[0] if st else ''), flush=True)
+    print('all %d commands: the same screens and generator state (%.0f s)' % (len(log), time.time() - t0))
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

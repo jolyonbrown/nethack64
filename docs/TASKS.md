@@ -929,7 +929,15 @@ Add new tasks at the bottom of the right section.
       default) a struct table an element of which is copied whole ("element copied"; only
       this table in the plan). fc64: `#panic` by name; near heap at the first level 2,340
       bytes free (fc63: 2,332); 852 pointer calls, none reaching nothing.
-      Next: longer play on these levels.
+      2026-12-01, the C128 against the reference (ADR-0011, `tools/parity/`): the host build
+      with clang (left-to-right arguments, as Oscar64) and the C64's clock plays the same game
+      for the same keys. A bot game's keys typed into fc64: 222 commands to a death on Dlvl 1
+      and 88 to a death on Dlvl 2, every screen and the generator's state the same. A third
+      parted at command 70 by one draw: `trap.c` records a trap type with `1 << (tt-1)`, an
+      `int` 1, so a C64 monster never learns types 17-22 (proposed fix in ADR-0011, asked in
+      TO-DECIDE). Found with a stopping checkpoint on `lrand48`'s stub (`tools/parity/brk.py`)
+      and gdb on the host.
+      Next: longer comparison games (wizard mode, deeper); longer play on these levels.
 
 ## Phase 3 — first light
 

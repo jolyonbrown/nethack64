@@ -33,6 +33,18 @@ seed width and the clock source are not, and nor are the moon phase, Friday the 
 replays and testing, but not true to the game. Changing that is game behaviour, so it needs
 an ADR.
 
+### ADR-0011: where a 16-bit `int` changes the game, play like the reference
+*Raised 2026-12-01 (Claude).* With the new comparison tools (`tools/parity/`), the C128 and
+the host build play the same game for the same keys: identical screens and random-number
+state for every command checked, up to one difference so far. In `trap.c` a monster records
+a trap type it has set off with `1 << (tt-1)`, an `int` 1. On the C64 `int` is 16 bits, so
+for trap types 17-22 the bit is never set: a fox that set off a magic trap walks back onto
+it, where on Unix it avoids it. A level teleporter (type 16) sets bits 15-31 at once instead,
+teaching every type from 16 up. It's a game-behaviour change, so ADR-0011 proposes the
+rule: where NetHack's code relies on `int` being wider than 16 bits, change it to do what it
+does on Unix, minimally (here `1L`, three lines), each fix checked by the comparison.
+Recommendation: accept, and fix `trap.c`.
+
 ## Decided
 
 ### Pin addition: unions compared as structs are (r80, r82, r94)
