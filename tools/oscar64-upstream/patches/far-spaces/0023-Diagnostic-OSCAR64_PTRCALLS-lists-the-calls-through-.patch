@@ -1,7 +1,7 @@
 From dccb2b75d880d537817bd2b4e2ed6e70a22bab70 Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Sun, 29 Nov 2026 21:21:11 +0000
-Subject: [PATCH 23/23] Diagnostic: OSCAR64_PTRCALLS lists the calls through
+Subject: [PATCH 23/24] Diagnostic: OSCAR64_PTRCALLS lists the calls through
  pointers
 
 With OSCAR64_PTRCALLS set, CheckFastcall prints one line to stderr for each

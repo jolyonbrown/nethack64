@@ -937,7 +937,16 @@ Add new tasks at the bottom of the right section.
       `int` 1, so a C64 monster never learns types 17-22 (proposed fix in ADR-0011, asked in
       TO-DECIDE). Found with a stopping checkpoint on `lrand48`'s stub (`tools/parity/brk.py`)
       and gdb on the host.
-      Next: longer comparison games (wizard mode, deeper); longer play on these levels.
+      2026-12-02: a wizard-mode bot game, 2,001 commands to Dlvl 18 (`host.py --descend`),
+      parted at command 136 on fc64: killing a lichen took the host to experience level 2, not
+      the C128. `newuexp()` returned $0202732f for levels 0-9, so no level was ever gained on
+      the C128: an Oscar64 bug at -Os (r95, compat #103), fixed in the far-spaces fork's commit
+      24 (far33: `make check` 1,791 emulations all 0; corpus 1,251 of 1,254 identical, the three
+      the fix, all passing). fc65 (fc64 with far33): the same 720 commands as the host, to Dlvl 6
+      and experience level 5; command 721, the level teleport to Dlvl 7, draws 2,419 numbers
+      to the host's 2,477 (being traced). Also found: r96 (compat #104), bytecode -O2 cuts a
+      `long` product to 16 bits; not used by the game.
+      Next: the Dlvl 7 difference; longer comparison games; longer play on these levels.
 
 ## Phase 3 — first light
 

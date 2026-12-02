@@ -88,7 +88,10 @@ Jolyon has read its explanation and said yes. Until then, branches stay local.
   may call with `OSCAR64_PTRCALLS=1`, output unchanged. On 2026-12-01 the 23rd joined the
   pin as 100-101 (the fix, then its test, now also in `autotest.bat`; Jolyon: "Happy to
   follow your recommendation on the Union fix"), and the series moved onto pin 101 without
-  it: 23 commits, the compiler sources of far32.)
+  it: 23 commits, the compiler sources of far32. 2026-12-02, far33: a 24th, not
+  far-specific, keeps the `LDX` of a `JSR load32` that a jump to a shared exit had made a
+  bare `JMP load32` (r95, compat #103: `newuexp()`, no experience level on the C128),
+  `autotest/longmulreturntest.c`; a candidate for the pin.)
 - **Reproducible output.** v1.32.273 and the eight-commit pin read several
   members of their own data structures before anything has written them, so what
   they emit can depend on what the compiler's heap held: the install path, the

@@ -1,7 +1,7 @@
 From fe1f84dea232987f81ff0e274bc5fc6a7a8b98a2 Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Sat, 21 Nov 2026 23:55:14 +0000
-Subject: [PATCH 12/23] Loops: a runtime call's zero page operand counts as
+Subject: [PATCH 12/24] Loops: a runtime call's zero page operand counts as
  read
 
 RemoveSimpleLoopUnusedIndex() drops a store to zero page in a one-block loop

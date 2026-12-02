@@ -45,6 +45,18 @@ rule: where NetHack's code relies on `int` being wider than 16 bits, change it t
 does on Unix, minimally (here `1L`, three lines), each fix checked by the comparison.
 Recommendation: accept, and fix `trap.c`.
 
+### Pin addition: a jump to a "JSR load32; RTS" exit keeps its LDX (r95, compat #103)
+*Raised 2026-12-02 (Claude).* Found by the comparison with the host: on the C128 no
+experience level was ever gained. `exper.c`'s `newuexp()` returns a `long` product on three
+paths. At -Os, the size the game is built for, the copy of a product to the return register
+becomes `LDX #reg; JSR load32`, with the `LDX` only a flag written out at assembly.
+`PutJump()` turns a jump to a shared `JSR load32; RTS` exit into `JMP load32` and drops the
+`LDX`, so the result was read from the wrong zero page: $0202732f for levels 0-9. Every
+compiler we have does it, upstream main too. The fix is one condition in `IsSimpleJSR()`
+plus a test. It is the far-spaces fork's commit 24 (far33), which links the C128 game
+(fc65). The pin (the C64 build) has the bug until the fix is added. Recommendation: yes,
+into the pin as two commits after the usual runs, as with 100-101.
+
 ## Decided
 
 ### Pin addition: unions compared as structs are (r80, r82, r94)

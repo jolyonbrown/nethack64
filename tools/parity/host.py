@@ -9,7 +9,8 @@ when the game waits; prompts on the way are answered as they come (--More-- with
 a prayer's confirmation with y, anything else with ESC) and those keys are logged too.
 The bot attacks a monster next to it (F + direction), prays once when its hit points are
 low, goes down any '>' it sees (travel, then '>'), and otherwise runs, steps and searches
-at random. In wizard mode a death asks "Die?" and ESC says no, so games can be long.
+at random. In wizard mode a death asks "Die?" and ESC says no, so games can be long, and
+--descend N level-teleports one level down every N commands.
 """
 import argparse
 import json
@@ -41,6 +42,8 @@ def main():
     ap.add_argument('--cmds', type=int, default=300)
     ap.add_argument('--seed', type=int, default=1)
     ap.add_argument('--wizard', action='store_true')
+    ap.add_argument('--descend', type=int, default=0,
+                    help='in wizard mode, every N commands level-teleport one level down (^V)')
     ap.add_argument('--script', help="commands separated by '|' (escapes allowed), instead of the bot")
     a = ap.parse_args()
     prog, args, env, rnglog = common.host_game('host', wizard=a.wizard)
@@ -111,7 +114,10 @@ def main():
         adj = [d for d in DIRS if hx >= 0 and 1 <= hy + d[1] < 22 and 0 <= hx + d[0] < len(rows[hy + d[1]])
                and rows[hy + d[1]][hx + d[0]].isalpha()]
         r = rnd.random()
-        if hp and int(hp.group(1)) * 7 <= int(hp.group(2)) and not prayed:
+        dl = re.search(r'Dlvl:(\d+)', st)
+        if a.wizard and a.descend and n and n % a.descend == 0 and dl:
+            k = '\x16%d\r' % (int(dl.group(1)) + 1)
+        elif hp and int(hp.group(1)) * 7 <= int(hp.group(2)) and not prayed:
             k, prayed = '#pray\r', True
         elif adj:
             k = 'F' + DIRS[adj[0]]

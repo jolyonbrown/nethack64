@@ -1,7 +1,7 @@
 From 5e24eb9b1117126b9e65ee8030140f842263915c Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Thu, 26 Nov 2026 21:24:51 +0000
-Subject: [PATCH 17/23] Far spaces: ++/-- on a far bitfield keeps its far
+Subject: [PATCH 17/24] Far spaces: ++/-- on a far bitfield keeps its far
  object
 
 The pin's fix of ++/-- on a bitfield (its reference keeps the bitfield's bits
