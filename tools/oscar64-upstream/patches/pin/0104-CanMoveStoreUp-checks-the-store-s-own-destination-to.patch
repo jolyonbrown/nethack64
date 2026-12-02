@@ -1,0 +1,41 @@
+From 46a913f462524af978189538e5275e045a4e17aa Mon Sep 17 00:00:00 2001
+From: Jolyon Brown <jolyon@limilo.com>
+Date: Wed, 2 Dec 2026 22:40:08 +0000
+Subject: [PATCH 104/107] CanMoveStoreUp() checks the store's own destination
+ too
+
+JoinCommonHeadSequence() moves "LDA t; STA dst" at the head of a join block
+up into the predecessors, making each one's last store to t a store to dst.
+CanMoveStoreUp() checked the instructions after that store for uses of t
+and for memory the new store might alias, but not for uses of dst itself.
+A predecessor that still read through (dst),y, a pointer a call had
+returned in ACCU, wrote its result over the pointer before the rest of its
+reads: p->pos - (p->back >= 0) came back right in its low byte only. The
+move is now refused when anything after the store reads or writes dst.
+
+NetHack's ftell() on the C64 (nethack64 r97): the rumors file's offsets were
+wrong, so every rumor read missed.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ oscar64/NativeCodeGenerator.cpp | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/oscar64/NativeCodeGenerator.cpp b/oscar64/NativeCodeGenerator.cpp
+index 737d342..60a0be9 100644
+--- a/oscar64/NativeCodeGenerator.cpp
++++ b/oscar64/NativeCodeGenerator.cpp
+@@ -27705,6 +27705,10 @@ bool NativeCodeBasicBlock::CanMoveStoreUp(int addr, const NativeCodeInstruction&
+ 			return false;
+ 		if (mIns[i].MayBeSameAddress(ins, true))
+ 			return false;
++		// nor may anything after it read or write the store's own destination: an
++		// LDA (dst),y reads dst as a pointer, which MayBeSameAddress() does not see
++		if (ins.mMode == ASMIM_ZERO_PAGE && mIns[i].ReferencesZeroPage(ins.mAddress))
++			return false;
+ 		if (ins.RequiresYReg() && mIns[i].ChangesYReg())
+ 			return false;
+ 		if (ins.RequiresXReg() && mIns[i].ChangesXReg())
+-- 
+2.43.0
+

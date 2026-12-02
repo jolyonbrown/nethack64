@@ -1,7 +1,7 @@
-From e959b6731b434a610d17efd692ef4c2ed159cbdf Mon Sep 17 00:00:00 2001
+From 209805bff5832cad95a855d61287843df6418e42 Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Tue, 17 Nov 2026 11:12:04 +0000
-Subject: [PATCH 02/26] Far spaces: offsets, provenance, built-ins, warning
+Subject: [PATCH 02/23] Far spaces: offsets, provenance, built-ins, warning
  2026, bytecode error
 
 - farxoN: the address in A and X plus an offset under 256 in Y,
@@ -278,10 +278,10 @@ index 6ae4cbb..fd61353 100644
  
  class InterInstruction;
 diff --git a/oscar64/InterCodeGenerator.cpp b/oscar64/InterCodeGenerator.cpp
-index 63affd9..1529d4f 100644
+index ee14ee5..ae55db9 100644
 --- a/oscar64/InterCodeGenerator.cpp
 +++ b/oscar64/InterCodeGenerator.cpp
-@@ -337,10 +337,45 @@ void InterCodeGenerator::StoreValue(InterCodeProcedure* proc, Expression* exp, I
+@@ -338,10 +338,45 @@ void InterCodeGenerator::StoreValue(InterCodeProcedure* proc, Expression* exp, I
  	}
  }
  
@@ -327,7 +327,7 @@ index 63affd9..1529d4f 100644
  	if (type->IsReference())
  	{
  		if (v.mType->IsReference())
-@@ -2984,7 +3019,7 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
+@@ -2988,7 +3023,7 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
  			// an element through a pointer is in the space of the pointer's type; an element
  			// of an array is where the array is
  			return ExValue(vl.mType->mBase, ains->mDst.mTemp, 1, 0, 0,
@@ -336,7 +336,7 @@ index 63affd9..1529d4f 100644
  		}
  
  		case EX_QUALIFY:
-@@ -3356,7 +3391,8 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
+@@ -3360,7 +3395,8 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
  				block->Append(ins);
  			}
  
@@ -346,7 +346,7 @@ index 63affd9..1529d4f 100644
  		}
  
  
-@@ -3427,7 +3463,7 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
+@@ -3431,7 +3467,7 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
  
  			// Return reference to value: a bitfield's with its bits, or a read of the
  			// result reads the whole storage unit (if (--p->bits) tested the wrong value)
@@ -355,7 +355,7 @@ index 63affd9..1529d4f 100644
  		}
  		break;
  
-@@ -3542,7 +3578,7 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
+@@ -3546,7 +3582,7 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
  					// a pointer value points into its type's space; a pointer still in memory
  					// is loaded from where that memory is (Dereference then takes the type's)
  					return ExValue(vl.mType->mBase, vl.mTemp, vl.mReference + 1, 0, 0,
@@ -364,7 +364,7 @@ index 63affd9..1529d4f 100644
  				return ExValue(vl.mType->mBase, vl.mTemp, 1, 0, 0,
  					vl.mType->mType == DT_TYPE_ARRAY ? vl.mFarSpace : vl.mType->mBase->FarSpace());
  			case TK_BINARY_AND:
-@@ -3554,7 +3590,10 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
+@@ -3558,7 +3594,10 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
  				dec->mBase = vl.mType;
  				dec->mSize = 2;
  				dec->mFlags = DTF_DEFINED;
@@ -376,7 +376,7 @@ index 63affd9..1529d4f 100644
  			}
  			case TK_BANKOF:
  			{
-@@ -3956,9 +3995,11 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
+@@ -3960,9 +3999,11 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
  							ins->mSrc[0].mType = IT_POINTER;
  							ins->mSrc[0].mMemory = IM_INDIRECT;
  							ins->mSrc[0].mTemp = vr.mTemp;
@@ -388,7 +388,7 @@ index 63affd9..1529d4f 100644
  							block->Append(ins);
  
  							return vl;
-@@ -4001,6 +4042,8 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
+@@ -4005,6 +4046,8 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
  							ins->mSrc[0].mOperandSize = int(nex->mDecValue->mInteger);
  							ins->mSrc[1].mOperandSize = int(nex->mDecValue->mInteger);
  							ins->mConst.mOperandSize = int(nex->mDecValue->mInteger);
@@ -397,7 +397,7 @@ index 63affd9..1529d4f 100644
  							if (vl.mType->mBase && vr.mType->mBase)
  							{
  								if ((vl.mType->mBase->mFlags & DTF_VOLATILE) || (vr.mType->mBase->mFlags & DTF_VOLATILE))
-@@ -4041,6 +4084,7 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
+@@ -4045,6 +4088,7 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
  							ins->mSrc[1].mType = IT_POINTER;
  							ins->mSrc[1].mMemory = IM_INDIRECT;
  							ins->mSrc[1].mTemp = vl.mTemp;
@@ -405,7 +405,7 @@ index 63affd9..1529d4f 100644
  							ins->mSrc[0].mOperandSize = 1;
  							ins->mSrc[1].mOperandSize = int(nex->mDecValue->mInteger);
  							ins->mConst.mOperandSize = int(nex->mDecValue->mInteger);
-@@ -4081,6 +4125,7 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
+@@ -4085,6 +4129,7 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
  							ins->mSrc[1].mType = IT_POINTER;
  							ins->mSrc[1].mMemory = IM_INDIRECT;
  							ins->mSrc[1].mTemp = vl.mTemp;
@@ -413,7 +413,7 @@ index 63affd9..1529d4f 100644
  							ins->mSrc[0].mOperandSize = 1;
  							ins->mSrc[1].mOperandSize = int(nex->mDecValue->mInteger);
  							ins->mConst.mOperandSize = int(nex->mDecValue->mInteger);
-@@ -5626,13 +5671,22 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
+@@ -5630,13 +5675,22 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
  			}
  			else if (exp->mDecType->mType == DT_TYPE_POINTER && vr.mType->mType == DT_TYPE_POINTER)
  			{
@@ -492,10 +492,10 @@ index c15bb1c..2c54852 100644
  			}
  		}
 diff --git a/oscar64/NativeCodeGenerator.cpp b/oscar64/NativeCodeGenerator.cpp
-index e291cae..e9f6365 100644
+index f5e1a9d..23e01ae 100644
 --- a/oscar64/NativeCodeGenerator.cpp
 +++ b/oscar64/NativeCodeGenerator.cpp
-@@ -13560,21 +13560,36 @@ void NativeCodeBasicBlock::UnaryOperator(InterCodeProcedure* proc, NativeCodePro
+@@ -13563,21 +13563,36 @@ void NativeCodeBasicBlock::UnaryOperator(InterCodeProcedure* proc, NativeCodePro
  
  	if (ins->mOperator == IA_FARXLAT)
  	{

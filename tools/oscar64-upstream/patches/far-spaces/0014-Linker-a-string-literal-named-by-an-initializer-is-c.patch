@@ -1,7 +1,7 @@
-From d3935fde967bc083a203fa23a634491730222c6f Mon Sep 17 00:00:00 2001
+From 2f8eb2287bb3600890a47f401596b5e740524c1e Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Sun, 22 Nov 2026 13:38:22 +0000
-Subject: [PATCH 14/26] Linker: a string literal named by an initializer is
+Subject: [PATCH 14/23] Linker: a string literal named by an initializer is
  constant, so equal ones merge
 
 Linker::CombineSameConst() merges equal constant objects. A string
@@ -77,10 +77,10 @@ index 5d89f61..5b7cd31 100644
  farspacetest: farspacetest.c
  	$(OSCAR64_CC) -ea -g -n $<
 diff --git a/oscar64/InterCodeGenerator.cpp b/oscar64/InterCodeGenerator.cpp
-index 54dc3ba..46e0ce2 100644
+index ec40d4b..4513ad1 100644
 --- a/oscar64/InterCodeGenerator.cpp
 +++ b/oscar64/InterCodeGenerator.cpp
-@@ -6385,6 +6385,10 @@ void InterCodeGenerator::BuildInitializer(InterCodeModule * mod, uint8* dp, int
+@@ -6395,6 +6395,10 @@ void InterCodeGenerator::BuildInitializer(InterCodeModule * mod, uint8* dp, int
  				dec->mSection = mLinker->FarDefaultSection(dec->mIdent, dec->mSection, dec->mFarDefault, dec->mSize, dec->mAlignment);
  				var->mLinkerObject = mLinker->AddObject(dec->mLocation, dec->mQualIdent, dec->mSection, LOT_DATA, dec->mAlignment);
  				var->mLinkerObject->mVariable = var;

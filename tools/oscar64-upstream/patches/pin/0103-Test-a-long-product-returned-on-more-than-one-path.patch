@@ -1,0 +1,64 @@
+From e209b7eb04c06ee6c619ec9af0a2b2ebf056aeae Mon Sep 17 00:00:00 2001
+From: Jolyon Brown <jolyon@limilo.com>
+Date: Wed, 2 Dec 2026 22:40:08 +0000
+Subject: [PATCH 103/107] Test a long product returned on more than one path
+
+autotest/longmulreturntest.c: newuexp()'s shape, a long product returned
+on three paths, checked for levels 0-29. It fails at -n -Os before the fix.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ autotest/autotest.bat        |  3 +++
+ autotest/longmulreturntest.c | 26 ++++++++++++++++++++++++++
+ 2 files changed, 29 insertions(+)
+ create mode 100644 autotest/longmulreturntest.c
+
+diff --git a/autotest/autotest.bat b/autotest/autotest.bat
+index d61a020..b90d1ab 100644
+--- a/autotest/autotest.bat
++++ b/autotest/autotest.bat
+@@ -486,6 +486,9 @@ rem @echo off
+ @call :test unionfiletest.c
+ @if %errorlevel% neq 0 goto :error
+ 
++@call :test longmulreturntest.c
++@if %errorlevel% neq 0 goto :error
++
+ @exit /b 0
+ 
+ :error
+diff --git a/autotest/longmulreturntest.c b/autotest/longmulreturntest.c
+new file mode 100644
+index 0000000..d001c1e
+--- /dev/null
++++ b/autotest/longmulreturntest.c
+@@ -0,0 +1,26 @@
++// A function returning a long product on more than one path: each path ends by
++// copying the product (WORK+4) to ACCU, -Os makes that "LDX #WORK+4; JSR load32",
++// and a jump to that shared "JSR load32; RTS" exit was shortened to JMP load32 without
++// the LDX: the result was whatever zero page X happened to point at.  (NetHack's
++// newuexp(): on the C128 no experience level was ever reached.)
++
++#include <assert.h>
++
++__noinline long newuexp(int lev)
++{
++	if (lev < 10) return (10L * (1L << lev));
++	if (lev < 20) return (10000L * (1L << (lev - 10)));
++	return (10000000L * ((long)(lev - 19)));
++}
++
++volatile int base = 0;
++
++int main(void)
++{
++	for (int l = 0; l < 30; l++)
++	{
++		long e = l < 10 ? 10L * (1L << l) : l < 20 ? 10000L * (1L << (l - 10)) : 10000000L * (l - 19);
++		assert(newuexp(base + l) == e);
++	}
++	return 0;
++}
+-- 
+2.43.0
+

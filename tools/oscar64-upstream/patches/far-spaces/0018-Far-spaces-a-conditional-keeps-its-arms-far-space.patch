@@ -1,7 +1,7 @@
-From 760c244846ba094635774701b7a2aeae46fc711a Mon Sep 17 00:00:00 2001
+From 3e383aa0f4bd6fe7fed8af57259c20367ab2ab3b Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Mon, 23 Nov 2026 01:23:26 +0000
-Subject: [PATCH 18/26] Far spaces: a conditional keeps its arms' far space
+Subject: [PATCH 18/23] Far spaces: a conditional keeps its arms' far space
 
 c ? a : b, both arms far arrays (or far addresses, or cast to a pointer
 to a near type inside the arms), was a near pointer to the far address:
@@ -148,10 +148,10 @@ index 6c4a9b0..cf29e8f 100644
  	$(OSCAR64_CC) -ea -g -O0 -n $<
  	$(OSCAR64_CC) -ea -g -O1 -n $<
 diff --git a/oscar64/InterCodeGenerator.cpp b/oscar64/InterCodeGenerator.cpp
-index 5c75191..ccf1a64 100644
+index b8d8847..0b37c62 100644
 --- a/oscar64/InterCodeGenerator.cpp
 +++ b/oscar64/InterCodeGenerator.cpp
-@@ -384,6 +384,29 @@ void InterCodeGenerator::CheckFarConversion(Expression* exp, int from, int to)
+@@ -385,6 +385,29 @@ void InterCodeGenerator::CheckFarConversion(Expression* exp, int from, int to)
  		mErrors->Error(exp->mLocation, EWARN_FAR_POINTER_CONVERSION, "Pointer into a far space converted to a pointer outside it");
  }
  
@@ -181,7 +181,7 @@ index 5c75191..ccf1a64 100644
  InterCodeGenerator::ExValue InterCodeGenerator::CoerceType(InterCodeProcedure* proc, Expression* exp, InterCodeBasicBlock*& block, InlineMapper* inlineMapper, ExValue v, Declaration* type, bool checkTrunc)
  {
  	int		stemp = v.mTemp;
-@@ -5433,6 +5456,11 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
+@@ -5437,6 +5460,11 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
  				sins->mDst.mTemp = ttemp;
  				block->Append(sins);
  
@@ -193,7 +193,7 @@ index 5c75191..ccf1a64 100644
  				return ExValue(dtype, ttemp, tref);
  			}
  			else
-@@ -5595,6 +5623,11 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
+@@ -5599,6 +5627,11 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
  
  					block = eblock;
  

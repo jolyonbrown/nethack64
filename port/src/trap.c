@@ -620,7 +620,9 @@ dotrap(struct trap_s *trap, unsigned trflags)
 	}
 
 #ifdef STEED
-	if (u.usteed) u.usteed->mtrapseen |= (1 << (ttype-1));
+	/* 1L: mtrapseen is a 32-bit long and trap types run to 22; an int 1 is 16 bits
+	 * on the C64 (ADR-0011) */
+	if (u.usteed) u.usteed->mtrapseen |= (1L << (ttype-1));
 #endif
 
 	switch(ttype) {
@@ -1684,12 +1686,13 @@ mintrap(struct monst_s *mtmp)
 	    if (mtmp == u.usteed) inescapable = TRUE;
 #endif
 	    if (!inescapable &&
-		    ((mtmp->mtrapseen & (1 << (tt-1))) != 0 ||
+		    /* 1L, as above (ADR-0011) */
+		    ((mtmp->mtrapseen & (1L << (tt-1))) != 0 ||
 			(tt == HOLE && !mindless(mtmp->data)))) {
 		/* it has been in such a trap - perhaps it escapes */
 		if(rn2(4)) return(0);
 	    } else {
-		mtmp->mtrapseen |= (1 << (tt-1));
+		mtmp->mtrapseen |= (1L << (tt-1));
 	    }
 	    /* Monster is aggravated by being trapped by you.
 	       Recognizing who made the trap isn't completely

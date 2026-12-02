@@ -1,7 +1,7 @@
-From cf390c7df60ed40c2fe04f34a0f55b8f02757f3a Mon Sep 17 00:00:00 2001
+From 0fb529b817fb21d5124ee7c8d32637bf5af92d05 Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Mon, 23 Nov 2026 03:28:10 +0000
-Subject: [PATCH 21/26] printf: '*' width and precision, and %s's precision
+Subject: [PATCH 21/23] printf: '*' width and precision, and %s's precision
 
 C89 7.9.6.1: a width or precision may be '*', taken from an int
 argument, a negative width meaning a '-' flag and a negative precision

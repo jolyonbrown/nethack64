@@ -1,6 +1,6 @@
 # ADR-0011: Where a 16-bit `int` changes the game, play like the reference
 
-- Status: proposed
+- Status: accepted (2026-12-02; Jolyon: "keep going - happy with your recommendations")
 - Date: 2026-12-01
 - Deciders: Jolyon (+ Claude, who proposed it)
 
@@ -35,7 +35,7 @@ Two kinds of difference turned up.
 The game's behaviour should be 3.4.3's (ADR-0001: game logic stays NetHack's code), and this
 is a case where the C64's `int` stops the code from doing what it says.
 
-## Decision (proposed)
+## Decision
 1. Where NetHack's code depends on `int` being wider than 16 bits, and so plays differently
    on the C64 from the reference (the host build of the same `port/` tree with clang), change
    the source to give the reference's behaviour. Make the smallest change, here `1L` for `1`,
@@ -70,3 +70,7 @@ is a case where the C64's `int` stops the code from doing what it says.
   11 draws to the host's 10. Single steps put it in step two; a checkpoint on `lrand48`'s
   stub showed the extra draw, `rn2(12)` from `m_move()` (bank 2, $a5eb); gdb on the host
   showed the fox's candidates (two, without the trapped square) and `mtrapseen` = 0x80000.
+
+## Done
+- 2026-12-02: `trap.c` lines 623, 1687 and 1692 (now 625, 1690, 1695) use `1L`, with a comment
+  pointing here. `check_ansi.sh`, `host-build.sh` (gcc and `--clang`) and `host_smoke.py` pass.

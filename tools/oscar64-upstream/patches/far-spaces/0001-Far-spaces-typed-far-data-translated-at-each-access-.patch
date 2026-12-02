@@ -1,7 +1,7 @@
-From bfbb8b3ac0cbd455091ccf946ba72c555eb2e5a7 Mon Sep 17 00:00:00 2001
+From c3b7b6302065fc7ba1c10505d5e5ea6c16bca622 Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Tue, 17 Nov 2026 10:49:38 +0000
-Subject: [PATCH 01/26] Far spaces: typed far data, translated at each access
+Subject: [PATCH 01/23] Far spaces: typed far data, translated at each access
  (WIP)
 
 #pragma farspace(n, tag, ...) puts struct types in far space n, and
@@ -343,10 +343,10 @@ index d0ae095..6ae4cbb 100644
  	void CollectGlobalReferences(NumberSet& referencedGlobals, NumberSet& modifiedGlobals, bool & storesIndirect, bool & loadsIndirect, bool & globalsChecked);
  	
 diff --git a/oscar64/InterCodeGenerator.cpp b/oscar64/InterCodeGenerator.cpp
-index 1f8532a..63affd9 100644
+index 34c5a40..ee14ee5 100644
 --- a/oscar64/InterCodeGenerator.cpp
 +++ b/oscar64/InterCodeGenerator.cpp
-@@ -69,6 +69,7 @@ InterCodeGenerator::ExValue InterCodeGenerator::Dereference(InterCodeProcedure*
+@@ -70,6 +70,7 @@ InterCodeGenerator::ExValue InterCodeGenerator::Dereference(InterCodeProcedure*
  		ins->mSrc[0].mMemory = IM_INDIRECT;
  		ins->mSrc[0].mType = IT_POINTER;
  		ins->mSrc[0].mTemp = v.mTemp;
@@ -354,7 +354,7 @@ index 1f8532a..63affd9 100644
  		ins->mDst.mType = v.mReference == 1 ? InterTypeOf(v.mType) : IT_POINTER;
  
  		if (ins->mDst.mType == IT_NONE)
-@@ -187,7 +188,8 @@ InterCodeGenerator::ExValue InterCodeGenerator::Dereference(InterCodeProcedure*
+@@ -188,7 +189,8 @@ InterCodeGenerator::ExValue InterCodeGenerator::Dereference(InterCodeProcedure*
  				v = ExValue(vtype, srins->mDst.mTemp, v.mReference - 1);
  		}
  		else
@@ -364,7 +364,7 @@ index 1f8532a..63affd9 100644
  	}
  
  	return v;
-@@ -215,6 +217,7 @@ void InterCodeGenerator::StoreValue(InterCodeProcedure* proc, Expression* exp, I
+@@ -216,6 +218,7 @@ void InterCodeGenerator::StoreValue(InterCodeProcedure* proc, Expression* exp, I
  		lins->mSrc[0].mMemory = IM_INDIRECT;
  		lins->mSrc[0].mType = IT_POINTER;
  		lins->mSrc[0].mTemp = vl.mTemp;
@@ -372,7 +372,7 @@ index 1f8532a..63affd9 100644
  		lins->mSrc[0].mOperandSize = InterTypeSize[itype];
  		lins->mVolatile = vl.mType->mFlags & DTF_VOLATILE;
  		lins->mNumOperands = 1;
-@@ -308,6 +311,7 @@ void InterCodeGenerator::StoreValue(InterCodeProcedure* proc, Expression* exp, I
+@@ -309,6 +312,7 @@ void InterCodeGenerator::StoreValue(InterCodeProcedure* proc, Expression* exp, I
  		ins->mSrc[0] = oins->mDst;
  		ins->mSrc[1].mType = IT_POINTER;
  		ins->mSrc[1].mTemp = vl.mTemp;
@@ -380,7 +380,7 @@ index 1f8532a..63affd9 100644
  		ins->mSrc[1].mOperandSize = InterTypeSize[itype];
  		ins->mVolatile = vl.mType->mFlags & DTF_VOLATILE;
  		ins->mMemmap = vl.mType->mFlags & DTF_MEMMAP;
-@@ -323,6 +327,7 @@ void InterCodeGenerator::StoreValue(InterCodeProcedure* proc, Expression* exp, I
+@@ -324,6 +328,7 @@ void InterCodeGenerator::StoreValue(InterCodeProcedure* proc, Expression* exp, I
  		ins->mSrc[0].mTemp = vr.mTemp;
  		ins->mSrc[1].mType = IT_POINTER;
  		ins->mSrc[1].mTemp = vl.mTemp;
@@ -388,7 +388,7 @@ index 1f8532a..63affd9 100644
  		ins->mSrc[1].mOperandSize = vl.mType->mSize;
  		ins->mSrc[1].mStride = vl.mType->mStripe;
  		ins->mVolatile = vl.mType->mFlags & DTF_VOLATILE;
-@@ -1901,6 +1906,7 @@ InterInstruction* InterCodeGenerator::CopyStructSimple(InterCodeProcedure* proc,
+@@ -1905,6 +1910,7 @@ InterInstruction* InterCodeGenerator::CopyStructSimple(InterCodeProcedure* proc,
  		lins->mSrc[0].mType = IT_POINTER;
  		lins->mSrc[0].mTemp = vr.mTemp;
  		lins->mSrc[0].mMemory = IM_INDIRECT;
@@ -396,7 +396,7 @@ index 1f8532a..63affd9 100644
  		lins->mSrc[0].mOperandSize = mdec->mSize;
  		lins->mSrc[0].mStride = mdec->mStripe;
  
-@@ -1914,6 +1920,7 @@ InterInstruction* InterCodeGenerator::CopyStructSimple(InterCodeProcedure* proc,
+@@ -1918,6 +1924,7 @@ InterInstruction* InterCodeGenerator::CopyStructSimple(InterCodeProcedure* proc,
  		sins->mSrc[1].mType = IT_POINTER;
  		sins->mSrc[1].mTemp = vl.mTemp;
  		sins->mSrc[1].mMemory = IM_INDIRECT;
@@ -404,7 +404,7 @@ index 1f8532a..63affd9 100644
  		sins->mSrc[1].mOperandSize = mdec->mSize;
  		sins->mSrc[1].mStride = mdec->mStripe;
  
-@@ -1929,6 +1936,7 @@ InterInstruction* InterCodeGenerator::CopyStructSimple(InterCodeProcedure* proc,
+@@ -1933,6 +1940,7 @@ InterInstruction* InterCodeGenerator::CopyStructSimple(InterCodeProcedure* proc,
  		cins->mSrc[0].mType = IT_POINTER;
  		cins->mSrc[0].mTemp = vr.mTemp;
  		cins->mSrc[0].mMemory = IM_INDIRECT;
@@ -412,7 +412,7 @@ index 1f8532a..63affd9 100644
  		cins->mSrc[0].mOperandSize = vr.mType->mSize;
  		cins->mSrc[0].mStride = vr.mType->mStripe;
  
-@@ -1936,6 +1944,7 @@ InterInstruction* InterCodeGenerator::CopyStructSimple(InterCodeProcedure* proc,
+@@ -1940,6 +1948,7 @@ InterInstruction* InterCodeGenerator::CopyStructSimple(InterCodeProcedure* proc,
  		cins->mSrc[1].mType = IT_POINTER;
  		cins->mSrc[1].mTemp = vl.mTemp;
  		cins->mSrc[1].mMemory = IM_INDIRECT;
@@ -420,7 +420,7 @@ index 1f8532a..63affd9 100644
  		cins->mSrc[1].mStride = vl.mType->mStripe;
  
  		cins->mConst.mOperandSize = vl.mType->mSize;
-@@ -2559,6 +2568,7 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
+@@ -2563,6 +2572,7 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
  			ins->mConst.mVarIndex = dec->mVarIndex;
  
  			int ref = 1;
@@ -428,7 +428,7 @@ index 1f8532a..63affd9 100644
  			if (dec->mType == DT_ARGUMENT)
  			{
  				if (dec->mFlags & DTF_FPARAM_UNUSED)
-@@ -2600,6 +2610,8 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
+@@ -2604,6 +2614,8 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
  				ins->mConst.mLinkerObject = dec->mLinkerObject;
  				ins->mConst.mVarIndex = dec->mVarIndex;
  				assert(dec->mVarIndex >= 0);
@@ -437,7 +437,7 @@ index 1f8532a..63affd9 100644
  			}
  			else
  			{
-@@ -2619,7 +2631,7 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
+@@ -2623,7 +2635,7 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
  			if (exp->mDecType->IsReference())
  				return ExValue(exp->mDecType->mBase, ins->mDst.mTemp, ref + 1);
  			else
@@ -446,7 +446,7 @@ index 1f8532a..63affd9 100644
  		}
  
  
-@@ -2969,7 +2981,10 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
+@@ -2973,7 +2985,10 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
  			ains->mDst.mTemp = proc->AddTemporary(ains->mDst.mType);
  			block->Append(ains);
  
@@ -458,7 +458,7 @@ index 1f8532a..63affd9 100644
  		}
  
  		case EX_QUALIFY:
-@@ -3003,7 +3018,7 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
+@@ -3007,7 +3022,7 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
  			if (exp->mDecType->IsReference())
  				return ExValue(exp->mDecType->mBase, ains->mDst.mTemp, 2);
  			else
@@ -467,7 +467,7 @@ index 1f8532a..63affd9 100644
  		}
  
  		case EX_BINARY:
-@@ -3524,8 +3539,12 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
+@@ -3528,8 +3543,12 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
  				else if (vl.mType->mStride != 1)
  					vl = Dereference(proc, exp, block, inlineMapper, vl, 0);
  				else
@@ -525,10 +525,10 @@ index ce7cf0d..7945f2a 100644
  	LinkerSection(void);
  
 diff --git a/oscar64/NativeCodeGenerator.cpp b/oscar64/NativeCodeGenerator.cpp
-index 1a03337..e291cae 100644
+index 60a0be9..f5e1a9d 100644
 --- a/oscar64/NativeCodeGenerator.cpp
 +++ b/oscar64/NativeCodeGenerator.cpp
-@@ -13558,6 +13558,27 @@ void NativeCodeBasicBlock::UnaryOperator(InterCodeProcedure* proc, NativeCodePro
+@@ -13561,6 +13561,27 @@ void NativeCodeBasicBlock::UnaryOperator(InterCodeProcedure* proc, NativeCodePro
  {
  	int	treg = BC_REG_TMP + proc->mTempOffset[ins->mDst.mTemp];
  

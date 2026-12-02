@@ -1,0 +1,96 @@
+From 6ad958396322e60196867883bc610c10b964730d Mon Sep 17 00:00:00 2001
+From: Jolyon Brown <jolyon@limilo.com>
+Date: Wed, 2 Dec 2026 22:40:08 +0000
+Subject: [PATCH 107/107] Test a switch on a long
+
+autotest/longswitchtest.c: a sparse switch on a long with cases above 16
+bits, a negative one and small ones, values that match a case only in
+their low 16 bits, and a dense switch on cases from 100000. It fails in all
+ten configurations before the fix.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ autotest/autotest.bat     |  3 +++
+ autotest/longswitchtest.c | 56 +++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 59 insertions(+)
+ create mode 100644 autotest/longswitchtest.c
+
+diff --git a/autotest/autotest.bat b/autotest/autotest.bat
+index 379a822..f18e35d 100644
+--- a/autotest/autotest.bat
++++ b/autotest/autotest.bat
+@@ -492,6 +492,9 @@ rem @echo off
+ @call :test storeupindirecttest.c
+ @if %errorlevel% neq 0 goto :error
+ 
++@call :test longswitchtest.c
++@if %errorlevel% neq 0 goto :error
++
+ @exit /b 0
+ 
+ :error
+diff --git a/autotest/longswitchtest.c b/autotest/longswitchtest.c
+new file mode 100644
+index 0000000..46ce3e2
+--- /dev/null
++++ b/autotest/longswitchtest.c
+@@ -0,0 +1,56 @@
++// A switch on a long: its cases were compared in 16 bits, so a value or a case above
++// 65535 matched by its low word only.  (NetHack's m_dowear_type() switches on a long
++// mask: W_AMUL is 0x10000, and a monster "put on" a food ration as its amulet.)
++
++#include <assert.h>
++
++__noinline int pick(long flag)
++{
++	switch (flag)
++	{
++	case 0x00010000L: return 1;
++	case 0x00020000L: return 2;
++	case 0x00000040L: return 3;
++	case 0x00000002L: return 4;
++	case 0x00000001L: return 5;
++	case -70000L: return 6;
++	case 0x7fff0000L: return 7;
++	default: return 0;
++	}
++}
++
++__noinline int dense(long v)
++{
++	switch (v)
++	{
++	case 100000L: return 1;
++	case 100001L: return 2;
++	case 100002L: return 3;
++	case 100003L: return 4;
++	case 100004L: return 5;
++	case 100005L: return 6;
++	default: return 0;
++	}
++}
++
++volatile long base = 0;
++
++int main(void)
++{
++	assert(pick(base + 0x10000L) == 1);
++	assert(pick(base + 0x20000L) == 2);
++	assert(pick(base + 0x40) == 3);
++	assert(pick(base + 2) == 4);
++	assert(pick(base + 1) == 5);
++	assert(pick(base - 70000L) == 6);
++	assert(pick(base + 0x7fff0000L) == 7);
++	assert(pick(base) == 0);
++	assert(pick(base + 0x30000L) == 0);
++	assert(pick(base + 0x10002L) == 0);
++	assert(pick(base + 0x70000L - 70000L + 1) == 0);
++	for (long i = 0; i < 6; i++)
++		assert(dense(base + 100000L + i) == i + 1);
++	assert(dense(base + 100006L) == 0);
++	assert(dense(base + 34464L) == 0);
++	return 0;
++}
+-- 
+2.43.0
+

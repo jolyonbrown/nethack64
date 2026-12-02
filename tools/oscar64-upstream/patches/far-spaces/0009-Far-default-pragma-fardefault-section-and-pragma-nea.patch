@@ -1,7 +1,7 @@
-From 5e23f2f28ac2ebe46832712d61e4fa6a6991859b Mon Sep 17 00:00:00 2001
+From 600bf5d11e9067b864c2a7615f14e7123e5f3457 Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Fri, 20 Nov 2026 22:00:47 +0000
-Subject: [PATCH 09/26] Far default: #pragma fardefault(section) and #pragma
+Subject: [PATCH 09/23] Far default: #pragma fardefault(section) and #pragma
  near(name, ...)
 
 A program with many small globals that code reads by name, NetHack's, can put them in
@@ -176,10 +176,10 @@ index 53cd6a7..4d75370 100644
  	int64				mInteger, mMinValue, mMaxValue;
  	double				mNumber;
 diff --git a/oscar64/InterCodeGenerator.cpp b/oscar64/InterCodeGenerator.cpp
-index e9dd934..fe2de4b 100644
+index 9f2011f..86efcd5 100644
 --- a/oscar64/InterCodeGenerator.cpp
 +++ b/oscar64/InterCodeGenerator.cpp
-@@ -869,7 +869,7 @@ void InterCodeGenerator::InitGlobalVariable(InterCodeModule * mod, Declaration*
+@@ -870,7 +870,7 @@ void InterCodeGenerator::InitGlobalVariable(InterCodeModule * mod, Declaration*
  		InterVariable	*	var = new InterVariable();
  		var->mOffset = 0;
  		var->mSize = dec->mSize;
@@ -188,7 +188,7 @@ index e9dd934..fe2de4b 100644
  		var->mLinkerObject->mVariable = var;
  		var->mIdent = dec->mQualIdent;
  
-@@ -2530,7 +2530,7 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
+@@ -2534,7 +2534,7 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
  					var->mIdent = dec->mQualIdent;
  					var->mOffset = 0;
  					var->mSize = dec->mSize;
@@ -197,7 +197,7 @@ index e9dd934..fe2de4b 100644
  					var->mLinkerObject->mVariable = var;
  
  					if (dec->mBase->mFlags & DTF_CONST)
-@@ -2569,7 +2569,7 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
+@@ -2573,7 +2573,7 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
  					var->mSize = dec->mSize;
  					if (dec->mFlags & DTF_VAR_ALIASING)
  						var->mAliased = true;
@@ -206,7 +206,7 @@ index e9dd934..fe2de4b 100644
  					var->mLinkerObject->mVariable = var;
  					dec->mLinkerObject = var->mLinkerObject;
  					var->mIdent = dec->mQualIdent;
-@@ -6373,7 +6373,7 @@ void InterCodeGenerator::BuildInitializer(InterCodeModule * mod, uint8* dp, int
+@@ -6383,7 +6383,7 @@ void InterCodeGenerator::BuildInitializer(InterCodeModule * mod, uint8* dp, int
  				var->mSize = dec->mSize;
  				if (dec->mFlags & DTF_VAR_ALIASING)
  					var->mAliased = true;

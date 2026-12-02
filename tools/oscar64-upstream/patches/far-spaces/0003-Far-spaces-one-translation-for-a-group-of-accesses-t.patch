@@ -1,7 +1,7 @@
-From 49b3811e1dfec8af12fc731c8b9a186afbd6140d Mon Sep 17 00:00:00 2001
+From 78f8045fc7575fe6e118dbf6a9993e70122b2619 Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Tue, 17 Nov 2026 12:04:51 +0000
-Subject: [PATCH 03/26] Far spaces: one translation for a group of accesses to
+Subject: [PATCH 03/23] Far spaces: one translation for a group of accesses to
  one object
 
 The front end records the size of the far struct object an access
@@ -327,10 +327,10 @@ index fd61353..a7fe958 100644
  	void Forward(const InterOperand& op);
  	void ForwardTemp(const InterOperand& op);
 diff --git a/oscar64/InterCodeGenerator.cpp b/oscar64/InterCodeGenerator.cpp
-index 1529d4f..e9dd934 100644
+index ae55db9..9f2011f 100644
 --- a/oscar64/InterCodeGenerator.cpp
 +++ b/oscar64/InterCodeGenerator.cpp
-@@ -70,6 +70,7 @@ InterCodeGenerator::ExValue InterCodeGenerator::Dereference(InterCodeProcedure*
+@@ -71,6 +71,7 @@ InterCodeGenerator::ExValue InterCodeGenerator::Dereference(InterCodeProcedure*
  		ins->mSrc[0].mType = IT_POINTER;
  		ins->mSrc[0].mTemp = v.mTemp;
  		ins->mSrc[0].mFarSpace = v.mFarSpace;
@@ -338,7 +338,7 @@ index 1529d4f..e9dd934 100644
  		ins->mDst.mType = v.mReference == 1 ? InterTypeOf(v.mType) : IT_POINTER;
  
  		if (ins->mDst.mType == IT_NONE)
-@@ -189,7 +190,8 @@ InterCodeGenerator::ExValue InterCodeGenerator::Dereference(InterCodeProcedure*
+@@ -190,7 +191,8 @@ InterCodeGenerator::ExValue InterCodeGenerator::Dereference(InterCodeProcedure*
  		}
  		else
  			// a pointer just loaded points into its object type's space
@@ -348,7 +348,7 @@ index 1529d4f..e9dd934 100644
  	}
  
  	return v;
-@@ -218,6 +220,7 @@ void InterCodeGenerator::StoreValue(InterCodeProcedure* proc, Expression* exp, I
+@@ -219,6 +221,7 @@ void InterCodeGenerator::StoreValue(InterCodeProcedure* proc, Expression* exp, I
  		lins->mSrc[0].mType = IT_POINTER;
  		lins->mSrc[0].mTemp = vl.mTemp;
  		lins->mSrc[0].mFarSpace = vl.mFarSpace;
@@ -356,7 +356,7 @@ index 1529d4f..e9dd934 100644
  		lins->mSrc[0].mOperandSize = InterTypeSize[itype];
  		lins->mVolatile = vl.mType->mFlags & DTF_VOLATILE;
  		lins->mNumOperands = 1;
-@@ -312,6 +315,7 @@ void InterCodeGenerator::StoreValue(InterCodeProcedure* proc, Expression* exp, I
+@@ -313,6 +316,7 @@ void InterCodeGenerator::StoreValue(InterCodeProcedure* proc, Expression* exp, I
  		ins->mSrc[1].mType = IT_POINTER;
  		ins->mSrc[1].mTemp = vl.mTemp;
  		ins->mSrc[1].mFarSpace = vl.mFarSpace;
@@ -364,7 +364,7 @@ index 1529d4f..e9dd934 100644
  		ins->mSrc[1].mOperandSize = InterTypeSize[itype];
  		ins->mVolatile = vl.mType->mFlags & DTF_VOLATILE;
  		ins->mMemmap = vl.mType->mFlags & DTF_MEMMAP;
-@@ -328,6 +332,7 @@ void InterCodeGenerator::StoreValue(InterCodeProcedure* proc, Expression* exp, I
+@@ -329,6 +333,7 @@ void InterCodeGenerator::StoreValue(InterCodeProcedure* proc, Expression* exp, I
  		ins->mSrc[1].mType = IT_POINTER;
  		ins->mSrc[1].mTemp = vl.mTemp;
  		ins->mSrc[1].mFarSpace = vl.mFarSpace;
@@ -372,7 +372,7 @@ index 1529d4f..e9dd934 100644
  		ins->mSrc[1].mOperandSize = vl.mType->mSize;
  		ins->mSrc[1].mStride = vl.mType->mStripe;
  		ins->mVolatile = vl.mType->mFlags & DTF_VOLATILE;
-@@ -337,6 +342,15 @@ void InterCodeGenerator::StoreValue(InterCodeProcedure* proc, Expression* exp, I
+@@ -338,6 +343,15 @@ void InterCodeGenerator::StoreValue(InterCodeProcedure* proc, Expression* exp, I
  	}
  }
  
@@ -388,7 +388,7 @@ index 1529d4f..e9dd934 100644
  // The far space a built-in strcpy, memcpy or memset reaches through v (a pointer value or an
  // array's address), translated once for the whole block: only a far object of the pointer's
  // own type, or part of it, is sure to keep to a page (ADR-0009 point 5), so anything else
-@@ -1942,6 +1956,7 @@ InterInstruction* InterCodeGenerator::CopyStructSimple(InterCodeProcedure* proc,
+@@ -1946,6 +1960,7 @@ InterInstruction* InterCodeGenerator::CopyStructSimple(InterCodeProcedure* proc,
  		lins->mSrc[0].mTemp = vr.mTemp;
  		lins->mSrc[0].mMemory = IM_INDIRECT;
  		lins->mSrc[0].mFarSpace = vr.mFarSpace;
@@ -396,7 +396,7 @@ index 1529d4f..e9dd934 100644
  		lins->mSrc[0].mOperandSize = mdec->mSize;
  		lins->mSrc[0].mStride = mdec->mStripe;
  
-@@ -1956,6 +1971,7 @@ InterInstruction* InterCodeGenerator::CopyStructSimple(InterCodeProcedure* proc,
+@@ -1960,6 +1975,7 @@ InterInstruction* InterCodeGenerator::CopyStructSimple(InterCodeProcedure* proc,
  		sins->mSrc[1].mTemp = vl.mTemp;
  		sins->mSrc[1].mMemory = IM_INDIRECT;
  		sins->mSrc[1].mFarSpace = vl.mFarSpace;
@@ -404,7 +404,7 @@ index 1529d4f..e9dd934 100644
  		sins->mSrc[1].mOperandSize = mdec->mSize;
  		sins->mSrc[1].mStride = mdec->mStripe;
  
-@@ -1972,6 +1988,7 @@ InterInstruction* InterCodeGenerator::CopyStructSimple(InterCodeProcedure* proc,
+@@ -1976,6 +1992,7 @@ InterInstruction* InterCodeGenerator::CopyStructSimple(InterCodeProcedure* proc,
  		cins->mSrc[0].mTemp = vr.mTemp;
  		cins->mSrc[0].mMemory = IM_INDIRECT;
  		cins->mSrc[0].mFarSpace = vr.mFarSpace;
@@ -412,7 +412,7 @@ index 1529d4f..e9dd934 100644
  		cins->mSrc[0].mOperandSize = vr.mType->mSize;
  		cins->mSrc[0].mStride = vr.mType->mStripe;
  
-@@ -1980,6 +1997,7 @@ InterInstruction* InterCodeGenerator::CopyStructSimple(InterCodeProcedure* proc,
+@@ -1984,6 +2001,7 @@ InterInstruction* InterCodeGenerator::CopyStructSimple(InterCodeProcedure* proc,
  		cins->mSrc[1].mTemp = vl.mTemp;
  		cins->mSrc[1].mMemory = IM_INDIRECT;
  		cins->mSrc[1].mFarSpace = vl.mFarSpace;
@@ -420,7 +420,7 @@ index 1529d4f..e9dd934 100644
  		cins->mSrc[1].mStride = vl.mType->mStripe;
  
  		cins->mConst.mOperandSize = vl.mType->mSize;
-@@ -3018,8 +3036,11 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
+@@ -3022,8 +3040,11 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
  
  			// an element through a pointer is in the space of the pointer's type; an element
  			// of an array is where the array is
@@ -433,7 +433,7 @@ index 1529d4f..e9dd934 100644
  		}
  
  		case EX_QUALIFY:
-@@ -3053,7 +3074,7 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
+@@ -3057,7 +3078,7 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
  			if (exp->mDecType->IsReference())
  				return ExValue(exp->mDecType->mBase, ains->mDst.mTemp, 2);
  			else
@@ -442,7 +442,7 @@ index 1529d4f..e9dd934 100644
  		}
  
  		case EX_BINARY:
-@@ -3578,9 +3599,11 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
+@@ -3582,9 +3603,11 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
  					// a pointer value points into its type's space; a pointer still in memory
  					// is loaded from where that memory is (Dereference then takes the type's)
  					return ExValue(vl.mType->mBase, vl.mTemp, vl.mReference + 1, 0, 0,
@@ -482,10 +482,10 @@ index c5855d3..9f17a1d 100644
  	ExValue TranslateExpression(Declaration * procType, InterCodeProcedure * proc, InterCodeBasicBlock*& block, Expression* exp, DestructStack*& destack, GotoNode*& gotos, const BranchTarget & breakBlock, const BranchTarget& continueBlock, InlineMapper * inlineMapper, ExValue * lrexp = nullptr);
  	void TranslateLogic(Declaration* procType, InterCodeProcedure* proc, InterCodeBasicBlock* block, InterCodeBasicBlock* tblock, InterCodeBasicBlock* fblock, Expression* exp, DestructStack*& destack, GotoNode*& gotos, InlineMapper* inlineMapper);
 diff --git a/oscar64/NativeCodeGenerator.cpp b/oscar64/NativeCodeGenerator.cpp
-index e9f6365..83f464e 100644
+index 23e01ae..0b87aef 100644
 --- a/oscar64/NativeCodeGenerator.cpp
 +++ b/oscar64/NativeCodeGenerator.cpp
-@@ -13566,7 +13566,8 @@ void NativeCodeBasicBlock::UnaryOperator(InterCodeProcedure* proc, NativeCodePro
+@@ -13569,7 +13569,8 @@ void NativeCodeBasicBlock::UnaryOperator(InterCodeProcedure* proc, NativeCodePro
  		// address in A and X and an offset to add in Y, and returns the RAM address of
  		// their sum in A and X.
  		int	sreg = BC_REG_TMP + proc->mTempOffset[ins->mSrc[0].mTemp];
@@ -495,7 +495,7 @@ index e9f6365..83f464e 100644
  		char	rname[16];
  		snprintf(rname, sizeof(rname), offset ? "farxo%d" : "farxl%d", space);
  		NativeCodeGenerator::Runtime& frt(nproc->mGenerator->ResolveRuntime(Ident::Unique(rname)));
-@@ -13584,6 +13585,13 @@ void NativeCodeBasicBlock::UnaryOperator(InterCodeProcedure* proc, NativeCodePro
+@@ -13587,6 +13588,13 @@ void NativeCodeBasicBlock::UnaryOperator(InterCodeProcedure* proc, NativeCodePro
  		{
  			mIns.Push(NativeCodeInstruction(ins, ASMIT_LDX, ASMIM_ZERO_PAGE, sreg + 1));
  			mIns.Push(NativeCodeInstruction(ins, ASMIT_JSR, ASMIM_ABSOLUTE, frt.mOffset, frt.mLinkerObject, NCIF_RUNTIME | NCIF_LOWER | NCIF_UPPER | NCIF_USE_CPU_REG_X | NCIF_PRESERVE_CPU_REG_Y));

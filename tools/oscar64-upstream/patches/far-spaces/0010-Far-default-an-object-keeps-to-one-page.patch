@@ -1,7 +1,7 @@
-From 08b9ea0331cd50ebabfa37bc9f49f593472eb615 Mon Sep 17 00:00:00 2001
+From 6afbe72355cfcc11623324bf49cb032229a9214a Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Sat, 21 Nov 2026 12:53:50 +0000
-Subject: [PATCH 10/26] Far default: an object keeps to one page
+Subject: [PATCH 10/23] Far default: an object keeps to one page
 
 A far access translates the page of the address it starts at, and a group of
 accesses shares one translation, so a far object must not cross a page (as
@@ -82,10 +82,10 @@ index 4b40ac4..1ebb01c 100644
  	if (*(unsigned char *)0x8000 != 0xee) fails |= 32;
  	return fails;
 diff --git a/oscar64/InterCodeGenerator.cpp b/oscar64/InterCodeGenerator.cpp
-index fe2de4b..d41601a 100644
+index 86efcd5..1daf586 100644
 --- a/oscar64/InterCodeGenerator.cpp
 +++ b/oscar64/InterCodeGenerator.cpp
-@@ -869,7 +869,8 @@ void InterCodeGenerator::InitGlobalVariable(InterCodeModule * mod, Declaration*
+@@ -870,7 +870,8 @@ void InterCodeGenerator::InitGlobalVariable(InterCodeModule * mod, Declaration*
  		InterVariable	*	var = new InterVariable();
  		var->mOffset = 0;
  		var->mSize = dec->mSize;
@@ -95,7 +95,7 @@ index fe2de4b..d41601a 100644
  		var->mLinkerObject->mVariable = var;
  		var->mIdent = dec->mQualIdent;
  
-@@ -2530,7 +2531,8 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
+@@ -2534,7 +2535,8 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
  					var->mIdent = dec->mQualIdent;
  					var->mOffset = 0;
  					var->mSize = dec->mSize;
@@ -105,7 +105,7 @@ index fe2de4b..d41601a 100644
  					var->mLinkerObject->mVariable = var;
  
  					if (dec->mBase->mFlags & DTF_CONST)
-@@ -2569,7 +2571,8 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
+@@ -2573,7 +2575,8 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
  					var->mSize = dec->mSize;
  					if (dec->mFlags & DTF_VAR_ALIASING)
  						var->mAliased = true;
@@ -115,7 +115,7 @@ index fe2de4b..d41601a 100644
  					var->mLinkerObject->mVariable = var;
  					dec->mLinkerObject = var->mLinkerObject;
  					var->mIdent = dec->mQualIdent;
-@@ -6373,7 +6376,8 @@ void InterCodeGenerator::BuildInitializer(InterCodeModule * mod, uint8* dp, int
+@@ -6383,7 +6386,8 @@ void InterCodeGenerator::BuildInitializer(InterCodeModule * mod, uint8* dp, int
  				var->mSize = dec->mSize;
  				if (dec->mFlags & DTF_VAR_ALIASING)
  					var->mAliased = true;
