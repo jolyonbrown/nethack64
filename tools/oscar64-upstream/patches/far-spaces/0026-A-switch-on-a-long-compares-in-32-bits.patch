@@ -1,0 +1,193 @@
+From eb2a05714d2f72a59dc9f59a419c9b9eb0621563 Mon Sep 17 00:00:00 2001
+From: Jolyon Brown <jolyon@limilo.com>
+Date: Wed, 2 Dec 2026 03:38:10 +0000
+Subject: [PATCH 26/26] A switch on a long compares in 32 bits
+
+BuildSwitchTree() made every case constant and comparison IT_INT16 and read the switch
+value's temporary as IT_INT16, whatever its type: a long was compared by its low 16 bits,
+and a case above 65535 never matched. For a 4-byte value it now uses IT_INT32, and
+EX_SWITCH gives a long the whole range of the (int) case values instead of 16 bits'.
+
+NetHack's m_dowear_type() switches on a long worn mask (nethack64 r98): W_AMUL is
+0x10000, no case matched, and a monster "put on" whatever it carried first, a food ration.
+Test: autotest/longswitchtest.c, which fails in all ten configurations before.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ autotest/autotest.bat          |  3 ++
+ autotest/longswitchtest.c      | 56 ++++++++++++++++++++++++++++++++++
+ oscar64/InterCodeGenerator.cpp | 30 ++++++++++++------
+ 3 files changed, 79 insertions(+), 10 deletions(-)
+ create mode 100644 autotest/longswitchtest.c
+
+diff --git a/autotest/autotest.bat b/autotest/autotest.bat
+index 379a822..f18e35d 100644
+--- a/autotest/autotest.bat
++++ b/autotest/autotest.bat
+@@ -492,6 +492,9 @@ rem @echo off
+ @call :test storeupindirecttest.c
+ @if %errorlevel% neq 0 goto :error
+ 
++@call :test longswitchtest.c
++@if %errorlevel% neq 0 goto :error
++
+ @exit /b 0
+ 
+ :error
+diff --git a/autotest/longswitchtest.c b/autotest/longswitchtest.c
+new file mode 100644
+index 0000000..46ce3e2
+--- /dev/null
++++ b/autotest/longswitchtest.c
+@@ -0,0 +1,56 @@
++// A switch on a long: its cases were compared in 16 bits, so a value or a case above
++// 65535 matched by its low word only.  (NetHack's m_dowear_type() switches on a long
++// mask: W_AMUL is 0x10000, and a monster "put on" a food ration as its amulet.)
++
++#include <assert.h>
++
++__noinline int pick(long flag)
++{
++	switch (flag)
++	{
++	case 0x00010000L: return 1;
++	case 0x00020000L: return 2;
++	case 0x00000040L: return 3;
++	case 0x00000002L: return 4;
++	case 0x00000001L: return 5;
++	case -70000L: return 6;
++	case 0x7fff0000L: return 7;
++	default: return 0;
++	}
++}
++
++__noinline int dense(long v)
++{
++	switch (v)
++	{
++	case 100000L: return 1;
++	case 100001L: return 2;
++	case 100002L: return 3;
++	case 100003L: return 4;
++	case 100004L: return 5;
++	case 100005L: return 6;
++	default: return 0;
++	}
++}
++
++volatile long base = 0;
++
++int main(void)
++{
++	assert(pick(base + 0x10000L) == 1);
++	assert(pick(base + 0x20000L) == 2);
++	assert(pick(base + 0x40) == 3);
++	assert(pick(base + 2) == 4);
++	assert(pick(base + 1) == 5);
++	assert(pick(base - 70000L) == 6);
++	assert(pick(base + 0x7fff0000L) == 7);
++	assert(pick(base) == 0);
++	assert(pick(base + 0x30000L) == 0);
++	assert(pick(base + 0x10002L) == 0);
++	assert(pick(base + 0x70000L - 70000L + 1) == 0);
++	for (long i = 0; i < 6; i++)
++		assert(dense(base + 100000L + i) == i + 1);
++	assert(dense(base + 100006L) == 0);
++	assert(dense(base + 34464L) == 0);
++	return 0;
++}
+diff --git a/oscar64/InterCodeGenerator.cpp b/oscar64/InterCodeGenerator.cpp
+index 81ac9e8..3b19556 100644
+--- a/oscar64/InterCodeGenerator.cpp
++++ b/oscar64/InterCodeGenerator.cpp
+@@ -1,3 +1,4 @@
++#include <limits.h>
+ #include "InterCodeGenerator.h"
+ #include "Constexpr.h"
+ 
+@@ -1428,6 +1429,9 @@ void InterCodeGenerator::TranslateAssembler(InterCodeModule* mod, Declaration *
+ 
+ void InterCodeGenerator::BuildSwitchTree(InterCodeProcedure* proc, Expression* exp, InterCodeBasicBlock* block, InlineMapper * inlineMapper, ExValue v, const SwitchNodeArray& nodes, int left, int right, int vleft, int vright, bool csigned, InterCodeBasicBlock* dblock)
+ {
++	// a switch on a long compares in 32 bits (it compared the low 16 bits only, nethack64 r98)
++	InterType	itype = v.mType->mSize == 4 ? IT_INT32 : IT_INT16;
++
+ 	if (right - left < 3)
+ 	{
+ 		for (int i = left; i < right; i++)
+@@ -1444,9 +1448,9 @@ void InterCodeGenerator::BuildSwitchTree(InterCodeProcedure* proc, Expression* e
+ 				InterCodeBasicBlock* cblock = new InterCodeBasicBlock(proc);
+ 
+ 				InterInstruction* vins = new InterInstruction(MapLocation(exp, inlineMapper), IC_CONSTANT);
+-				vins->mConst.mType = IT_INT16;
++				vins->mConst.mType = itype;
+ 				vins->mConst.mIntConst = nodes[i].mLower;
+-				vins->mDst.mType = IT_INT16;
++				vins->mDst.mType = itype;
+ 				vins->mDst.mTemp = proc->AddTemporary(vins->mDst.mType);
+ 				block->Append(vins);
+ 
+@@ -1492,9 +1496,9 @@ void InterCodeGenerator::BuildSwitchTree(InterCodeProcedure* proc, Expression* e
+ 					block = tblock;
+ 
+ 					InterInstruction* vins = new InterInstruction(MapLocation(exp, inlineMapper), IC_CONSTANT);
+-					vins->mConst.mType = IT_INT16;
++					vins->mConst.mType = itype;
+ 					vins->mConst.mIntConst = nodes[i].mUpper;
+-					vins->mDst.mType = IT_INT16;
++					vins->mDst.mType = itype;
+ 					vins->mDst.mTemp = proc->AddTemporary(vins->mDst.mType);
+ 					block->Append(vins);
+ 					
+@@ -1541,9 +1545,9 @@ void InterCodeGenerator::BuildSwitchTree(InterCodeProcedure* proc, Expression* e
+ 			int vcenter = nodes[center].mLower;
+ 
+ 			InterInstruction* vins = new InterInstruction(MapLocation(exp, inlineMapper), IC_CONSTANT);
+-			vins->mConst.mType = IT_INT16;
++			vins->mConst.mType = itype;
+ 			vins->mConst.mIntConst = vcenter;
+-			vins->mDst.mType = IT_INT16;
++			vins->mDst.mType = itype;
+ 			vins->mDst.mTemp = proc->AddTemporary(vins->mDst.mType);
+ 			block->Append(vins);
+ 
+@@ -1591,9 +1595,9 @@ void InterCodeGenerator::BuildSwitchTree(InterCodeProcedure* proc, Expression* e
+ 			int vlower = nodes[center].mLower, vupper = nodes[center].mUpper;
+ 			
+ 			InterInstruction* vins = new InterInstruction(MapLocation(exp, inlineMapper), IC_CONSTANT);
+-			vins->mConst.mType = IT_INT16;
++			vins->mConst.mType = itype;
+ 			vins->mConst.mIntConst = vlower;
+-			vins->mDst.mType = IT_INT16;
++			vins->mDst.mType = itype;
+ 			vins->mDst.mTemp = proc->AddTemporary(vins->mDst.mType);
+ 			block->Append(vins);
+ 
+@@ -1615,9 +1619,9 @@ void InterCodeGenerator::BuildSwitchTree(InterCodeProcedure* proc, Expression* e
+ 			block->Close(lblock, cblock);
+ 
+ 			vins = new InterInstruction(MapLocation(exp, inlineMapper), IC_CONSTANT);
+-			vins->mConst.mType = IT_INT16;
++			vins->mConst.mType = itype;
+ 			vins->mConst.mIntConst = vupper;
+-			vins->mDst.mType = IT_INT16;
++			vins->mDst.mType = itype;
+ 			vins->mDst.mTemp = proc->AddTemporary(vins->mDst.mType);
+ 			cblock->Append(vins);
+ 
+@@ -6148,6 +6152,12 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
+ 					vright = 255;
+ 				ttype = TheSignedIntTypeDeclaration;
+ 			}
++			else if (vl.mType->mSize == 4)
++			{
++				// the case values are ints: the whole range they can name
++				vleft = (vl.mType->mFlags & DTF_SIGNED) ? INT_MIN : 0;
++				vright = INT_MAX;
++			}
+ 			else if (vl.mType->mFlags & DTF_SIGNED)
+ 			{
+ 				vleft = -32768;
+-- 
+2.43.0
+

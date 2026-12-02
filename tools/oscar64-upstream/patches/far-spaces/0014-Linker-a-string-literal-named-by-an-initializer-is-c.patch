@@ -1,7 +1,7 @@
 From d3935fde967bc083a203fa23a634491730222c6f Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Sun, 22 Nov 2026 13:38:22 +0000
-Subject: [PATCH 14/25] Linker: a string literal named by an initializer is
+Subject: [PATCH 14/26] Linker: a string literal named by an initializer is
  constant, so equal ones merge
 
 Linker::CombineSameConst() merges equal constant objects. A string

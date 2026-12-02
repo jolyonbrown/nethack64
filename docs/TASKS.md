@@ -949,9 +949,14 @@ Add new tasks at the bottom of the right section.
       offsets were wrong and every read missed: an Oscar64 bug at -O1 and up, a result's store
       moved above reads still made through the same register (r97, compat #105), fixed in the
       fork's commit 25 (far34: `make check` 1,801 emulations all 0; corpus 1,256 of 1,259
-      identical, the three the new test). fc66 = fc65 linked with far34. Also found: r96 (compat #104), bytecode -O2 cuts a
+      identical, the three the new test). fc66 = fc65 linked with far34: the host's game to
+      command 1,203 (Dlvl 12, Exp:6). Then "The forest centaur puts on a food ration.": a
+      `switch` on a `long` compared its cases in 16 bits, so `m_dowear_type()`'s amulet case
+      (0x10000) never matched (r98, compat #106); fixed in the fork's commit 26 (far35: `make
+      check` 1,811 emulations all 0; corpus 1,259 of 1,264 identical, the five the new test).
+      fc67 = fc66 linked with far35. Also found: r96 (compat #104), bytecode -O2 cuts a
       `long` product to 16 bits; not used by the game.
-      Next: the deep game on fc66; longer comparison games; longer play on these levels.
+      Next: the deep game on fc67; longer comparison games; longer play on these levels.
 
 ## Phase 3 — first light
 

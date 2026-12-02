@@ -1,7 +1,7 @@
 From 08b9ea0331cd50ebabfa37bc9f49f593472eb615 Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Sat, 21 Nov 2026 12:53:50 +0000
-Subject: [PATCH 10/25] Far default: an object keeps to one page
+Subject: [PATCH 10/26] Far default: an object keeps to one page
 
 A far access translates the page of the address it starts at, and a group of
 accesses shares one translation, so a far object must not cross a page (as

@@ -45,7 +45,7 @@ rule: where NetHack's code relies on `int` being wider than 16 bits, change it t
 does on Unix, minimally (here `1L`, three lines), each fix checked by the comparison.
 Recommendation: accept, and fix `trap.c`.
 
-### Pin additions: r95 and r97 (compat #103, #105)
+### Pin additions: r95, r97 and r98 (compat #103, #105, #106)
 *Raised 2026-12-02 (Claude).* Found by the comparison with the host: on the C128 no
 experience level was ever gained. `exper.c`'s `newuexp()` returns a `long` product on three
 paths. At -Os, the size the game is built for, the copy of a product to the return register
@@ -58,9 +58,13 @@ plus a test. It is the far-spaces fork's commit 24 (far33), which links the C128
 returned only its low byte right, because `JoinCommonHeadSequence()` moved a result's store
 to ACCU above reads still made through `(ACCU),y`. So the rumors file's offsets were wrong
 and every rumor read missed. The fix is one check in `CanMoveStoreUp()` plus a test, the
-fork's commit 25 (far34, fc66). Every compiler we have has both bugs, upstream main too. The
-pin (the C64 build) has them until the fixes are added. Recommendation: yes, both into the
-pin, each as two commits after the usual runs, as with 100-101.
+fork's commit 25 (far34, fc66). A third (r98, compat #106): a `switch` on a `long`
+compared its cases in 16 bits, so `m_dowear_type()`'s case for amulets (0x10000) never
+matched and a monster "put on" a food ration. The fix makes the switch's comparisons 32-bit
+for a 4-byte value, the fork's commit 26 (far35, fc67). Every compiler we have has all three
+bugs, upstream main too. The pin (the C64 build) has them until the fixes are added.
+Recommendation: yes, all three into the pin, each as two commits after the usual runs, as
+with 100-101.
 
 ## Decided
 

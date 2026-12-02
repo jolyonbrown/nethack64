@@ -1,7 +1,7 @@
 From 726697f140db5f786267bd5b7a32a5fc06e26231 Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Wed, 2 Dec 2026 02:37:54 +0000
-Subject: [PATCH 25/25] CanMoveStoreUp() checks the store's own destination too
+Subject: [PATCH 25/26] CanMoveStoreUp() checks the store's own destination too
 
 JoinCommonHeadSequence() moves "LDA t; STA dst" at the head of a join block up into
 the predecessors, making each one's last store to t a store to dst. CanMoveStoreUp()

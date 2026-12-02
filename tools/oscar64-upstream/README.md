@@ -94,7 +94,9 @@ Jolyon has read its explanation and said yes. Until then, branches stay local.
   `autotest/longmulreturntest.c`; a candidate for the pin. A 25th (far34), not far-specific:
   `CanMoveStoreUp()` refuses to move a store above a use of its own destination (r97, compat
   #105: the port's `ftell()` read through a pointer it had overwritten),
-  `autotest/storeupindirecttest.c`; a candidate for the pin.)
+  `autotest/storeupindirecttest.c`; a candidate for the pin. A 26th (far35), not
+  far-specific: a `switch` on a `long` compares in 32 bits (r98, compat #106:
+  `m_dowear_type()`'s amulet case), `autotest/longswitchtest.c`; a candidate for the pin.)
 - **Reproducible output.** v1.32.273 and the eight-commit pin read several
   members of their own data structures before anything has written them, so what
   they emit can depend on what the compiler's heap held: the install path, the

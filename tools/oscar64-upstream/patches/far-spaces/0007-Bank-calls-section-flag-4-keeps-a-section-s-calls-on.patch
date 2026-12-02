@@ -1,7 +1,7 @@
 From 84ba63ac2ab1b79a723b2734f545dddaff2d4aae Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Fri, 20 Nov 2026 04:19:21 +0000
-Subject: [PATCH 07/25] Bank calls: section flag 4 keeps a section's calls on
+Subject: [PATCH 07/26] Bank calls: section flag 4 keeps a section's calls on
  the resident stubs
 
 A bank that its own stubs would overflow (NetHack's seffects, 14 KB of code and 2 KB of

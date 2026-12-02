@@ -1,7 +1,7 @@
 From 70c8938af891a4b7c955550ab6c306834d1a5317 Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Sat, 21 Nov 2026 23:06:11 +0000
-Subject: [PATCH 11/25] Far characters: #pragma farchars, #pragma strings
+Subject: [PATCH 11/26] Far characters: #pragma farchars, #pragma strings
 
 #pragma farchars(n) makes far space n the character space: Declaration::FarSpace
 answers it for a one-byte integer type, so a byte reached through a pointer is
