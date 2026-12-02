@@ -5,7 +5,7 @@ turn (moves), the 6502 stack's first return addresses and the zero-page paramete
 then go on. Ends when no stop comes for 5 seconds.
 
 For the generator, ADDR is lrand48's stub (lrand48@bankcall in the map): each draw's caller
-is the second return address, in the bank shown. --dump=ADDR:LEN (hex) adds memory to each stop. ADDR:NAME:BANK
+is the second return address, in the bank shown. --dump=ADDR:LEN (hex) adds memory to each stop, --deref=ZP:LEN the memory at the pointer in ZP. ADDR:NAME:BANK
 stops only with that bank mapped (code in the bank window); BRK_QUIET sets the seconds
 without a stop that end the run (default 5). Stops are handled as the binary monitor's
 events: a checkpoint does not hang the monitor so long as they are read (2026-12-01).
@@ -27,7 +27,8 @@ def main():
     sym = common.symbols(sys.argv[1])
     keys = sys.argv[2].encode().decode('unicode_escape')
     dumps = [tuple(int(x, 16) for x in d[7:].split(':')) for d in sys.argv[3:] if d.startswith('--dump=')]
-    sys.argv[3:] = [d for d in sys.argv[3:] if not d.startswith('--dump=')]
+    derefs = [tuple(int(x, 16) for x in d[8:].split(':')) for d in sys.argv[3:] if d.startswith('--deref=')]
+    sys.argv[3:] = [d for d in sys.argv[3:] if not d.startswith('--dump=') and not d.startswith('--deref=')]
     v = vm.Vice()
     cps = {}
     quiet = float(os.environ.get('BRK_QUIET', '5'))
@@ -63,6 +64,10 @@ def main():
         zp = v.mem_get(0x0d, 4)
         name = next((nm for ad, nm, b in cps.values() if ad == pc), '%04x' % pc)
         extra = ' '.join('%04x: %s' % (ad, v.mem_get(ad, ln).hex(' ')) for ad, ln in dumps)
+        for zpa, ln in derefs:
+            pz = v.mem_get(zpa, 2)
+            pa = pz[0] | pz[1] << 8
+            extra += ' (%02x)=%04x: %s' % (zpa, pa, v.mem_get(pa, ln).hex(' '))
         n += 1
         print('%3d %-12s bank %3d  T%-6d rets %s  $0d-$10 %s %s' % (n, name, bank, moves, rets, zp.hex(' '),
                                                                      extra), flush=True)

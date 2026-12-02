@@ -1,0 +1,111 @@
+From 726697f140db5f786267bd5b7a32a5fc06e26231 Mon Sep 17 00:00:00 2001
+From: Jolyon Brown <jolyon@limilo.com>
+Date: Wed, 2 Dec 2026 02:37:54 +0000
+Subject: [PATCH 25/25] CanMoveStoreUp() checks the store's own destination too
+
+JoinCommonHeadSequence() moves "LDA t; STA dst" at the head of a join block up into
+the predecessors, making each one's last store to t a store to dst. CanMoveStoreUp()
+checked the instructions after that store for uses of t and for memory the new store
+might alias, but not for uses of dst itself. A predecessor that still read through
+(dst),y, a pointer a call had returned in ACCU, wrote its result over the pointer before
+the rest of its reads: p->pos - (p->back >= 0) came back right in its low byte only.
+The move is now refused when anything after the store reads or writes dst.
+
+NetHack's ftell() on the C64 (nethack64 r97): the rumors file's offsets were wrong, so
+every rumor read missed. Test: autotest/storeupindirecttest.c, which fails at -O1 and up,
+native, before.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ autotest/autotest.bat           |  3 +++
+ autotest/storeupindirecttest.c  | 48 +++++++++++++++++++++++++++++++++
+ oscar64/NativeCodeGenerator.cpp |  4 +++
+ 3 files changed, 55 insertions(+)
+ create mode 100644 autotest/storeupindirecttest.c
+
+diff --git a/autotest/autotest.bat b/autotest/autotest.bat
+index b90d1ab..379a822 100644
+--- a/autotest/autotest.bat
++++ b/autotest/autotest.bat
+@@ -489,6 +489,9 @@ rem @echo off
+ @call :test longmulreturntest.c
+ @if %errorlevel% neq 0 goto :error
+ 
++@call :test storeupindirecttest.c
++@if %errorlevel% neq 0 goto :error
++
+ @exit /b 0
+ 
+ :error
+diff --git a/autotest/storeupindirecttest.c b/autotest/storeupindirecttest.c
+new file mode 100644
+index 0000000..75f0b1c
+--- /dev/null
++++ b/autotest/storeupindirecttest.c
+@@ -0,0 +1,48 @@
++// A result stored to ACCU through a join: JoinCommonHeadSequence() moved "copy T to ACCU"
++// at the head of the exit block up into the predecessors, as "store to ACCU" where they
++// stored to T.  CanMoveStoreUp() checked what came after for uses of T and for memory the
++// store might alias, but not for uses of ACCU itself: a predecessor still reading through
++// (ACCU),y (the pointer a call had returned) wrote its result over the pointer and read
++// the rest through the damaged one.  (NetHack's ftell() on the C64: rumors were read from
++// the wrong place, and engravings were never rumors.)
++
++#include <assert.h>
++
++struct fd
++{
++	char used, wr, dirty;
++	unsigned char dir;
++	long pos, size;
++	unsigned first, blk, bidx;
++	int back;
++};
++
++struct fd fds[4];
++
++__noinline struct fd *fdp(int n)
++{
++	return n >= 0 && n < 4 && fds[n].used ? &fds[n] : (struct fd *)0;
++}
++
++__noinline long tell(int f)
++{
++	struct fd *p = f > 0 && f < 7 ? fdp(f - 1) : (struct fd *)0;
++
++	return p ? p->pos - (p->back >= 0) : -1L;
++}
++
++volatile int which = 2;
++
++int main(void)
++{
++	fds[1].used = 1;
++	fds[1].pos = 42816L;
++	fds[1].back = -1;
++	assert(tell(which) == 42816L);
++	fds[1].back = 'x';
++	assert(tell(which) == 42815L);
++	fds[1].pos = 0x12345678L;
++	assert(tell(which) == 0x12345677L);
++	assert(tell(which + 1) == -1L);
++	return 0;
++}
+diff --git a/oscar64/NativeCodeGenerator.cpp b/oscar64/NativeCodeGenerator.cpp
+index 7082551..6ddfc3d 100644
+--- a/oscar64/NativeCodeGenerator.cpp
++++ b/oscar64/NativeCodeGenerator.cpp
+@@ -27769,6 +27769,10 @@ bool NativeCodeBasicBlock::CanMoveStoreUp(int addr, const NativeCodeInstruction&
+ 			return false;
+ 		if (mIns[i].MayBeSameAddress(ins, true))
+ 			return false;
++		// nor may anything after it read or write the store's own destination: an
++		// LDA (dst),y reads dst as a pointer, which MayBeSameAddress() does not see
++		if (ins.mMode == ASMIM_ZERO_PAGE && mIns[i].ReferencesZeroPage(ins.mAddress))
++			return false;
+ 		if (ins.RequiresYReg() && mIns[i].ChangesYReg())
+ 			return false;
+ 		if (ins.RequiresXReg() && mIns[i].ChangesXReg())
+-- 
+2.43.0
+

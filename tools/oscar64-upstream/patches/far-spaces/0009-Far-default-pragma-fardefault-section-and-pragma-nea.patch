@@ -1,7 +1,7 @@
 From 5e23f2f28ac2ebe46832712d61e4fa6a6991859b Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Fri, 20 Nov 2026 22:00:47 +0000
-Subject: [PATCH 09/24] Far default: #pragma fardefault(section) and #pragma
+Subject: [PATCH 09/25] Far default: #pragma fardefault(section) and #pragma
  near(name, ...)
 
 A program with many small globals that code reads by name, NetHack's, can put them in

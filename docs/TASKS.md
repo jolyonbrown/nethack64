@@ -944,9 +944,14 @@ Add new tasks at the bottom of the right section.
       24 (far33: `make check` 1,791 emulations all 0; corpus 1,251 of 1,254 identical, the three
       the fix, all passing). fc65 (fc64 with far33): the same 720 commands as the host, to Dlvl 6
       and experience level 5; command 721, the level teleport to Dlvl 7, draws 2,419 numbers
-      to the host's 2,477 (being traced). Also found: r96 (compat #104), bytecode -O2 cuts a
+      to the host's 2,477: the C128's random engravings were never rumors. The port's
+      `ftell()` came back right in its low byte only (67 as $00050043), so the rumors file's
+      offsets were wrong and every read missed: an Oscar64 bug at -O1 and up, a result's store
+      moved above reads still made through the same register (r97, compat #105), fixed in the
+      fork's commit 25 (far34: `make check` 1,801 emulations all 0; corpus 1,256 of 1,259
+      identical, the three the new test). fc66 = fc65 linked with far34. Also found: r96 (compat #104), bytecode -O2 cuts a
       `long` product to 16 bits; not used by the game.
-      Next: the Dlvl 7 difference; longer comparison games; longer play on these levels.
+      Next: the deep game on fc66; longer comparison games; longer play on these levels.
 
 ## Phase 3 — first light
 

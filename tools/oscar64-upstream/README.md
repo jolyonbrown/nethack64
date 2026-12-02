@@ -91,7 +91,10 @@ Jolyon has read its explanation and said yes. Until then, branches stay local.
   it: 23 commits, the compiler sources of far32. 2026-12-02, far33: a 24th, not
   far-specific, keeps the `LDX` of a `JSR load32` that a jump to a shared exit had made a
   bare `JMP load32` (r95, compat #103: `newuexp()`, no experience level on the C128),
-  `autotest/longmulreturntest.c`; a candidate for the pin.)
+  `autotest/longmulreturntest.c`; a candidate for the pin. A 25th (far34), not far-specific:
+  `CanMoveStoreUp()` refuses to move a store above a use of its own destination (r97, compat
+  #105: the port's `ftell()` read through a pointer it had overwritten),
+  `autotest/storeupindirecttest.c`; a candidate for the pin.)
 - **Reproducible output.** v1.32.273 and the eight-commit pin read several
   members of their own data structures before anything has written them, so what
   they emit can depend on what the compiler's heap held: the install path, the

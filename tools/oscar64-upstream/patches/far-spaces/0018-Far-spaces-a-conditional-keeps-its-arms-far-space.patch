@@ -1,7 +1,7 @@
 From 760c244846ba094635774701b7a2aeae46fc711a Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Mon, 23 Nov 2026 01:23:26 +0000
-Subject: [PATCH 18/24] Far spaces: a conditional keeps its arms' far space
+Subject: [PATCH 18/25] Far spaces: a conditional keeps its arms' far space
 
 c ? a : b, both arms far arrays (or far addresses, or cast to a pointer
 to a near type inside the arms), was a near pointer to the far address:

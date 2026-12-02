@@ -1,7 +1,7 @@
 From f53e39ae20a9f6763f0dfa6967a146eb8dd5d460 Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Wed, 2 Dec 2026 00:38:12 +0000
-Subject: [PATCH 24/24] A jump to a "JSR load32; RTS" exit keeps its LDX
+Subject: [PATCH 24/25] A jump to a "JSR load32; RTS" exit keeps its LDX
 
 A runtime call with its zero page operand in X (load32 or store32, NCIF_USE_ZP_32_X)
 assembles as LDX #operand, JSR, the LDX coming only from the flag at assembly. PutJump()

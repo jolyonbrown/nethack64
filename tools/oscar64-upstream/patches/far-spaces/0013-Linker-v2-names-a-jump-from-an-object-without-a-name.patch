@@ -1,7 +1,7 @@
 From 838e4f81cdecf8c5e1d3fc95911d425fcadea2f7 Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Sun, 22 Nov 2026 04:10:34 +0000
-Subject: [PATCH 13/24] Linker: -v2 names a jump from an object without a name
+Subject: [PATCH 13/25] Linker: -v2 names a jump from an object without a name
  as "*"
 
 Linker::Forwards() prints "Direct <from> -> <to>" with -v2 for an object that
