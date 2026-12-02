@@ -954,9 +954,15 @@ Add new tasks at the bottom of the right section.
       `switch` on a `long` compared its cases in 16 bits, so `m_dowear_type()`'s amulet case
       (0x10000) never matched (r98, compat #106); fixed in the fork's commit 26 (far35: `make
       check` 1,811 emulations all 0; corpus 1,259 of 1,264 identical, the five the new test).
-      fc67 = fc66 linked with far35. Also found: r96 (compat #104), bytecode -O2 cuts a
+      fc67 = fc66 linked with far35: the host's game to command 1,283 (Dlvl 12, Exp:7). At
+      1,284 the hero dies and the bot's ESC answers "Die?"; the generator states agree at the
+      end of the command, but the C128 stops at one --More-- more. Both put a --More-- before
+      the scorpion's second "hits!" (gdb's `update_topl()` log on the host), yet the host's
+      generator is 4 draws further on at that prompt: it ran on as if a key were waiting.
+      Open: whether that is the host's terminal and the ESC (the harness) or the C128. Also found: r96 (compat #104), bytecode -O2 cuts a
       `long` product to 16 bits; not used by the game.
-      Next: the deep game on fc67; longer comparison games; longer play on these levels.
+      Next: the --More-- difference at command 1,284; longer comparison games; longer play on
+      these levels.
 
 ## Phase 3 — first light
 
