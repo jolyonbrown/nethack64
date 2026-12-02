@@ -33,40 +33,25 @@ seed width and the clock source are not, and nor are the moon phase, Friday the 
 replays and testing, but not true to the game. Changing that is game behaviour, so it needs
 an ADR.
 
-### ADR-0011: where a 16-bit `int` changes the game, play like the reference
-*Raised 2026-12-01 (Claude).* With the new comparison tools (`tools/parity/`), the C128 and
-the host build play the same game for the same keys: identical screens and random-number
-state for every command checked, up to one difference so far. In `trap.c` a monster records
-a trap type it has set off with `1 << (tt-1)`, an `int` 1. On the C64 `int` is 16 bits, so
-for trap types 17-22 the bit is never set: a fox that set off a magic trap walks back onto
-it, where on Unix it avoids it. A level teleporter (type 16) sets bits 15-31 at once instead,
-teaching every type from 16 up. It's a game-behaviour change, so ADR-0011 proposes the
-rule: where NetHack's code relies on `int` being wider than 16 bits, change it to do what it
-does on Unix, minimally (here `1L`, three lines), each fix checked by the comparison.
-Recommendation: accept, and fix `trap.c`.
+## Decided
 
 ### Pin additions: r95, r97 and r98 (compat #103, #105, #106)
-*Raised 2026-12-02 (Claude).* Found by the comparison with the host: on the C128 no
-experience level was ever gained. `exper.c`'s `newuexp()` returns a `long` product on three
-paths. At -Os, the size the game is built for, the copy of a product to the return register
-becomes `LDX #reg; JSR load32`, with the `LDX` only a flag written out at assembly.
-`PutJump()` turns a jump to a shared `JSR load32; RTS` exit into `JMP load32` and drops the
-`LDX`, so the result was read from the wrong zero page: $0202732f for levels 0-9. Every
-compiler we have does it, upstream main too. The fix is one condition in `IsSimpleJSR()`
-plus a test. It is the far-spaces fork's commit 24 (far33), which links the C128 game
-(fc65). The comparison then found a second one (r97, compat #105): the C64 port's `ftell()`
-returned only its low byte right, because `JoinCommonHeadSequence()` moved a result's store
-to ACCU above reads still made through `(ACCU),y`. So the rumors file's offsets were wrong
-and every rumor read missed. The fix is one check in `CanMoveStoreUp()` plus a test, the
-fork's commit 25 (far34, fc66). A third (r98, compat #106): a `switch` on a `long`
-compared its cases in 16 bits, so `m_dowear_type()`'s case for amulets (0x10000) never
-matched and a monster "put on" a food ration. The fix makes the switch's comparisons 32-bit
-for a 4-byte value, the fork's commit 26 (far35, fc67). Every compiler we have has all three
-bugs, upstream main too. The pin (the C64 build) has them until the fixes are added.
-Recommendation: yes, all three into the pin, each as two commits after the usual runs, as
-with 100-101.
+*Decided 2026-12-02. Jolyon: "keep going - happy with your recommendations", to the
+recommendation to add all three to the pin, each as two commits.* Three compiler bugs found by
+the comparison with the host build: a `long` returned on more than one path read from the
+wrong zero page (r95: `newuexp()`, no experience level on the C128), a result stored over a
+pointer still being read through (r97: the port's `ftell()`, so no rumors), and a `switch` on a
+`long` compared in 16 bits (r98: `m_dowear_type()`, a monster "put on" a food ration). The
+far-spaces fork's commits 24-26 joined the pin as 102-107, a fix and its test each
+(ADR-0007); the series is 23 commits on pin 107, the same compiler sources as far35.
 
-## Decided
+### ADR-0011: where a 16-bit `int` changes the game, play like the reference
+*Decided 2026-12-02. Jolyon: "keep going - happy with your recommendations", to the
+recommendation to accept it and fix `trap.c`.* Where NetHack's code relies on `int` being wider
+than 16 bits and so plays differently on the C64, it is changed minimally to do what it does on
+Unix, each fix checked by the comparison (`tools/parity/`). The first: `trap.c`'s three
+`1 << (tt-1)` are `1L <<`, so a monster learns trap types 16-22 one by one as on Unix, instead
+of never (17-22) or all at once (16).
 
 ### Pin addition: unions compared as structs are (r80, r82, r94)
 *Decided 2026-12-01. Jolyon: "Happy to follow your recommendation on the Union fix", to the

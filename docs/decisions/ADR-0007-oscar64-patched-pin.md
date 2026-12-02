@@ -668,3 +668,37 @@ Results 2026-12-01 (101 commits; the patch files give tree 38f90e3, the installe
 The far-spaces series is now 23 commits on these 101, without its copy of the fix. With the
 pin it gives the compiler and library sources of the fork's 05f86fc (far32, which linked
 fc63), plus the test's line in `autotest.bat`.
+
+Added on 2026-12-02 (commits 102-107; Jolyon, on the pin additions in `docs/TO-DECIDE.md`:
+"keep going - happy with your recommendations"). From the far-spaces fork's commits 24-26
+(far33-far35), none far-specific, each found by the comparison of the C128 game with the
+host build (`tools/parity/`, ADR-0011), each split into the fix and its test:
+- 102: r95, compat #103. A runtime call with its zero page operand in X (`load32`,
+  `NCIF_USE_ZP_32_X`) gets its `LDX` only at assembly, and `PutJump()` wrote a jump to a
+  shared `JSR load32; RTS` exit as a bare `JMP load32`: a `long` returned on more than one
+  path came from the wrong zero page at -Os (`newuexp()`: no experience level on the C128).
+  `IsSimpleJSR()` is now false for such a call.
+- 103: `autotest/longmulreturntest.c`; fails at -n -Os on 101 commits.
+- 104: r97, compat #105. `CanMoveStoreUp()` let `JoinCommonHeadSequence()` move a store
+  to ACCU above reads still made through `(ACCU),y` (the port's `ftell()`: no rumors). It
+  now refuses when anything after the store reads or writes its destination.
+- 105: `autotest/storeupindirecttest.c`; fails at -n with -O1 and up on 101 commits.
+- 106: r98, compat #106. `BuildSwitchTree()` compared a `switch` on a `long` in 16 bits
+  (`m_dowear_type()`: a monster put on a food ration as an amulet). A 4-byte value now
+  compares in `IT_INT32`.
+- 107: `autotest/longswitchtest.c`; fails in all ten configurations on 101 commits.
+
+Results 2026-12-02 (107 commits; the patch files give tree a02fbc1, the installed compiler's):
+- Each new test fails on 101 commits as above and passes in all ten configurations on 107.
+- Autotest: 1,731 emulations, all 0 (101 commits: 1,701); `autotest_diff.py`: no new
+  failures.
+- Corpus against 101 commits, over the autotests and the repros (276 files x 5): 1,230 of
+  1,250 identical. Of the 20, 16 are the three new tests and r95, r97 and r98; the other two,
+  `autorefreturn.cpp` and `testint32.c` at -n -Os, are r95's fix taking effect (a jump to a
+  shared `load32` exit), and both pass. No status changes.
+- Repros: 59 of 98 (r95, r97 and r98 fixed).
+- nethack64: `.crt`, `.prg`, `nethack128.prg`, `test.prg`, `test-ef.crt` and `test128.prg`
+  are byte-identical to 101 commits' builds. `make test` 6/6.
+
+The far-spaces series is now 23 commits on these 107, without its commits 24-26. With the pin
+it gives the same tree as the fork's eb2a057 (far35, which links fc67 and fc68).

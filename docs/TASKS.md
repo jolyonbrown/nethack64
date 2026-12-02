@@ -790,7 +790,8 @@ Add new tasks at the bottom of the right section.
       (`tools/oscar64-upstream/patches/far-spaces/`), builds the C128 game that plays. Left:
       whether and when the series joins the pin. 2026-12-01: its union fix (commit 23) joined
       the pin as 100-101; the series is 23 commits on pin 101, the same compiler sources as
-      far32.
+      far32. 2026-12-02: r95, r97 and r98's fixes (the fork's commits 24-26) joined the pin as
+      102-107; the series is 23 commits on pin 107, the same compiler sources as far35.
 - [ ] T2.13 The C128 platform (ADR-0003, amendment of 2026-11-21: the whole game runs first on
       a C128 + Magic Desk 128 + REU in x128, the C64 build kept working): a `-tm=c128` build of
       the banked game with its banks on a Magic Desk 128 image (16 KB at `$8000`, `$DE00`) and
@@ -934,8 +935,8 @@ Add new tasks at the bottom of the right section.
       for the same keys. A bot game's keys typed into fc64: 222 commands to a death on Dlvl 1
       and 88 to a death on Dlvl 2, every screen and the generator's state the same. A third
       parted at command 70 by one draw: `trap.c` records a trap type with `1 << (tt-1)`, an
-      `int` 1, so a C64 monster never learns types 17-22 (proposed fix in ADR-0011, asked in
-      TO-DECIDE). Found with a stopping checkpoint on `lrand48`'s stub (`tools/parity/brk.py`)
+      `int` 1, so a C64 monster never learns types 17-22 (ADR-0011, accepted 2026-12-02:
+      `1L`, the reference's behaviour). Found with a stopping checkpoint on `lrand48`'s stub (`tools/parity/brk.py`)
       and gdb on the host.
       2026-12-02: a wizard-mode bot game, 2,001 commands to Dlvl 18 (`host.py --descend`),
       parted at command 136 on fc64: killing a lichen took the host to experience level 2, not

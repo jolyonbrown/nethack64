@@ -13,7 +13,8 @@
  * random engravings fell back to their own short list. Found by the comparison with the
  * host (tools/parity, a wizard-mode bot game, command 721: the level teleport to Dlvl 7).
  * Expect when fixed: "Emulation result 0".
- * Workaround: none in source; fixed by the far-spaces fork's commit 25 (2026-12-02, far34:
+ * Workaround: none in source; fixed in the pin's 104 (2026-12-02, ADR-0007), first by the
+ * far-spaces fork's commit 25 (2026-12-02, far34:
  * CanMoveStoreUp() refuses when anything after the store reads or writes its destination),
  * which links the C128 game.
  * FLAGS: -e -n -Os

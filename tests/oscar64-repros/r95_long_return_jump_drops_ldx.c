@@ -13,7 +13,8 @@
  * comparison with the host (tools/parity, a wizard-mode bot game, command 136: the kill of
  * a lichen took the host to level 2, not the C128).
  * Expect when fixed: newuexp() right for levels 0-29, "Emulation result 0".
- * Workaround: none in source; fixed by the far-spaces fork's commit 24 (2026-12-02, far33:
+ * Workaround: none in source; fixed in the pin's 102 (2026-12-02, ADR-0007), first by the
+ * far-spaces fork's commit 24 (2026-12-02, far33:
  * IsSimpleJSR() is false for such a call), which links the C128 game.
  * FLAGS: -e -n -Os
  */

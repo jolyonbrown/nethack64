@@ -10,7 +10,8 @@
  * forest centaur puts on a food ration." (the C128, fc66; found by the comparison with the
  * host, tools/parity, a wizard-mode bot game on Dlvl 12). Any switch on a long is exposed.
  * Expect when fixed: "Emulation result 0".
- * Workaround: none in source; fixed by the far-spaces fork's commit 26 (2026-12-02, far35:
+ * Workaround: none in source; fixed in the pin's 106 (2026-12-02, ADR-0007), first by the
+ * far-spaces fork's commit 26 (2026-12-02, far35:
  * IT_INT32 for a 4-byte switch value), which links the C128 game.
  * FLAGS: -e -n -Os
  */

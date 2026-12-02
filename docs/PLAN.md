@@ -22,6 +22,10 @@ is linked with a fork fix for a compiler bug that broke every `add_menu()` call 
 2026-12-01: the union fix joined the pin (101 commits); a shop purchase, a sale, and a save
 and restore with a bill owed, in Minetown; a panic's error save checked, and a panic within a
 panic ending with a key and a reset instead of a bare exit (fc64).
+2026-12-02: the C128 plays the host build's game, key for key (`tools/parity/`, ADR-0011):
+1,283 commands of a wizard-mode game to Dlvl 12 with the same screens and random numbers
+(fc67), after three compiler fixes that joined the pin (107 commits) and `trap.c`'s 16-bit
+trap memory made to behave as on Unix (ADR-0011).
 The C64 squeeze follows (ADR-0003, amendment of 2026-11-21). The README carries the same
 summary; keep the two in step.
 
