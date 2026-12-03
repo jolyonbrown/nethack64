@@ -1,7 +1,7 @@
 From 06bb3b1fb5952a3f743c87c6b388e02793cc59c8 Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Tue, 24 Nov 2026 15:14:20 +0000
-Subject: [PATCH 22/23] IsEqual compares the space of far address translations
+Subject: [PATCH 22/24] IsEqual compares the space of far address translations
 
 An IA_FARXLAT unary operator keeps its far space (and offset) in
 mConst, so two translations of the same pointer into different spaces

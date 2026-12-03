@@ -25,8 +25,12 @@ These have been played on it in VICE:
 
 The C128's keypad and a joystick in port 2 move the hero; the stick still has to be tried on
 real hardware or with a real stick in VICE. Each game starts the same for now (the clock is
-fixed), so a recorded game replays key for key: that is how each new build is checked. Next
-is longer play: deeper levels, shops, the special levels.
+fixed), so a recorded game replays key for key: that is how each new build is checked. It
+also plays the same game as Unix NetHack built from the same source (`tools/parity/`,
+ADR-0011): the same keys give the same screens and random numbers. A 2,001-command
+wizard-mode game down to Dlvl 18 matches throughout (fc69, 2026-12-03). Each difference the
+comparison found was a bug: four in the compiler and one 16-bit assumption in NetHack's own
+code. Next is longer play: deeper levels, shops, the special levels.
 
 How it fits (the C128 build, fc57):
 
@@ -41,7 +45,7 @@ How it fits (the C128 build, fc57):
 
 **The compiler.** Oscar64 is pinned at v1.32.273 plus 107 commits of fixes and features
 (ADR-0007, `tools/oscar64-upstream/patches/pin/`). The far-data support is 23 more commits on
-top (`patches/far-spaces/`). Each compiler bug found has a minimal repro: there are 98 in
+top (`patches/far-spaces/`). Each compiler bug found has a minimal repro: there are 99 in
 `tests/oscar64-repros/`, catalogued in `docs/OSCAR64-COMPAT.md`. Nothing goes upstream until
 the port is done.
 

@@ -99,7 +99,11 @@ Jolyon has read its explanation and said yes. Until then, branches stay local.
   `m_dowear_type()`'s amulet case), `autotest/longswitchtest.c`; a candidate for the pin.
   On 2026-12-02 the three joined the pin as 102-107, each fix followed by its test (Jolyon:
   "keep going - happy with your recommendations"), and the series moved onto pin 107
-  without them: 23 commits, the compiler sources of far35.)
+  without them: 23 commits, the compiler sources of far35. 2026-12-03, far36: a 24th, not
+  far-specific, upstream's own fix of a switch cascade that lost the case after a range of
+  cases (322d7d4, its `CompressSwitchCascade()` part; r99, compat #107: `mattacku()`'s
+  `AT_HUGS`, no monster hugged on the C128), `autotest/switchcascadetest.c`; a candidate for
+  the pin.)
 - **Reproducible output.** v1.32.273 and the eight-commit pin read several
   members of their own data structures before anything has written them, so what
   they emit can depend on what the compiler's heap held: the install path, the

@@ -956,14 +956,24 @@ Add new tasks at the bottom of the right section.
       (0x10000) never matched (r98, compat #106); fixed in the fork's commit 26 (far35: `make
       check` 1,811 emulations all 0; corpus 1,259 of 1,264 identical, the five the new test).
       fc67 = fc66 linked with far35: the host's game to command 1,283 (Dlvl 12, Exp:7). At
-      1,284 the hero dies and the bot's ESC answers "Die?"; the generator states agree at the
-      end of the command, but the C128 stops at one --More-- more. Both put a --More-- before
-      the scorpion's second "hits!" (gdb's `update_topl()` log on the host), yet the host's
-      generator is 4 draws further on at that prompt: it ran on as if a key were waiting.
-      Open: whether that is the host's terminal and the ESC (the harness) or the C128. Also found: r96 (compat #104), bytecode -O2 cuts a
-      `long` product to 16 bits; not used by the game.
-      Next: the --More-- difference at command 1,284; longer comparison games; longer play on
-      these levels.
+      1,284 the hero dies and the bot's ESC answers "Die?"; after it the host's owlbear hugged
+      (7 draws) and the C128's did not (3), and from there the draws were shifted: a scorpion's
+      sting poisoned on the C128 only. Not the harness: on the C128 `mattacku()` had no
+      `AT_HUGS` case at all. The native code generator's `CompressSwitchCascade()` merged
+      "up to 6" (`AT_CLAW` to `AT_STNG`) and "exactly 7" into one compare (r99, compat #107):
+      every compiler we have, fixed upstream in 322d7d4 (found by bisecting upstream on a small
+      test). The fork's commit 24 takes that fix (far36: `make check` 1,821 emulations all 0;
+      corpus 1,288 of 1,304 identical, the others the new test and `sscanf()`'s switch, 6 bytes
+      shorter and right). Also found: r96 (compat #104), bytecode -O2 cuts a `long` product to
+      16 bits; not used by the game.
+      2026-12-02/03: ADR-0011 accepted, `trap.c` fixed: fc68 = fc67 with it. fc68 plays the
+      seed-2 game (89 commands, to the end; it had parted at command 70) and a new seed-3 game
+      (209 commands, to the end) as the host does. fc69 = fc68 linked with far36: the whole
+      2,001-command wizard-mode game, to Dlvl 18 and Exp:8, the same screens and generator
+      state as the host's, and a new seed-11 one (2,001 commands to Dlvl 18; on fc68 it had
+      parted at 1,290, the same missing hug).
+      Next: more and longer comparison games, without wizard mode too; longer play on these
+      levels.
 
 ## Phase 3 — first light
 
