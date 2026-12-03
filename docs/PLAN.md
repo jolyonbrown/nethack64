@@ -24,9 +24,9 @@ and restore with a bill owed, in Minetown; a panic's error save checked, and a p
 panic ending with a key and a reset instead of a bare exit (fc64).
 2026-12-02/03: the C128 plays the host build's game, key for key (`tools/parity/`,
 ADR-0011): a 2,001-command wizard-mode game to Dlvl 18 with the same screens and random
-numbers throughout (fc69). On the way: three compiler fixes that joined the pin (107 commits),
-a fourth from upstream in the far fork (r99, the pin addition asked in TO-DECIDE), and
-`trap.c`'s 16-bit trap memory made to behave as on Unix (ADR-0011).
+numbers throughout (fc69). On the way: four compiler fixes that joined the pin (109 commits;
+the fourth, r99, upstream's own), and `trap.c`'s 16-bit trap memory made to behave as on Unix
+(ADR-0011).
 The C64 squeeze follows (ADR-0003, amendment of 2026-11-21). The README carries the same
 summary; keep the two in step.
 
@@ -193,7 +193,9 @@ Exit: FEATURES.md checklist ticked by scripted or manual play.
    ADR-0007 lists (eight accepted 2026-11-12, more added since); the build uses it
    since 2026-11-13 (T1.20). 2026-11-26: 92 repros, the pin at 99 commits, and the
    far-spaces series 22 more; 2026-12-01: 94 repros, the pin at 101 (the union fix, r94),
-   the series 23 more; many of the later bugs were found by playing the game, not compiling it.
+   the series 23 more; 2026-12-03: 99 repros, the pin at 109 (four fixes found by comparing the
+   game with the host build's), the series 23 more; many of the later bugs were found by
+   playing the game, not compiling it.
 4. **EF + REU bus conflict on real hardware** — sub-type 1 on Ultimate; REU-only fallback.
 5. **Speed** — NetHack waits for input; vision recalculation and level
    creation are the hot spots to profile (Oscar64 `-ep` profiler, VICE).

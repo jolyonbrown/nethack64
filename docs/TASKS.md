@@ -792,6 +792,8 @@ Add new tasks at the bottom of the right section.
       the pin as 100-101; the series is 23 commits on pin 101, the same compiler sources as
       far32. 2026-12-02: r95, r97 and r98's fixes (the fork's commits 24-26) joined the pin as
       102-107; the series is 23 commits on pin 107, the same compiler sources as far35.
+      2026-12-03: upstream's switch cascade fix (r99, the fork's commit 24) joined the pin as
+      108-109; the series is 23 commits on pin 109, the same compiler sources as far36.
 - [ ] T2.13 The C128 platform (ADR-0003, amendment of 2026-11-21: the whole game runs first on
       a C128 + Magic Desk 128 + REU in x128, the C64 build kept working): a `-tm=c128` build of
       the banked game with its banks on a Magic Desk 128 image (16 KB at `$8000`, `$DE00`) and

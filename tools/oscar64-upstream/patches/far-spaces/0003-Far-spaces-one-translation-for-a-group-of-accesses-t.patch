@@ -1,7 +1,7 @@
-From 78f8045fc7575fe6e118dbf6a9993e70122b2619 Mon Sep 17 00:00:00 2001
+From 770919e3e27062b99ed0844c38d52d921c9c4030 Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Tue, 17 Nov 2026 12:04:51 +0000
-Subject: [PATCH 03/24] Far spaces: one translation for a group of accesses to
+Subject: [PATCH 03/23] Far spaces: one translation for a group of accesses to
  one object
 
 The front end records the size of the far struct object an access
@@ -482,7 +482,7 @@ index c5855d3..9f17a1d 100644
  	ExValue TranslateExpression(Declaration * procType, InterCodeProcedure * proc, InterCodeBasicBlock*& block, Expression* exp, DestructStack*& destack, GotoNode*& gotos, const BranchTarget & breakBlock, const BranchTarget& continueBlock, InlineMapper * inlineMapper, ExValue * lrexp = nullptr);
  	void TranslateLogic(Declaration* procType, InterCodeProcedure* proc, InterCodeBasicBlock* block, InterCodeBasicBlock* tblock, InterCodeBasicBlock* fblock, Expression* exp, DestructStack*& destack, GotoNode*& gotos, InlineMapper* inlineMapper);
 diff --git a/oscar64/NativeCodeGenerator.cpp b/oscar64/NativeCodeGenerator.cpp
-index 23e01ae..0b87aef 100644
+index e8e1fe6..e894ae1 100644
 --- a/oscar64/NativeCodeGenerator.cpp
 +++ b/oscar64/NativeCodeGenerator.cpp
 @@ -13569,7 +13569,8 @@ void NativeCodeBasicBlock::UnaryOperator(InterCodeProcedure* proc, NativeCodePro

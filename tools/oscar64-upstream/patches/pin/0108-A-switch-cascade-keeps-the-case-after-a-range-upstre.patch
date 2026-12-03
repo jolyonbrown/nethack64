@@ -1,0 +1,65 @@
+From dea61e38f3fc8cf96ef21071d93b05fc783cc6d0 Mon Sep 17 00:00:00 2001
+From: Jolyon Brown <jolyon@limilo.com>
+Date: Thu, 3 Dec 2026 04:47:16 +0000
+Subject: [PATCH 108/109] A switch cascade keeps the case after a range
+ (upstream 322d7d4)
+
+CompressSwitchCascade() folds a chain of compares on one value into fewer
+branches. It tested the new compare's constant where it meant the previous
+one (pcmp), did not check that the block's other instructions leave the
+carry alone, and went on as if the old branch still held after changing
+it. With cases 1-6 sharing a block and case 7 its own, "v <= 6" and
+"v == 7" became one CMP #7 / BCC, and 7 went to the default. Upstream's
+fix of 21 September 2026 (322d7d4, "Fix issue in switch cascade
+optimization"), its CompressSwitchCascade() part only.
+
+NetHack's mattacku() (nethack64 r99): AT_HUGS is 7, so on the C128 no
+monster ever hugged.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ oscar64/NativeCodeGenerator.cpp | 12 ++++++++----
+ 1 file changed, 8 insertions(+), 4 deletions(-)
+
+diff --git a/oscar64/NativeCodeGenerator.cpp b/oscar64/NativeCodeGenerator.cpp
+index 60a0be9..993e080 100644
+--- a/oscar64/NativeCodeGenerator.cpp
++++ b/oscar64/NativeCodeGenerator.cpp
+@@ -21688,11 +21688,11 @@ bool NativeCodeBasicBlock::CompressSwitchCascade(int lower, int upper, int cmp,
+ 				int pcmp = cmp;
+ 				cmp = mIns[sz - 1].mAddress;
+ 
+-				if (!mExitRequiredRegs[CPU_REG_C] && !mExitRequiredRegs[CPU_REG_Z] && mFalseJump)
++				if (!mExitRequiredRegs[CPU_REG_C] && !mExitRequiredRegs[CPU_REG_Z] && mFalseJump && !ChangesCarry(0, sz - 1))
+ 				{
+-					if (cmp != -1 && branch == ASMIT_BNE)
++					if (pcmp != -1 && branch == ASMIT_BNE)
+ 					{
+-						if (cmp + 1 == upper && upper == mIns[sz - 1].mAddress)
++						if (pcmp + 1 == upper && upper == mIns[sz - 1].mAddress)
+ 						{
+ 							if (mBranch == ASMIT_BEQ)
+ 								mBranch = ASMIT_BCS;
+@@ -21702,7 +21702,7 @@ bool NativeCodeBasicBlock::CompressSwitchCascade(int lower, int upper, int cmp,
+ 							cmp = pcmp;
+ 							changed = true;
+ 						}
+-						else if (lower + 1 == cmp && lower == mIns[sz - 1].mAddress)
++						else if (lower + 1 == pcmp && lower == mIns[sz - 1].mAddress)
+ 						{
+ 							if (mBranch == ASMIT_BEQ)
+ 								mBranch = ASMIT_BCC;
+@@ -21732,6 +21732,10 @@ bool NativeCodeBasicBlock::CompressSwitchCascade(int lower, int upper, int cmp,
+ 						}
+ 					}
+ 				}
++
++				if (cmp != pcmp)
++					branch = ASMIT_JMP;
++
+ 			}
+ 			else
+ 				cmp = -1;
+-- 
+2.43.0
+

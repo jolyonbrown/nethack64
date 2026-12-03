@@ -1,7 +1,7 @@
-From 2186070de042e740c5d40a5a5f9787b0bf998e9e Mon Sep 17 00:00:00 2001
+From b2aa4190c1ea774bad7cf1afaf8446571ddf87c2 Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Wed, 18 Nov 2026 03:45:00 +0000
-Subject: [PATCH 05/24] Far spaces: a page translation in five bytes (farxzN),
+Subject: [PATCH 05/23] Far spaces: a page translation in five bytes (farxzN),
  single accesses by page
 
 An access alone within its far object now translates only the page, as a
@@ -118,7 +118,7 @@ index 0d126bc..1c0a8c4 100644
  					// through the group's translation, at the field's offset
  					op.mTemp = groups[g[k]].mXTemp;
 diff --git a/oscar64/NativeCodeGenerator.cpp b/oscar64/NativeCodeGenerator.cpp
-index 0b87aef..41731f5 100644
+index e894ae1..136cad3 100644
 --- a/oscar64/NativeCodeGenerator.cpp
 +++ b/oscar64/NativeCodeGenerator.cpp
 @@ -895,7 +895,7 @@ bool NativeCodeInstruction::IsUsedResultInstructions(NumberSet& requiredTemps)
@@ -217,7 +217,7 @@ index 0b87aef..41731f5 100644
  								pairs += mIns[i].mParam + j;
  						}
  					}
-@@ -41673,8 +41693,8 @@ bool NativeCodeBasicBlock::IsFinalZeroPageUseTail(const NativeCodeBasicBlock* bl
+@@ -41677,8 +41697,8 @@ bool NativeCodeBasicBlock::IsFinalZeroPageUseTail(const NativeCodeBasicBlock* bl
  			{
  				if (mIns[i].mFlags & NCIF_USE_ZP_32_X)
  				{
@@ -228,7 +228,7 @@ index 0b87aef..41731f5 100644
  						return false;
  				}
  			}
-@@ -41788,8 +41808,8 @@ bool NativeCodeBasicBlock::IsFinalZeroPageUse(const NativeCodeBasicBlock* block,
+@@ -41792,8 +41812,8 @@ bool NativeCodeBasicBlock::IsFinalZeroPageUse(const NativeCodeBasicBlock* block,
  
  					if (mIns[at].mFlags & NCIF_USE_ZP_32_X)
  					{
@@ -239,7 +239,7 @@ index 0b87aef..41731f5 100644
  							return false;
  					}
  				}
-@@ -72871,6 +72891,14 @@ LinkerObject* NativeCodeGenerator::AllocateShortMulTable(InterOperator op, int f
+@@ -72875,6 +72895,14 @@ LinkerObject* NativeCodeGenerator::AllocateShortMulTable(InterOperator op, int f
  	}
  }
  

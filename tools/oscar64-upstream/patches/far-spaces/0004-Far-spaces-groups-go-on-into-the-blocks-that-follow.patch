@@ -1,7 +1,7 @@
-From 9927f8548d4fb05e47fbd1c3557e1a4f8ac3399d Mon Sep 17 00:00:00 2001
+From 69f33682bce9adffb94480b35e6c0cc99500fa54 Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Tue, 17 Nov 2026 12:12:22 +0000
-Subject: [PATCH 04/24] Far spaces: groups go on into the blocks that follow
+Subject: [PATCH 04/23] Far spaces: groups go on into the blocks that follow
 
 A procedure-level driver lowers far accesses block by block, in
 depth-first order. A group still open at the end of a block goes on

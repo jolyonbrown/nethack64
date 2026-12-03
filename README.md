@@ -43,7 +43,7 @@ How it fits (the C128 build, fc57):
 | Near heap | 2,768 bytes (fc57); at most about 730 in use over a new game, 640 at rest |
 | Linking the whole game | one Oscar64 run, peak 13.7 GB of RAM, so it runs on a desktop |
 
-**The compiler.** Oscar64 is pinned at v1.32.273 plus 107 commits of fixes and features
+**The compiler.** Oscar64 is pinned at v1.32.273 plus 109 commits of fixes and features
 (ADR-0007, `tools/oscar64-upstream/patches/pin/`). The far-data support is 23 more commits on
 top (`patches/far-spaces/`). Each compiler bug found has a minimal repro: there are 99 in
 `tests/oscar64-repros/`, catalogued in `docs/OSCAR64-COMPAT.md`. Nothing goes upstream until

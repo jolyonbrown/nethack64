@@ -33,19 +33,16 @@ seed width and the clock source are not, and nor are the moon phase, Friday the 
 replays and testing, but not true to the game. Changing that is game behaviour, so it needs
 an ADR.
 
-### Pin addition: upstream's switch cascade fix (r99, compat #107)
-*Raised 2026-12-03 (Claude).* Found by the comparison with the host: on the C128 no monster
-ever hugged. In `mattacku()` the attack types 1-6 share a case and `AT_HUGS` (7) follows them;
-the native code generator's `CompressSwitchCascade()` merged the compares for "up to 6" and
-"exactly 7" into one and sent 7 to the default. Other switches in the game with a case right
-after a range of cases may be affected too. Every compiler we have does it; upstream fixed it on
-2026-09-21 (322d7d4, found by bisecting), and upstream main is right. The far-spaces fork's
-commit 24 takes only that commit's `CompressSwitchCascade()` change, with a new test
-(far36, which links fc69).
-Recommendation: yes, into the pin as two commits (upstream's change, then the test), after the
-usual runs.
-
 ## Decided
+
+### Pin addition: upstream's switch cascade fix (r99, compat #107)
+*Decided 2026-12-03. Jolyon: "Yes please", to the recommendation to add it to the pin as two
+commits.* On the C128 no monster ever hugged: in `mattacku()` the attack types 1-6 share a
+case and `AT_HUGS` (7) follows them, and the native code generator's
+`CompressSwitchCascade()` merged "up to 6" and "exactly 7" into one compare. Upstream fixed it
+on 2026-09-21 (322d7d4). Its `CompressSwitchCascade()` change and a new test joined the pin as
+108-109 (ADR-0007); the far-spaces series is 23 commits on pin 109, the same compiler sources
+as far36.
 
 ### Pin additions: r95, r97 and r98 (compat #103, #105, #106)
 *Decided 2026-12-02. Jolyon: "keep going - happy with your recommendations", to the

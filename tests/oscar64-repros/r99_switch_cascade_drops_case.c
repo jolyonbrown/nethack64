@@ -12,8 +12,9 @@
  * with the host (tools/parity, a wizard-mode bot game, command 1,284: an owlbear's hug after
  * "Die?" missing, the generator 4 draws behind, then a scorpion's sting poisoned).
  * Expect when fixed: "Emulation result 0".
- * Workaround: none in source; fixed by the far-spaces fork's commit 24 (2026-12-03, far36:
- * upstream's CompressSwitchCascade() change), which links the C128 game from fc69.
+ * Workaround: none in source; fixed in the pin's 108 (2026-12-03, ADR-0007), first by the
+ * far-spaces fork's commit 24 (2026-12-03, far36: upstream's CompressSwitchCascade()
+ * change), which links the C128 game from fc69.
  * FLAGS: -e -n -Os
  */
 int calls[8];

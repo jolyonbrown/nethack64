@@ -102,8 +102,9 @@ Jolyon has read its explanation and said yes. Until then, branches stay local.
   without them: 23 commits, the compiler sources of far35. 2026-12-03, far36: a 24th, not
   far-specific, upstream's own fix of a switch cascade that lost the case after a range of
   cases (322d7d4, its `CompressSwitchCascade()` part; r99, compat #107: `mattacku()`'s
-  `AT_HUGS`, no monster hugged on the C128), `autotest/switchcascadetest.c`; a candidate for
-  the pin.)
+  `AT_HUGS`, no monster hugged on the C128), `autotest/switchcascadetest.c`. On 2026-12-03
+  it joined the pin as 108-109, the fix and then its test (Jolyon: "Yes please"), and the
+  series moved onto pin 109 without it: 23 commits, the compiler sources of far36.)
 - **Reproducible output.** v1.32.273 and the eight-commit pin read several
   members of their own data structures before anything has written them, so what
   they emit can depend on what the compiler's heap held: the install path, the

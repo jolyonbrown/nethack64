@@ -702,3 +702,32 @@ Results 2026-12-02 (107 commits; the patch files give tree a02fbc1, the installe
 
 The far-spaces series is now 23 commits on these 107, without its commits 24-26. With the pin
 it gives the same tree as the fork's eb2a057 (far35, which links fc67 and fc68).
+
+Added on 2026-12-03 (commits 108-109; Jolyon, on the pin addition in `docs/TO-DECIDE.md`:
+"Yes please"). From the far-spaces fork's commit 24 (far36), upstream's own fix, found by the
+comparison of the C128 game with the host build:
+- 108: r99, compat #107. `CompressSwitchCascade()` tested the new compare's constant where it
+  meant the previous one, did not check that the block leaves the carry alone, and went on
+  as if the old branch still held after changing it: with cases 1-6 sharing a block and 7 its
+  own, "up to 6" and "exactly 7" became one `CMP #7; BCC` (`mattacku()`: no monster hugged on
+  the C128). Upstream's 322d7d4 (2026-09-21), its `CompressSwitchCascade()` part only.
+- 109: `autotest/switchcascadetest.c`; fails in all five native configurations on 107
+  commits.
+
+Results 2026-12-03 (109 commits; the patch files give tree 8387988, the installed compiler's):
+- The new test fails on 107 commits as above and passes in all ten configurations on 109.
+- Autotest: 1,741 emulations, all 0 (107 commits: 1,731); `autotest_diff.py`: no new
+  failures.
+- Corpus against 107 commits (278 files x 5): 1,240 of 1,260 identical. Of the 20, eight are
+  the new test and r99; the other twelve are `sscanf()`'s switch, now 6 bytes shorter and
+  right, in `sscanftest.c`, `paramaliascalltest.c` and r46, all three of which pass in all ten
+  configurations. No status changes.
+- Repros: 60 of 99 pass (r99 fixed).
+- nethack64: `test.prg`, `test-ef.crt` and `test128.prg` are byte-identical to 107 commits'
+  builds; `.crt`, `.prg` and `nethack128.prg` are 2 bytes shorter: in `main()`'s key
+  switch, a `CMP #'r'; BNE` after `CMP #'q'; BEQ` became a `BCC`, right because that block is
+  reached only for keys below `'s'`. `make test` 6/6.
+
+The far-spaces series is now 23 commits on these 109, without its commit 24. With the pin it
+gives the same tree as the fork's 80ec492 (far36, which links fc69), so the whole-game
+compiler is unchanged.
