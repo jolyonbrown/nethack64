@@ -104,7 +104,11 @@ Jolyon has read its explanation and said yes. Until then, branches stay local.
   cases (322d7d4, its `CompressSwitchCascade()` part; r99, compat #107: `mattacku()`'s
   `AT_HUGS`, no monster hugged on the C128), `autotest/switchcascadetest.c`. On 2026-12-03
   it joined the pin as 108-109, the fix and then its test (Jolyon: "Yes please"), and the
-  series moved onto pin 109 without it: 23 commits, the compiler sources of far36.)
+  series moved onto pin 109 without it: 23 commits, the compiler sources of far36.
+  2026-12-04, far37: a 24th, not far-specific, upstream's fix of an index register lost when
+  `JoinCommonHeadSequence()` moves an instruction into a shared block (bb4ee04; r101, compat
+  #109: `mkmaze.c`'s `move()`, no maze carved on the C128), `autotest/switchincptrtest.c`; a
+  candidate for the pin.)
 - **Reproducible output.** v1.32.273 and the eight-commit pin read several
   members of their own data structures before anything has written them, so what
   they emit can depend on what the compiler's heap held: the install path, the

@@ -986,9 +986,24 @@ Add new tasks at the bottom of the right section.
       tracepoints on the REU's command register (`-moncommands`); the label is `vacant` (fc70:
       no stash to REU bank 0, page 0 intact). fc70 plays that game past the drowning to
       command 1,700; at 1,701 a level teleport to Dlvl 23, a filler maze, ends in "mazexy:
-      can't find a place!" after the host's first 404 draws of the level (open).
+      can't find a place!" after the host's first 404 draws of the level.
       `tools/parity/replay.py`: `--patch ADDR:HEX` for traps, and one REU copy per VICE_PORT.
-      Next: the maze panic; then the rest of the 4,001-command game.
+      The first random maze a C128 game made. Two causes. (1) `mkmaze.c`'s `move()`: an
+      `int` incremented through a pointer in each case of a switch got its high byte from its
+      low byte (r101, compat #109; upstream's bb4ee04, bisected), so `walkfrom()` carved
+      nothing; the far fork's commit 24 takes upstream's fix (far37: `make check` 1,831
+      emulations all 0; corpus 1,291 of 1,324 identical, the rest library code at -O3, 27
+      bytes smaller in all, and the new test). (2) With that fixed, the recursive `walkfrom()`,
+      one call per maze cell through a bank call each, overflowed the 6502's stack (the C128
+      in its monitor, SP $08). MICRO's iterative version carves a different maze (a host build
+      with it parts from the host's game at command 1,716, its maze's walls differ), so the
+      port has its own (`NH_ITERATIVE_MAZEWALK`, c64conf.h): the recursive one step for step.
+      A host build with it plays the 4,001-command game and a 2,665-command one to Dlvl 47
+      exactly as the host does. fc73 (far37, plan fc72: `walkfrom` to bank 153) plays the
+      4,001-command game through the mazes of Dlvl 23-25 to command 2,000; at 2,001 the
+      castle (Dlvl 26) has the same draws but some of its maze walls are stone on the C128
+      (open). fc71 plays w3 (2,001), n12 and n4 as before.
+      Next: the castle's walls; then the rest of the 4,001-command game.
 
 ## Phase 3 — first light
 

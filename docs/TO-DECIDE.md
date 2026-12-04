@@ -33,6 +33,18 @@ seed width and the clock source are not, and nor are the moon phase, Friday the 
 replays and testing, but not true to the game. Changing that is game behaviour, so it needs
 an ADR.
 
+### Pin addition: upstream's fix for an index register lost in a cross-block reorder (r101, compat #109)
+*Raised 2026-12-04 (Claude).* Found by the comparison with the host: the first random maze a
+C128 game made (a level teleport below Medusa) panicked, "mazexy: can't find a place!".
+`mkmaze.c`'s `move()` adds or subtracts 1 to an `int` through a pointer in each case of a
+switch, and the code the cases share computed the high byte from the low byte, so
+`walkfrom()` carved no maze. Every compiler we have does it, at every native level; upstream
+fixed it on 2026-11-03 (bb4ee04, found by bisecting), and upstream main is right. The
+far-spaces fork's commit 24 takes only that commit's `JoinCommonHeadSequence()` change, with a
+new test (far37, which links fc71). The same pattern may be elsewhere in the game.
+Recommendation: yes, into the pin as two commits (upstream's change, then the test), after
+the usual runs.
+
 ### Pin addition: an error for r100's branch to a label named like a declared function
 *Raised 2026-12-03 (Claude).* The C128 crashed in a comparison game the first time the hero got
 wet: the far runtime's page fault handler had an `__asm` label `free`, NetHack declares

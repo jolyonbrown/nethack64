@@ -1,0 +1,189 @@
+From f9334c81d009a0fc75bad9c6475c3c15984856b8 Mon Sep 17 00:00:00 2001
+From: Jolyon Brown <jolyon@limilo.com>
+Date: Fri, 4 Dec 2026 01:56:14 +0000
+Subject: [PATCH 24/24] An index register stays live after a cross-block
+ reorder (upstream bb4ee04)
+
+JoinCommonHeadSequence() moves the last instruction of each entry block into the head of
+the block they share; when that instruction is indexed, the index register it uses was
+not marked live on the way, so a later pass could drop the load that set it. In a switch
+whose cases each add or subtract 1 to an int through a pointer, the shared tail read the
+high byte with Y still 0: from 9, --(*y) gave $0908. Upstream's fix of 3 November 2026
+(bb4ee04, "Fix index loss after cross block reorder"), without its CHECK_FUNC change.
+
+NetHack's mkmaze.c move() (nethack64 r101): walkfrom() carved no maze on the C128, and the
+first object placed in a filler maze found no floor ("mazexy: can't find a place!").
+Test: autotest/switchincptrtest.c, which fails in all five native configurations before.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ autotest/autotest.bat           |  3 ++
+ autotest/switchincptrtest.c     | 56 +++++++++++++++++++++++++++++++++
+ oscar64/NativeCodeGenerator.cpp | 41 ++++++++++++++++++++++--
+ 3 files changed, 97 insertions(+), 3 deletions(-)
+ create mode 100644 autotest/switchincptrtest.c
+
+diff --git a/autotest/autotest.bat b/autotest/autotest.bat
+index 39d7ed8..26bf1ab 100644
+--- a/autotest/autotest.bat
++++ b/autotest/autotest.bat
+@@ -498,6 +498,9 @@ rem @echo off
+ @call :test switchcascadetest.c
+ @if %errorlevel% neq 0 goto :error
+ 
++@call :test switchincptrtest.c
++@if %errorlevel% neq 0 goto :error
++
+ @exit /b 0
+ 
+ :error
+diff --git a/autotest/switchincptrtest.c b/autotest/switchincptrtest.c
+new file mode 100644
+index 0000000..6782923
+--- /dev/null
++++ b/autotest/switchincptrtest.c
+@@ -0,0 +1,56 @@
++#include <assert.h>
++
++// Each case adds or subtracts 1 to an int through a pointer; the cases share a tail
++// that must load the high byte with the index register set for it
++
++__noinline void move(int *x, int *y, int dir)
++{
++	switch (dir)
++	{
++	case 0: --(*y); break;
++	case 1: (*x)++; break;
++	case 2: (*y)++; break;
++	case 3: --(*x); break;
++	}
++}
++
++__noinline void moveu(unsigned *x, unsigned *y, int dir)
++{
++	switch (dir)
++	{
++	case 0: --(*y); break;
++	case 1: (*x)++; break;
++	case 2: (*y)++; break;
++	case 3: --(*x); break;
++	}
++}
++
++int main(void)
++{
++	int x = 9, y = 9;
++
++	move(&x, &y, 0);
++	assert(x == 9 && y == 8);
++	move(&x, &y, 1);
++	assert(x == 10 && y == 8);
++	move(&x, &y, 2);
++	assert(x == 10 && y == 9);
++	move(&x, &y, 3);
++	move(&x, &y, 3);
++	assert(x == 8 && y == 9);
++
++	x = 255; y = 0;
++	move(&x, &y, 1);
++	move(&x, &y, 0);
++	assert(x == 256 && y == -1);
++	move(&x, &y, 3);
++	move(&x, &y, 2);
++	assert(x == 255 && y == 0);
++
++	unsigned ux = 0x1234, uy = 0x0100;
++	moveu(&ux, &uy, 0);
++	moveu(&ux, &uy, 1);
++	assert(ux == 0x1235 && uy == 0x00ff);
++
++	return 0;
++}
+diff --git a/oscar64/NativeCodeGenerator.cpp b/oscar64/NativeCodeGenerator.cpp
+index c16883c..0076a4a 100644
+--- a/oscar64/NativeCodeGenerator.cpp
++++ b/oscar64/NativeCodeGenerator.cpp
+@@ -28316,7 +28316,7 @@ bool NativeCodeBasicBlock::JoinCommonHeadSequence(void)
+ 				if (mIns[0].mType == ASMIT_STA)
+ 				{
+ 					NativeCodeBasicBlock* e0 = mEntryBlocks[0];
+-					int s0 = e0->mIns.Size();
++					int s0 = e0->mIns.Size(), live = 0;
+ 					if (s0 >= 2 && e0->mIns[s0 - 1].IsCommutative() && e0->mIns[s0 - 2].mType == ASMIT_LDA)
+ 					{
+ 						bool	match = true;
+@@ -28334,13 +28334,29 @@ bool NativeCodeBasicBlock::JoinCommonHeadSequence(void)
+ 						}
+ 						if (match)
+ 						{
++
+ 							mIns.Insert(0, NativeCodeInstruction(e0->mIns[s0 - 1].mIns, e0->mIns[s0 - 1].mType, e0->mIns[s0 - 2]));
++							if (mIns[0].RequiresXReg())
++							{
++								live |= LIVE_CPU_REG_X;
++								mEntryRequiredRegs += CPU_REG_X;
++							}
++							if (mIns[0].RequiresYReg())
++							{
++								live |= LIVE_CPU_REG_Y;
++								mEntryRequiredRegs += CPU_REG_Y;
++							}
+ 							for (int i = 0; i < mEntryBlocks.Size(); i++)
+ 							{
+ 								NativeCodeBasicBlock* eb = mEntryBlocks[i];
+ 								int sz = eb->mIns.Size();
+ 								eb->mIns[sz - 2].CopyMode(eb->mIns[sz - 1]);
+-								eb->mIns[sz - 1].mType = ASMIT_NOP; eb->mIns[sz - 1].mMode = ASMIM_IMPLIED;
++								eb->mIns[sz - 2].mLive |= live;
++								if (live & LIVE_CPU_REG_X)
++									eb->mExitRequiredRegs += CPU_REG_X;
++								if (live & LIVE_CPU_REG_Y)
++									eb->mExitRequiredRegs += CPU_REG_Y;
++								eb->mIns.Remove(sz - 1);
+ 							}
+ 							changed = true;
+ 						}
+@@ -28363,13 +28379,29 @@ bool NativeCodeBasicBlock::JoinCommonHeadSequence(void)
+ 						if (match)
+ 						{
+ 							mIns.Insert(0, NativeCodeInstruction(e0->mIns[s0 - 1].mIns, ASMIT_ADC, e0->mIns[s0 - 2]));
++							if (mIns[0].RequiresXReg())
++							{
++								live |= LIVE_CPU_REG_X;
++								mEntryRequiredRegs += CPU_REG_X;
++							}
++							if (mIns[0].RequiresYReg())
++							{
++								live |= LIVE_CPU_REG_Y;
++								mEntryRequiredRegs += CPU_REG_Y;
++							}
++
+ 							for (int i = 0; i < mEntryBlocks.Size(); i++)
+ 							{
+ 								NativeCodeBasicBlock* eb = mEntryBlocks[i];
+ 								int sz = eb->mIns.Size();
+ 								eb->mIns[sz - 2].mType = ASMIT_LDA; eb->mIns[sz - 2].mMode = ASMIM_IMMEDIATE;
+ 								eb->mIns[sz - 2].mAddress = (eb->mIns[sz - 1].mType == ASMIT_ADC) ? eb->mIns[sz - 1].mAddress : (eb->mIns[sz - 1].mAddress ^ 0xff);
+-								eb->mIns[sz - 1].mType = ASMIT_NOP; eb->mIns[sz - 1].mMode = ASMIM_IMPLIED;
++								eb->mIns[sz - 2].mLive |= live;
++								if (live & LIVE_CPU_REG_X)
++									eb->mExitRequiredRegs += CPU_REG_X;
++								if (live & LIVE_CPU_REG_Y)
++									eb->mExitRequiredRegs += CPU_REG_Y;
++								eb->mIns.Remove(sz - 1);
+ 							}
+ 							changed = true;
+ 						}
+@@ -32782,6 +32814,9 @@ bool NativeCodeBasicBlock::JoinTailCodeSequences(bool loops)
+ 		CheckLive();
+ 		mProc->CheckBlocks();
+ 
++		if (changed)
++			RemoveNops();
++
+ 		if (mTrueJump && mTrueJump->JoinTailCodeSequences(loops))
+ 			changed = true;
+ 		if (mFalseJump && mFalseJump->JoinTailCodeSequences(loops))
+-- 
+2.43.0
+

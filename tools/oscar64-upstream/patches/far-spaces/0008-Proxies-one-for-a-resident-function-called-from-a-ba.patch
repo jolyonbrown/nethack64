@@ -1,7 +1,7 @@
 From 197f2a1b79be7eb171162a5feb924617f592ff05 Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Fri, 20 Nov 2026 18:55:24 +0000
-Subject: [PATCH 08/23] Proxies: one for a resident function called from a bank
+Subject: [PATCH 08/24] Proxies: one for a resident function called from a bank
  goes into the calling bank
 
 A proxy (a function's entry that loads constant arguments shared by several calls) went

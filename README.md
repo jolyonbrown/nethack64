@@ -32,7 +32,9 @@ wizard-mode game down to Dlvl 18 matches throughout (fc69, 2026-12-03), and so d
 ordinary games, 3,967 commands, each to the hero's death. Each difference the comparison
 found was a bug: five in the compiler (one of them in our own generated assembler, where it
 overwrote code in the REU at start-up), and one 16-bit assumption in NetHack's own code. A
-longer game, down to Dlvl 35, is being worked through: it now passes Medusa's level (fc70).
+longer game, down to Dlvl 35, is being worked through: since fc73 it passes Medusa's level and
+the first random mazes, where a compiler bug and then the stack depth of NetHack's recursive
+maze walk had stopped it; the castle is next.
 
 How it fits (the C128 build, fc57):
 
@@ -46,8 +48,8 @@ How it fits (the C128 build, fc57):
 | Linking the whole game | one Oscar64 run, peak 13.7 GB of RAM, so it runs on a desktop |
 
 **The compiler.** Oscar64 is pinned at v1.32.273 plus 109 commits of fixes and features
-(ADR-0007, `tools/oscar64-upstream/patches/pin/`). The far-data support is 23 more commits on
-top (`patches/far-spaces/`). Each compiler bug found has a minimal repro: there are 100 in
+(ADR-0007, `tools/oscar64-upstream/patches/pin/`). The far-data support is 24 more commits on
+top (`patches/far-spaces/`). Each compiler bug found has a minimal repro: there are 101 in
 `tests/oscar64-repros/`, catalogued in `docs/OSCAR64-COMPAT.md`. Nothing goes upstream until
 the port is done.
 

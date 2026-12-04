@@ -87,6 +87,15 @@ extern void srand48(long);
 #define FCMASK	0660	/* creat()/open() mode, as unixconf.h */
 
 /*
+ * mkmaze.c's walkfrom() without recursion: the recursive one goes one call deeper for each
+ * maze cell (up to 420), and each call through a bank call costs the 6502's 256-byte stack
+ * several bytes, so the first maze overflowed it.  Not MICRO's version, which carves a
+ * different maze: this one follows the recursive one step for step (mkmaze.c), checked by a
+ * host build with it against the host build without it.
+ */
+#define NH_ITERATIVE_MAZEWALK
+
+/*
  * Off UNIX, files.c sizes SAVEF by FILENAME.  The C64 builds the same
  * "save/<uid><name>" name as UNIX (set_savefile_name), so keep the host
  * size (files.c: SAVESIZE = PL_NSIZ + 13).  CBM DOS names are the file

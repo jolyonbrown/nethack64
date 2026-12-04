@@ -28,7 +28,8 @@ numbers throughout (fc69). On the way: four compiler fixes that joined the pin (
 the fourth, r99, upstream's own), and `trap.c`'s 16-bit trap memory made to behave as on Unix
 (ADR-0011). 2026-12-03/04: eight ordinary games match to the hero's death; a page-cache
 write-back that overwrote REU page 0 at start-up fixed (r100, fc70), found when the hero first
-got wet 1,608 commands into a longer game.
+got wet 1,608 commands into a longer game; the first random mazes made, after upstream's fix
+for r101 (far37) and a non-recursive maze walk that carves the same maze (fc73).
 The C64 squeeze follows (ADR-0003, amendment of 2026-11-21). The README carries the same
 summary; keep the two in step.
 
