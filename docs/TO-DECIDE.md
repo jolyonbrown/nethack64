@@ -33,6 +33,25 @@ seed width and the clock source are not, and nor are the moon phase, Friday the 
 replays and testing, but not true to the game. Changing that is game behaviour, so it needs
 an ADR.
 
+### Pin addition: an error for r100's branch to a label named like a declared function
+*Raised 2026-12-03 (Claude).* The C128 crashed in a comparison game the first time the hero got
+wet: the far runtime's page fault handler had an `__asm` label `free`, NetHack declares
+`free()` in another file, and every compiler we have assembled `beq free` as a branch to the
+next instruction, with no message (r100, compat #108). So every free frame of the page cache
+was written back over REU page 0 at start-up, the first page of the bank that holds
+`water_damage()`. The game is fixed by renaming the label (`vacant`, fc70), and no other label
+in the build clashes. Upstream main no longer makes wrong code: it stops with "error 3027:
+Invalid branch target 'free'".
+The error is one line of upstream's e15fe97 ("Add support for local labels in __asm blocks"):
+`InterCodeGenerator::TranslateAssembler()` ends its branch case with an `else` for an operand
+that is neither a label nor a label reference, which the pin lacks, leaving the offset 0.
+The rest of e15fe97 is a feature (local labels) with a relabelled `crt.c`, and isn't needed.
+Recommendation: yes, that one line into the pin, with a check that r100 now stops with the
+error, after the usual runs (autotest, corpus, the C64 builds, and a whole-game compile,
+since library or port assembler that branches to a function would now stop the build). A
+silent wrong branch in generated assembler is hard to find: this one took a crash 1,600
+commands into a game. An error at build time costs nothing.
+
 ## Decided
 
 ### Pin addition: upstream's switch cascade fix (r99, compat #107)

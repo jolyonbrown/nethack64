@@ -26,7 +26,9 @@ panic ending with a key and a reset instead of a bare exit (fc64).
 ADR-0011): a 2,001-command wizard-mode game to Dlvl 18 with the same screens and random
 numbers throughout (fc69). On the way: four compiler fixes that joined the pin (109 commits;
 the fourth, r99, upstream's own), and `trap.c`'s 16-bit trap memory made to behave as on Unix
-(ADR-0011).
+(ADR-0011). 2026-12-03/04: eight ordinary games match to the hero's death; a page-cache
+write-back that overwrote REU page 0 at start-up fixed (r100, fc70), found when the hero first
+got wet 1,608 commands into a longer game.
 The C64 squeeze follows (ADR-0003, amendment of 2026-11-21). The README carries the same
 summary; keep the two in step.
 

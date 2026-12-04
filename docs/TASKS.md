@@ -974,8 +974,21 @@ Add new tasks at the bottom of the right section.
       2,001-command wizard-mode game, to Dlvl 18 and Exp:8, the same screens and generator
       state as the host's, and a new seed-11 one (2,001 commands to Dlvl 18; on fc68 it had
       parted at 1,290, the same missing hug).
-      Next: more and longer comparison games, without wizard mode too; longer play on these
-      levels.
+      2026-12-03/04: eight normal (not wizard-mode) games, seeds 4-6, 8-10, 12 and 14, 222 to
+      667 commands each, 3,967 in all, play to the bot's death as on the host (fc69; seed 5 and
+      the seed-7 wizard game again on fc70). A 4,001-command wizard-mode game (seed 13,
+      `--descend 100`, down to Dlvl 35) matched to command 1,607; at 1,608 the hero fell into
+      the water on Medusa's level and the C128 hit a BRK at the start of `water_damage()`.
+      REU page 0, the first page of bank 64 where it starts, had been overwritten at start-up:
+      the far runtime's fault handler had an `__asm` label `free`, NetHack declares `free()`,
+      and Oscar64 assembled `beq free` as a branch to the next instruction (r100, compat #108),
+      so every free frame's first use was written back as space 0, page 0. Found with VICE
+      tracepoints on the REU's command register (`-moncommands`); the label is `vacant` (fc70:
+      no stash to REU bank 0, page 0 intact). fc70 plays that game past the drowning to
+      command 1,700; at 1,701 a level teleport to Dlvl 23, a filler maze, ends in "mazexy:
+      can't find a place!" after the host's first 404 draws of the level (open).
+      `tools/parity/replay.py`: `--patch ADDR:HEX` for traps, and one REU copy per VICE_PORT.
+      Next: the maze panic; then the rest of the 4,001-command game.
 
 ## Phase 3 — first light
 

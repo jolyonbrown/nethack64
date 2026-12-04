@@ -298,7 +298,10 @@ wrap:	stx nh_clock
 		beq next
 		stx nh_fx
 		ldy nh_frame_space, x
-		beq free
+		/* not "free": NetHack declares free(), and Oscar64 assembled a branch to a label
+		   named like a declared function as a branch to the next instruction (r100,
+		   OSCAR64-COMPAT #108), so every free frame was evicted as space 0, page 0 */
+		beq vacant
 		/* evict: the page leaves its table and goes back to the REU */
 		lda nh_tlb_lo, y
 		sta clr + 1
@@ -326,7 +329,7 @@ nw:		lda #$90
 		adc #>nh_frames
 		jsr nh_far_dma
 		ldx nh_fx
-free:	lda nh_fspace
+vacant:	lda nh_fspace
 		sta nh_frame_space, x
 		lda nh_fpage
 		sta nh_frame_page, x

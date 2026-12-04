@@ -5,6 +5,8 @@ once the game waits for a key again (the keyboard buffer empty and the program c
 sys_waitkey()), the VDC screen and the generator's state (nh_rng_x) are compared with the
 host's; the first difference stops the replay (exit 1 for a screen, 3 for the state).
 
+--patch ADDR:HEX pokes bytes into the game once it has loaded, for traps.
+
 --stop N stops before command N instead and types each --extra key (escapes allowed),
 printing the screen and state after each: for looking at one command closely, with
 tools/parity/host_at.py doing the same on the host.
@@ -57,6 +59,9 @@ def main():
     ap.add_argument('build')
     ap.add_argument('--stop', type=int)
     ap.add_argument('--extra', nargs='*', default=[])
+    ap.add_argument('--patch', action='append', default=[], metavar='ADDR:HEX',
+                    help='bytes poked into the C128 once the game has loaded (a trap: code that '
+                         'spins at a known address stops the replay at the command that ran it)')
     a = ap.parse_args()
     d = json.load(open(a.log))
     log = d['log']
@@ -66,8 +71,13 @@ def main():
     def state():
         return ''.join('%02x' % b for b in reversed(mem(sym['rng'], 6)))
 
-    common.boot_c128(a.build, os.path.join(common.WORK, 'replay.reu'))
+    # one REU copy per emulator, so replays on two VICE_PORTs can run side by side
+    port = os.environ.get('VICE_PORT')
+    common.boot_c128(a.build, os.path.join(common.WORK, 'replay-%s.reu' % port if port else 'replay.reu'))
     vice('wait-text', '--vdc', '--timeout', '280', 'Who are you')
+    for pa in a.patch:
+        addr, hx = pa.split(':')
+        vice('poke', addr, *['0x' + hx[k:k + 2] for k in range(0, len(hx), 2)])
     if d.get('wizard'):
         vice('poke', hex(sym['flags'] + 7), '1')        # flags.debug
     vice('keys', ('wizard' if d.get('wizard') else 'Agent') + '\n')
