@@ -1001,9 +1001,39 @@ Add new tasks at the bottom of the right section.
       A host build with it plays the 4,001-command game and a 2,665-command one to Dlvl 47
       exactly as the host does. fc73 (far37, plan fc72: `walkfrom` to bank 153) plays the
       4,001-command game through the mazes of Dlvl 23-25 to command 2,000; at 2,001 the
-      castle (Dlvl 26) has the same draws but some of its maze walls are stone on the C128
-      (open). fc71 plays w3 (2,001), n12 and n4 as before.
-      Next: the castle's walls; then the rest of the 4,001-command game.
+      castle (Dlvl 26) has the same draws but some of its maze walls are stone on the C128.
+      fc71 plays w3 (2,001), n12 and n4 as before.
+      2026-12-04, the castle: `load_maze()`'s `y % 2` shifted the register that still held
+      `y`, so odd columns were written in row y/2 and 113 walls were stone (r102, compat #110:
+      `CheckCrossBlockZPFlood()` took a read-modify-write for a copy's last use; upstream main
+      has the same code). The far fork's commit 25 refuses it (far38), a candidate for the pin
+      (TO-DECIDE). fc74 (far38) builds the castle as the host does and plays on to command
+      2,100; at 2,101, a level teleport into the Valley, the generator parted from the host.
+      Every irregular room had been its first square: far globals were missing from a
+      procedure's summary of what it changes, so `sp_lev.c` carried `min_rx` ... over
+      `flood_fill_rm()` (compat #111, far-spaces fork only; commit 26, far39,
+      `autotest/farglobalcalltest.c`: `make check` 1,846 emulations all 0, no new failures;
+      corpus 1,335 of 1,338 identical, the rest the new test). fc75 (far39, plan fc75: `dosit`
+      to bank 175, bank 119 overflowed) then filled the Valley's graveyards as the host does,
+      and a grave's epitaph ran the near heap out ("Memory allocation failure; cannot get 80
+      bytes" from `make_engr_at()`; the C128 reset after the panic). The engravings now live
+      on the far heap (`engrave.h`, the text read and written through near copies in
+      `engrave.c`). fc76 (plan fc76: the two copy helpers in bank 4, `addupbill` to bank 5,
+      bank 2 overflowed) garbled a trap niche's engraving at command 750: a call from another
+      bank copies a `char *` argument that points into the bank window out of it first (the
+      trampolines' care for the banks' literals), and the far text's address was such an
+      argument; it goes as an `unsigned` now (fc77). fc77, with the engravings in space 8
+      beside the objects, panicked making the castle's kelp ("Object space full; cannot get
+      48 bytes"): its storerooms and garrison had filled all 128 pages of space 8, while the
+      monsters' space 7 had 93 free; the generator had matched the host's for all 4,516
+      draws up to the panic. The engravings went to space 7 (fc78).
+      `tools/parity/drawlist.py` names the callers of draws made through a bank's own stub;
+      `brk.py` honours `VICE_PORT`. fc78 plays n4-n14 to their ends and w1 and w3 through
+      2,001 commands as the host does, and w4 through 2,972 commands, past the castle and the
+      Valley to Dlvl 35. At 2,973 a spellcaster out of sight summons nasties on the host and
+      not on the C128: `castmu()`'s `rn2(18)` gives `MGC_SUMMON_MONS` on both, and the C128's
+      `spell_would_be_useless()` says yes (being traced).
+      Next: the summon at 2,973, then the rest of the 4,001-command game.
 
 ## Phase 3 — first light
 

@@ -2,8 +2,8 @@
 /* NetHack may be freely redistributed.  See license for details. */
 
 /*
- * The far heap (T2.14, ADR-0009 point 7): the level's monsters come from far space 7 and
- * its objects from far space 8 (c64conf.h, NH_FAR_HEAP), each the pages $80-$FF of its
+ * The far heap (T2.14, ADR-0009 point 7): the level's monsters (and engravings) come from
+ * far space 7 and its objects from far space 8 (c64conf.h, NH_FAR_HEAP), each the pages $80-$FF of its
  * space: 32 KB, kept in the REU and reached through the far runtime's page cache.  The host
  * games' near heap peaked at 11-24 KB in C64 bytes (docs/data/heap-peak-2026-11-22.txt),
  * which the resident side has no room for.

@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
 """brk.py BUILD KEYS ADDR[:NAME] ...: with BUILD's game running in x128, stop at each ADDR
 (a checkpoint that stops) while KEYS are typed; at each stop print the bank (nh_bank), the
-turn (moves), the 6502 stack's first return addresses and the zero-page parameters $0d-$10,
-then go on. Ends when no stop comes for 5 seconds.
+turn (moves), the 6502 stack's first words read as return addresses ("rets"), the zero-page
+parameters $0d-$10, the stack pointer and the stack's first 16 bytes, then go on. Ends when
+no stop comes for 5 seconds.
 
-For the generator, ADDR is lrand48's stub (lrand48@bankcall in the map): each draw's caller
-is the second return address, in the bank shown. --dump=ADDR:LEN (hex) adds memory to each stop, --deref=ZP:LEN the memory at the pointer in ZP. ADDR:NAME:BANK
+"rets" is only right where no bank call is on the stack. At the entry of a function reached
+through nh_bankcall (lrand48 at its bank address, say) the stack holds: the return into
+nh_bankcall (2 bytes), the bank the caller had mapped (1 byte), then the caller's return
+address (2 bytes), and so on outwards; a caller in common code (rn2 at $d20b) returns to a
+function in that bank. --dump=ADDR:LEN (hex) adds memory to each stop, --deref=ZP:LEN the memory at the pointer in ZP. ADDR:NAME:BANK
 stops only with that bank mapped (code in the bank window); BRK_QUIET sets the seconds
 without a stop that end the run (default 5). Stops are handled as the binary monitor's
 events: a checkpoint does not hang the monitor so long as they are read (2026-12-01).
@@ -29,7 +33,7 @@ def main():
     dumps = [tuple(int(x, 16) for x in d[7:].split(':')) for d in sys.argv[3:] if d.startswith('--dump=')]
     derefs = [tuple(int(x, 16) for x in d[8:].split(':')) for d in sys.argv[3:] if d.startswith('--deref=')]
     sys.argv[3:] = [d for d in sys.argv[3:] if not d.startswith('--dump=') and not d.startswith('--deref=')]
-    v = vm.Vice()
+    v = vm.Vice(int(os.environ.get('VICE_PORT', vm.DEFAULT_PORT)))   # as replay.py's
     cps = {}
     quiet = float(os.environ.get('BRK_QUIET', '5'))
     for arg in sys.argv[3:]:
@@ -52,7 +56,7 @@ def main():
         v.sock.settimeout(10.0)
         r = v.registers()
         sp, pc = r.get('SP', 0), r.get('PC', 0)
-        st = v.mem_get(0x100 + sp + 1, 8)
+        st = v.mem_get(0x100 + sp + 1, 16)
         rets = ' '.join('%04x' % ((st[i] | st[i + 1] << 8) + 1) for i in range(0, 8, 2))
         bank = v.mem_get(sym['bank'], 1)[0]
         want = [b for ad, nm, b in cps.values() if ad == pc]
@@ -69,8 +73,8 @@ def main():
             pa = pz[0] | pz[1] << 8
             extra += ' (%02x)=%04x: %s' % (zpa, pa, v.mem_get(pa, ln).hex(' '))
         n += 1
-        print('%3d %-12s bank %3d  T%-6d rets %s  $0d-$10 %s %s' % (n, name, bank, moves, rets, zp.hex(' '),
-                                                                     extra), flush=True)
+        print('%3d %-12s bank %3d  T%-6d rets %s  $0d-$10 %s %s  sp %02x stack %s' % (n, name, bank, moves, rets, zp.hex(' '),
+                                                                     extra, sp, st.hex(' ')), flush=True)
         v.resume()
         v.sock.settimeout(quiet)
     v.sock.settimeout(10.0)

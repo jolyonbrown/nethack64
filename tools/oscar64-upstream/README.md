@@ -108,7 +108,13 @@ Jolyon has read its explanation and said yes. Until then, branches stay local.
   2026-12-04, far37: a 24th, not far-specific, upstream's fix of an index register lost when
   `JoinCommonHeadSequence()` moves an instruction into a shared block (bb4ee04; r101, compat
   #109: `mkmaze.c`'s `move()`, no maze carved on the C128), `autotest/switchincptrtest.c`; a
-  candidate for the pin.)
+  candidate for the pin. A 25th (far38), not far-specific and ours (upstream main has the
+  same wrong code): `CheckCrossBlockZPFlood()` refuses a zero page copy's last use that also
+  writes it (r102, compat #110: `load_maze()`'s `y % 2` halved `y`, the castle's walls),
+  `autotest/zpfloodrmwtest.c`; a candidate for the pin. A 26th (far39), far-specific:
+  `LowerFarAccesses()` records the far globals it rewrites, so a procedure's summary of the
+  globals it reads and changes keeps them (compat #111: `sp_lev.c` carried `min_rx` ...
+  over `flood_fill_rm()`, every irregular room one square), `autotest/farglobalcalltest.c`.)
 - **Reproducible output.** v1.32.273 and the eight-commit pin read several
   members of their own data structures before anything has written them, so what
   they emit can depend on what the compiler's heap held: the install path, the

@@ -1,0 +1,205 @@
+From 27f5b7267aa462d51d4b0c647163660d472d937d Mon Sep 17 00:00:00 2001
+From: Jolyon Brown <jolyon@limilo.com>
+Date: Fri, 4 Dec 2026 21:30:37 +0000
+Subject: [PATCH 26/26] Far spaces: a procedure's summary keeps the far globals
+ it reads and writes
+
+LowerFarAccesses() turns an access to a far global into an access through the global's
+translated address, which no longer names the global, and Close() then collected the
+procedure's referenced and modified globals from the lowered code: far globals were left
+out. A caller optimised after it took the call for one that neither reads nor changes them,
+and kept a value it had stored before the call. The lowering now records the far globals it
+rewrites, and Close() adds them to the summary.
+
+NetHack's sp_lev.c (nethack64 compat #111): min_rx = max_rx = x1; min_ry = max_ry = y1;
+flood_fill_rm(...); add_room(min_rx, min_ry, max_rx, max_ry, ...) passed x1 and y1, so every
+irregular room was one square, and the Valley's graveyards got one monster each. Test:
+autotest/farglobalcalltest.c, which fails natively at the default level, -O0, -Os and -O2
+before.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ autotest/farglobalcalltest.c | 90 ++++++++++++++++++++++++++++++++++++
+ autotest/makefile            |  7 +++
+ oscar64/InterCode.cpp        | 21 +++++++++
+ oscar64/InterCode.h          |  3 ++
+ 4 files changed, 121 insertions(+)
+ create mode 100644 autotest/farglobalcalltest.c
+
+diff --git a/autotest/farglobalcalltest.c b/autotest/farglobalcalltest.c
+new file mode 100644
+index 0000000..f750ffc
+--- /dev/null
++++ b/autotest/farglobalcalltest.c
+@@ -0,0 +1,90 @@
++/* A far global changed or read by a call: LowerFarAccesses() turns each access to a far
++ * global into an access through its translated address, which no longer names the global,
++ * so the procedure's summary (CollectGlobalReferences()) left the global out.  A caller then
++ * took the call for one that neither changes nor reads it: it kept the value it had stored
++ * across the call (NetHack's sp_lev.c: min_rx = max_rx = x1 ... flood_fill_rm(...);
++ * add_room(min_rx, ...) passed x1, and every irregular room was one square), and could drop
++ * a store the callee reads.  The far section is linked at $8000 and translated to $9000 as
++ * in fardefaulttest.c.  Native code only. */
++#include <string.h>
++
++#pragma section(fardata, 0)
++#pragma farsection(fardata, 1)
++#pragma region(farr, 0x8000, 0x9000, , , { fardata })
++#pragma region(main, 0x0900, 0x8000, , , { code, data, bss, heap, stack })
++
++/* the space's page table: far page p at RAM page p + $10 */
++unsigned char tlb1[256];
++
++__asm farxl1
++{
++		lda tlb1, x
++		rts
++}
++#pragma runtime(farxl1, farxl1)
++
++unsigned char xoff, xlo;
++
++__asm farxo1
++{
++		sty xoff
++		clc
++		adc xoff
++		bcc nc
++		inx
++nc:		sta xlo
++		lda tlb1, x
++		tax
++		lda xlo
++		rts
++}
++#pragma runtime(farxo1, farxo1)
++
++unsigned char farpins[4];
++#pragma runtime(farpins, farpins)
++
++#pragma fardefault(fardata)
++int min_rx, max_rx, min_ry, max_ry;
++int seen;
++#pragma fardefault()
++int got, read;
++
++__noinline void grow(int x, int y, int d)
++{
++	if (x < min_rx) min_rx = x;
++	if (x > max_rx) max_rx = x;
++	if (y > max_ry) max_ry = y;
++	if (d > 0) grow(x + 1, y + 1, d - 1);
++}
++
++__noinline void add(int a, int b, int c, int d)
++{
++	got = (c - a) * 10 + (d - b);
++}
++
++__noinline void look(void)
++{
++	read = seen;
++}
++
++int main(void)
++{
++	for (int i = 0; i < 256; i++)
++		tlb1[i] = i;
++	for (int i = 0x80; i < 0x90; i++)
++		tlb1[i] = i + 0x10;
++
++	int fails = 0;
++	int x1 = 5, y1 = 2;
++	min_rx = max_rx = x1;
++	min_ry = max_ry = y1;
++	grow(x1, y1, 3);
++	add(min_rx, min_ry, max_rx, max_ry);
++	if (got != 33) fails |= 1;
++
++	seen = 7;
++	look();
++	seen = 8;
++	if (read != 7) fails |= 2;
++	return fails;
++}
+diff --git a/autotest/makefile b/autotest/makefile
+index 33fe43c..1323830 100644
+--- a/autotest/makefile
++++ b/autotest/makefile
+@@ -90,6 +90,13 @@ farcondtest: farcondtest.c
+ 	$(OSCAR64_CC) -ea -g -O2 -n $<
+ 	$(OSCAR64_CC) -ea -g -O3 -n $<
+ 
++farglobalcalltest: farglobalcalltest.c
++	$(OSCAR64_CC) -ea -g -n $<
++	$(OSCAR64_CC) -ea -g -O0 -n $<
++	$(OSCAR64_CC) -ea -g -Os -n $<
++	$(OSCAR64_CC) -ea -g -O2 -n $<
++	$(OSCAR64_CC) -ea -g -O3 -n $<
++
+ farbitfieldtest: farbitfieldtest.c
+ 	$(OSCAR64_CC) -ea -g -O0 -n $<
+ 	$(OSCAR64_CC) -ea -g -O1 -n $<
+diff --git a/oscar64/InterCode.cpp b/oscar64/InterCode.cpp
+index c263e40..a00015b 100644
+--- a/oscar64/InterCode.cpp
++++ b/oscar64/InterCode.cpp
+@@ -27355,6 +27355,17 @@ bool InterCodeBasicBlock::LowerFarAccesses(const ExpandingArray<FarGroup>& inher
+ 				if (g[k] == -2)
+ 					continue;
+ 				InterOperand& op = ins->mSrc[k];
++				// the access stops naming its global below; keep it for the procedure's
++				// summary, or a caller would carry a value of the global over a call that
++				// changes it (sp_lev.c's min_rx ... max_ry across flood_fill_rm(): every
++				// irregular room was one square on the C128)
++				if (op.mVarIndex >= 0 && (op.mMemory == IM_GLOBAL || op.mMemoryBase == IM_GLOBAL) &&
++					op.mVarIndex < mProc->mFarReferencedGlobals.Size())
++				{
++					mProc->mFarReferencedGlobals += op.mVarIndex;
++					if (k == 1 && (ins->mCode == IC_STORE || ins->mCode == IC_FILL || ins->mCode == IC_COPY || ins->mCode == IC_STRCPY))
++						mProc->mFarModifiedGlobals += op.mVarIndex;
++				}
+ 				if (g[k] >= 0 && groups[g[k]].mSlot < 0)
+ 				{
+ 					// an access within its object alone: its page is the pointer's (an object
+@@ -29561,6 +29572,9 @@ void InterCodeProcedure::BuildLocalAliasTable(void)
+ // entered from one block only comes after it and takes over the groups it leaves open
+ bool InterCodeProcedure::LowerFarAccesses(void)
+ {
++	mFarReferencedGlobals.Reset(mModule->mGlobalVars.Size());
++	mFarModifiedGlobals.Reset(mModule->mGlobalVars.Size());
++
+ 	ExpandingArray<InterCodeBasicBlock*>	order, stack;
+ 	ResetVisited();
+ 	stack.Push(mEntryBlock);
+@@ -31050,6 +31064,13 @@ void InterCodeProcedure::Close(void)
+ #endif
+ 	ResetVisited();
+ 	mEntryBlock->CollectGlobalReferences(mReferencedGlobals, mModifiedGlobals, mStoresIndirect, mLoadsIndirect, mGlobalsChecked);
++	for (int i = 0; i < mFarReferencedGlobals.Size() && i < mReferencedGlobals.Size(); i++)
++	{
++		if (mFarReferencedGlobals[i])
++			mReferencedGlobals += i;
++		if (mFarModifiedGlobals[i])
++			mModifiedGlobals += i;
++	}
+ 
+ 	ResetVisited();
+ 	mEntryBlock->MarkAliasing(mParamAliasedSet);
+diff --git a/oscar64/InterCode.h b/oscar64/InterCode.h
+index 1c6bd05..7d1bfb9 100644
+--- a/oscar64/InterCode.h
++++ b/oscar64/InterCode.h
+@@ -829,6 +829,9 @@ public:
+ 
+ 	bool								mLoadsIndirect, mStoresIndirect, mGlobalsChecked;
+ 	NumberSet							mReferencedGlobals, mModifiedGlobals;
++	// the globals whose accesses LowerFarAccesses() turned into accesses through a
++	// translated pointer, which CollectGlobalReferences() no longer sees as theirs
++	NumberSet							mFarReferencedGlobals, mFarModifiedGlobals;
+ 
+ 	InterCodeProcedure(InterCodeModule * module, const Location & location, const Ident * ident, LinkerObject* linkerObject);
+ 	~InterCodeProcedure(void);
+-- 
+2.43.0
+

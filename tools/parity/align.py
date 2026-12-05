@@ -28,6 +28,23 @@ def c128_names(build):
     return name
 
 
+# the same caller under two names, because one compiler inlined a function into its caller
+# (C128 name, host name): clang inlines makelevel(), sp_lev_shuffle(), load_maze(),
+# m_initweap(), m_initinv(), rne(), somex(), somey(), find_branch_room() and mineralize(),
+# Oscar64 squadmon()
+SAME_CALLER = {('makelevel', 'mklev'), ('sp_lev_shuffle', 'load_special'),
+               ('fill_zoo', 'squadmon'), ('m_initweap', 'makemon'), ('m_initinv', 'makemon'),
+               ('rne', 'mksobj'), ('load_maze', 'load_special'),
+               ('find_branch_room', 'place_branch'), ('somex', 'somexy'), ('somey', 'somexy'),
+               ('mineralize', 'mklev')}
+
+
+def same(cc, hc):
+    """the C128's caller cc (a bank copy's __bN/__tN suffix, a stub's @...) is the host's hc"""
+    cc = re.sub(r'__[bt]\d+$', '', cc.split('@')[0])
+    return cc == hc or (cc, hc) in SAME_CALLER
+
+
 def main():
     build, brk, draws, first, last = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4]), int(sys.argv[5])
     name = c128_names(build)
@@ -37,8 +54,9 @@ def main():
         if m:
             bank = int(m.group(1))
             r1, r2 = int(m.group(2), 16) - 1, int(m.group(3), 16) - 1
+            cb = re.search(r'cbank (\d+)', line)          # drawlist.py: the caller's own bank
             fn = name(bank, r1)
-            caller = name(bank, r2)
+            caller = name(int(cb.group(1)) if cb else bank, r2)
             c.append('%s<%s' % (fn, caller))
     exe = os.path.join(common.ROOT, 'build', 'host-clang-install', 'nethackdir', 'nethack')
     rows = [l.split() for l in open(draws)][first - 1:last]
@@ -48,7 +66,7 @@ def main():
     sym = {o: out[2 * i] for i, o in enumerate(offs)}
     h = ['%s<%s' % (sym[r[4]], sym[r[5]]) if len(r) > 5 else '?' for r in rows]
     k = 0
-    while k < min(len(c), len(h)) and c[k].split('<')[1].split('@')[0] == h[k].split('<')[1]:
+    while k < min(len(c), len(h)) and same(c[k].split('<')[1], h[k].split('<')[1]):
         k += 1
     print('C128 %d draws, host %d; callers agree for the first %d' % (len(c), len(h), k))
     for i in range(max(0, k - 8), min(max(len(c), len(h)), k + 12)):

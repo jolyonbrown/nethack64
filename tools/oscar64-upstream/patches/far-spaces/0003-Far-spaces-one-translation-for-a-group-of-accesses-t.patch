@@ -1,7 +1,7 @@
 From 770919e3e27062b99ed0844c38d52d921c9c4030 Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Tue, 17 Nov 2026 12:04:51 +0000
-Subject: [PATCH 03/24] Far spaces: one translation for a group of accesses to
+Subject: [PATCH 03/26] Far spaces: one translation for a group of accesses to
  one object
 
 The front end records the size of the far struct object an access

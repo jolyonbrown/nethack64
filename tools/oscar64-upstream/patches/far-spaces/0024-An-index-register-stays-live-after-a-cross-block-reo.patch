@@ -1,7 +1,7 @@
 From f9334c81d009a0fc75bad9c6475c3c15984856b8 Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Fri, 4 Dec 2026 01:56:14 +0000
-Subject: [PATCH 24/24] An index register stays live after a cross-block
+Subject: [PATCH 24/26] An index register stays live after a cross-block
  reorder (upstream bb4ee04)
 
 JoinCommonHeadSequence() moves the last instruction of each entry block into the head of

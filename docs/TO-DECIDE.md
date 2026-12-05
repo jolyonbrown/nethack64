@@ -45,6 +45,21 @@ new test (far37, which links fc71). The same pattern may be elsewhere in the gam
 Recommendation: yes, into the pin as two commits (upstream's change, then the test), after
 the usual runs.
 
+### Pin addition: a zero page merge that shifted a live register (r102, compat #110)
+*Raised 2026-12-04 (Claude).* Found by the comparison with the host: 113 of the castle's maze
+walls were stone on the C128. `load_maze()` fills a maze with
+`(y < 2 || ((x % 2) && (y % 2))) ? STONE : HWALL`; the optimiser keeps `y` in two zero page
+registers, computes `y % 2` by shifting one copy for its carry, and a later pass
+(`CrossBlockZPFlood()`) merges the two copies, so the shift halves the `y` used for the
+address. Every compiler we have does it, upstream main too, so this fix is ours, not
+upstream's: the merge is refused when the copy's last use also writes it (three lines). The
+far-spaces fork's commit 25 has it, with a new test (far38: `make check` 1,841 emulations
+all 0; corpus 1,320 of 1,329 identical, none changed result). It links fc74, which plays the
+castle as the host does. In the game it also changed `mklev()`, `savelev()`, `inven_inuse()`
+and `digactualhole()`.
+Recommendation: yes, into the pin as two commits (the fix, then the test), after the usual
+runs; and one for upstream when the port is done.
+
 ### Pin addition: an error for r100's branch to a label named like a declared function
 *Raised 2026-12-03 (Claude).* The C128 crashed in a comparison game the first time the hero got
 wet: the far runtime's page fault handler had an `__asm` label `free`, NetHack declares

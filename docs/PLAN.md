@@ -30,6 +30,11 @@ the fourth, r99, upstream's own), and `trap.c`'s 16-bit trap memory made to beha
 write-back that overwrote REU page 0 at start-up fixed (r100, fc70), found when the hero first
 got wet 1,608 commands into a longer game; the first random mazes made, after upstream's fix
 for r101 (far37) and a non-recursive maze walk that carves the same maze (fc73).
+2026-12-04/05: the castle and the Valley as on the host, after two compiler fixes in the far
+fork (compat #110, a shift landing on a live register, far38; #111, far globals missing from
+a call's summary, far39) and the engravings moved to the far heap, where the Valley's
+epitaphs had run the near heap out (fc78): the longer game matches the host for 2,972
+commands, to Dlvl 35.
 The C64 squeeze follows (ADR-0003, amendment of 2026-11-21). The README carries the same
 summary; keep the two in step.
 

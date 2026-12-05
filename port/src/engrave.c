@@ -8,6 +8,42 @@
 
 STATIC_VAR NEARDATA struct engr_s *head_engr;
 
+#ifdef NH_FAR_HEAP_SPACES
+/* An engraving's text is far (engrave.h): a near copy to read, and the copy written back.
+ * The text's far address is handed on as an unsigned, not a char *: a call from another
+ * bank copies a char * argument that points into the bank window ($8000-$BFFF) out of the
+ * window first (bankgen.py's trampolines, for the banks' literals), and a far heap address
+ * may be there (fc76, the first build: a trap niche's "Vlad was here" garbled). */
+STATIC_DCL char *FDECL(engr_gettxt, (unsigned, char *));
+STATIC_DCL void FDECL(engr_puttxt, (unsigned, const char *));
+
+/* the text at t into buf, BUFSZ bytes */
+STATIC_OVL char *
+engr_gettxt(unsigned t, char *buf)
+{
+	int n = 0;
+
+	while (n < BUFSZ - 1 && (buf[n] = ENGR_CH(t, n)) != '\0')
+		n++;
+	buf[n] = '\0';
+	return buf;
+}
+
+STATIC_OVL void
+engr_puttxt(unsigned t, const char *s)
+{
+	int n = 0;
+
+	while ((ENGR_CH(t, n) = s[n]) != '\0')
+		n++;
+}
+#define ENGR_GET(t, buf)	engr_gettxt((unsigned) (t), (buf))
+#define ENGR_PUT(t, s)		engr_puttxt((unsigned) (t), (s))
+#else
+#define ENGR_GET(t, buf)	((void) (buf), (t))
+#define ENGR_PUT(t, s)		Strcpy((t), (s))
+#endif
+
 #ifdef OVLB
 /* random engravings */
 static const char *random_mesg[] = {
@@ -222,9 +258,10 @@ int
 sengr_at(const char *s, xchar x, xchar y)
 {
 	register struct engr_s *ep = engr_at(x,y);
+	char buf[BUFSZ];
 
 	return (ep && ep->engr_type != HEADSTONE &&
-		ep->engr_time <= moves && strstri(ep->engr_txt, s) != 0);
+		ep->engr_time <= moves && strstri(ENGR_GET(ep->engr_txt, buf), s) != 0);
 }
 #endif /* ELBERETH */
 
@@ -245,6 +282,9 @@ void
 wipe_engr_at(xchar x, xchar y, xchar cnt)
 {
 	register struct engr_s *ep = engr_at(x,y);
+#ifdef NH_FAR_HEAP_SPACES
+	char buf[BUFSZ];
+#endif
 
 	/* Headstones are indelible */
 	if(ep && ep->engr_type != HEADSTONE){
@@ -252,10 +292,15 @@ wipe_engr_at(xchar x, xchar y, xchar cnt)
 		if(ep->engr_type != DUST && ep->engr_type != ENGR_BLOOD) {
 			cnt = rn2(1 + 50/(cnt+1)) ? 0 : 1;
 		}
+#ifdef NH_FAR_HEAP_SPACES
+		wipeout_text(ENGR_GET(ep->engr_txt, buf), (int)cnt, 0);
+		ENGR_PUT(ep->engr_txt, buf);
+#else
 		wipeout_text(ep->engr_txt, (int)cnt, 0);
-		while(ep->engr_txt[0] == ' ')
+#endif
+		while(ENGR_CH(ep->engr_txt, 0) == ' ')
 			ep->engr_txt++;
-		if(!ep->engr_txt[0]) del_engr(ep);
+		if(!ENGR_CH(ep->engr_txt, 0)) del_engr(ep);
 	    }
 	}
 }
@@ -273,7 +318,7 @@ read_engr_at(int x, int y)
 	/* Sensing an engraving does not require sight,
 	 * nor does it necessarily imply comprehension (literacy).
 	 */
-	if(ep && ep->engr_txt[0]) {
+	if(ep && ENGR_CH(ep->engr_txt, 0)) {
 	    switch(ep->engr_type) {
 	    case DUST:
 		if(!Blind) {
@@ -324,12 +369,18 @@ read_engr_at(int x, int y)
 	    if (sensed) {
 	    	char *et;
 	    	unsigned maxelen = BUFSZ - sizeof("You feel the words: \"\". ");
+#ifdef NH_FAR_HEAP_SPACES
+		et = ENGR_GET(ep->engr_txt, buf);
+		if (strlen(et) > maxelen)
+			et[maxelen] = '\0';
+#else
 	    	if (strlen(ep->engr_txt) > maxelen) {
 	    		(void) strncpy(buf,  ep->engr_txt, (int)maxelen);
 			buf[maxelen] = '\0';
 			et = buf;
 		} else
 			et = ep->engr_txt;
+#endif
 		You("%s: \"%s\".",
 		      (Blind) ? "feel the words" : "read",  et);
 		if(flags.run > 1) nomul(0);
@@ -352,8 +403,8 @@ make_engr_at(int x, int y, const char *s, long e_time, xchar e_type)
 	head_engr = ep;
 	ep->engr_x = x;
 	ep->engr_y = y;
-	ep->engr_txt = (char *)(ep + 1);
-	Strcpy(ep->engr_txt, s);
+	ep->engr_txt = ENGR_TXTADDR(ep);
+	ENGR_PUT(ep->engr_txt, s);
 	/* engraving Elbereth shows wisdom */
 	if (!in_mklev && !strcmp(s, "Elbereth")) exercise(A_WIS, TRUE);
 	ep->engr_time = e_time;
@@ -1078,7 +1129,11 @@ doengrave(void)
 	}
 
 	/* Add to existing engraving */
+#ifdef NH_FAR_HEAP_SPACES
+	if (oep) (void) ENGR_GET(oep->engr_txt, buf);
+#else
 	if (oep) Strcpy(buf, oep->engr_txt);
+#endif
 
 	(void) strncat(buf, ebuf, (BUFSZ - (int)strlen(buf) - 1));
 
@@ -1101,12 +1156,14 @@ save_engravings(int fd, int mode)
 	register struct engr_s *ep = head_engr;
 	register struct engr_s *ep2;
 	unsigned no_more_engr = 0;
+	unsigned lth;
 
 	while (ep) {
 	    ep2 = ep->nxt_engr;
-	    if (ep->engr_lth && ep->engr_txt[0] && perform_bwrite(mode)) {
-		bwrite(fd, (genericptr_t)&(ep->engr_lth), sizeof(ep->engr_lth));
-		bwrite(fd, (genericptr_t)ep, sizeof(struct engr_s) + ep->engr_lth);
+	    if (ep->engr_lth && ENGR_CH(ep->engr_txt, 0) && perform_bwrite(mode)) {
+		lth = ep->engr_lth;	/* a near copy: the engraving may be far (engrave.h) */
+		bwrite(fd, (genericptr_t)&lth, sizeof(lth));
+		NH_HBWRITE(fd, ep, 7, sizeof(struct engr_s) + lth);
 	    }
 	    if (release_data(mode))
 		dealloc_engr(ep);
@@ -1129,10 +1186,10 @@ rest_engravings(int fd)
 		mread(fd, (genericptr_t) &lth, sizeof(unsigned));
 		if(lth == 0) return;
 		ep = newengr(lth);
-		mread(fd, (genericptr_t) ep, sizeof(struct engr_s) + lth);
+		NH_HMREAD(fd, ep, 7, sizeof(struct engr_s) + lth);
 		ep->nxt_engr = head_engr;
 		head_engr = ep;
-		ep->engr_txt = (char *) (ep + 1);	/* Andreas Bormann */
+		ep->engr_txt = ENGR_TXTADDR(ep);	/* Andreas Bormann */
 		/* mark as finished for bones levels -- no problem for
 		 * normal levels as the player must have finished engraving
 		 * to be able to move again */

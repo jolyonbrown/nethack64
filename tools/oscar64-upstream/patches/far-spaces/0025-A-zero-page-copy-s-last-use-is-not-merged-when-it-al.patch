@@ -1,0 +1,107 @@
+From 4e4604bb98b67b1077ebd5bf7d8addb8daccc5af Mon Sep 17 00:00:00 2001
+From: Jolyon Brown <jolyon@limilo.com>
+Date: Fri, 4 Dec 2026 17:26:54 +0000
+Subject: [PATCH 25/26] A zero page copy's last use is not merged when it also
+ writes the register
+
+CrossBlockZPFlood() merges two zero page registers stored from the same value, renaming
+the second to the first from the store to the second's last use. CheckCrossBlockZPFlood()
+took any reference with the register dead afterwards as that last use, including a
+read-modify-write: LSR of the copy, done for its carry in y % 2, was renamed to LSR of the
+register the code still used for y, which was then halved. Such a last use is now refused.
+Upstream main (c592e66) has the same check and the same wrong code.
+
+NetHack's sp_lev.c load_maze() (nethack64 r102): the first fill of a maze level,
+(y < 2 || ((x % 2) && (y % 2))) ? STONE : HWALL, wrote odd columns in row y/2, and 113 of
+the castle's walls stayed stone on the C128. Test: autotest/zpfloodrmwtest.c, which fails
+natively at the default level, -O0 and -Os before.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ autotest/autotest.bat           |  3 +++
+ autotest/zpfloodrmwtest.c       | 43 +++++++++++++++++++++++++++++++++
+ oscar64/NativeCodeGenerator.cpp |  4 ++-
+ 3 files changed, 49 insertions(+), 1 deletion(-)
+ create mode 100644 autotest/zpfloodrmwtest.c
+
+diff --git a/autotest/autotest.bat b/autotest/autotest.bat
+index 26bf1ab..ca844c4 100644
+--- a/autotest/autotest.bat
++++ b/autotest/autotest.bat
+@@ -501,6 +501,9 @@ rem @echo off
+ @call :test switchincptrtest.c
+ @if %errorlevel% neq 0 goto :error
+ 
++@call :test zpfloodrmwtest.c
++@if %errorlevel% neq 0 goto :error
++
+ @exit /b 0
+ 
+ :error
+diff --git a/autotest/zpfloodrmwtest.c b/autotest/zpfloodrmwtest.c
+new file mode 100644
+index 0000000..a7a48b6
+--- /dev/null
++++ b/autotest/zpfloodrmwtest.c
+@@ -0,0 +1,43 @@
++#include <assert.h>
++
++// y is loaded into two zero page copies; the last use of one is LSR for y % 2, which
++// must not become an LSR of the copy still used to address the cell
++
++struct rm { int glyph; signed char typ; char pad[5]; };
++struct rm locs[40][21];
++struct rm *cols[40];
++int xmax, ymax, depth;
++signed char filling;
++signed char *volatile px, *volatile py;
++
++__noinline void fill(int again)
++{
++	signed char x, y;
++
++	px = &x; py = &y;
++	for (x = 2; x <= xmax; x++)
++		for (y = 0; y <= ymax; y++)
++			if (filling == -1)
++				cols[x][y].typ = (y < 2 || ((x % 2) && (y % 2))) ? 0 : 2;
++			else
++				cols[x][y].typ = filling;
++	if (again && depth++ < 1)
++		fill(0);
++}
++
++volatile int vx = 37, vy = 19, vf = -1;
++
++int main(void)
++{
++	int x, y;
++
++	xmax = vx; ymax = vy; filling = vf;
++	for (x = 0; x < 40; x++)
++		cols[x] = locs[x];
++	fill(1);
++	for (x = 2; x <= 37; x++)
++		for (y = 0; y <= 19; y++)
++			assert(locs[x][y].typ == ((y < 2 || (x & 1 && y & 1)) ? 0 : 2));
++
++	return 0;
++}
+diff --git a/oscar64/NativeCodeGenerator.cpp b/oscar64/NativeCodeGenerator.cpp
+index 0076a4a..d854df3 100644
+--- a/oscar64/NativeCodeGenerator.cpp
++++ b/oscar64/NativeCodeGenerator.cpp
+@@ -35535,7 +35535,9 @@ bool NativeCodeBasicBlock::CheckCrossBlockZPFlood(const NativeCodeBasicBlock* bl
+ 			else if (ins.mMode == ASMIM_INDIRECT_Y && (ins.mAddress + 1 == dreg || ins.mAddress == dreg))
+ 				return false;
+ 			else if (ins.ReferencesZeroPage(dreg) && !(ins.mLive & LIVE_MEM))
+-				return true;
++				// the last use of dreg becomes a use of sreg: a read-modify-write (LSR dreg for
++				// its carry) would then change sreg, which may still be live
++				return !ins.ChangesZeroPage(dreg);
+ 			else if (ins.ChangesZeroPage(dreg))
+ 				return false;
+ 
+-- 
+2.43.0
+
