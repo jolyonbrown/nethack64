@@ -25,6 +25,10 @@ host's. To narrow that down:
   each draw while KEYS are typed and prints the caller's return address and bank.
 - `host_at.py --gdb SCRIPT` runs the host game under gdb, for its locals.
 
+`--role` gives the menu letters for role, race, gender and alignment, in that order and as
+far as the game asks (default `vhn`, a human neutral Valkyrie; `wgm`, a gnome Wizard, male).
+The keys are in the log's first entry, so `replay.py` types the same.
+
 `--wizard` plays both sides in wizard mode (on the C128 by poking `flags.debug` at "Who are
 you?"), where a death asks "Die?" and the bot says no.
 

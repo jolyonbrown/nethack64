@@ -45,6 +45,9 @@ def main():
     ap.add_argument('--descend', type=int, default=0,
                     help='in wizard mode, every N commands level-teleport one level down (^V)')
     ap.add_argument('--script', help="commands separated by '|' (escapes allowed), instead of the bot")
+    ap.add_argument('--role', default='vhn',
+                    help="the menu letters for role, race, gender and alignment, as far as asked "
+                         "(default vhn: a human neutral Valkyrie); '*' picks at random")
     a = ap.parse_args()
     prog, args, env, rnglog = common.host_game('host', wizard=a.wizard)
     child = pexpect.spawn(prog, args, env=env, encoding='latin-1', dimensions=(25, 80), timeout=60)
@@ -89,10 +92,16 @@ def main():
         return False
 
     # the start, as the C128 gets it after "Who are you?"
-    for pat, k in ((r"Shall I pick", 'n'), (r"Pick a role", 'v'), (r"Pick the race", 'h'),
-                   (r"Pick the alignment", 'n'), (MORE, ' ')):
-        expect([pat])
-        send(k)
+    # Race, gender and alignment are asked only when the role leaves a choice, so the
+    # answers are taken in order as the prompts come; the keys go into the log's first entry.
+    expect([r"Shall I pick"])
+    send('n')
+    expect([r"Pick a role"])
+    picks = list(a.role)
+    send(picks.pop(0))
+    while expect([r"Pick the race", r"Pick the gender", r"Pick the alignment", MORE]) != 3:
+        send(picks.pop(0) if picks else '*')
+    send(' ')
     ok = command('')
     if a.script is not None:
         for c in a.script.split('|'):

@@ -97,7 +97,10 @@ def boot_c128(build, reu_copy):
     import run_c128
     subprocess.run(VICE + ['launch', '--prg', os.path.join(build, 'nethack.prg'), '--reu', '4096',
                            '--reuimage', reu_copy, '--headless', '--warp', '--'] + run_c128.rom_args() +
-                   ['-cartmd128', os.path.join(build, 'nethack.md128')],
+                   ['-cartmd128', os.path.join(build, 'nethack.md128')] +
+                   # REU_WRITE=1: the copy gets the REU's contents back when x128 quits, for
+                   # reading far data (with the page cache, nh_tlb and nh_frames, from RAM)
+                   (['-reuimagerw'] if os.environ.get('REU_WRITE') else []),
                    capture_output=True, cwd=ROOT, env=dict(os.environ, VICE='x128'))
 
 

@@ -1,0 +1,154 @@
+From 4c2e5c75ca747a2cfd0b7de5c5846414be2b2b87 Mon Sep 17 00:00:00 2001
+From: Jolyon Brown <jolyon@limilo.com>
+Date: Sat, 5 Dec 2026 13:29:40 +0000
+Subject: [PATCH] A zero page copy whose source and destination overlap is not
+ made a loop
+
+At -Os BlockSizeCopyReduction() turns a run of three or more LDA src+i / STA dst+i into a
+loop, LDX #n-1 / LDA src,x / STA dst,x / DEX / BPL, which copies the last byte first. When
+the two ranges overlap that reads bytes the loop has already written: a call passing on
+two arguments of the call before it moves them from P2-P5 to P0-P3, and the loop gave
+P0-P1 the second argument. The loop is now made only when the source and destination
+cannot share an address, and several sequences are joined only while none writes what
+another reads or writes. Upstream main (0092f88) keeps the order for a volatile copy only,
+and has the same wrong code.
+
+NetHack's dig.c mdig_tunnel() (nethack64 r103): if (!sobj_at(BOULDER, mtmp->mx,
+mtmp->my)) unblock_point(mtmp->mx, mtmp->my) opened the square (y, y) to vision, not the
+tunnel. Test: autotest/blockcopyoverlaptest.c, which fails natively at -Os before.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ autotest/autotest.bat           |  3 +++
+ autotest/blockcopyoverlaptest.c | 38 +++++++++++++++++++++++++++++++++
+ oscar64/NativeCodeGenerator.cpp | 34 +++++++++++++++++++++++++++--
+ 3 files changed, 73 insertions(+), 2 deletions(-)
+ create mode 100644 autotest/blockcopyoverlaptest.c
+
+diff --git a/autotest/autotest.bat b/autotest/autotest.bat
+index ca844c4..7fff5a5 100644
+--- a/autotest/autotest.bat
++++ b/autotest/autotest.bat
+@@ -504,6 +504,9 @@ rem @echo off
+ @call :test zpfloodrmwtest.c
+ @if %errorlevel% neq 0 goto :error
+ 
++@call :test blockcopyoverlaptest.c
++@if %errorlevel% neq 0 goto :error
++
+ @exit /b 0
+ 
+ :error
+diff --git a/autotest/blockcopyoverlaptest.c b/autotest/blockcopyoverlaptest.c
+new file mode 100644
+index 0000000..72c1ee0
+--- /dev/null
++++ b/autotest/blockcopyoverlaptest.c
+@@ -0,0 +1,38 @@
++#include <assert.h>
++
++// After sobj(n, x, y) returns, x and y are still in its argument registers, and the call
++// unb(x, y) moves them down two bytes: a copy whose source and destination overlap, which
++// must not become a loop that copies from the last byte down
++
++struct m { char pad[12]; signed char mx, my; };
++struct m mon[2];
++int gx, gy, hits;
++
++__noinline int sobj(int n, int x, int y)
++{
++	return n == x + y;
++}
++
++__noinline void unb(int x, int y)
++{
++	gx = x; gy = y;
++}
++
++__noinline void dig(struct m *mtmp)
++{
++	if (!sobj(427, mtmp->mx, mtmp->my))
++		unb(mtmp->mx, mtmp->my);
++}
++
++int main(void)
++{
++	mon[0].mx = 14; mon[0].my = 5;
++	mon[1].mx = 3; mon[1].my = 4;
++	hits = sobj(7, mon[1].mx, mon[1].my);
++	dig(&mon[hits]);
++	assert(gx == 3 && gy == 4);
++	unb(1, 2);
++	dig(&mon[0]);
++	assert(gx == 14 && gy == 5);
++	return 0;
++}
+diff --git a/oscar64/NativeCodeGenerator.cpp b/oscar64/NativeCodeGenerator.cpp
+index d854df3..0936426 100644
+--- a/oscar64/NativeCodeGenerator.cpp
++++ b/oscar64/NativeCodeGenerator.cpp
+@@ -55225,6 +55225,17 @@ static int BlockCopyIndexedSize(const NativeCodeInstruction& ins)
+ 		return 3;
+ }
+ 
++// Whether a's n bytes and b's n bytes may share an address. The loop that replaces a
++// sequence of copies goes from the last byte down, so a copy whose source and destination
++// overlap would read bytes it has already written (LDA P2..P5 / STA P0..P3, moving two
++// arguments down for the next call, gave P0 = P2's new value).
++static bool BlockCopyRangesOverlap(const NativeCodeInstruction& a, const NativeCodeInstruction& b, int n)
++{
++	if (a.mLinkerObject != b.mLinkerObject)
++		return false;
++	return a.mAddress < b.mAddress + n && b.mAddress < a.mAddress + n;
++}
++
+ static bool CheckBlockCopySequence(const ExpandingArray<NativeCodeInstruction>& ins, int si, int n)
+ {
+ 	if (si + 2 * n <= ins.Size() &&
+@@ -55312,7 +55323,7 @@ bool NativeCodeBasicBlock::BlockSizeCopyReduction(NativeCodeProcedure* proc, int
+ 				i++;
+ 			}
+ 
+-			if (i > 2)
++			if (i > 2 && !BlockCopyRangesOverlap(mIns[si + 0], mIns[si + 1], i))
+ 			{
+ 				if (!(mIns[si + 0].mLive & LIVE_CPU_REG_X))
+ 				{
+@@ -55320,6 +55331,24 @@ bool NativeCodeBasicBlock::BlockSizeCopyReduction(NativeCodeProcedure* proc, int
+ 					while (CheckBlockCopySequence(mIns, si + 2 * k * i, i))
+ 						k++;
+ 
++					// the loop interleaves the sequences too: none may write what another reads
++					int	kok = 1;
++					while (kok < k)
++					{
++						bool	ok = true;
++						for (int a = 0; a < kok && ok; a++)
++						{
++							if (BlockCopyRangesOverlap(mIns[si + 2 * i * a + 0], mIns[si + 2 * i * kok + 1], i) ||
++								BlockCopyRangesOverlap(mIns[si + 2 * i * kok + 0], mIns[si + 2 * i * a + 1], i) ||
++								BlockCopyRangesOverlap(mIns[si + 2 * i * a + 1], mIns[si + 2 * i * kok + 1], i))
++								ok = false;
++						}
++						if (!ok || BlockCopyRangesOverlap(mIns[si + 2 * i * kok + 0], mIns[si + 2 * i * kok + 1], i))
++							break;
++						kok++;
++					}
++					k = kok;
++
+ 					if (k == 1 && i == 4 && mIns[si + 0].mMode == ASMIM_ZERO_PAGE && mIns[si + 1].mMode == ASMIM_ZERO_PAGE)
+ 					{
+ 						if (mIns[si + 0].mAddress == BC_REG_ACCU)
+@@ -55398,7 +55427,8 @@ bool NativeCodeBasicBlock::BlockSizeCopyReduction(NativeCodeProcedure* proc, int
+ 				i++;
+ 			}
+ 
+-			if (i > 2)
++			if (i > 2 && !BlockCopyRangesOverlap(mIns[si + 0], mIns[si + 1], i) &&
++				!BlockCopyRangesOverlap(mIns[si + 0], mIns[si + 2], i) && !BlockCopyRangesOverlap(mIns[si + 1], mIns[si + 2], i))
+ 			{
+ 				if (!(mIns[si + 0].mLive & LIVE_CPU_REG_X))
+ 				{
+-- 
+2.43.0
+

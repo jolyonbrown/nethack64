@@ -1032,8 +1032,28 @@ Add new tasks at the bottom of the right section.
       2,001 commands as the host does, and w4 through 2,972 commands, past the castle and the
       Valley to Dlvl 35. At 2,973 a spellcaster out of sight summons nasties on the host and
       not on the C128: `castmu()`'s `rn2(18)` gives `MGC_SUMMON_MONS` on both, and the C128's
-      `spell_would_be_useless()` says yes (being traced).
-      Next: the summon at 2,973, then the rest of the 4,001-command game.
+      `spell_would_be_useless()` says yes. 2026-12-05: it could not see the hero across a
+      tunnel an umber hulk had dug, because `mdig_tunnel()` had passed `unblock_point()`
+      (y, y): at -Os the compiler made the copy of x and y two bytes down the zero page a
+      loop that copies the last byte first (r103, compat #112; upstream main too). Found with
+      the vision tables read from the C128's RAM and REU (`brk.py`'s `BRK_HOLD`, `common.py`'s
+      `REU_WRITE`). The far fork's commit 27 makes no loop of an overlapping copy (far40,
+      `autotest/blockcopyoverlaptest.c`: `make check` all 0; corpus 1,343 of 1,348
+      identical, the rest the new test, r103 and three cautious copies at -Os); TO-DECIDE:
+      into the pin. fc79 (far40) passed 2,973
+      and panicked at 3,607 killing a gnome zombie on Dlvl 9: "Object space full; cannot get
+      128 bytes", its corpse with the monster's traits. Space 8's tables, read from RAM: every
+      page given to a size class, ten classes holding free blocks, none for 128 bytes. The far
+      heap now gives a class's pages back when all their blocks are free and the space runs
+      out (`c64heap.c`: a byte a page, in space 7's first page; freed large blocks back to the
+      same table, no list of runs to lose pages from; a double free panics). Tested on the
+      host first (fill with 48-byte blocks, free, refill with 128; 400,000 random calls a
+      space, no overlap). fc80 (far40, plan fc80: `dosave0` to bank 174, bank 48 overflowed)
+      plays all 4,001 commands of w4 as the host does (6,751 s), and n4-n14, w1 and w3 as
+      before.
+      `host.py --role` records other roles: r1 (gnome Wizard, to Mines' End), r2 (Samurai,
+      to Dlvl 35), r3 (dwarf Archeologist, to Dlvl 15), 3,000 commands each.
+      Next: r1-r3 and w5 (2,665 commands, Dlvl 47) on the C128; shops and the quest.
 
 ## Phase 3 — first light
 

@@ -60,6 +60,20 @@ and `digactualhole()`.
 Recommendation: yes, into the pin as two commits (the fix, then the test), after the usual
 runs; and one for upstream when the port is done.
 
+### Pin addition: a copy loop that overwrote its own source (r103, compat #112)
+*Raised 2026-12-05 (Claude).* Found by the comparison with the host: on Dlvl 35 a
+spellcaster did not summon monsters on the C128 because it could not see the hero across a
+tunnel an umber hulk had dug. `mdig_tunnel()` calls `sobj_at(BOULDER, x, y)` and then
+`unblock_point(x, y)`; the compiler passes x and y on by moving them two bytes down the zero
+page, and at -Os `BlockSizeCopyReduction()` turns that move into a loop that copies the last
+byte first, so x was overwritten by y before it was copied: the square (y, y) was opened to
+vision instead of the tunnel. Every compiler we have does it at -Os, upstream main 0092f88
+too (it keeps the order only for volatile copies), so the fix is ours: no loop when the
+source and destination may overlap. The far-spaces fork's commit 27 has it, with a new test
+(far40: `make check` all 0, 10 more than far39). It links fc79.
+Recommendation: yes, into the pin as two commits (the fix, then the test), after the usual
+runs; and one for upstream when the port is done.
+
 ### Pin addition: an error for r100's branch to a label named like a declared function
 *Raised 2026-12-03 (Claude).* The C128 crashed in a comparison game the first time the hero got
 wet: the far runtime's page fault handler had an `__asm` label `free`, NetHack declares

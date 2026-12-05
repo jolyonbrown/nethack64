@@ -11,7 +11,9 @@ nh_bankcall (2 bytes), the bank the caller had mapped (1 byte), then the caller'
 address (2 bytes), and so on outwards; a caller in common code (rn2 at $d20b) returns to a
 function in that bank. --dump=ADDR:LEN (hex) adds memory to each stop, --deref=ZP:LEN the memory at the pointer in ZP. ADDR:NAME:BANK
 stops only with that bank mapped (code in the bank window); BRK_QUIET sets the seconds
-without a stop that end the run (default 5). Stops are handled as the binary monitor's
+without a stop that end the run (default 5); BRK_HOLD=NAME ends it at the first stop named
+NAME and leaves the machine stopped there, for tools/vice.py mem (and, with common.py's
+REU_WRITE, quit to get the REU's contents). Stops are handled as the binary monitor's
 events: a checkpoint does not hang the monitor so long as they are read (2026-12-01).
 """
 import os
@@ -75,12 +77,15 @@ def main():
         n += 1
         print('%3d %-12s bank %3d  T%-6d rets %s  $0d-$10 %s %s  sp %02x stack %s' % (n, name, bank, moves, rets, zp.hex(' '),
                                                                      extra, sp, st.hex(' ')), flush=True)
+        if name == os.environ.get('BRK_HOLD'):
+            break
         v.resume()
         v.sock.settimeout(quiet)
     v.sock.settimeout(10.0)
     for c in cps:
         v.cmd(0x13, struct.pack('<I', c))           # checkpoint delete
-    v.resume()
+    if not (n and name == os.environ.get('BRK_HOLD')):
+        v.resume()
     print('%d stops' % n)
 
 

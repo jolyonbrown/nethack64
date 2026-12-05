@@ -34,7 +34,10 @@ for r101 (far37) and a non-recursive maze walk that carves the same maze (fc73).
 fork (compat #110, a shift landing on a live register, far38; #111, far globals missing from
 a call's summary, far39) and the engravings moved to the far heap, where the Valley's
 epitaphs had run the near heap out (fc78): the longer game matches the host for 2,972
-commands, to Dlvl 35.
+commands, to Dlvl 35. 2026-12-05: all 4,001 of them (fc80), after a third compiler fix in
+the far fork (r103, compat #112: an overlapping argument copy made a loop that copied
+backwards, so a dug tunnel stayed blocked to vision; far40) and a far heap that gives a
+size class's empty pages back (the objects' space had filled with them by Dlvl 9).
 The C64 squeeze follows (ADR-0003, amendment of 2026-11-21). The README carries the same
 summary; keep the two in step.
 

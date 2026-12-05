@@ -114,7 +114,12 @@ Jolyon has read its explanation and said yes. Until then, branches stay local.
   `autotest/zpfloodrmwtest.c`; a candidate for the pin. A 26th (far39), far-specific:
   `LowerFarAccesses()` records the far globals it rewrites, so a procedure's summary of the
   globals it reads and changes keeps them (compat #111: `sp_lev.c` carried `min_rx` ...
-  over `flood_fill_rm()`, every irregular room one square), `autotest/farglobalcalltest.c`.)
+  over `flood_fill_rm()`, every irregular room one square), `autotest/farglobalcalltest.c`.
+  2026-12-05, far40: a 27th, not far-specific and ours (upstream main 0092f88 has the same
+  wrong code): `BlockSizeCopyReduction()` makes no `DEX` loop of a zero page copy whose
+  source and destination overlap (r103, compat #112: `mdig_tunnel()` passed `unblock_point()`
+  (y, y), a dug tunnel stayed blocked to vision), `autotest/blockcopyoverlaptest.c`; a
+  candidate for the pin.)
 - **Reproducible output.** v1.32.273 and the eight-commit pin read several
   members of their own data structures before anything has written them, so what
   they emit can depend on what the compiler's heap held: the install path, the

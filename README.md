@@ -32,11 +32,13 @@ wizard-mode game down to Dlvl 18 matches throughout (fc69, 2026-12-03), and so d
 ordinary games, 3,967 commands, each to the hero's death. Each difference the comparison
 found was a bug: five in the compiler (one of them in our own generated assembler, where it
 overwrote code in the REU at start-up), and one 16-bit assumption in NetHack's own code. A
-longer game, down to Dlvl 35, is being worked through: it passes Medusa's level, the first
-random mazes, the castle and the Valley of the Dead (fc78, 2026-12-05), matching the host for
-2,972 commands; on the way, a compiler bug and the stack depth of NetHack's recursive maze
-walk, two more compiler bugs, and the Valley's graveyards, whose epitaphs ran the near heap out
-until the engravings moved to the far heap.
+longer game, 4,001 commands down to Dlvl 35 and back up to Dlvl 10, now matches the host
+throughout (fc80, 2026-12-05): Medusa's level, the first random mazes, the castle and the
+Valley of the Dead. On the way: four more compiler bugs (one of them, an argument copy made a
+loop that copied backwards, left a tunnel dug by a monster blocked to vision), the stack depth
+of NetHack's recursive maze walk, the Valley's epitaphs, which ran the near heap out until
+the engravings moved to the far heap, and the far heap itself, whose objects' space filled
+with pages kept by sizes no longer used until it learnt to give them back.
 
 How it fits (the C128 build, fc57):
 
