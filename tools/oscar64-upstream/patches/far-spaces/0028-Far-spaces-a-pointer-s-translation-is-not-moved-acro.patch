@@ -1,0 +1,202 @@
+From fe3c3d736d82f53d18df2cb95ab55fb2f41d5967 Mon Sep 17 00:00:00 2001
+From: Jolyon Brown <jolyon@limilo.com>
+Date: Sun, 6 Dec 2026 02:04:29 +0000
+Subject: [PATCH] Far spaces: a pointer's translation is not moved across a
+ call
+
+A translation (IA_FARXLAT) gives the RAM address of a page in the runtime's cache, good until
+the next fault, and LowerFarAccesses() ends every group at a call. But CanSwapInstructions()
+let it pass calls like any unary operator, so MergeCommonPathInstructions() took the equal
+translations both arms of a branch make after their calls up into the branching block, before
+the calls; a callee that faulted moved the page to another frame, and the access after the
+call went to the frame the page had left. A translation now keeps its place among calls,
+inline assembler, dispatches and other translations (which may fault or take its pin slot).
+
+NetHack's muse.c (nethack64 compat #113): use_defensive()'s potion of healing and extra
+healing cases both begin mquaffmsg(mtmp, otmp); i = d(...); mtmp->mhp += i; and mtmp's
+translation went before mquaffmsg(): a vampire quaffing a potion of healing was not healed.
+Test: autotest/farxlatcalltest.c, which fails natively at the default level and -O0 before.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ autotest/farxlatcalltest.c | 116 +++++++++++++++++++++++++++++++++++++
+ autotest/makefile          |   7 +++
+ oscar64/InterCode.cpp      |  19 ++++++
+ 3 files changed, 142 insertions(+)
+ create mode 100644 autotest/farxlatcalltest.c
+
+diff --git a/autotest/farxlatcalltest.c b/autotest/farxlatcalltest.c
+new file mode 100644
+index 0000000..a3b206f
+--- /dev/null
++++ b/autotest/farxlatcalltest.c
+@@ -0,0 +1,116 @@
++/* A far pointer's translation kept across a call: the callee may fault pages in and out, so
++ * when it returns the page can be in another RAM frame, and its pin slot taken.  Both arms of
++ * the branch in use() translate m after their calls; MergeCommonPathInstructions() took the
++ * two (equal) translations up into the branching block, before msg(), sign() and dice(), and
++ * the hp update went to the frame the page had left (NetHack's muse.c: a monster quaffing a
++ * potion of healing was not healed, nethack64 compat #113).  Here evict() moves page $80
++ * to the other of two frames at every call.  Native code only. */
++#include <string.h>
++
++#pragma farspace(1, rec)
++
++#pragma section(fardata, 0)
++#pragma farsection(fardata, 1)
++#pragma region(farr, 0x8000, 0x9000, , , { fardata })
++#pragma region(main, 0x0900, 0x8000, , , { code, data, bss, heap, stack })
++
++struct rec { int hp, hpmax; char see, blind; };
++
++#pragma data(fardata)
++struct rec mons[4] = { { 44, 61, 1, 0 }, { 10, 20, 0, 5 } };
++#pragma data(data)
++
++/* the space's page table: far page $80 in RAM page $90 or $a0 */
++unsigned char tlb1[256];
++
++__asm farxl1
++{
++		lda tlb1, x
++		rts
++}
++#pragma runtime(farxl1, farxl1)
++
++__asm farxz1
++{
++		lda $00, x
++		sta __addr + 0
++		lda $01, x
++		tax
++		lda tlb1, x
++		sta __addr + 1
++		rts
++}
++#pragma runtime(farxz1, farxz1)
++
++unsigned char xoff, xlo;
++
++__asm farxo1
++{
++		sty xoff
++		clc
++		adc xoff
++		bcc nc
++		inx
++nc:		sta xlo
++		lda tlb1, x
++		tax
++		lda xlo
++		rts
++}
++#pragma runtime(farxo1, farxo1)
++
++unsigned char farpins[4];
++#pragma runtime(farpins, farpins)
++
++/* a fault elsewhere: page $80 goes out and comes back in the other frame */
++__noinline void evict(void)
++{
++	char * from = (char *)((unsigned)tlb1[0x80] << 8);
++	char * to = (char *)(tlb1[0x80] == 0x90 ? 0xa000 : 0x9000);
++	memcpy(to, from, 0x100);
++	memset(from, 0xee, 0x100);
++	tlb1[0x80] = (unsigned)to >> 8;
++}
++
++int said;
++__noinline void msg(struct rec * m, int o) { evict(); said++; }
++__noinline int sign(int o) { evict(); return o; }
++__noinline int dice(int n, int x) { evict(); return n * x / 4; }
++
++__noinline int use(struct rec * m, int what, int o)
++{
++	int i;
++	if (what == 1)
++	{
++		msg(m, o);
++		i = dice(6 + 2 * sign(o), 4);
++		m->hp += i;
++		if (m->hp > m->hpmax) m->hp = ++m->hpmax;
++	}
++	else
++	{
++		msg(m, o);
++		i = dice(6 + 2 * sign(o), 8);
++		m->hp += i;
++		if (m->hp > m->hpmax)
++			m->hp = (m->hpmax += (o ? 5 : 2));
++	}
++	return 2;
++}
++
++int main(void)
++{
++	for (int i = 0; i < 256; i++)
++		tlb1[i] = i;
++	for (int i = 0x80; i < 0x90; i++)
++		tlb1[i] = i + 0x10;
++	memcpy((char *)0x9000, (char *)0x8000, 0x1000);
++	memset((char *)0x8000, 0xee, 0x1000);
++
++	int fails = 0;
++	use(&mons[0], 1, 0);			/* 44 + 6 */
++	if (mons[0].hp != 50 || mons[0].hpmax != 61) fails |= 1;
++	use(&mons[1], 2, 0);			/* 10 + 12, over 20: 22 */
++	if (mons[1].hp != 22 || mons[1].hpmax != 22) fails |= 2;
++	return fails;
++}
+diff --git a/autotest/makefile b/autotest/makefile
+index 1323830..04afee6 100644
+--- a/autotest/makefile
++++ b/autotest/makefile
+@@ -97,6 +97,13 @@ farglobalcalltest: farglobalcalltest.c
+ 	$(OSCAR64_CC) -ea -g -O2 -n $<
+ 	$(OSCAR64_CC) -ea -g -O3 -n $<
+ 
++farxlatcalltest: farxlatcalltest.c
++	$(OSCAR64_CC) -ea -g -n $<
++	$(OSCAR64_CC) -ea -g -O0 -n $<
++	$(OSCAR64_CC) -ea -g -Os -n $<
++	$(OSCAR64_CC) -ea -g -O2 -n $<
++	$(OSCAR64_CC) -ea -g -O3 -n $<
++
+ farbitfieldtest: farbitfieldtest.c
+ 	$(OSCAR64_CC) -ea -g -O0 -n $<
+ 	$(OSCAR64_CC) -ea -g -O1 -n $<
+diff --git a/oscar64/InterCode.cpp b/oscar64/InterCode.cpp
+index a00015b..c2e0b3e 100644
+--- a/oscar64/InterCode.cpp
++++ b/oscar64/InterCode.cpp
+@@ -1354,8 +1354,27 @@ bool InterCodeBasicBlock::DestroyingMem(InterCodeBasicBlock* block, InterInstruc
+ 	return false;
+ }
+ 
++static bool IsFarTranslation(const InterInstruction* ins)
++{
++	return ins->mCode == IC_UNARY_OPERATOR && ins->mOperator == IA_FARXLAT;
++}
++
+ bool InterCodeBasicBlock::CanSwapInstructions(const InterInstruction* ins0, const InterInstruction* ins1) const
+ {
++	// A far translation gives the RAM address of a page in the runtime's cache, good until
++	// the next fault, and pins it in its slot: a call may fault pages in and out and take
++	// the slots (LowerFarAccesses() ends every group at a call), and so may another
++	// translation.  So it keeps its place among them.  MergeCommonPathInstructions() had
++	// taken the translation of a pointer that both arms of a branch use after their calls
++	// up into the branching block, before the calls.
++	if (IsFarTranslation(ins0) || IsFarTranslation(ins1))
++	{
++		const InterInstruction* other = IsFarTranslation(ins0) ? ins1 : ins0;
++		if (IsFarTranslation(other) || other->mCode == IC_CALL || other->mCode == IC_CALL_NATIVE ||
++			other->mCode == IC_ASSEMBLER || other->mCode == IC_DISPATCH)
++			return false;
++	}
++
+ 	// Cannot swap branches
+ 	if (ins1->mCode == IC_JUMP || ins1->mCode == IC_BRANCH || ins1->mCode == IC_DISPATCH || ins1->mCode == IC_RETURN || ins1->mCode == IC_RETURN_STRUCT || 
+ 		ins1->mCode == IC_RETURN || ins1->mCode == IC_RETURN_STRUCT || ins1->mCode == IC_RETURN_VALUE)
+-- 
+2.43.0
+

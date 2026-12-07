@@ -119,7 +119,19 @@ Jolyon has read its explanation and said yes. Until then, branches stay local.
   wrong code): `BlockSizeCopyReduction()` makes no `DEX` loop of a zero page copy whose
   source and destination overlap (r103, compat #112: `mdig_tunnel()` passed `unblock_point()`
   (y, y), a dug tunnel stayed blocked to vision), `autotest/blockcopyoverlaptest.c`; a
-  candidate for the pin.)
+  candidate for the pin. 2026-12-06, far41: a 28th, far-specific: a pointer's translation
+  keeps its place among calls and other translations (compat #113: `MergeCommonPathInstructions()`
+  took `use_defensive()`'s translation of `mtmp` above `mquaffmsg()`, a monster's potion of
+  healing healed a page that had left the frame), `autotest/farxlatcalltest.c`. far42: a
+  29th, upstream's (the native code part of main's 6b9d95d): a store to a zero page register
+  is not moved above a call that reads it (r104, compat #114: `launch_obj()` gave `distmin()`
+  the high byte of `y2 - y1` for `x1`'s, a boulder rolling north or west rolled 256 squares),
+  `autotest/storeupcalltest.c`; a candidate for the pin. 2026-12-07, far43: a 30th, not
+  far-specific: `ReplaceFinalZeroPageUse()` makes one replacement per walk and the next on
+  rebuilt liveness (r105, compat #115: `rnd_class()`'s loop rotated its own counter, a giant's
+  gems were scrolls and spellbooks), `autotest/paramloopshifttest.c`; the compiler's tests the
+  same before and after (1,866 runs, no failures); a candidate for the pin; built and tested
+  locally (the desktop was not reachable), not yet linked into a C128 build.)
 - **Reproducible output.** v1.32.273 and the eight-commit pin read several
   members of their own data structures before anything has written them, so what
   they emit can depend on what the compiler's heap held: the install path, the

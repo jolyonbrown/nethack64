@@ -1053,7 +1053,35 @@ Add new tasks at the bottom of the right section.
       before.
       `host.py --role` records other roles: r1 (gnome Wizard, to Mines' End), r2 (Samurai,
       to Dlvl 35), r3 (dwarf Archeologist, to Dlvl 15), 3,000 commands each.
-      Next: r1-r3 and w5 (2,665 commands, Dlvl 47) on the C128; shops and the quest.
+      2026-12-06: w5 on fc80 parted at 1,516 (a vampire's potion of healing added to a page
+      already faulted out: a far translation moved above calls, compat #113, far41); r2 at
+      2,206 (a rolling boulder with 256 squares to go: `MoveStoreYUp()` put a store above the
+      call that read it, upstream's 6b9d95d backported, r104, compat #114, far42, fc82); r2 at
+      2,519 (a horned devil's `pctload` overflowed a 16-bit `int`: `monmove.c` multiplies by
+      `100L`, ADR-0011, fc83). fc83 plays all 3,001 commands of r2 and of r3 as the host does.
+      w5 matches to 2,610; at 2,611 space 7 is full ("Monster space full", Dlvl 47, 362
+      blocks in its 127 pages; the host's level held 344 monsters, then 353): ADR-0012
+      proposes no new monster when the space is full (TO-DECIDE). r1 (gnome Wizard) parted at
+      command 0: the hero's attributes were the role's bases and the race added no hit points
+      or energy. `races[]` is in far space 4 with 52-byte entries, and the gnome's crossed a
+      page ($FDF4-$FE27), which `role_init()`'s copy of an entry reads through one
+      translation. `struct Race` is now 64 bytes and `races[]` and `urace` aligned to it; the
+      5-byte `struct spell_s` 8 (`dovspell()` swaps whole entries of `spl_book[]`, entry 25
+      crossed a page): fc84. The other tables in space 4 keep each entry to a page (the
+      map's arrays are of bytes; `rndmonst_state`, one 329-byte struct, is read a byte at a
+      time).
+      2026-12-07: fc84 on the set: r1 parted at 2,997 (a unicorn left an aquamarine alone)
+      and w5 at 2,533 (a storm giant left a boulder alone; fc83's `100L` made its `pctload`
+      right, which showed it). Both were giants' gems made as scrolls and spellbooks with the
+      same number of draws: `rnd_class()`'s second loop started at 304, not 391, because
+      `ReplaceFinalZeroPageUse()` put a shift's copy of the loop counter in the counter's own
+      register, judged on liveness from before its other replacements (r105, compat #115).
+      Found by walking the floor objects and the giant's inventory with checkpoints. The
+      far-spaces fork's commit 30 fixes it (far43, built locally: the compiler's 1,866 test
+      runs the same before and after, `autotest/paramloopshifttest.c` new); the C64
+      configuration's code does not change. `brk.py --watch` (store watchpoints).
+      Next: fc85 (far43) on the desktop, then r1, w5 and the set; w5 past 2,610 once ADR-0012
+      is decided; shops and the quest.
 
 ## Phase 3 — first light
 

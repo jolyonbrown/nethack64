@@ -7,7 +7,7 @@ A long-term labour of love by Jolyon, built with Claude Code and Codex.
 x128), then gets squeezed onto the **C64 + EasyFlash + REU** (VICE, the Ultimate family,
 C64 Ultimate). Stock C64 is the white whale (ADR-0003, amended 2026-11-21).
 
-## Where it stands (2026-11-29)
+## Where it stands (2026-12-07)
 
 **NetHack plays on the C128.** The whole of NetHack 3.4.3, compiled from its own C, runs in
 x128 on a Magic Desk 128 cartridge with a 4 MB REU:
@@ -39,6 +39,14 @@ loop that copied backwards, left a tunnel dug by a monster blocked to vision), t
 of NetHack's recursive maze walk, the Valley's epitaphs, which ran the near heap out until
 the engravings moved to the far heap, and the far heap itself, whose objects' space filled
 with pages kept by sizes no longer used until it learnt to give them back.
+Three more games of 3,000 commands as other roles followed (2026-12-06/07): two match
+throughout (a Samurai to Dlvl 35, a dwarf Archeologist), after a vampire's potion of
+healing that healed a page already moved out of RAM and a boulder that rolled 256 squares
+(both compiler bugs), a 16-bit overflow in how laden a monster is, and a gnome's race entry
+that crossed a page of far memory. The gnome Wizard parts at command 2,997 and the wizard-mode
+game at 2,533, both because a giant's gems were made as scrolls and spellbooks: a compiler
+pass rotated a loop's own counter (compat #115). The fix is in the far fork (far43), to be
+linked into the next C128 build.
 
 How it fits (the C128 build, fc57):
 
@@ -52,8 +60,8 @@ How it fits (the C128 build, fc57):
 | Linking the whole game | one Oscar64 run, peak 13.7 GB of RAM, so it runs on a desktop |
 
 **The compiler.** Oscar64 is pinned at v1.32.273 plus 109 commits of fixes and features
-(ADR-0007, `tools/oscar64-upstream/patches/pin/`). The far-data support is 24 more commits on
-top (`patches/far-spaces/`). Each compiler bug found has a minimal repro: there are 101 in
+(ADR-0007, `tools/oscar64-upstream/patches/pin/`). The far-data support is 30 more commits on
+top (`patches/far-spaces/`). Each compiler bug found has a minimal repro: there are 105 in
 `tests/oscar64-repros/`, catalogued in `docs/OSCAR64-COMPAT.md`. Nothing goes upstream until
 the port is done.
 

@@ -25,6 +25,9 @@ def main():
     ap.add_argument('n', type=int)
     ap.add_argument('keys', nargs='*')
     ap.add_argument('--gdb')
+    ap.add_argument('--fast', action='store_true',
+                    help="send each logged command's keys at once, as replay.py does (a pause per "
+                         "key makes a 200,000-key game take hours)")
     a = ap.parse_args()
     d = json.load(open(a.log))
     prog, args, env, rnglog = common.host_game('host_at', wizard=d.get('wizard', False), gdb_script=a.gdb)
@@ -42,6 +45,10 @@ def main():
     c.expect('Shall I pick')
     scr.feed(c.before + c.after)
     for e in d['log'][:a.n]:
+        if a.fast:
+            c.send(e['keys'])
+            drain(0.05)
+            continue
         for k in e['keys']:
             c.send(k)
             drain(0.05)

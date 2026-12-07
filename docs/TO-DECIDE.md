@@ -7,6 +7,24 @@ TASKS.md, the pin). Session notes point here rather than repeating the questions
 
 ## Open
 
+### ADR-0012: when the monsters' far space is full, no new monster
+*Raised 2026-12-06 (Claude).* The comparison game w5 ended on the C128 at command 2,611 with
+`panic("Monster space full; cannot get 80 bytes")`: on Dlvl 47 a wizard-mode hero at 1 hit
+point kept refusing to die while spellcasters summoned nasties. The host had 344 monsters on
+that level by then and kept summoning. Far space 7 (32 KB: a level's monsters, their
+extensions and its engravings) holds at most 381 plain monsters; at the panic it held 362
+blocks, every page in use. Normal play is far below that (the bot games' peak was 201), but a
+panic ends the game where 3.4.3 goes on. The options are in the ADR:
+1. `makemon()` and the other monster allocators make no monster when the space is full, as when
+   a level has no free square;
+2. a larger space (a per-space identity window in the far runtime and compiler; about 570
+   monsters);
+3. a smaller `struct monst_s`;
+4. keep the panic.
+
+Recommendation: option 1, which the C64 squeeze needs anyway; w5 is then compared up to command
+2,610. Option 2 stays open if real games come near the limit.
+
 ### The joystick's fire button, and holding the stick
 *Raised 2026-11-25; built 2026-11-26 as recommended, open for Jolyon to change.* The C128's
 stick in port 2 (`src/hal/sys128.c`) works as follows:
@@ -73,6 +91,36 @@ source and destination may overlap. The far-spaces fork's commit 27 has it, with
 (far40: `make check` all 0, 10 more than far39). It links fc79.
 Recommendation: yes, into the pin as two commits (the fix, then the test), after the usual
 runs; and one for upstream when the port is done.
+
+### Pin addition: a store moved above a call that reads it (r104, compat #114)
+*Raised 2026-12-06 (Claude).* Found by the comparison with the host: on the C128 a rolling
+boulder hit an ogre lord twice. `launch_obj()` works out `y2 - y1` for `sgn()` before it calls
+`distmin(x1, y1, x2, y2)`, and the optimiser moved the store of that difference's high byte
+into the argument register `distmin()` reads for `x1`'s high byte, above the call: a boulder
+rolling north or west rolled 256 squares. Every compiler we have does it (the pin, the
+release, the far fork to far41); upstream fixed it on 2026-09-27 (6b9d95d, "Fix load/store
+cross function reordering") and upstream main is right. The far-spaces fork's commit 29 takes
+that commit's native code checks (four lines, `MayReference()`, which the pin also has), with a
+new test (far42, which links fc82).
+Recommendation: yes, into the pin as two commits (upstream's change, then the test), after the
+usual runs.
+
+### Pin addition: a loop counter that rotated itself (r105, compat #115)
+*Raised 2026-12-07 (Claude).* Found by the comparison with the host (r1 and w5 both parted
+over it): `rnd_class(DILITHIUM_CRYSTAL, LUCKSTONE-1)` gave scrolls and spellbooks, so a
+giant's gems were 4 scrolls of gold detection or 1,092 weight of spellbooks. A zero page
+pass (`ReplaceFinalZeroPageUse()`) judged each replacement by liveness from before the ones
+it had just made in other blocks, and put a shift's copy of the loop counter in the counter's
+own register. Every compiler we have does it, upstream main of 2026-12-06 too (it hides it in
+`rnd_class()` itself since 2026-10-10, not in the repro). The C64 build is not hit today:
+with and without the fix the c64 configuration's code is the same for all 112 files the
+measurement compiles (`rnd_class()` there rotates a temporary), so only the C128's far build
+(far42) made the wrong gems. The far-spaces fork's commit 30 (far43) is our fix: one
+replacement per walk, the data flow rebuilt before the next; the compiler's tests pass before
+and after (1,866 runs, no failures), with a new one, `autotest/paramloopshifttest.c`.
+Recommendation: yes, into the pin as two commits (the fix, then the test), after the usual
+runs, since the pin has the bug (r105) though no NetHack function shows it now; and one for
+upstream when the port is done.
 
 ### Pin addition: an error for r100's branch to a label named like a declared function
 *Raised 2026-12-03 (Claude).* The C128 crashed in a comparison game the first time the hero got

@@ -356,6 +356,7 @@ const int shield_static[SHIELD_COUNT] = {
 NEARDATA struct spell_s spl_book[MAXSPELL + 1] = {DUMMY};
 #ifdef NH_FAR_GLOBS
 #pragma data(data)
+#pragma align(spl_book, 8)
 #endif
 
 NEARDATA long moves = 1L, monstermoves = 1L;

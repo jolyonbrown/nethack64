@@ -507,6 +507,8 @@ struct Race urace =
 
 #ifdef NH_FAR_GLOBS
 #pragma data(data)
+#pragma align(races, 64)
+#pragma align(urace, 64)
 #endif
 #ifdef NH_FAR_RNAMES
 #pragma code(code)

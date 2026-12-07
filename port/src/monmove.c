@@ -750,8 +750,9 @@ not_special:
 		 * situation where you toss arrows at it and it has nothing
 		 * better to do than pick the arrows up.
 		 */
-		register int pctload = (curr_mon_load(mtmp) * 100) /
-			max_mon_load(mtmp);
+		/* 100L: a load over 327 overflows a 16-bit int (ADR-0011) */
+		register int pctload = (int) ((curr_mon_load(mtmp) * 100L) /
+			max_mon_load(mtmp));
 
 		/* look for gold or jewels nearby */
 		likegold = (likes_gold(ptr) && pctload < 95);
@@ -1139,8 +1140,9 @@ postmov:
 		/* recompute the likes tests, in case we polymorphed
 		 * or if the "likegold" case got taken above */
 		if (setlikes) {
-		    register int pctload = (curr_mon_load(mtmp) * 100) /
-			max_mon_load(mtmp);
+		    /* 100L, as above (ADR-0011) */
+		    register int pctload = (int) ((curr_mon_load(mtmp) * 100L) /
+			max_mon_load(mtmp));
 
 		    /* look for gold or jewels nearby */
 		    likegold = (likes_gold(ptr) && pctload < 95);

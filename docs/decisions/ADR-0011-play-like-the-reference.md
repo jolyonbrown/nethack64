@@ -74,3 +74,11 @@ is a case where the C64's `int` stops the code from doing what it says.
 ## Done
 - 2026-12-02: `trap.c` lines 623, 1687 and 1692 (now 625, 1690, 1695) use `1L`, with a comment
   pointing here. `check_ansi.sh`, `host-build.sh` (gcc and `--clang`) and `host_smoke.py` pass.
+- 2026-12-06: `monmove.c`'s two `pctload = (curr_mon_load(mtmp) * 100) / max_mon_load(mtmp)`
+  (lines 753 and 1142) multiply by `100L`: a monster carrying more than 327 weight units made
+  the product overflow, so its load came out negative and it went after objects it was too
+  laden to want. Found by the comparison game r2 at command 2,519 (Dlvl 25): a horned devil,
+  `likes_objs()` for its weapon attack, headed for an object at (25,17) on the C128 and for
+  the hero at (6,11) on the host; the hero's track and `gettrack()` were the same on both,
+  and gdb on the host showed the object search never entered. The other `* 100` products in
+  `port/src` stay below 32,768 (`role.c`, `timeout.c`, `minion.c`, `objects.c`).

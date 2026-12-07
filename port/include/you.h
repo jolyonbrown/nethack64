@@ -204,6 +204,12 @@ struct Race {
 	xchar attrmax[A_MAX];	/* maximum allowable attribute */
 	struct RoleAdvance hpadv; /* hit point advancement */
 	struct RoleAdvance enadv; /* energy advancement */
+#ifdef NH_FAR_GLOBS
+	/* 64 bytes in the C64's far build: races[] is far, and role_init()'s copy of an entry
+	 * reads it through one translation, so an entry must keep to a page (the gnome's,
+	 * 52 bytes from $FD58 + 156, crossed one: T2.15, r1) */
+	char race_pad_c64[64 - 52];
+#endif
 #if 0	/* DEFERRED */
 	int   nv_range;		/* night vision range */
 	int   xray_range;	/* X-ray vision range */
@@ -218,6 +224,9 @@ struct Race {
 	/* quest text (dat/quest.txt) */
 	/* dictionary entries (dat/data.bas) */
 };
+#ifdef NH_FAR_GLOBS
+static_assert(sizeof (struct Race) == 64, "struct Race is 64 bytes in the far build");
+#endif
 
 #ifdef NH_FAR_GLOBS
 #pragma data(farglob)
