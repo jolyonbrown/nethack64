@@ -115,7 +115,7 @@ own register. Every compiler we have does it, upstream main of 2026-12-06 too (i
 `rnd_class()` itself since 2026-10-10, not in the repro). The C64 build is not hit today:
 with and without the fix the c64 configuration's code is the same for all 112 files the
 measurement compiles (`rnd_class()` there rotates a temporary), so only the C128's far build
-(far42) made the wrong gems. The far-spaces fork's commit 30 (far43) is our fix: one
+(far42) made the wrong gems; fc85, linked with the fix, matches r1 for all 3,001 commands. The far-spaces fork's commit 30 (far43) is our fix: one
 replacement per walk, the data flow rebuilt before the next; the compiler's tests pass before
 and after (1,866 runs, no failures), with a new one, `autotest/paramloopshifttest.c`.
 Recommendation: yes, into the pin as two commits (the fix, then the test), after the usual

@@ -1080,8 +1080,10 @@ Add new tasks at the bottom of the right section.
       far-spaces fork's commit 30 fixes it (far43, built locally: the compiler's 1,866 test
       runs the same before and after, `autotest/paramloopshifttest.c` new); the C64
       configuration's code does not change. `brk.py --watch` (store watchpoints).
-      Next: fc85 (far43) on the desktop, then r1, w5 and the set; w5 past 2,610 once ADR-0012
-      is decided; shops and the quest.
+      fc85 (fc84 linked with far43): r1 matches all 3,001 commands; w5 matches to 2,610 and
+      stops at 2,611 as before (space 7 full, ADR-0012).
+      Next: the rest of the set on fc85; w5 past 2,610 once ADR-0012 is decided; shops and
+      the quest.
 
 ## Phase 3 — first light
 

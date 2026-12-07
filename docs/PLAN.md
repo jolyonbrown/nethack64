@@ -41,10 +41,10 @@ size class's empty pages back (the objects' space had filled with them by Dlvl 9
 2026-12-06/07: games as other roles (r1-r3) and a 2,665-command wizard-mode game (w5): r2 and
 r3 match all 3,001 commands (fc83) after compat #113 (far41), #114 (far42) and `pctload`'s
 16-bit overflow (ADR-0011); fc84 gives the gnome its race (`races[]` entries kept to a far
-page). r1 parts at 2,997 and w5 at 2,533 over giants' gems made as scrolls and spellbooks:
+page). r1 parted at 2,997 and w5 at 2,533 over giants' gems made as scrolls and spellbooks:
 compat #115, a zero page pass that rotated a loop's own counter, fixed in the far fork's
-commit 30 (far43, built locally; the C128 build with it, fc85, waits for the desktop). w5's
-space 7 fills at 2,611 (ADR-0012, TO-DECIDE).
+commit 30 (far43). fc85, linked with it, matches r1 for all 3,001 commands and w5 to 2,610;
+w5's space 7 fills at 2,611 (ADR-0012, TO-DECIDE).
 The C64 squeeze follows (ADR-0003, amendment of 2026-11-21). The README carries the same
 summary; keep the two in step.
 

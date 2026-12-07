@@ -131,7 +131,7 @@ Jolyon has read its explanation and said yes. Until then, branches stay local.
   rebuilt liveness (r105, compat #115: `rnd_class()`'s loop rotated its own counter, a giant's
   gems were scrolls and spellbooks), `autotest/paramloopshifttest.c`; the compiler's tests the
   same before and after (1,866 runs, no failures); a candidate for the pin; built and tested
-  locally (the desktop was not reachable), not yet linked into a C128 build.)
+  locally, linked into fc85 (r1 matches all 3,001 commands).)
 - **Reproducible output.** v1.32.273 and the eight-commit pin read several
   members of their own data structures before anything has written them, so what
   they emit can depend on what the compiler's heap held: the install path, the

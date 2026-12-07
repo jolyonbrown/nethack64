@@ -43,10 +43,11 @@ Three more games of 3,000 commands as other roles followed (2026-12-06/07): two 
 throughout (a Samurai to Dlvl 35, a dwarf Archeologist), after a vampire's potion of
 healing that healed a page already moved out of RAM and a boulder that rolled 256 squares
 (both compiler bugs), a 16-bit overflow in how laden a monster is, and a gnome's race entry
-that crossed a page of far memory. The gnome Wizard parts at command 2,997 and the wizard-mode
+that crossed a page of far memory. The gnome Wizard parted at command 2,997 and the wizard-mode
 game at 2,533, both because a giant's gems were made as scrolls and spellbooks: a compiler
-pass rotated a loop's own counter (compat #115). The fix is in the far fork (far43), to be
-linked into the next C128 build.
+pass rotated a loop's own counter (compat #115). With the fix (the far fork's far43, build
+fc85) the gnome Wizard matches all 3,001 commands and the wizard-mode game runs to 2,610,
+where the monsters' far space fills (ADR-0012, to decide).
 
 How it fits (the C128 build, fc57):
 
