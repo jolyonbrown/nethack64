@@ -1081,9 +1081,10 @@ Add new tasks at the bottom of the right section.
       runs the same before and after, `autotest/paramloopshifttest.c` new); the C64
       configuration's code does not change. `brk.py --watch` (store watchpoints).
       fc85 (fc84 linked with far43): r1 matches all 3,001 commands; w5 matches to 2,610 and
-      stops at 2,611 as before (space 7 full, ADR-0012).
-      Next: the rest of the set on fc85; w5 past 2,610 once ADR-0012 is decided; shops and
-      the quest.
+      stops at 2,611 as before (space 7 full, ADR-0012). The rest of the set on fc85: r2 and
+      r3 match all 3,001 commands, w4 all 4,001, w1 and w3 all 2,001; n4, n5, n6, n8, n9,
+      n10, n12 and n14 match to where the host's game ends.
+      Next: w5 past 2,610 once ADR-0012 is decided; shops and the quest.
 
 ## Phase 3 — first light
 

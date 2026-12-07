@@ -46,8 +46,9 @@ healing that healed a page already moved out of RAM and a boulder that rolled 25
 that crossed a page of far memory. The gnome Wizard parted at command 2,997 and the wizard-mode
 game at 2,533, both because a giant's gems were made as scrolls and spellbooks: a compiler
 pass rotated a loop's own counter (compat #115). With the fix (the far fork's far43, build
-fc85) the gnome Wizard matches all 3,001 commands and the wizard-mode game runs to 2,610,
-where the monsters' far space fills (ADR-0012, to decide).
+fc85) the gnome Wizard matches all 3,001 commands, as does every other game of the set, and
+the wizard-mode game runs to 2,610, where the monsters' far space fills (ADR-0012, to
+decide).
 
 How it fits (the C128 build, fc57):
 
