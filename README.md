@@ -48,8 +48,9 @@ game at 2,533, both because a giant's gems were made as scrolls and spellbooks: 
 pass rotated a loop's own counter (compat #115). With the fix (the far fork's far43, build
 fc85) the gnome Wizard matches all 3,001 commands, as does every other game of the set, and
 the wizard-mode game runs to 2,610, where the monsters' far space fills (ADR-0012, to
-decide). On 2026-12-08 the five compiler fixes behind these games joined the pinned compiler
-(119 commits); the platform builds are byte-identical with it.
+decide). On 2026-12-08 the five compiler fixes behind these games joined the pinned compiler,
+then a sixth for branches in `__asm` (122 commits); the platform builds and the whole C128
+game are byte-identical with it.
 
 How it fits (the C128 build, fc57):
 
@@ -62,7 +63,7 @@ How it fits (the C128 build, fc57):
 | Near heap | 2,768 bytes (fc57); at most about 730 in use over a new game, 640 at rest |
 | Linking the whole game | one Oscar64 run, peak 13.7 GB of RAM, so it runs on a desktop |
 
-**The compiler.** Oscar64 is pinned at v1.32.273 plus 119 commits of fixes and features
+**The compiler.** Oscar64 is pinned at v1.32.273 plus 122 commits of fixes and features
 (ADR-0007, `tools/oscar64-upstream/patches/pin/`). The far-data support is 25 more commits on
 top (`patches/far-spaces/`). Each compiler bug found has a minimal repro: there are 105 in
 `tests/oscar64-repros/`, catalogued in `docs/OSCAR64-COMPAT.md`. Nothing goes upstream until

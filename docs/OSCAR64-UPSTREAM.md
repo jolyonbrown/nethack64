@@ -146,15 +146,15 @@ each of those already).
 
 ## Since 2026-11-16: fixes not yet in the table
 
-The table above stops at r71. Fixes made since are in the pin (commits 70-119, ADR-0007) and the
+The table above stops at r71. Fixes made since are in the pin (commits 70-122, ADR-0007) and the
 far-spaces series, each with its repro and compat row; the upstream round starts by checking
 each against upstream main (2026-12-08):
 - **Upstream's own** (backports; no PR needed): pin 84 (9d39d74), 86 (08b01c9), 94 (679546b),
   95 (3e2ffb6), 108 (r99, 322d7d4), 110 (r101, bb4ee04), 116 (r104, 6b9d95d).
 - **Ours, upstream main had the same wrong code when checked**: pin 112 (r102, compat #110,
-  main c592e66), 114 (r103, #112, main 0092f88), 118 (r105, #115, main f52a4ff); and r100
-  (#108): main refuses the branch with an error but still binds a forward branch in `__asm`
-  to a global of the label's name (the candidate fix in TO-DECIDE).
+  main c592e66), 114 (r103, #112, main 0092f88), 118 (r105, #115, main f52a4ff); and 120 (r100,
+  #108): main refuses the branch with an error (pin 122 is that line) but still binds a forward
+  branch in `__asm` to a global of the label's name, avoiding the clash only in its own runtime.
 - **Ours, not yet checked against main**: pin 70, 74, 75, 77, 79, 81-83, 88, 90, 92, 97, 98,
   100, 102, 104 and 106.
 - The far-spaces series' far-specific commits (far data, bank calls, far characters) are

@@ -768,3 +768,30 @@ stops three of the compiler's own tests compiling, because `crt.c` branches forw
 named like their globals (TO-DECIDE). The far-spaces series is now 25 commits on these 119,
 without its commits 24, 25, 27, 29 and 30. With the pin it gives the same compiler sources as
 far43 (only `autotest/makefile`'s rule order differs), so the whole-game compiler is unchanged.
+
+## Added on 2026-12-08 (commits 120-122)
+
+Jolyon, 2026-12-08, on the recommendation in TO-DECIDE: "I think your recommendations all sound
+good to me". r100 (compat #108): a forward branch in `__asm` was bound when parsed to any global
+of the label's name, so `crt.c`'s 16 by 8 bit multiply, branching forward to `zero` and `one`,
+went wrong in a program with such a global.
+- 120: at the end of an `__asm` block a branch whose operand is not a label takes the block's
+  own label of that name (`Parser.cpp`). Ours.
+- 121: `autotest/asmlabelglobaltest.c` (a global `one`, multiplies by 1-7).
+- 122: upstream's error for a branch to something that is not a label (e15fe97's one line,
+  `error 3027: Invalid branch target`), which now catches only a branch to no label of the block.
+
+Results 2026-12-08 (122 commits; the patch files give tree 1e908f5, the installed compiler's):
+- The new test fails natively at the default level, -O2, -Os and -O3 on 119 commits and passes
+  in all ten configurations on 122.
+- Autotest: 1,791 emulations, all 0; `autotest_diff.py` against 119: no new failures.
+- Corpus against 119: 1,320 compiled by both, 1,311 identical, the 9 others the new test and
+  r100; no status changes.
+- Repros: 66 of 105 pass (r100 fixed).
+- nethack64: `.crt`, `.prg`, `nethack128.prg` and the three test programs byte-identical to 119
+  commits' builds; `make test` 6/6. NetHack's C64 configuration: every file's code the same as
+  with 119 (1,219,827 bytes).
+- The far-spaces series replayed on 122 (far45): its patches unchanged but for their hashes;
+  autotest 1,881 emulations, no new failures; the whole C128 game linked with it (fc87, the
+  desktop: exit 0, peak 13,702 MB, the same 550 warnings) is byte-identical to fc85: program,
+  map and 163 overlays.

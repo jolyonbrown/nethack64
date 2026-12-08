@@ -45,8 +45,9 @@ page). r1 parted at 2,997 and w5 at 2,533 over giants' gems made as scrolls and 
 compat #115, a zero page pass that rotated a loop's own counter, fixed in the far fork's
 commit 30 (far43). fc85, linked with it, matches r1 for all 3,001 commands, the rest of the
 set throughout, and w5 to 2,610; w5's space 7 fills at 2,611 (ADR-0012, TO-DECIDE).
-2026-12-08: the five fixes behind r101-r105 joined the pin (119 commits); the C64 and C128
-platform builds are byte-identical, and the far series on it is far43's compiler.
+2026-12-08: the five fixes behind r101-r105 joined the pin, then r100's (122 commits); the C64
+and C128 platform builds are byte-identical, and the whole C128 game linked with the far series
+on it (fc87) is byte-identical to fc85.
 The C64 squeeze follows (ADR-0003, amendment of 2026-11-21). The README carries the same
 summary; keep the two in step.
 

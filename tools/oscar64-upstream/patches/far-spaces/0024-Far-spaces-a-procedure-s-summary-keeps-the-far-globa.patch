@@ -1,4 +1,4 @@
-From cbc93040f5602e86af25cf085587fbbb1192bd8f Mon Sep 17 00:00:00 2001
+From 200a5442eca8ce62e945782dbe1bd1be88fe1a87 Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Fri, 4 Dec 2026 21:30:37 +0000
 Subject: [PATCH 24/25] Far spaces: a procedure's summary keeps the far globals

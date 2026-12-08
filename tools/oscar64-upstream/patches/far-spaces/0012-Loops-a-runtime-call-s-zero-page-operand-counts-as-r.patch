@@ -1,4 +1,4 @@
-From 6324ad824e17a450a7829201615a9e130c04e237 Mon Sep 17 00:00:00 2001
+From db9517b59f501855fdbf81b34e4ff08c434aa20c Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Sat, 21 Nov 2026 23:55:14 +0000
 Subject: [PATCH 12/25] Loops: a runtime call's zero page operand counts as

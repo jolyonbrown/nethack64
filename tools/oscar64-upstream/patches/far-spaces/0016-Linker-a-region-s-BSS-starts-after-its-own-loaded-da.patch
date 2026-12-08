@@ -1,4 +1,4 @@
-From 3fae12c1d28525d97033be081216e816781208dc Mon Sep 17 00:00:00 2001
+From 345e632f4945f53cb5a64be90aa82350d507ed2d Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Sun, 22 Nov 2026 22:11:56 +0000
 Subject: [PATCH 16/25] Linker: a region's BSS starts after its own loaded data

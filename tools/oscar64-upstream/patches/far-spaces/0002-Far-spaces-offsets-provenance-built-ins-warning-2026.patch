@@ -1,4 +1,4 @@
-From 4d0b915a5e5d2dd5edcbfe30f512a8c1ffd4674a Mon Sep 17 00:00:00 2001
+From b7f31e1ac7662ea86e26aa8e9acb6a70bafcab3c Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Tue, 17 Nov 2026 11:12:04 +0000
 Subject: [PATCH 02/25] Far spaces: offsets, provenance, built-ins, warning
@@ -278,7 +278,7 @@ index 6ae4cbba..fd61353f 100644
  
  class InterInstruction;
 diff --git a/oscar64/InterCodeGenerator.cpp b/oscar64/InterCodeGenerator.cpp
-index ee14ee5a..ae55db9b 100644
+index fbf2eba6..60529f29 100644
 --- a/oscar64/InterCodeGenerator.cpp
 +++ b/oscar64/InterCodeGenerator.cpp
 @@ -338,10 +338,45 @@ void InterCodeGenerator::StoreValue(InterCodeProcedure* proc, Expression* exp, I
@@ -327,7 +327,7 @@ index ee14ee5a..ae55db9b 100644
  	if (type->IsReference())
  	{
  		if (v.mType->IsReference())
-@@ -2988,7 +3023,7 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
+@@ -2990,7 +3025,7 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
  			// an element through a pointer is in the space of the pointer's type; an element
  			// of an array is where the array is
  			return ExValue(vl.mType->mBase, ains->mDst.mTemp, 1, 0, 0,
@@ -336,7 +336,7 @@ index ee14ee5a..ae55db9b 100644
  		}
  
  		case EX_QUALIFY:
-@@ -3360,7 +3395,8 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
+@@ -3362,7 +3397,8 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
  				block->Append(ins);
  			}
  
@@ -346,7 +346,7 @@ index ee14ee5a..ae55db9b 100644
  		}
  
  
-@@ -3431,7 +3467,7 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
+@@ -3433,7 +3469,7 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
  
  			// Return reference to value: a bitfield's with its bits, or a read of the
  			// result reads the whole storage unit (if (--p->bits) tested the wrong value)
@@ -355,7 +355,7 @@ index ee14ee5a..ae55db9b 100644
  		}
  		break;
  
-@@ -3546,7 +3582,7 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
+@@ -3548,7 +3584,7 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
  					// a pointer value points into its type's space; a pointer still in memory
  					// is loaded from where that memory is (Dereference then takes the type's)
  					return ExValue(vl.mType->mBase, vl.mTemp, vl.mReference + 1, 0, 0,
@@ -364,7 +364,7 @@ index ee14ee5a..ae55db9b 100644
  				return ExValue(vl.mType->mBase, vl.mTemp, 1, 0, 0,
  					vl.mType->mType == DT_TYPE_ARRAY ? vl.mFarSpace : vl.mType->mBase->FarSpace());
  			case TK_BINARY_AND:
-@@ -3558,7 +3594,10 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
+@@ -3560,7 +3596,10 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
  				dec->mBase = vl.mType;
  				dec->mSize = 2;
  				dec->mFlags = DTF_DEFINED;
@@ -376,7 +376,7 @@ index ee14ee5a..ae55db9b 100644
  			}
  			case TK_BANKOF:
  			{
-@@ -3960,9 +3999,11 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
+@@ -3962,9 +4001,11 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
  							ins->mSrc[0].mType = IT_POINTER;
  							ins->mSrc[0].mMemory = IM_INDIRECT;
  							ins->mSrc[0].mTemp = vr.mTemp;
@@ -388,7 +388,7 @@ index ee14ee5a..ae55db9b 100644
  							block->Append(ins);
  
  							return vl;
-@@ -4005,6 +4046,8 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
+@@ -4007,6 +4048,8 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
  							ins->mSrc[0].mOperandSize = int(nex->mDecValue->mInteger);
  							ins->mSrc[1].mOperandSize = int(nex->mDecValue->mInteger);
  							ins->mConst.mOperandSize = int(nex->mDecValue->mInteger);
@@ -397,7 +397,7 @@ index ee14ee5a..ae55db9b 100644
  							if (vl.mType->mBase && vr.mType->mBase)
  							{
  								if ((vl.mType->mBase->mFlags & DTF_VOLATILE) || (vr.mType->mBase->mFlags & DTF_VOLATILE))
-@@ -4045,6 +4088,7 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
+@@ -4047,6 +4090,7 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
  							ins->mSrc[1].mType = IT_POINTER;
  							ins->mSrc[1].mMemory = IM_INDIRECT;
  							ins->mSrc[1].mTemp = vl.mTemp;
@@ -405,7 +405,7 @@ index ee14ee5a..ae55db9b 100644
  							ins->mSrc[0].mOperandSize = 1;
  							ins->mSrc[1].mOperandSize = int(nex->mDecValue->mInteger);
  							ins->mConst.mOperandSize = int(nex->mDecValue->mInteger);
-@@ -4085,6 +4129,7 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
+@@ -4087,6 +4131,7 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
  							ins->mSrc[1].mType = IT_POINTER;
  							ins->mSrc[1].mMemory = IM_INDIRECT;
  							ins->mSrc[1].mTemp = vl.mTemp;
@@ -413,7 +413,7 @@ index ee14ee5a..ae55db9b 100644
  							ins->mSrc[0].mOperandSize = 1;
  							ins->mSrc[1].mOperandSize = int(nex->mDecValue->mInteger);
  							ins->mConst.mOperandSize = int(nex->mDecValue->mInteger);
-@@ -5630,13 +5675,22 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
+@@ -5632,13 +5677,22 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
  			}
  			else if (exp->mDecType->mType == DT_TYPE_POINTER && vr.mType->mType == DT_TYPE_POINTER)
  			{

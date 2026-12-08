@@ -1,4 +1,4 @@
-From 909aa620a2d934bf37e5c7e967ce84e7f26e911c Mon Sep 17 00:00:00 2001
+From 6f5a0c409672f179fb6ec146e6424280100b84f9 Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Sat, 21 Nov 2026 23:06:11 +0000
 Subject: [PATCH 11/25] Far characters: #pragma farchars, #pragma strings
@@ -489,7 +489,7 @@ index 1c0a8c4c..08d04b54 100644
  		for (int k = 0; k < 2; k++)
  		{
 diff --git a/oscar64/InterCodeGenerator.cpp b/oscar64/InterCodeGenerator.cpp
-index 1daf5868..ec40d4b2 100644
+index 1dadda54..9f9190a1 100644
 --- a/oscar64/InterCodeGenerator.cpp
 +++ b/oscar64/InterCodeGenerator.cpp
 @@ -361,6 +361,10 @@ int InterCodeGenerator::BuiltinFarSpace(Expression* exp, const ExValue& v, int64
@@ -565,7 +565,7 @@ index da9b845b..0f1402c0 100644
  {
  public:
 diff --git a/oscar64/Parser.cpp b/oscar64/Parser.cpp
-index 16002206..b38ab71e 100644
+index 3751e331..a93dd6e6 100644
 --- a/oscar64/Parser.cpp
 +++ b/oscar64/Parser.cpp
 @@ -5,6 +5,18 @@
@@ -596,7 +596,7 @@ index 16002206..b38ab71e 100644
  		dec->mBase = new Declaration(mScanner->mLocation, DT_TYPE_ARRAY);
  		dec->mBase->mSize = dec->mSize;
  		dec->mBase->mBase = TheConstCharTypeDeclaration;
-@@ -15433,6 +15445,68 @@ void Parser::ParsePragma(void)
+@@ -15454,6 +15466,68 @@ void Parser::ParsePragma(void)
  			}
  			ConsumeToken(TK_CLOSE_PARENTHESIS);
  		}

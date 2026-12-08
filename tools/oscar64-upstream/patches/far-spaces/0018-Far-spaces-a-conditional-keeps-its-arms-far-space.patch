@@ -1,4 +1,4 @@
-From 7abe55267a85e3e049e69d2338d203f105aa1863 Mon Sep 17 00:00:00 2001
+From 77d2a040f031d2a89aafaaefafc35b56bde73030 Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Mon, 23 Nov 2026 01:23:26 +0000
 Subject: [PATCH 18/25] Far spaces: a conditional keeps its arms' far space
@@ -148,7 +148,7 @@ index 4ebf7a66..fb32e8ef 100644
  	$(OSCAR64_CC) -ea -g -O0 -n $<
  	$(OSCAR64_CC) -ea -g -O1 -n $<
 diff --git a/oscar64/InterCodeGenerator.cpp b/oscar64/InterCodeGenerator.cpp
-index b8d8847a..0b37c628 100644
+index 89ab2c56..53dac39e 100644
 --- a/oscar64/InterCodeGenerator.cpp
 +++ b/oscar64/InterCodeGenerator.cpp
 @@ -385,6 +385,29 @@ void InterCodeGenerator::CheckFarConversion(Expression* exp, int from, int to)
@@ -181,7 +181,7 @@ index b8d8847a..0b37c628 100644
  InterCodeGenerator::ExValue InterCodeGenerator::CoerceType(InterCodeProcedure* proc, Expression* exp, InterCodeBasicBlock*& block, InlineMapper* inlineMapper, ExValue v, Declaration* type, bool checkTrunc)
  {
  	int		stemp = v.mTemp;
-@@ -5437,6 +5460,11 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
+@@ -5439,6 +5462,11 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
  				sins->mDst.mTemp = ttemp;
  				block->Append(sins);
  
@@ -193,7 +193,7 @@ index b8d8847a..0b37c628 100644
  				return ExValue(dtype, ttemp, tref);
  			}
  			else
-@@ -5599,6 +5627,11 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
+@@ -5601,6 +5629,11 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
  
  					block = eblock;
  

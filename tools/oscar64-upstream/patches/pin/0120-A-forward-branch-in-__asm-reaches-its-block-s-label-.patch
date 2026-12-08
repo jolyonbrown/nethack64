@@ -1,0 +1,60 @@
+From 405c9ecae70293ba53f5de19d7832c4733c89648 Mon Sep 17 00:00:00 2001
+From: Jolyon Brown <jolyon@limilo.com>
+Date: Tue, 8 Dec 2026 00:46:57 +0000
+Subject: [PATCH 120/122] A forward branch in __asm reaches its block's label,
+ not a global of that name
+
+An __asm operand is looked up when it is parsed, so a branch to a label that the
+block defines further on found any global of the same name first: a function
+declared in another file, or a program's variable named like a label of the
+runtime library's. TranslateAssembler() sets a branch's offset only for a label,
+so the branch was assembled with offset 0, a fall-through, and nothing was
+reported. At the end of the block a relative branch whose operand is not a label
+now takes the block's own label of that name, if it has one.
+
+crt.c's mul16by8 branches forward to "zero" and "one": in a program with a global
+"one", a 16 by 8 bit multiply by 1 gave 0, and with a global "zero" a multiply by
+0 or 1 never returned. nethack64 (repro r100): the far runtime's page fault
+handler had a label "free", and NetHack declares free(); every free frame of the
+C128's page cache was written back over REU page 0 at start-up.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ oscar64/Parser.cpp | 21 +++++++++++++++++++++
+ 1 file changed, 21 insertions(+)
+
+diff --git a/oscar64/Parser.cpp b/oscar64/Parser.cpp
+index 28413dd6..8eaac0bb 100644
+--- a/oscar64/Parser.cpp
++++ b/oscar64/Parser.cpp
+@@ -14616,6 +14616,27 @@ Expression* Parser::ParseAssembler(Declaration* vdasm)
+ 	}
+ #endif
+ 
++	// A branch reaches only a label of its own block. A forward branch's operand was looked
++	// up before the block defined the label, so a global of the same name (a function
++	// declared in another file, a program's variable named like a label of the runtime's)
++	// took it, and the branch was assembled with offset 0. Bind it to the block's label.
++	for (Expression* ins = ifirst; ins; ins = ins->mRight)
++	{
++		if (ins->mAsmInsMode == ASMIM_RELATIVE && ins->mLeft && ins->mLeft->mType == EX_CONSTANT)
++		{
++			Declaration* odec = ins->mLeft->mDecValue;
++			if (odec && odec->mType != DT_LABEL && odec->mType != DT_LABEL_REF && odec->mIdent)
++			{
++				Declaration* ldec = scope->Lookup(odec->mIdent, SLEVEL_SCOPE);
++				if (ldec && ldec->mType == DT_LABEL && ldec->mBase == vdasm)
++				{
++					ins->mLeft->mDecValue = ldec;
++					ins->mLeft->mDecType = TheUnsignedIntTypeDeclaration;
++				}
++			}
++		}
++	}
++
+ 	mScope->End(mScanner->mLocation);
+ 	mScope = mScope->mParent;
+ 	dasm->mSize = offset;
+-- 
+2.43.0
+

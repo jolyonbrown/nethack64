@@ -1,4 +1,4 @@
-From e108f7a6dccd04e3dbad48de34012b89e7f6bfd1 Mon Sep 17 00:00:00 2001
+From afd406f0bfcc2704b11ec9c3a111fe5a3c9539b8 Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Sat, 21 Nov 2026 12:53:50 +0000
 Subject: [PATCH 10/25] Far default: an object keeps to one page
@@ -82,7 +82,7 @@ index 4b40ac4b..1ebb01c5 100644
  	if (*(unsigned char *)0x8000 != 0xee) fails |= 32;
  	return fails;
 diff --git a/oscar64/InterCodeGenerator.cpp b/oscar64/InterCodeGenerator.cpp
-index 86efcd59..1daf5868 100644
+index 2a23cbe8..1dadda54 100644
 --- a/oscar64/InterCodeGenerator.cpp
 +++ b/oscar64/InterCodeGenerator.cpp
 @@ -870,7 +870,8 @@ void InterCodeGenerator::InitGlobalVariable(InterCodeModule * mod, Declaration*
@@ -95,7 +95,7 @@ index 86efcd59..1daf5868 100644
  		var->mLinkerObject->mVariable = var;
  		var->mIdent = dec->mQualIdent;
  
-@@ -2534,7 +2535,8 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
+@@ -2536,7 +2537,8 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
  					var->mIdent = dec->mQualIdent;
  					var->mOffset = 0;
  					var->mSize = dec->mSize;
@@ -105,7 +105,7 @@ index 86efcd59..1daf5868 100644
  					var->mLinkerObject->mVariable = var;
  
  					if (dec->mBase->mFlags & DTF_CONST)
-@@ -2573,7 +2575,8 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
+@@ -2575,7 +2577,8 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
  					var->mSize = dec->mSize;
  					if (dec->mFlags & DTF_VAR_ALIASING)
  						var->mAliased = true;
@@ -115,7 +115,7 @@ index 86efcd59..1daf5868 100644
  					var->mLinkerObject->mVariable = var;
  					dec->mLinkerObject = var->mLinkerObject;
  					var->mIdent = dec->mQualIdent;
-@@ -6383,7 +6386,8 @@ void InterCodeGenerator::BuildInitializer(InterCodeModule * mod, uint8* dp, int
+@@ -6385,7 +6388,8 @@ void InterCodeGenerator::BuildInitializer(InterCodeModule * mod, uint8* dp, int
  				var->mSize = dec->mSize;
  				if (dec->mFlags & DTF_VAR_ALIASING)
  					var->mAliased = true;

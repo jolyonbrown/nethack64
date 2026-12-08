@@ -135,7 +135,8 @@ Jolyon has read its explanation and said yes. Until then, branches stay local.
   are not far-specific (24, 25, 27, 29, 30) joined the pin as 110-119, a fix and its test
   each (Jolyon: "yes happy to have those into the pinned one"), and the series moved onto
   pin 119 without them: 25 commits, the compiler sources of far43, so fc85's compiler is
-  unchanged.)
+  unchanged. Later that day r100's fix joined the pin as 120-122 (ADR-0007) and the series
+  was replayed on it unchanged (far45; fc87, linked with it, is byte-identical to fc85).)
 - **Reproducible output.** v1.32.273 and the eight-commit pin read several
   members of their own data structures before anything has written them, so what
   they emit can depend on what the compiler's heap held: the install path, the

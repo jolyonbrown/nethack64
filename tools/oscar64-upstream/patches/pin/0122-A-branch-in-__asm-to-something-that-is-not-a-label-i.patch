@@ -1,0 +1,39 @@
+From beb84338c4961f67bc510b412a37f4896e1c87d0 Mon Sep 17 00:00:00 2001
+From: Jolyon Brown <jolyon@limilo.com>
+Date: Tue, 8 Dec 2026 00:27:50 +0000
+Subject: [PATCH 122/122] A branch in __asm to something that is not a label is
+ an error (upstream e15fe97)
+
+TranslateAssembler() set a relative branch's offset only for a label or a label
+reference and left it 0 for any other operand, with no message. A label in an __asm
+block whose name is a function declared in another file (and defined nowhere) resolves
+to that function, not the label, so "beq free" to the block's own "free:" was assembled
+as a branch to the next instruction. Such a branch now reports "Invalid branch target":
+the one line of upstream's e15fe97 ("Add support for local labels in __asm blocks",
+2026-10-06) that does this, without the local labels.
+
+nethack64 (repro r100): the far runtime's page fault handler had a label "free", and
+NetHack declares free(); every free frame of the C128's page cache was written back over
+REU page 0 at start-up.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ oscar64/InterCodeGenerator.cpp | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/oscar64/InterCodeGenerator.cpp b/oscar64/InterCodeGenerator.cpp
+index 34c5a402..fd836ed7 100644
+--- a/oscar64/InterCodeGenerator.cpp
++++ b/oscar64/InterCodeGenerator.cpp
+@@ -1327,6 +1327,8 @@ void InterCodeGenerator::TranslateAssembler(InterCodeModule* mod, Declaration *
+ 					else
+ 						mErrors->Error(aexp->mLocation, EERR_ASM_INVALD_OPERAND, "Undefined label", aexp->mQualIdent);
+ 				}
++				else
++					mErrors->Error(aexp->mLocation, EERR_ASM_INVALD_OPERAND, "Invalid branch target", aexp->mQualIdent);
+ 
+ 				if (disp < -128 || disp > 127)
+ 					mErrors->Error(aexp->mLocation, EERR_ASM_INVALD_OPERAND, "Branch target out of range");
+-- 
+2.43.0
+

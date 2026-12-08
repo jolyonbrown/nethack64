@@ -1,4 +1,4 @@
-From ee22d61799650ff4a69c1367370bbaf3f50e4bc8 Mon Sep 17 00:00:00 2001
+From 56081a13f53fa4ce09179bac9d61d35affc19ada Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Thu, 26 Nov 2026 21:24:51 +0000
 Subject: [PATCH 17/25] Far spaces: ++/-- on a far bitfield keeps its far
@@ -151,10 +151,10 @@ index deff4fa0..4ebf7a66 100644
  	$(OSCAR64_CC) -ea -g -O0 -n $<
  	$(OSCAR64_CC) -ea -g -O1 -n $<
 diff --git a/oscar64/InterCodeGenerator.cpp b/oscar64/InterCodeGenerator.cpp
-index 4513ad19..b8d8847a 100644
+index 27ba0ac0..89ab2c56 100644
 --- a/oscar64/InterCodeGenerator.cpp
 +++ b/oscar64/InterCodeGenerator.cpp
-@@ -3497,7 +3497,7 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
+@@ -3499,7 +3499,7 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
  
  			// Return reference to value: a bitfield's with its bits, or a read of the
  			// result reads the whole storage unit (if (--p->bits) tested the wrong value)

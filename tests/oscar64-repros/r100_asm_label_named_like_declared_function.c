@@ -14,7 +14,8 @@
  * (Medusa's level, a wizard-mode comparison game with the host, command 1,608).
  * Wider (2026-12-08): any forward branch in an __asm block takes a global of the label's name;
  * crt.c's multiply branches forward to "zero" and "one", so a program's global "one" makes a
- * multiply by 1 give 0 (autotest/asmlabelglobaltest.c on the candidate fix, TO-DECIDE).
+ * multiply by 1 give 0 (autotest/asmlabelglobaltest.c). Fixed in the pin's 120-122
+ * (2026-12-08, ADR-0007): a branch takes its block's own label; then upstream's error.
  * Expect when fixed: "Emulation result 0" (or an error that names the label).
  * Workaround: no generic label names in the runtime's __asm; farrt.py's is now "vacant".
  * The second file is r100_asm_label_named_like_declared_function.inc (not a .c, so run.py

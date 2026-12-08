@@ -1,4 +1,4 @@
-From 98f8f2f30500dce93e9cbcb428266e4530ad4bce Mon Sep 17 00:00:00 2001
+From 95cf33fb38b9b423d7363be2d2af8891cf9f397f Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Fri, 20 Nov 2026 18:55:24 +0000
 Subject: [PATCH 08/25] Proxies: one for a resident function called from a bank

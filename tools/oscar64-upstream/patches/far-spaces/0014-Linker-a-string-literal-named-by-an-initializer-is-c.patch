@@ -1,4 +1,4 @@
-From 7cd6026eb7a3462ee779c0a94a0ce22129cbe43d Mon Sep 17 00:00:00 2001
+From 336c518d3edeab4653fec524cd1bbdc2b82f5d65 Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Sun, 22 Nov 2026 13:38:22 +0000
 Subject: [PATCH 14/25] Linker: a string literal named by an initializer is
@@ -77,10 +77,10 @@ index 26ec9885..baf2e111 100644
  farspacetest: farspacetest.c
  	$(OSCAR64_CC) -ea -g -n $<
 diff --git a/oscar64/InterCodeGenerator.cpp b/oscar64/InterCodeGenerator.cpp
-index ec40d4b2..4513ad19 100644
+index 9f9190a1..27ba0ac0 100644
 --- a/oscar64/InterCodeGenerator.cpp
 +++ b/oscar64/InterCodeGenerator.cpp
-@@ -6395,6 +6395,10 @@ void InterCodeGenerator::BuildInitializer(InterCodeModule * mod, uint8* dp, int
+@@ -6397,6 +6397,10 @@ void InterCodeGenerator::BuildInitializer(InterCodeModule * mod, uint8* dp, int
  				dec->mSection = mLinker->FarDefaultSection(dec->mIdent, dec->mSection, dec->mFarDefault, dec->mSize, dec->mAlignment);
  				var->mLinkerObject = mLinker->AddObject(dec->mLocation, dec->mQualIdent, dec->mSection, LOT_DATA, dec->mAlignment);
  				var->mLinkerObject->mVariable = var;

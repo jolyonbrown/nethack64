@@ -1,4 +1,4 @@
-From a6806fedcf04ad5fda2ba02971b5a02789fd05d6 Mon Sep 17 00:00:00 2001
+From 44fa935eedd2e4620ca02e8e68d1a43e79bbae57 Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Mon, 23 Nov 2026 01:42:02 +0000
 Subject: [PATCH 19/25] Far spaces: warning 2026 for a far pointer passed
@@ -19,10 +19,10 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  1 file changed, 6 insertions(+)
 
 diff --git a/oscar64/InterCodeGenerator.cpp b/oscar64/InterCodeGenerator.cpp
-index 0b37c628..3b19556a 100644
+index 53dac39e..979fe2b3 100644
 --- a/oscar64/InterCodeGenerator.cpp
 +++ b/oscar64/InterCodeGenerator.cpp
-@@ -4540,6 +4540,12 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
+@@ -4542,6 +4542,12 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*
  						{
  							vr = CoerceType(proc, texp, block, inlineMapper, vr, TheSignedIntTypeDeclaration);
  						}

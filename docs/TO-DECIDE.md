@@ -61,32 +61,18 @@ seed width and the clock source are not, and nor are the moon phase, Friday the 
 replays and testing, but not true to the game. Changing that is game behaviour, so it needs
 an ADR.
 
-### Pin addition: a forward branch in `__asm` reaches its own label (r100, compat #108)
-*Raised 2026-12-03 (Claude); changed 2026-12-08.* Jolyon said yes on 2026-12-08 to the
-recommendation of 2026-12-03, upstream's one-line error for a branch to something that is not
-a label ("error 3027: Invalid branch target"). The usual runs showed that it cannot go in alone:
-it stops three of Oscar64's own tests compiling (`notconsttest.c`, `doublenottest.c`,
-`constloopptrtest.c`), each a valid program with a global `zero` or `one`. The cause is r100's
-bug, wider than recorded: an `__asm` operand is looked up when it is parsed, so a forward branch
-to a label of the block finds any global of the same name first and is assembled with offset 0.
-The compiler's runtime `crt.c` branches forward to labels `zero` and `one` in its 16 by 8 bit
-multiply, so in a program with a global `one` a multiply by 1 gives 0, and with a global `zero`
-a multiply by 0 or 1 never returns; on the pin today, silently. Upstream could add the error
-because the same commit (e15fe97) renamed `crt.c`'s labels as local labels, a new feature.
-NetHack is not hit: the whole C128 game compiles with the error (no 3027; the program, map
-and 163 overlays byte-identical to fc85), and it has no global named like a runtime label.
-A candidate instead, on pin 119, three commits (branch `fix/asm-branch-own-label` in the local
-clone): at the end of an `__asm` block, a branch whose operand is not a label takes the block's
-own label of that name (21 lines in `Parser.cpp`); `autotest/asmlabelglobaltest.c` (a global
-`one`, multiplies by 1-7: fails natively at the default level, -O2, -Os and -O3 on the pin,
-passes in all ten configurations with the fix); then upstream's error line, which then catches
-only a branch to something that is no label of the block. r100 runs right (result 0), and the
-three tests compile and pass. Autotest 1,791 emulations, no new failures; corpus against pin
-119: 1,311 of 1,320 identical, the 9 others the new test and r100, no status changes.
-Recommendation: yes, the three commits into the pin, after the usual runs; and one for
-upstream when the port is done (upstream main avoids the clash only in its own runtime).
-
 ## Decided
+
+### Pin addition: a forward branch in `__asm` reaches its own label (r100, compat #108)
+*Decided 2026-12-08. Jolyon: "I think your recommendations all sound good to me".* Upstream's
+one-line error for r100 could not go in alone: three of Oscar64's own tests have a global
+`zero` or `one`, and `crt.c`'s multiply branches forward to labels of those names, which an
+`__asm` operand looked up when parsed binds to the global (in such a program a multiply by 1
+gave 0, silently). The pin's 120-122: a branch takes its block's own label (`Parser.cpp`), a
+test with a global `one`, then upstream's error, which now catches only a branch to no label of
+the block (ADR-0007). Autotest 1,791 emulations, no new failures; the platform builds
+byte-identical; the far series replayed on it unchanged, and the whole C128 game linked with it
+(fc87) byte-identical to fc85.
 
 ### Pin additions: r101-r105 (compat #109, #110, #112, #114, #115)
 *Decided 2026-12-08. Jolyon: "The compiler fixes - yes happy to have those into the pinned
