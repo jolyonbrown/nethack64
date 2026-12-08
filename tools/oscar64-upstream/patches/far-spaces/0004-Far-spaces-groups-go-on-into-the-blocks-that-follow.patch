@@ -1,7 +1,7 @@
-From 69f33682bce9adffb94480b35e6c0cc99500fa54 Mon Sep 17 00:00:00 2001
+From 5dbaa632dd1f5bf5d44cdc6dd849199220d29ac4 Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Tue, 17 Nov 2026 12:12:22 +0000
-Subject: [PATCH 04/26] Far spaces: groups go on into the blocks that follow
+Subject: [PATCH 04/25] Far spaces: groups go on into the blocks that follow
 
 A procedure-level driver lowers far accesses block by block, in
 depth-first order. A group still open at the end of a block goes on
@@ -16,7 +16,7 @@ Co-Authored-By: Claude <noreply@anthropic.com>
  2 files changed, 292 insertions(+), 139 deletions(-)
 
 diff --git a/oscar64/InterCode.cpp b/oscar64/InterCode.cpp
-index b780517..0d126bc 100644
+index b780517f..0d126bcb 100644
 --- a/oscar64/InterCode.cpp
 +++ b/oscar64/InterCode.cpp
 @@ -27134,179 +27134,224 @@ static void LowerFarOperand(InterCodeProcedure* proc, GrowingInstructionArray& o
@@ -499,7 +499,7 @@ index b780517..0d126bc 100644
  		BuildDataFlowSets();
  		DisassembleDebug("LowerFarAccesses");
 diff --git a/oscar64/InterCode.h b/oscar64/InterCode.h
-index a7fe958..1c6bd05 100644
+index a7fe9587..1c6bd052 100644
 --- a/oscar64/InterCode.h
 +++ b/oscar64/InterCode.h
 @@ -395,6 +395,13 @@ public:

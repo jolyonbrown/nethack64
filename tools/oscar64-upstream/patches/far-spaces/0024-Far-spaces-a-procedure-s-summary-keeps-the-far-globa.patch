@@ -1,7 +1,7 @@
-From 27f5b7267aa462d51d4b0c647163660d472d937d Mon Sep 17 00:00:00 2001
+From cbc93040f5602e86af25cf085587fbbb1192bd8f Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Fri, 4 Dec 2026 21:30:37 +0000
-Subject: [PATCH 26/26] Far spaces: a procedure's summary keeps the far globals
+Subject: [PATCH 24/25] Far spaces: a procedure's summary keeps the far globals
  it reads and writes
 
 LowerFarAccesses() turns an access to a far global into an access through the global's
@@ -28,7 +28,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 
 diff --git a/autotest/farglobalcalltest.c b/autotest/farglobalcalltest.c
 new file mode 100644
-index 0000000..f750ffc
+index 00000000..f750ffc7
 --- /dev/null
 +++ b/autotest/farglobalcalltest.c
 @@ -0,0 +1,90 @@
@@ -123,10 +123,10 @@ index 0000000..f750ffc
 +	return fails;
 +}
 diff --git a/autotest/makefile b/autotest/makefile
-index 33fe43c..1323830 100644
+index 8d9d07dc..9dc8038b 100644
 --- a/autotest/makefile
 +++ b/autotest/makefile
-@@ -90,6 +90,13 @@ farcondtest: farcondtest.c
+@@ -104,6 +104,13 @@ farcondtest: farcondtest.c
  	$(OSCAR64_CC) -ea -g -O2 -n $<
  	$(OSCAR64_CC) -ea -g -O3 -n $<
  
@@ -141,7 +141,7 @@ index 33fe43c..1323830 100644
  	$(OSCAR64_CC) -ea -g -O0 -n $<
  	$(OSCAR64_CC) -ea -g -O1 -n $<
 diff --git a/oscar64/InterCode.cpp b/oscar64/InterCode.cpp
-index c263e40..a00015b 100644
+index c263e409..a00015b7 100644
 --- a/oscar64/InterCode.cpp
 +++ b/oscar64/InterCode.cpp
 @@ -27355,6 +27355,17 @@ bool InterCodeBasicBlock::LowerFarAccesses(const ExpandingArray<FarGroup>& inher
@@ -187,7 +187,7 @@ index c263e40..a00015b 100644
  	ResetVisited();
  	mEntryBlock->MarkAliasing(mParamAliasedSet);
 diff --git a/oscar64/InterCode.h b/oscar64/InterCode.h
-index 1c6bd05..7d1bfb9 100644
+index 1c6bd052..7d1bfb91 100644
 --- a/oscar64/InterCode.h
 +++ b/oscar64/InterCode.h
 @@ -829,6 +829,9 @@ public:

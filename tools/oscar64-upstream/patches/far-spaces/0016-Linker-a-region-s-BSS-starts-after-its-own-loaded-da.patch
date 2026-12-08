@@ -1,7 +1,7 @@
-From 916ad7cd82bf2968315d442f8be7878ee995924e Mon Sep 17 00:00:00 2001
+From 3fae12c1d28525d97033be081216e816781208dc Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Sun, 22 Nov 2026 22:11:56 +0000
-Subject: [PATCH 16/26] Linker: a region's BSS starts after its own loaded data
+Subject: [PATCH 16/25] Linker: a region's BSS starts after its own loaded data
 
 PlaceObjects() raised a region's end of loaded data (mNonzero) to the end of
 the whole section an object was placed from. A code section in two regions
@@ -27,7 +27,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 
 diff --git a/autotest/bsstworegionstest.c b/autotest/bsstworegionstest.c
 new file mode 100644
-index 0000000..e7b8a60
+index 00000000..e7b8a600
 --- /dev/null
 +++ b/autotest/bsstworegionstest.c
 @@ -0,0 +1,47 @@
@@ -79,10 +79,10 @@ index 0000000..e7b8a60
 +	return 0;
 +}
 diff --git a/autotest/makefile b/autotest/makefile
-index 5b7cd31..e79eef3 100644
+index baf2e111..deff4fa0 100644
 --- a/autotest/makefile
 +++ b/autotest/makefile
-@@ -76,6 +76,13 @@ farcharstest: farcharstest.c
+@@ -90,6 +90,13 @@ farcharstest: farcharstest.c
  	$(OSCAR64_CC) -ea -g -Os -n -dFARXZ -dOSCAR_FARCHARS $<
  	$(OSCAR64_CC) -ea -g -O3 -n -dFARXZ -dOSCAR_FARCHARS $<
  
@@ -97,7 +97,7 @@ index 5b7cd31..e79eef3 100644
  	$(OSCAR64_CC) -ea -g -O0 -bc $<
  	$(OSCAR64_CC) -ea -g -O0 -n $<
 diff --git a/oscar64/Linker.cpp b/oscar64/Linker.cpp
-index aec78ad..4f5957f 100644
+index aec78adf..4f5957fd 100644
 --- a/oscar64/Linker.cpp
 +++ b/oscar64/Linker.cpp
 @@ -1295,8 +1295,13 @@ void Linker::PlaceObjects(bool retry)

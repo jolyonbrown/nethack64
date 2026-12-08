@@ -20,7 +20,8 @@
  * to go for a boulder). The C64 build (the pin, near data) is not hit: its rnd_class()
  * rotates a temporary, and no function of the 112 measured files changes with the fix.
  * Expect when fixed: "Emulation result 0".
- * Workaround: none in source; fixed by the far-spaces fork's commit 30 (2026-12-07, far43:
+ * Workaround: none in source; fixed in the pin's 118 (2026-12-08, ADR-0007), first by the
+ * far-spaces fork's commit 30 (2026-12-07, far43:
  * one replacement per walk, the next on fresh liveness), proposed for the pin.
  * FLAGS: -e -n
  */

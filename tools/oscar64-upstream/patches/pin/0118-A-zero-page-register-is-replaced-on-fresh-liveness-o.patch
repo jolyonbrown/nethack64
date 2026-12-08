@@ -1,8 +1,8 @@
-From 8e2249524669dca93b9fad2f015945b272fd3b2a Mon Sep 17 00:00:00 2001
+From 2116c35cabf6c5d1adc43e196b30cd5e213dac93 Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
-Date: Mon, 7 Dec 2026 03:34:56 +0000
-Subject: [PATCH] A zero page register is replaced on fresh liveness only
- (ReplaceFinalZeroPageUse)
+Date: Tue, 8 Dec 2026 00:27:16 +0000
+Subject: [PATCH 118/119] A zero page register is replaced on fresh liveness
+ only (ReplaceFinalZeroPageUse)
 
 ReplaceFinalZeroPageUse() replaces a temporary copied from a parameter register by that
 register, judged by the blocks' required registers and the instructions' mLive flags. It
@@ -18,93 +18,18 @@ NetHack's objnam.c (nethack64 repro r105): rnd_class(first, last) summed
 objects[first..last].oc_prob and then started its second loop at (first * 32) >> 8 with
 first's high byte, 304 for DILITHIUM_CRYSTAL (391): a giant's gems came out as scrolls and
 spellbooks. Upstream main f52a4ff (2026-12-06) has the same pass and fails the test; its
-bb28015 changes rnd_class()'s code so that it does not show there. Test:
-autotest/paramloopshifttest.c, which fails natively at every level but -O0 before.
+bb28015 changes rnd_class()'s code so that it does not show there.
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
- autotest/makefile               |  7 +++++
- autotest/paramloopshifttest.c   | 47 +++++++++++++++++++++++++++++++++
- oscar64/NativeCodeGenerator.cpp | 37 +++++++++++++++++---------
- 3 files changed, 78 insertions(+), 13 deletions(-)
- create mode 100644 autotest/paramloopshifttest.c
+ oscar64/NativeCodeGenerator.cpp | 37 +++++++++++++++++++++------------
+ 1 file changed, 24 insertions(+), 13 deletions(-)
 
-diff --git a/autotest/makefile b/autotest/makefile
-index c1a8eb3..1338438 100644
---- a/autotest/makefile
-+++ b/autotest/makefile
-@@ -111,6 +111,13 @@ storeupcalltest: storeupcalltest.c
- 	$(OSCAR64_CC) -ea -g -O2 -n $<
- 	$(OSCAR64_CC) -ea -g -O3 -n $<
- 
-+paramloopshifttest: paramloopshifttest.c
-+	$(OSCAR64_CC) -ea -g -n $<
-+	$(OSCAR64_CC) -ea -g -O0 -n $<
-+	$(OSCAR64_CC) -ea -g -Os -n $<
-+	$(OSCAR64_CC) -ea -g -O2 -n $<
-+	$(OSCAR64_CC) -ea -g -O3 -n $<
-+
- farbitfieldtest: farbitfieldtest.c
- 	$(OSCAR64_CC) -ea -g -O0 -n $<
- 	$(OSCAR64_CC) -ea -g -O1 -n $<
-diff --git a/autotest/paramloopshifttest.c b/autotest/paramloopshifttest.c
-new file mode 100644
-index 0000000..181a4fc
---- /dev/null
-+++ b/autotest/paramloopshifttest.c
-@@ -0,0 +1,47 @@
-+#include <assert.h>
-+
-+// The loop counter takes the parameter's register (first is not used again), and the loop's
-+// start address, first * 32 + 14, is made by rotating a copy of it; that copy must not be
-+// replaced by the parameter register, which is the loop counter by then
-+
-+struct oc { char pad[14]; int prob; char rest[16]; };
-+struct oc objs[320];
-+
-+__noinline int sumprob(int first, int last)
-+{
-+	int i, sum = 0;
-+	for (i = first; i <= last; i++)
-+		sum += objs[i].prob;
-+	return sum;
-+}
-+
-+// rnd_class() in NetHack's objnam.c: first is needed again for the second loop
-+
-+__noinline int pick(int n) { return n; }
-+
-+__noinline int rc(int first, int last)
-+{
-+	int i, x, sum = 0;
-+	if (first == last)
-+		return first;
-+	for (i = first; i <= last; i++)
-+		sum += objs[i].prob;
-+	x = pick(sum);
-+	for (i = first; i <= last; i++)
-+		if ((x -= objs[i].prob) <= 0)
-+			return i;
-+	return 0;
-+}
-+
-+int main(void)
-+{
-+	for (int i = 0; i < 320; i++)
-+		objs[i].prob = 1;
-+
-+	assert(sumprob(300, 309) == 10);
-+	assert(sumprob(3, 5) == 3);
-+	assert(rc(300, 309) == 309);
-+	assert(rc(3, 5) == 5);
-+
-+	return 0;
-+}
 diff --git a/oscar64/NativeCodeGenerator.cpp b/oscar64/NativeCodeGenerator.cpp
-index 690b569..42837c9 100644
+index 85eddfd7..8ddde580 100644
 --- a/oscar64/NativeCodeGenerator.cpp
 +++ b/oscar64/NativeCodeGenerator.cpp
-@@ -42028,7 +42028,7 @@ bool NativeCodeBasicBlock::ReplaceFinalZeroPageUse(bool final)
+@@ -41964,7 +41964,7 @@ bool NativeCodeBasicBlock::ReplaceFinalZeroPageUse(bool final)
  
  		for (int i = 0; i < mIns.Size(); i++)
  		{
@@ -113,7 +38,7 @@ index 690b569..42837c9 100644
  				mIns[i + 0].mType == ASMIT_LDA && mIns[i + 0].mMode == ASMIM_ZERO_PAGE &&
  				mIns[i + 1].mType == ASMIT_STA && mIns[i + 1].mMode == ASMIM_ZERO_PAGE &&
  				mIns[i + 0].mAddress >= BC_REG_FPARAMS && mIns[i + 0].mAddress < BC_REG_FPARAMS_END && 
-@@ -42045,7 +42045,7 @@ bool NativeCodeBasicBlock::ReplaceFinalZeroPageUse(bool final)
+@@ -41981,7 +41981,7 @@ bool NativeCodeBasicBlock::ReplaceFinalZeroPageUse(bool final)
  					changed = true;
  				}
  			}
@@ -122,7 +47,7 @@ index 690b569..42837c9 100644
  				mIns[i + 0].mType == ASMIT_LDA && mIns[i + 0].mMode == ASMIM_ZERO_PAGE &&
  				mIns[i + 1].mType == ASMIT_STA && mIns[i + 1].mMode == ASMIM_ZERO_PAGE &&
  				mIns[i + 2].mType == ASMIT_LDA && mIns[i + 2].mMode == ASMIM_ZERO_PAGE && mIns[i + 2].mAddress == mIns[i + 0].mAddress + 1 &&
-@@ -42070,7 +42070,7 @@ bool NativeCodeBasicBlock::ReplaceFinalZeroPageUse(bool final)
+@@ -42006,7 +42006,7 @@ bool NativeCodeBasicBlock::ReplaceFinalZeroPageUse(bool final)
  				}
  			}
  
@@ -131,7 +56,7 @@ index 690b569..42837c9 100644
  				mIns[i + 0].mType == ASMIT_LDA && mIns[i + 0].mMode == ASMIM_ZERO_PAGE &&
  				mIns[i + 1].mType == ASMIT_ADC && 
  				mIns[i + 2].mType == ASMIT_STA && mIns[i + 2].mMode == ASMIM_ZERO_PAGE &&
-@@ -42097,7 +42097,7 @@ bool NativeCodeBasicBlock::ReplaceFinalZeroPageUse(bool final)
+@@ -42033,7 +42033,7 @@ bool NativeCodeBasicBlock::ReplaceFinalZeroPageUse(bool final)
  				}
  			}
  
@@ -140,7 +65,7 @@ index 690b569..42837c9 100644
  				mIns[i + 0].mType == ASMIT_ADC && mIns[i + 0].mMode == ASMIM_ZERO_PAGE &&
  				mIns[i + 1].mType == ASMIT_STA && mIns[i + 1].mMode == ASMIM_ZERO_PAGE &&
  				mIns[i + 2].mType == ASMIT_LDA && mIns[i + 2].mMode == ASMIM_ZERO_PAGE && mIns[i + 2].mAddress == mIns[i + 0].mAddress + 1 &&
-@@ -42123,7 +42123,7 @@ bool NativeCodeBasicBlock::ReplaceFinalZeroPageUse(bool final)
+@@ -42059,7 +42059,7 @@ bool NativeCodeBasicBlock::ReplaceFinalZeroPageUse(bool final)
  				}
  			}
  
@@ -149,7 +74,7 @@ index 690b569..42837c9 100644
  				mIns[i + 0].mType == ASMIT_LDA && mIns[i + 0].mMode == ASMIM_ZERO_PAGE &&
  				(mIns[i + 1].IsArithmetic() && mIns[i + 1].mMode == ASMIM_IMMEDIATE || mIns[i + 1].IsShift() && mIns[i + 1].mMode == ASMIM_IMPLIED) &&
  				mIns[i + 2].mType == ASMIT_STA && mIns[i + 2].mMode == ASMIM_ZERO_PAGE &&
-@@ -42147,7 +42147,7 @@ bool NativeCodeBasicBlock::ReplaceFinalZeroPageUse(bool final)
+@@ -42083,7 +42083,7 @@ bool NativeCodeBasicBlock::ReplaceFinalZeroPageUse(bool final)
  		{
  			for (int i = 0; i < mIns.Size(); i++)
  			{
@@ -158,7 +83,7 @@ index 690b569..42837c9 100644
  					mIns[i + 0].mType == ASMIT_LDA && mIns[i + 0].mMode == ASMIM_ZERO_PAGE && !(mIns[i + 0].mLive & LIVE_MEM) &&
  					mIns[i + 1].mType == ASMIT_STA && mIns[i + 1].mMode == ASMIM_ZERO_PAGE &&
  					mIns[i + 0].mAddress >= BC_REG_FPARAMS && mIns[i + 0].mAddress < BC_REG_FPARAMS_END &&
-@@ -42177,7 +42177,7 @@ bool NativeCodeBasicBlock::ReplaceFinalZeroPageUse(bool final)
+@@ -42113,7 +42113,7 @@ bool NativeCodeBasicBlock::ReplaceFinalZeroPageUse(bool final)
  					}
  				}
  
@@ -167,7 +92,7 @@ index 690b569..42837c9 100644
  					mIns[i + 0].mType == ASMIT_LDA && mIns[i + 0].mMode == ASMIM_ZERO_PAGE && !(mIns[i + 0].mLive & LIVE_MEM) &&
  					mIns[i + 1].mType == ASMIT_STA && mIns[i + 1].mMode == ASMIM_ZERO_PAGE &&
  					mIns[i + 2].mType == ASMIT_LDA && mIns[i + 2].mMode == ASMIM_ZERO_PAGE && mIns[i + 2].mAddress == mIns[i + 0].mAddress + 1 && !(mIns[i + 2].mLive & LIVE_MEM) &&
-@@ -42220,7 +42220,7 @@ bool NativeCodeBasicBlock::ReplaceFinalZeroPageUse(bool final)
+@@ -42156,7 +42156,7 @@ bool NativeCodeBasicBlock::ReplaceFinalZeroPageUse(bool final)
  				}
  
  #if 0
@@ -176,7 +101,7 @@ index 690b569..42837c9 100644
  					mIns[i + 0].mType == ASMIT_STA && mIns[i + 0].mMode == ASMIM_ZERO_PAGE &&
  					mIns[i + 1].mType == ASMIT_STA && mIns[i + 1].mMode == ASMIM_ZERO_PAGE)
  				{
-@@ -42297,9 +42297,12 @@ bool NativeCodeBasicBlock::ReplaceFinalZeroPageUse(bool final)
+@@ -42233,9 +42233,12 @@ bool NativeCodeBasicBlock::ReplaceFinalZeroPageUse(bool final)
  			}
  		}
  
@@ -191,7 +116,7 @@ index 690b569..42837c9 100644
  			changed = true;
  	}
  
-@@ -70248,9 +70251,17 @@ void NativeCodeProcedure::Optimize(void)
+@@ -70177,9 +70180,17 @@ void NativeCodeProcedure::Optimize(void)
  #if 1
  		if (step == 2 || step == 25)
  		{

@@ -1,7 +1,7 @@
-From 4304dfd68924517df62a65aa3495e734402ce346 Mon Sep 17 00:00:00 2001
+From 4d0b915a5e5d2dd5edcbfe30f512a8c1ffd4674a Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Tue, 17 Nov 2026 11:12:04 +0000
-Subject: [PATCH 02/26] Far spaces: offsets, provenance, built-ins, warning
+Subject: [PATCH 02/25] Far spaces: offsets, provenance, built-ins, warning
  2026, bytecode error
 
 - farxoN: the address in A and X plus an offset under 256 in Y,
@@ -37,7 +37,7 @@ Co-Authored-By: Claude <noreply@anthropic.com>
 
 diff --git a/autotest/farspacetest.c b/autotest/farspacetest.c
 new file mode 100644
-index 0000000..6fcbf56
+index 00000000..6fcbf56c
 --- /dev/null
 +++ b/autotest/farspacetest.c
 @@ -0,0 +1,120 @@
@@ -162,11 +162,11 @@ index 0000000..6fcbf56
 +	return fails;
 +}
 diff --git a/autotest/makefile b/autotest/makefile
-index 3215a95..5fd961d 100644
+index bfafc05b..72d92c4e 100644
 --- a/autotest/makefile
 +++ b/autotest/makefile
-@@ -51,6 +51,13 @@ bitshifttest: bitshifttest.c
- 	$(OSCAR64_CC) -ea -g -n $<
+@@ -65,6 +65,13 @@ paramloopshifttest: paramloopshifttest.c
+ 	$(OSCAR64_CC) -ea -g -O3 -n $<
  
  # testn
 +farspacetest: farspacetest.c
@@ -180,7 +180,7 @@ index 3215a95..5fd961d 100644
  	$(OSCAR64_CC) -ea -g -n $<
  	$(OSCAR64_CC) -ea -g -O2 -n $<
 diff --git a/oscar64/ByteCodeGenerator.cpp b/oscar64/ByteCodeGenerator.cpp
-index 258952a..cff9f32 100644
+index 258952ae..cff9f328 100644
 --- a/oscar64/ByteCodeGenerator.cpp
 +++ b/oscar64/ByteCodeGenerator.cpp
 @@ -3988,6 +3988,12 @@ void ByteCodeBasicBlock::NumericConversion(InterCodeProcedure* proc, const Inter
@@ -197,7 +197,7 @@ index 258952a..cff9f32 100644
  	{
  		ByteCodeInstruction	lins(BC_LOAD_REG_32);
 diff --git a/oscar64/Compiler.cpp b/oscar64/Compiler.cpp
-index 3b2fbee..8cd0df5 100644
+index 3b2fbee4..8cd0df58 100644
 --- a/oscar64/Compiler.cpp
 +++ b/oscar64/Compiler.cpp
 @@ -1121,6 +1121,9 @@ bool Compiler::GenerateCode(void)
@@ -211,7 +211,7 @@ index 3b2fbee..8cd0df5 100644
  
  		// Optional: a program that names a bank call routine has its calls between
 diff --git a/oscar64/Errors.h b/oscar64/Errors.h
-index 5823e25..3468465 100644
+index 5823e250..34684654 100644
 --- a/oscar64/Errors.h
 +++ b/oscar64/Errors.h
 @@ -56,6 +56,7 @@ enum ErrorID
@@ -223,7 +223,7 @@ index 5823e25..3468465 100644
  	EERR_GENERIC = 3000,
  	EERR_FILE_NOT_FOUND,
 diff --git a/oscar64/InterCode.cpp b/oscar64/InterCode.cpp
-index d89c964..09956f6 100644
+index d89c964d..09956f6b 100644
 --- a/oscar64/InterCode.cpp
 +++ b/oscar64/InterCode.cpp
 @@ -27042,7 +27042,7 @@ static int FarSpaceOfOperand(const InterOperand& op)
@@ -264,7 +264,7 @@ index d89c964..09956f6 100644
  	xins->mDst.mType = IT_POINTER;
  	xins->mDst.mTemp = proc->AddTemporary(IT_POINTER);
 diff --git a/oscar64/InterCode.h b/oscar64/InterCode.h
-index 6ae4cbb..fd61353 100644
+index 6ae4cbba..fd61353f 100644
 --- a/oscar64/InterCode.h
 +++ b/oscar64/InterCode.h
 @@ -122,7 +122,8 @@ enum InterOperator : uint8
@@ -278,7 +278,7 @@ index 6ae4cbb..fd61353 100644
  
  class InterInstruction;
 diff --git a/oscar64/InterCodeGenerator.cpp b/oscar64/InterCodeGenerator.cpp
-index ee14ee5..ae55db9 100644
+index ee14ee5a..ae55db9b 100644
 --- a/oscar64/InterCodeGenerator.cpp
 +++ b/oscar64/InterCodeGenerator.cpp
 @@ -338,10 +338,45 @@ void InterCodeGenerator::StoreValue(InterCodeProcedure* proc, Expression* exp, I
@@ -440,7 +440,7 @@ index ee14ee5..ae55db9 100644
  			else if (exp->mDecType->mType != DT_TYPE_VOID && vr.mType->mType == DT_TYPE_VOID)
  			{
 diff --git a/oscar64/InterCodeGenerator.h b/oscar64/InterCodeGenerator.h
-index 5fe4a7e..c5855d3 100644
+index 5fe4a7ef..c5855d33 100644
 --- a/oscar64/InterCodeGenerator.h
 +++ b/oscar64/InterCodeGenerator.h
 @@ -96,6 +96,8 @@ protected:
@@ -453,7 +453,7 @@ index 5fe4a7e..c5855d3 100644
  	ExValue TranslateExpression(Declaration * procType, InterCodeProcedure * proc, InterCodeBasicBlock*& block, Expression* exp, DestructStack*& destack, GotoNode*& gotos, const BranchTarget & breakBlock, const BranchTarget& continueBlock, InlineMapper * inlineMapper, ExValue * lrexp = nullptr);
  	void TranslateLogic(Declaration* procType, InterCodeProcedure* proc, InterCodeBasicBlock* block, InterCodeBasicBlock* tblock, InterCodeBasicBlock* fblock, Expression* exp, DestructStack*& destack, GotoNode*& gotos, InlineMapper* inlineMapper);
 diff --git a/oscar64/Linker.cpp b/oscar64/Linker.cpp
-index c15bb1c..2c54852 100644
+index c15bb1c0..2c54852b 100644
 --- a/oscar64/Linker.cpp
 +++ b/oscar64/Linker.cpp
 @@ -615,6 +615,9 @@ void Linker::InsertBankCalls(LinkerObject* bankcall, int bankcallOffset, LinkerS
@@ -492,7 +492,7 @@ index c15bb1c..2c54852 100644
  			}
  		}
 diff --git a/oscar64/NativeCodeGenerator.cpp b/oscar64/NativeCodeGenerator.cpp
-index 20d238e..e8e1fe6 100644
+index 814c94a1..1f1473ba 100644
 --- a/oscar64/NativeCodeGenerator.cpp
 +++ b/oscar64/NativeCodeGenerator.cpp
 @@ -13563,21 +13563,36 @@ void NativeCodeBasicBlock::UnaryOperator(InterCodeProcedure* proc, NativeCodePro

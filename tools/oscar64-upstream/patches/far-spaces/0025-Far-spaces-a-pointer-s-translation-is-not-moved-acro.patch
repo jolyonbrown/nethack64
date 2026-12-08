@@ -1,8 +1,8 @@
-From fe3c3d736d82f53d18df2cb95ab55fb2f41d5967 Mon Sep 17 00:00:00 2001
+From 4b870a48c0bdecd1d18e3751f9dd8e5f1b1909c1 Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Sun, 6 Dec 2026 02:04:29 +0000
-Subject: [PATCH] Far spaces: a pointer's translation is not moved across a
- call
+Subject: [PATCH 25/25] Far spaces: a pointer's translation is not moved across
+ a call
 
 A translation (IA_FARXLAT) gives the RAM address of a page in the runtime's cache, good until
 the next fault, and LowerFarAccesses() ends every group at a call. But CanSwapInstructions()
@@ -27,7 +27,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 
 diff --git a/autotest/farxlatcalltest.c b/autotest/farxlatcalltest.c
 new file mode 100644
-index 0000000..a3b206f
+index 00000000..a3b206f8
 --- /dev/null
 +++ b/autotest/farxlatcalltest.c
 @@ -0,0 +1,116 @@
@@ -148,10 +148,10 @@ index 0000000..a3b206f
 +	return fails;
 +}
 diff --git a/autotest/makefile b/autotest/makefile
-index 1323830..04afee6 100644
+index 9dc8038b..ed2f5d20 100644
 --- a/autotest/makefile
 +++ b/autotest/makefile
-@@ -97,6 +97,13 @@ farglobalcalltest: farglobalcalltest.c
+@@ -111,6 +111,13 @@ farglobalcalltest: farglobalcalltest.c
  	$(OSCAR64_CC) -ea -g -O2 -n $<
  	$(OSCAR64_CC) -ea -g -O3 -n $<
  
@@ -166,7 +166,7 @@ index 1323830..04afee6 100644
  	$(OSCAR64_CC) -ea -g -O0 -n $<
  	$(OSCAR64_CC) -ea -g -O1 -n $<
 diff --git a/oscar64/InterCode.cpp b/oscar64/InterCode.cpp
-index a00015b..c2e0b3e 100644
+index a00015b7..c2e0b3ef 100644
 --- a/oscar64/InterCode.cpp
 +++ b/oscar64/InterCode.cpp
 @@ -1354,8 +1354,27 @@ bool InterCodeBasicBlock::DestroyingMem(InterCodeBasicBlock* block, InterInstruc

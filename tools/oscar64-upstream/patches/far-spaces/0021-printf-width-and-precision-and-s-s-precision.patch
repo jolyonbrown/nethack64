@@ -1,7 +1,7 @@
-From 386a6d45f301e23cbd6fff06670b8581cd0867c2 Mon Sep 17 00:00:00 2001
+From 74c3c470b412b0d682174e24c67f76ca88473aef Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Mon, 23 Nov 2026 03:28:10 +0000
-Subject: [PATCH 21/26] printf: '*' width and precision, and %s's precision
+Subject: [PATCH 21/25] printf: '*' width and precision, and %s's precision
 
 C89 7.9.6.1: a width or precision may be '*', taken from an int
 argument, a negative width meaning a '-' flag and a negative precision
@@ -25,7 +25,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 
 diff --git a/autotest/printfstartest.c b/autotest/printfstartest.c
 new file mode 100644
-index 0000000..b6aae57
+index 00000000..b6aae57a
 --- /dev/null
 +++ b/autotest/printfstartest.c
 @@ -0,0 +1,22 @@
@@ -52,7 +52,7 @@ index 0000000..b6aae57
 +	return bad;
 +}
 diff --git a/include/stdio.c b/include/stdio.c
-index 34d7b59..87a4f06 100644
+index 34d7b59a..87a4f06e 100644
 --- a/include/stdio.c
 +++ b/include/stdio.c
 @@ -396,7 +396,19 @@ char * sformat(char * buff, const char * fmt, int * fps, bool print)

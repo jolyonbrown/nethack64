@@ -1,7 +1,7 @@
-From f2d104e6816530433e81ffef0a7bcc9d3280bb68 Mon Sep 17 00:00:00 2001
+From 7abe55267a85e3e049e69d2338d203f105aa1863 Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Mon, 23 Nov 2026 01:23:26 +0000
-Subject: [PATCH 18/26] Far spaces: a conditional keeps its arms' far space
+Subject: [PATCH 18/25] Far spaces: a conditional keeps its arms' far space
 
 c ? a : b, both arms far arrays (or far addresses, or cast to a pointer
 to a near type inside the arms), was a near pointer to the far address:
@@ -32,7 +32,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 
 diff --git a/autotest/farcondtest.c b/autotest/farcondtest.c
 new file mode 100644
-index 0000000..1432e75
+index 00000000..1432e752
 --- /dev/null
 +++ b/autotest/farcondtest.c
 @@ -0,0 +1,93 @@
@@ -130,10 +130,10 @@ index 0000000..1432e75
 +	return fails;
 +}
 diff --git a/autotest/makefile b/autotest/makefile
-index 6c4a9b0..cf29e8f 100644
+index 4ebf7a66..fb32e8ef 100644
 --- a/autotest/makefile
 +++ b/autotest/makefile
-@@ -76,6 +76,13 @@ farcharstest: farcharstest.c
+@@ -90,6 +90,13 @@ farcharstest: farcharstest.c
  	$(OSCAR64_CC) -ea -g -Os -n -dFARXZ -dOSCAR_FARCHARS $<
  	$(OSCAR64_CC) -ea -g -O3 -n -dFARXZ -dOSCAR_FARCHARS $<
  
@@ -148,7 +148,7 @@ index 6c4a9b0..cf29e8f 100644
  	$(OSCAR64_CC) -ea -g -O0 -n $<
  	$(OSCAR64_CC) -ea -g -O1 -n $<
 diff --git a/oscar64/InterCodeGenerator.cpp b/oscar64/InterCodeGenerator.cpp
-index b8d8847..0b37c62 100644
+index b8d8847a..0b37c628 100644
 --- a/oscar64/InterCodeGenerator.cpp
 +++ b/oscar64/InterCodeGenerator.cpp
 @@ -385,6 +385,29 @@ void InterCodeGenerator::CheckFarConversion(Expression* exp, int from, int to)
@@ -206,7 +206,7 @@ index b8d8847..0b37c62 100644
  				}
  				else
 diff --git a/oscar64/InterCodeGenerator.h b/oscar64/InterCodeGenerator.h
-index 9f17a1d..09d08bf 100644
+index 9f17a1d8..09d08bf0 100644
 --- a/oscar64/InterCodeGenerator.h
 +++ b/oscar64/InterCodeGenerator.h
 @@ -98,6 +98,7 @@ protected:

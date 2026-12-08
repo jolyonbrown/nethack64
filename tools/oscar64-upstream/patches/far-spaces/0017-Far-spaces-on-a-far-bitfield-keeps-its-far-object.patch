@@ -1,7 +1,7 @@
-From 33a4fb7408f18ba0df822ff8683cc5b25f8f629d Mon Sep 17 00:00:00 2001
+From ee22d61799650ff4a69c1367370bbaf3f50e4bc8 Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Thu, 26 Nov 2026 21:24:51 +0000
-Subject: [PATCH 17/26] Far spaces: ++/-- on a far bitfield keeps its far
+Subject: [PATCH 17/25] Far spaces: ++/-- on a far bitfield keeps its far
  object
 
 The pin's fix of ++/-- on a bitfield (its reference keeps the bitfield's bits
@@ -23,7 +23,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 
 diff --git a/autotest/farbitfieldtest.c b/autotest/farbitfieldtest.c
 new file mode 100644
-index 0000000..74dcca0
+index 00000000..74dcca0c
 --- /dev/null
 +++ b/autotest/farbitfieldtest.c
 @@ -0,0 +1,105 @@
@@ -133,10 +133,10 @@ index 0000000..74dcca0
 +	return 0;
 +}
 diff --git a/autotest/makefile b/autotest/makefile
-index e79eef3..6c4a9b0 100644
+index deff4fa0..4ebf7a66 100644
 --- a/autotest/makefile
 +++ b/autotest/makefile
-@@ -76,6 +76,13 @@ farcharstest: farcharstest.c
+@@ -90,6 +90,13 @@ farcharstest: farcharstest.c
  	$(OSCAR64_CC) -ea -g -Os -n -dFARXZ -dOSCAR_FARCHARS $<
  	$(OSCAR64_CC) -ea -g -O3 -n -dFARXZ -dOSCAR_FARCHARS $<
  
@@ -151,7 +151,7 @@ index e79eef3..6c4a9b0 100644
  	$(OSCAR64_CC) -ea -g -O0 -n $<
  	$(OSCAR64_CC) -ea -g -O1 -n $<
 diff --git a/oscar64/InterCodeGenerator.cpp b/oscar64/InterCodeGenerator.cpp
-index 4513ad1..b8d8847 100644
+index 4513ad19..b8d8847a 100644
 --- a/oscar64/InterCodeGenerator.cpp
 +++ b/oscar64/InterCodeGenerator.cpp
 @@ -3497,7 +3497,7 @@ InterCodeGenerator::ExValue InterCodeGenerator::TranslateExpression(Declaration*

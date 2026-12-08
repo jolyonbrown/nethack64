@@ -12,6 +12,9 @@
  * start-up twelve never-filled frames were written to REU $000000, the first page of bank
  * 64, where water_damage() starts. The first time the hero got wet the C128 hit a BRK there
  * (Medusa's level, a wizard-mode comparison game with the host, command 1,608).
+ * Wider (2026-12-08): any forward branch in an __asm block takes a global of the label's name;
+ * crt.c's multiply branches forward to "zero" and "one", so a program's global "one" makes a
+ * multiply by 1 give 0 (autotest/asmlabelglobaltest.c on the candidate fix, TO-DECIDE).
  * Expect when fixed: "Emulation result 0" (or an error that names the label).
  * Workaround: no generic label names in the runtime's __asm; farrt.py's is now "vacant".
  * The second file is r100_asm_label_named_like_declared_function.inc (not a .c, so run.py

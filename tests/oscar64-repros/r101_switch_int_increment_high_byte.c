@@ -11,7 +11,8 @@
  * with the host, tools/parity, a level teleport to a filler maze below Medusa, command
  * 1,701; the first random maze any C128 game had made).
  * Expect when fixed: "Emulation result 0".
- * Workaround: none in source; fixed by the far-spaces fork's commit 24 (2026-12-04, far37:
+ * Workaround: none in source; fixed in the pin's 110 (2026-12-08, ADR-0007), first by the
+ * far-spaces fork's commit 24 (2026-12-04, far37:
  * upstream's JoinCommonHeadSequence() change, bb4ee04), which links the C128 game from fc71.
  * FLAGS: -e -n -Os
  */

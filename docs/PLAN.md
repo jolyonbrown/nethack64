@@ -7,7 +7,7 @@ first draft survives as the acceptance checklist in `docs/FEATURES.md`.
 
 Each phase has exit criteria that can be checked by running something.
 
-**Where we are (2026-12-07):** the whole game plays on the C128 in x128 (Magic Desk 128 +
+**Where we are (2026-12-08):** the whole game plays on the C128 in x128 (Magic Desk 128 +
 REU; first level 2026-11-23, saves and level changes 2026-11-24). Phases 2 and 3 are done
 for the C128 apart from the items left open below; Phase 4's play-testing is under way:
 2026-11-27, the start-up and first level several times faster (the bank plan), and the
@@ -43,9 +43,10 @@ r3 match all 3,001 commands (fc83) after compat #113 (far41), #114 (far42) and `
 16-bit overflow (ADR-0011); fc84 gives the gnome its race (`races[]` entries kept to a far
 page). r1 parted at 2,997 and w5 at 2,533 over giants' gems made as scrolls and spellbooks:
 compat #115, a zero page pass that rotated a loop's own counter, fixed in the far fork's
-commit 30 (far43). fc85, linked with it, matches r1 for all 3,001 commands, the rest of the set throughout,
-and w5 to 2,610;
-w5's space 7 fills at 2,611 (ADR-0012, TO-DECIDE).
+commit 30 (far43). fc85, linked with it, matches r1 for all 3,001 commands, the rest of the
+set throughout, and w5 to 2,610; w5's space 7 fills at 2,611 (ADR-0012, TO-DECIDE).
+2026-12-08: the five fixes behind r101-r105 joined the pin (119 commits); the C64 and C128
+platform builds are byte-identical, and the far series on it is far43's compiler.
 The C64 squeeze follows (ADR-0003, amendment of 2026-11-21). The README carries the same
 summary; keep the two in step.
 

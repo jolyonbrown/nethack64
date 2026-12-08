@@ -1,0 +1,67 @@
+From 8c0dd426b1ce9e3ee478283ec4442e23b884ad39 Mon Sep 17 00:00:00 2001
+From: Jolyon Brown <jolyon@limilo.com>
+Date: Tue, 8 Dec 2026 00:27:05 +0000
+Subject: [PATCH 116/119] A store is not moved above a call that reads its
+ register (upstream 6b9d95d)
+
+MoveStoreYUp(), MoveStoreXUp() and MoveGenericLoadStoreUp() moved a store to a zero page
+register up past instructions that do not name that address, a JSR included: a call that
+reads the register as a parameter got the stored value instead of its argument. They now
+ask MayReference(), which asks a JSR whether it references the address, and
+JoinTAXARange() asks MayBeChangedOnAddress(): the native code part of upstream's 6b9d95d
+("Fix load/store cross function reordering", 2026-09-27), less its removal of
+MoveGenericLoadStoreUp()'s stop at any JSR.
+
+NetHack's trap.c (nethack64 compat #114, repro r104): launch_obj() works out y2 - y1 for
+sgn() before it calls distmin(x1, y1, x2, y2), and the high byte's STY P1 went above the
+call, so distmin() got it as x1's high byte: a boulder rolling north or west rolled 256
+squares.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ oscar64/NativeCodeGenerator.cpp | 8 ++++----
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/oscar64/NativeCodeGenerator.cpp b/oscar64/NativeCodeGenerator.cpp
+index 0e6831c1..85eddfd7 100644
+--- a/oscar64/NativeCodeGenerator.cpp
++++ b/oscar64/NativeCodeGenerator.cpp
+@@ -38923,7 +38923,7 @@ bool NativeCodeBasicBlock::JoinTAXARange(int from, int to)
+ 
+ 			for (int i = from + 1; i < to; i++)
+ 			{
+-				if (mIns[i].mMode == ASMIM_ZERO_PAGE && mIns[i].mAddress == mIns[start].mAddress && mIns[i].ChangesAddress())
++				if (mIns[start].MayBeChangedOnAddress(mIns[i]))
+ 					return false;
+ 			}
+ 
+@@ -41067,7 +41067,7 @@ bool NativeCodeBasicBlock::MoveGenericLoadStoreUp(int at)
+ 		}
+ 		if (mIns[at].MayBeChangedOnAddress(mIns[j]))
+ 			return false;
+-		if (mIns[j].MayBeSameAddress(mIns[at + 1], true))
++		if (mIns[j].MayReference(mIns[at + 1], true))
+ 			return false;
+ 		if ((mIns[at + 0].mMode == ASMIM_ABSOLUTE_X || mIns[at + 1].mMode == ASMIM_ABSOLUTE_X) && mIns[j].ChangesXReg())
+ 			return false;
+@@ -43403,7 +43403,7 @@ bool NativeCodeBasicBlock::MoveStoreXUp(int at)
+ 				if (mIns[at - 1].ReferencesZeroPage(reg))
+ 					return done;
+ 			}
+-			else if (mIns[at - 1].MayBeSameAddress(mIns[at + n], true))
++			if (mIns[at - 1].MayReference(mIns[at + n], true))
+ 				return done;
+ 
+ 			if (mIns[at - 1].mMode == ASMIM_ABSOLUTE_X && inc)
+@@ -43506,7 +43506,7 @@ bool NativeCodeBasicBlock::MoveStoreYUp(int at)
+ 			if (mIns[at - 1].mMode == ASMIM_INDIRECT_Y && mIns[at - 1].mAddress + 1 == mIns[at].mAddress)
+ 				return done;
+ 		}
+-		else if (mIns[at - 1].MayBeSameAddress(mIns[at], true))
++		if (mIns[at - 1].MayReference(mIns[at], true))
+ 			return done;
+ 
+ 		mIns[at].mLive |= mIns[at - 1].mLive;
+-- 
+2.43.0
+

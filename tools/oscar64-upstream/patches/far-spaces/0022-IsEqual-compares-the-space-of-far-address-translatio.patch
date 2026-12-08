@@ -1,7 +1,7 @@
-From 7c4c42ffe278aa2185aa7ed9cfb86fe9309f8ede Mon Sep 17 00:00:00 2001
+From 96286e19468660a6d9ee5f3310f038ff1107cfff Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Tue, 24 Nov 2026 15:14:20 +0000
-Subject: [PATCH 22/26] IsEqual compares the space of far address translations
+Subject: [PATCH 22/25] IsEqual compares the space of far address translations
 
 An IA_FARXLAT unary operator keeps its far space (and offset) in
 mConst, so two translations of the same pointer into different spaces
@@ -20,7 +20,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  1 file changed, 2 insertions(+), 2 deletions(-)
 
 diff --git a/oscar64/InterCode.cpp b/oscar64/InterCode.cpp
-index 818673e..c263e40 100644
+index 818673e3..c263e409 100644
 --- a/oscar64/InterCode.cpp
 +++ b/oscar64/InterCode.cpp
 @@ -3089,7 +3089,7 @@ bool InterInstruction::IsEqual(const InterInstruction* ins) const

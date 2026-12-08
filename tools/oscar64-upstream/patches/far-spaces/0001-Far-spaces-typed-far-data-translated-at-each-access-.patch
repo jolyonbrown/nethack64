@@ -1,7 +1,7 @@
-From fd1e418b8cbbf457288d511c6d6ef3152cb8decc Mon Sep 17 00:00:00 2001
+From ecb377b215f55d5aca4c7fe9c1c780583adbaf77 Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Tue, 17 Nov 2026 10:49:38 +0000
-Subject: [PATCH 01/26] Far spaces: typed far data, translated at each access
+Subject: [PATCH 01/25] Far spaces: typed far data, translated at each access
  (WIP)
 
 #pragma farspace(n, tag, ...) puts struct types in far space n, and
@@ -28,7 +28,7 @@ Co-Authored-By: Claude <noreply@anthropic.com>
  11 files changed, 317 insertions(+), 11 deletions(-)
 
 diff --git a/oscar64/Compiler.cpp b/oscar64/Compiler.cpp
-index 939b52f..3b2fbee 100644
+index 939b52f9..3b2fbee4 100644
 --- a/oscar64/Compiler.cpp
 +++ b/oscar64/Compiler.cpp
 @@ -1113,6 +1113,16 @@ bool Compiler::GenerateCode(void)
@@ -49,7 +49,7 @@ index 939b52f..3b2fbee 100644
  		// cartridge banks go through it (Linker::InsertBankCalls)
  		Declaration* bkdec = mCompilationUnits->mRuntimeScope->Lookup(Ident::Unique("bankcall"));
 diff --git a/oscar64/Declaration.cpp b/oscar64/Declaration.cpp
-index e5bd054..80935cd 100644
+index e5bd054b..80935cd7 100644
 --- a/oscar64/Declaration.cpp
 +++ b/oscar64/Declaration.cpp
 @@ -1510,6 +1510,38 @@ Declaration::~Declaration(void)
@@ -92,7 +92,7 @@ index e5bd054..80935cd 100644
  {
  	if (mStride > 0)
 diff --git a/oscar64/Declaration.h b/oscar64/Declaration.h
-index 2dbc06a..53cd6a7 100644
+index 2dbc06a7..53cd6a78 100644
 --- a/oscar64/Declaration.h
 +++ b/oscar64/Declaration.h
 @@ -308,6 +308,8 @@ public:
@@ -116,7 +116,7 @@ index 2dbc06a..53cd6a7 100644
  };
  
 diff --git a/oscar64/InterCode.cpp b/oscar64/InterCode.cpp
-index d28357f..d89c964 100644
+index d28357f7..d89c964d 100644
 --- a/oscar64/InterCode.cpp
 +++ b/oscar64/InterCode.cpp
 @@ -4346,7 +4346,7 @@ void ValueSet::UpdateValue(InterCodeBasicBlock * block, InterInstruction * ins,
@@ -312,7 +312,7 @@ index d28357f..d89c964 100644
  
  	DisassembleDebug("mapped variabled");
 diff --git a/oscar64/InterCode.h b/oscar64/InterCode.h
-index d0ae095..6ae4cbb 100644
+index d0ae095c..6ae4cbba 100644
 --- a/oscar64/InterCode.h
 +++ b/oscar64/InterCode.h
 @@ -120,7 +120,9 @@ enum InterOperator : uint8
@@ -343,7 +343,7 @@ index d0ae095..6ae4cbb 100644
  	void CollectGlobalReferences(NumberSet& referencedGlobals, NumberSet& modifiedGlobals, bool & storesIndirect, bool & loadsIndirect, bool & globalsChecked);
  	
 diff --git a/oscar64/InterCodeGenerator.cpp b/oscar64/InterCodeGenerator.cpp
-index 34c5a40..ee14ee5 100644
+index 34c5a402..ee14ee5a 100644
 --- a/oscar64/InterCodeGenerator.cpp
 +++ b/oscar64/InterCodeGenerator.cpp
 @@ -70,6 +70,7 @@ InterCodeGenerator::ExValue InterCodeGenerator::Dereference(InterCodeProcedure*
@@ -483,7 +483,7 @@ index 34c5a40..ee14ee5 100644
  			{
  				if (vl.mReference < 1 || vl.mBits)
 diff --git a/oscar64/InterCodeGenerator.h b/oscar64/InterCodeGenerator.h
-index 1207b8c..5fe4a7e 100644
+index 1207b8c5..5fe4a7ef 100644
 --- a/oscar64/InterCodeGenerator.h
 +++ b/oscar64/InterCodeGenerator.h
 @@ -22,9 +22,10 @@ public:
@@ -500,7 +500,7 @@ index 1207b8c..5fe4a7e 100644
  	};
  
 diff --git a/oscar64/Linker.cpp b/oscar64/Linker.cpp
-index 6d7e22c..c15bb1c 100644
+index 6d7e22cc..c15bb1c0 100644
 --- a/oscar64/Linker.cpp
 +++ b/oscar64/Linker.cpp
 @@ -10,7 +10,7 @@ LinkerRegion::LinkerRegion(void)
@@ -513,7 +513,7 @@ index 6d7e22c..c15bb1c 100644
  
  
 diff --git a/oscar64/Linker.h b/oscar64/Linker.h
-index ce7cf0d..7945f2a 100644
+index ce7cf0d3..7945f2a9 100644
 --- a/oscar64/Linker.h
 +++ b/oscar64/Linker.h
 @@ -205,6 +205,7 @@ public:
@@ -525,7 +525,7 @@ index ce7cf0d..7945f2a 100644
  	LinkerSection(void);
  
 diff --git a/oscar64/NativeCodeGenerator.cpp b/oscar64/NativeCodeGenerator.cpp
-index 993e080..20d238e 100644
+index 8ddde580..814c94a1 100644
 --- a/oscar64/NativeCodeGenerator.cpp
 +++ b/oscar64/NativeCodeGenerator.cpp
 @@ -13561,6 +13561,27 @@ void NativeCodeBasicBlock::UnaryOperator(InterCodeProcedure* proc, NativeCodePro
@@ -557,7 +557,7 @@ index 993e080..20d238e 100644
  	{
  		switch (ins->mOperator)
 diff --git a/oscar64/Parser.cpp b/oscar64/Parser.cpp
-index 28413dd..68559cf 100644
+index 28413dd6..68559cfb 100644
 --- a/oscar64/Parser.cpp
 +++ b/oscar64/Parser.cpp
 @@ -15405,6 +15405,56 @@ void Parser::ParsePragma(void)

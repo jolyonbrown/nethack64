@@ -12,7 +12,8 @@
  * x and y in memory (load_maze() has many locals; here their addresses are taken), the
  * `filling` branch and the recursion.
  * Expect when fixed: "Emulation result 0".
- * Workaround: none in source; fixed by the far-spaces fork's commit 25 (2026-12-04, far38:
+ * Workaround: none in source; fixed in the pin's 112 (2026-12-08, ADR-0007), first by the
+ * far-spaces fork's commit 25 (2026-12-04, far38:
  * CheckCrossBlockZPFlood() refuses a last use that also writes the register), which links
  * the C128 game from fc74. far38 changed four more functions of the game the same way
  * (mklev, savelev, inven_inuse, digactualhole: the spare copy was ACCU).

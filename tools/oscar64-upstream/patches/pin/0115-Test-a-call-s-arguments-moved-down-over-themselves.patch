@@ -1,0 +1,77 @@
+From 93a009fcfd63846f2a1b4c366c7ad79fa1439038 Mon Sep 17 00:00:00 2001
+From: Jolyon Brown <jolyon@limilo.com>
+Date: Tue, 8 Dec 2026 00:26:44 +0000
+Subject: [PATCH 115/119] Test a call's arguments moved down over themselves
+
+autotest/blockcopyoverlaptest.c: after sobj(n, x, y) the call unb(x, y)
+moves x and y two bytes down the zero page, a copy whose source and
+destination overlap. It fails natively at -Os before the fix.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ autotest/autotest.bat           |  3 +++
+ autotest/blockcopyoverlaptest.c | 38 +++++++++++++++++++++++++++++++++
+ 2 files changed, 41 insertions(+)
+ create mode 100644 autotest/blockcopyoverlaptest.c
+
+diff --git a/autotest/autotest.bat b/autotest/autotest.bat
+index ca844c47..7fff5a5a 100644
+--- a/autotest/autotest.bat
++++ b/autotest/autotest.bat
+@@ -504,6 +504,9 @@ rem @echo off
+ @call :test zpfloodrmwtest.c
+ @if %errorlevel% neq 0 goto :error
+ 
++@call :test blockcopyoverlaptest.c
++@if %errorlevel% neq 0 goto :error
++
+ @exit /b 0
+ 
+ :error
+diff --git a/autotest/blockcopyoverlaptest.c b/autotest/blockcopyoverlaptest.c
+new file mode 100644
+index 00000000..72c1ee0c
+--- /dev/null
++++ b/autotest/blockcopyoverlaptest.c
+@@ -0,0 +1,38 @@
++#include <assert.h>
++
++// After sobj(n, x, y) returns, x and y are still in its argument registers, and the call
++// unb(x, y) moves them down two bytes: a copy whose source and destination overlap, which
++// must not become a loop that copies from the last byte down
++
++struct m { char pad[12]; signed char mx, my; };
++struct m mon[2];
++int gx, gy, hits;
++
++__noinline int sobj(int n, int x, int y)
++{
++	return n == x + y;
++}
++
++__noinline void unb(int x, int y)
++{
++	gx = x; gy = y;
++}
++
++__noinline void dig(struct m *mtmp)
++{
++	if (!sobj(427, mtmp->mx, mtmp->my))
++		unb(mtmp->mx, mtmp->my);
++}
++
++int main(void)
++{
++	mon[0].mx = 14; mon[0].my = 5;
++	mon[1].mx = 3; mon[1].my = 4;
++	hits = sobj(7, mon[1].mx, mon[1].my);
++	dig(&mon[hits]);
++	assert(gx == 3 && gy == 4);
++	unb(1, 2);
++	dig(&mon[0]);
++	assert(gx == 14 && gy == 5);
++	return 0;
++}
+-- 
+2.43.0
+

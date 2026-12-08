@@ -20,10 +20,20 @@ panic ends the game where 3.4.3 goes on. The options are in the ADR:
 2. a larger space (a per-space identity window in the far runtime and compiler; about 570
    monsters);
 3. a smaller `struct monst_s`;
-4. keep the panic.
+4. keep the panic;
+5. engravings and the large extensions (a shopkeeper's, a priest's, a vault guard's) in a
+   space of their own, so that space 7 holds monsters only.
 
-Recommendation: option 1, which the C64 squeeze needs anyway; w5 is then compared up to command
-2,610. Option 2 stays open if real games come near the limit.
+Jolyon, 2026-12-08: "we should avoid a panic, sure but do we have no options here? I assume
+the original game doesn't have this limit". 3.4.3's limit is memory: its `alloc()` panics
+"Memory allocation failure" when `malloc()` fails (`alloc.c`), as it did on the small machines
+of its day. The C128's limit is not the REU but the 16-bit far pointer: one space is 32 KB.
+Options 2, 3 and 5 move the limit (option 5 most cheaply, and on the levels with shops and
+temples, where it is lowest); a 24-bit monster pointer would remove it at a cost to every
+monster access, and is not proposed. Whatever the limit, it needs a gentle failure.
+Recommendation: option 1 now, which the C64 squeeze needs anyway (w5 is then compared up to
+command 2,610), and option 5 as a follow-up; option 2 stays open if real games come near the
+limit.
 
 ### The joystick's fire button, and holding the stick
 *Raised 2026-11-25; built 2026-11-26 as recommended, open for Jolyon to change.* The C128's
@@ -51,97 +61,44 @@ seed width and the clock source are not, and nor are the moon phase, Friday the 
 replays and testing, but not true to the game. Changing that is game behaviour, so it needs
 an ADR.
 
-### Pin addition: upstream's fix for an index register lost in a cross-block reorder (r101, compat #109)
-*Raised 2026-12-04 (Claude).* Found by the comparison with the host: the first random maze a
-C128 game made (a level teleport below Medusa) panicked, "mazexy: can't find a place!".
-`mkmaze.c`'s `move()` adds or subtracts 1 to an `int` through a pointer in each case of a
-switch, and the code the cases share computed the high byte from the low byte, so
-`walkfrom()` carved no maze. Every compiler we have does it, at every native level; upstream
-fixed it on 2026-11-03 (bb4ee04, found by bisecting), and upstream main is right. The
-far-spaces fork's commit 24 takes only that commit's `JoinCommonHeadSequence()` change, with a
-new test (far37, which links fc71). The same pattern may be elsewhere in the game.
-Recommendation: yes, into the pin as two commits (upstream's change, then the test), after
-the usual runs.
-
-### Pin addition: a zero page merge that shifted a live register (r102, compat #110)
-*Raised 2026-12-04 (Claude).* Found by the comparison with the host: 113 of the castle's maze
-walls were stone on the C128. `load_maze()` fills a maze with
-`(y < 2 || ((x % 2) && (y % 2))) ? STONE : HWALL`; the optimiser keeps `y` in two zero page
-registers, computes `y % 2` by shifting one copy for its carry, and a later pass
-(`CrossBlockZPFlood()`) merges the two copies, so the shift halves the `y` used for the
-address. Every compiler we have does it, upstream main too, so this fix is ours, not
-upstream's: the merge is refused when the copy's last use also writes it (three lines). The
-far-spaces fork's commit 25 has it, with a new test (far38: `make check` 1,841 emulations
-all 0; corpus 1,320 of 1,329 identical, none changed result). It links fc74, which plays the
-castle as the host does. In the game it also changed `mklev()`, `savelev()`, `inven_inuse()`
-and `digactualhole()`.
-Recommendation: yes, into the pin as two commits (the fix, then the test), after the usual
-runs; and one for upstream when the port is done.
-
-### Pin addition: a copy loop that overwrote its own source (r103, compat #112)
-*Raised 2026-12-05 (Claude).* Found by the comparison with the host: on Dlvl 35 a
-spellcaster did not summon monsters on the C128 because it could not see the hero across a
-tunnel an umber hulk had dug. `mdig_tunnel()` calls `sobj_at(BOULDER, x, y)` and then
-`unblock_point(x, y)`; the compiler passes x and y on by moving them two bytes down the zero
-page, and at -Os `BlockSizeCopyReduction()` turns that move into a loop that copies the last
-byte first, so x was overwritten by y before it was copied: the square (y, y) was opened to
-vision instead of the tunnel. Every compiler we have does it at -Os, upstream main 0092f88
-too (it keeps the order only for volatile copies), so the fix is ours: no loop when the
-source and destination may overlap. The far-spaces fork's commit 27 has it, with a new test
-(far40: `make check` all 0, 10 more than far39). It links fc79.
-Recommendation: yes, into the pin as two commits (the fix, then the test), after the usual
-runs; and one for upstream when the port is done.
-
-### Pin addition: a store moved above a call that reads it (r104, compat #114)
-*Raised 2026-12-06 (Claude).* Found by the comparison with the host: on the C128 a rolling
-boulder hit an ogre lord twice. `launch_obj()` works out `y2 - y1` for `sgn()` before it calls
-`distmin(x1, y1, x2, y2)`, and the optimiser moved the store of that difference's high byte
-into the argument register `distmin()` reads for `x1`'s high byte, above the call: a boulder
-rolling north or west rolled 256 squares. Every compiler we have does it (the pin, the
-release, the far fork to far41); upstream fixed it on 2026-09-27 (6b9d95d, "Fix load/store
-cross function reordering") and upstream main is right. The far-spaces fork's commit 29 takes
-that commit's native code checks (four lines, `MayReference()`, which the pin also has), with a
-new test (far42, which links fc82).
-Recommendation: yes, into the pin as two commits (upstream's change, then the test), after the
-usual runs.
-
-### Pin addition: a loop counter that rotated itself (r105, compat #115)
-*Raised 2026-12-07 (Claude).* Found by the comparison with the host (r1 and w5 both parted
-over it): `rnd_class(DILITHIUM_CRYSTAL, LUCKSTONE-1)` gave scrolls and spellbooks, so a
-giant's gems were 4 scrolls of gold detection or 1,092 weight of spellbooks. A zero page
-pass (`ReplaceFinalZeroPageUse()`) judged each replacement by liveness from before the ones
-it had just made in other blocks, and put a shift's copy of the loop counter in the counter's
-own register. Every compiler we have does it, upstream main of 2026-12-06 too (it hides it in
-`rnd_class()` itself since 2026-10-10, not in the repro). The C64 build is not hit today:
-with and without the fix the c64 configuration's code is the same for all 112 files the
-measurement compiles (`rnd_class()` there rotates a temporary), so only the C128's far build
-(far42) made the wrong gems; fc85, linked with the fix, matches r1 for all 3,001 commands. The far-spaces fork's commit 30 (far43) is our fix: one
-replacement per walk, the data flow rebuilt before the next; the compiler's tests pass before
-and after (1,866 runs, no failures), with a new one, `autotest/paramloopshifttest.c`.
-Recommendation: yes, into the pin as two commits (the fix, then the test), after the usual
-runs, since the pin has the bug (r105) though no NetHack function shows it now; and one for
-upstream when the port is done.
-
-### Pin addition: an error for r100's branch to a label named like a declared function
-*Raised 2026-12-03 (Claude).* The C128 crashed in a comparison game the first time the hero got
-wet: the far runtime's page fault handler had an `__asm` label `free`, NetHack declares
-`free()` in another file, and every compiler we have assembled `beq free` as a branch to the
-next instruction, with no message (r100, compat #108). So every free frame of the page cache
-was written back over REU page 0 at start-up, the first page of the bank that holds
-`water_damage()`. The game is fixed by renaming the label (`vacant`, fc70), and no other label
-in the build clashes. Upstream main no longer makes wrong code: it stops with "error 3027:
-Invalid branch target 'free'".
-The error is one line of upstream's e15fe97 ("Add support for local labels in __asm blocks"):
-`InterCodeGenerator::TranslateAssembler()` ends its branch case with an `else` for an operand
-that is neither a label nor a label reference, which the pin lacks, leaving the offset 0.
-The rest of e15fe97 is a feature (local labels) with a relabelled `crt.c`, and isn't needed.
-Recommendation: yes, that one line into the pin, with a check that r100 now stops with the
-error, after the usual runs (autotest, corpus, the C64 builds, and a whole-game compile,
-since library or port assembler that branches to a function would now stop the build). A
-silent wrong branch in generated assembler is hard to find: this one took a crash 1,600
-commands into a game. An error at build time costs nothing.
+### Pin addition: a forward branch in `__asm` reaches its own label (r100, compat #108)
+*Raised 2026-12-03 (Claude); changed 2026-12-08.* Jolyon said yes on 2026-12-08 to the
+recommendation of 2026-12-03, upstream's one-line error for a branch to something that is not
+a label ("error 3027: Invalid branch target"). The usual runs showed that it cannot go in alone:
+it stops three of Oscar64's own tests compiling (`notconsttest.c`, `doublenottest.c`,
+`constloopptrtest.c`), each a valid program with a global `zero` or `one`. The cause is r100's
+bug, wider than recorded: an `__asm` operand is looked up when it is parsed, so a forward branch
+to a label of the block finds any global of the same name first and is assembled with offset 0.
+The compiler's runtime `crt.c` branches forward to labels `zero` and `one` in its 16 by 8 bit
+multiply, so in a program with a global `one` a multiply by 1 gives 0, and with a global `zero`
+a multiply by 0 or 1 never returns; on the pin today, silently. Upstream could add the error
+because the same commit (e15fe97) renamed `crt.c`'s labels as local labels, a new feature.
+NetHack is not hit: the whole C128 game compiles with the error (no 3027; the program, map
+and 163 overlays byte-identical to fc85), and it has no global named like a runtime label.
+A candidate instead, on pin 119, three commits (branch `fix/asm-branch-own-label` in the local
+clone): at the end of an `__asm` block, a branch whose operand is not a label takes the block's
+own label of that name (21 lines in `Parser.cpp`); `autotest/asmlabelglobaltest.c` (a global
+`one`, multiplies by 1-7: fails natively at the default level, -O2, -Os and -O3 on the pin,
+passes in all ten configurations with the fix); then upstream's error line, which then catches
+only a branch to something that is no label of the block. r100 runs right (result 0), and the
+three tests compile and pass. Autotest 1,791 emulations, no new failures; corpus against pin
+119: 1,311 of 1,320 identical, the 9 others the new test and r100, no status changes.
+Recommendation: yes, the three commits into the pin, after the usual runs; and one for
+upstream when the port is done (upstream main avoids the clash only in its own runtime).
 
 ## Decided
+
+### Pin additions: r101-r105 (compat #109, #110, #112, #114, #115)
+*Decided 2026-12-08. Jolyon: "The compiler fixes - yes happy to have those into the pinned
+one."* Five compiler bugs found by the comparison of the C128 game with the host: an index
+register lost in a cross-block reorder (r101: no random maze was carved), a zero page merge
+that shifted a live register (r102: 113 of the castle's walls stone), a copy loop that
+overwrote its own source (r103: vision opened at the wrong square), a store moved above a call
+that reads it (r104: a boulder rolled 256 squares) and a loop counter that rotated itself
+(r105: giants' gems made as scrolls). The far-spaces fork's commits 24, 25, 27, 29 and 30
+joined the pin as 110-119, a fix and its test each (ADR-0007); the series is 25 commits on
+pin 119, the same compiler sources as far43. r100's error line was recommended with them and
+is held back (the open entry above).
 
 ### Pin addition: upstream's switch cascade fix (r99, compat #107)
 *Decided 2026-12-03. Jolyon: "Yes please", to the recommendation to add it to the pin as two

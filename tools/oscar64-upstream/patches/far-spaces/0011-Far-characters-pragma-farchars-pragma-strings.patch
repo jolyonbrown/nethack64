@@ -1,7 +1,7 @@
-From 6dcdf063c7deded2c1343796059a7aefda72a7e0 Mon Sep 17 00:00:00 2001
+From 909aa620a2d934bf37e5c7e967ce84e7f26e911c Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Sat, 21 Nov 2026 23:06:11 +0000
-Subject: [PATCH 11/26] Far characters: #pragma farchars, #pragma strings
+Subject: [PATCH 11/25] Far characters: #pragma farchars, #pragma strings
 
 #pragma farchars(n) makes far space n the character space: Declaration::FarSpace
 answers it for a one-byte integer type, so a byte reached through a pointer is
@@ -49,7 +49,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 
 diff --git a/autotest/farcharstest.c b/autotest/farcharstest.c
 new file mode 100644
-index 0000000..9aa36da
+index 00000000..9aa36daa
 --- /dev/null
 +++ b/autotest/farcharstest.c
 @@ -0,0 +1,233 @@
@@ -287,10 +287,10 @@ index 0000000..9aa36da
 +	return fails;
 +}
 diff --git a/autotest/makefile b/autotest/makefile
-index 12d3f6a..5d89f61 100644
+index 71bac10e..26ec9885 100644
 --- a/autotest/makefile
 +++ b/autotest/makefile
-@@ -58,6 +58,24 @@ fardefaulttest: fardefaulttest.c
+@@ -72,6 +72,24 @@ fardefaulttest: fardefaulttest.c
  	$(OSCAR64_CC) -ea -g -Os -n $<
  	$(OSCAR64_CC) -ea -g -O3 -n $<
  
@@ -316,7 +316,7 @@ index 12d3f6a..5d89f61 100644
  farspacetest: farspacetest.c
  	$(OSCAR64_CC) -ea -g -n $<
 diff --git a/include/string.c b/include/string.c
-index 389d252..4dae537 100644
+index 389d252b..4dae537d 100644
 --- a/include/string.c
 +++ b/include/string.c
 @@ -1,5 +1,13 @@
@@ -412,7 +412,7 @@ index 389d252..4dae537 100644
  			beq	_w1
  			ldy	#0
 diff --git a/include/string.h b/include/string.h
-index 65d75b9..e1984dd 100644
+index 65d75b91..e1984ddb 100644
 --- a/include/string.h
 +++ b/include/string.h
 @@ -43,6 +43,13 @@ void * memchr(const void * ptr, int ch, int size);
@@ -430,7 +430,7 @@ index 65d75b9..e1984dd 100644
  
  #endif
 diff --git a/oscar64/CompilerTypes.h b/oscar64/CompilerTypes.h
-index b8b086a..383bf80 100644
+index b8b086a9..383bf806 100644
 --- a/oscar64/CompilerTypes.h
 +++ b/oscar64/CompilerTypes.h
 @@ -50,6 +50,9 @@ static const uint64 COPT_ERROR_FILES = 1ULL << 54;
@@ -444,7 +444,7 @@ index b8b086a..383bf80 100644
  
  
 diff --git a/oscar64/Declaration.cpp b/oscar64/Declaration.cpp
-index 1126770..eec97dd 100644
+index 11267706..eec97dd2 100644
 --- a/oscar64/Declaration.cpp
 +++ b/oscar64/Declaration.cpp
 @@ -1539,6 +1539,10 @@ int Declaration::FarSpace(void) const
@@ -459,7 +459,7 @@ index 1126770..eec97dd 100644
  }
  
 diff --git a/oscar64/InterCode.cpp b/oscar64/InterCode.cpp
-index 1c0a8c4..08d04b5 100644
+index 1c0a8c4c..08d04b54 100644
 --- a/oscar64/InterCode.cpp
 +++ b/oscar64/InterCode.cpp
 @@ -21299,7 +21299,10 @@ bool InterCodeBasicBlock::MapLateIntrinsics(void)
@@ -489,7 +489,7 @@ index 1c0a8c4..08d04b5 100644
  		for (int k = 0; k < 2; k++)
  		{
 diff --git a/oscar64/InterCodeGenerator.cpp b/oscar64/InterCodeGenerator.cpp
-index 1daf586..ec40d4b 100644
+index 1daf5868..ec40d4b2 100644
 --- a/oscar64/InterCodeGenerator.cpp
 +++ b/oscar64/InterCodeGenerator.cpp
 @@ -361,6 +361,10 @@ int InterCodeGenerator::BuiltinFarSpace(Expression* exp, const ExValue& v, int64
@@ -515,7 +515,7 @@ index 1daf586..ec40d4b 100644
  }
  
 diff --git a/oscar64/Linker.cpp b/oscar64/Linker.cpp
-index f717b17..7002550 100644
+index f717b17b..7002550b 100644
 --- a/oscar64/Linker.cpp
 +++ b/oscar64/Linker.cpp
 @@ -9,6 +9,18 @@ LinkerRegion::LinkerRegion(void)
@@ -549,7 +549,7 @@ index f717b17..7002550 100644
  	mObjects.Push(obj);
  	return obj;
 diff --git a/oscar64/Linker.h b/oscar64/Linker.h
-index da9b845..0f1402c 100644
+index da9b845b..0f1402c0 100644
 --- a/oscar64/Linker.h
 +++ b/oscar64/Linker.h
 @@ -197,6 +197,11 @@ static const uint32 LSECF_PLACED = 0x00000002;
@@ -565,7 +565,7 @@ index da9b845..0f1402c 100644
  {
  public:
 diff --git a/oscar64/Parser.cpp b/oscar64/Parser.cpp
-index 1600220..b38ab71 100644
+index 16002206..b38ab71e 100644
 --- a/oscar64/Parser.cpp
 +++ b/oscar64/Parser.cpp
 @@ -5,6 +5,18 @@

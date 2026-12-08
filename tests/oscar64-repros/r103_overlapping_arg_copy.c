@@ -14,7 +14,8 @@
  * summon monsters where the host's did (a comparison game with the host, tools/parity,
  * command 2,973). Any call that passes on arguments of the call before it is exposed.
  * Expect when fixed: "Emulation result 0".
- * Workaround: none in source; fixed by the far-spaces fork's commit 27 (2026-12-05, far40:
+ * Workaround: none in source; fixed in the pin's 114 (2026-12-08, ADR-0007), first by the
+ * far-spaces fork's commit 27 (2026-12-05, far40:
  * no loop when a copy's source and destination may overlap), which links the C128 game
  * from fc79.
  * FLAGS: -e -n -Os

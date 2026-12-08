@@ -731,3 +731,40 @@ Results 2026-12-03 (109 commits; the patch files give tree 8387988, the installe
 The far-spaces series is now 23 commits on these 109, without its commit 24. With the pin it
 gives the same tree as the fork's 80ec492 (far36, which links fc69), so the whole-game
 compiler is unchanged.
+
+Added on 2026-12-08 (commits 110-119; Jolyon, on the pin additions in `docs/TO-DECIDE.md`:
+"The compiler fixes - yes happy to have those into the pinned one"). From the far-spaces
+fork's commits 24, 25, 27, 29 and 30 (far37-far43), each found by the comparison of the C128
+game with the host build, a fix and then its test:
+- 110-111: r101, compat #109. `JoinCommonHeadSequence()` left the index register of the
+  instruction it moved unmarked as live (`mkmaze.c`'s `move()`: no maze carved). Upstream's
+  bb4ee04 (2026-11-03); `autotest/switchincptrtest.c`.
+- 112-113: r102, compat #110. `CheckCrossBlockZPFlood()` refuses a copy's last use that also
+  writes it (`load_maze()`'s `y % 2` halved `y`). Ours; `autotest/zpfloodrmwtest.c`.
+- 114-115: r103, compat #112. `BlockSizeCopyReduction()` makes no loop of a copy whose source
+  and destination overlap (`mdig_tunnel()` passed (y, y)). Ours; `autotest/blockcopyoverlaptest.c`.
+- 116-117: r104, compat #114. A store to a zero page register is not moved above a call that
+  reads it (`launch_obj()`: a boulder rolled 256 squares). The native code part of upstream's
+  6b9d95d (2026-09-27); `autotest/storeupcalltest.c`.
+- 118-119: r105, compat #115. `ReplaceFinalZeroPageUse()` makes one replacement per walk and
+  the next on rebuilt liveness (`rnd_class()`: a giant's gems were scrolls). Ours;
+  `autotest/paramloopshifttest.c`.
+
+Results 2026-12-08 (119 commits; the patch files give tree 13da644, the installed compiler's):
+- Each test fails on 109 commits as its commit says and passes on 119.
+- Autotest: 1,781 emulations, all 0 (109 commits: 1,741); `autotest_diff.py`: no new failures.
+- Corpus against 109 commits (289 files x 5): 1,315 compiled by both, 1,243 identical, 72
+  different, no status changes. Built at each fix commit, each of the 72 changes at exactly one:
+  r104's checks 37, r101 11, r102 11, r105 8, r103 5. They include the new tests and repros
+  r101-r105; every changed autotest program passes in all ten configurations.
+- Repros: 65 of 105 pass (r101-r105 fixed).
+- nethack64: `.crt`, `.prg`, `nethack128.prg` and the three test programs byte-identical to 109
+  commits' builds; `make test` 6/6. NetHack's C64 configuration (`measure_oscar64.py --config
+  c64`, 117 files): 1,219,827 bytes against 1,218,879 (+948: 57 files larger, 6 smaller), no
+  status changes.
+
+Upstream's one-line error for r100 (compat #108), recommended with these, is not in: alone it
+stops three of the compiler's own tests compiling, because `crt.c` branches forward to labels
+named like their globals (TO-DECIDE). The far-spaces series is now 25 commits on these 119,
+without its commits 24, 25, 27, 29 and 30. With the pin it gives the same compiler sources as
+far43 (only `autotest/makefile`'s rule order differs), so the whole-game compiler is unchanged.

@@ -1,7 +1,7 @@
-From 891615ec92ce00d0e06661ed8232b7d01c637b0e Mon Sep 17 00:00:00 2001
+From 4103a4b5ca392c6861f78a59b00fb97749cad283 Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Fri, 20 Nov 2026 04:19:21 +0000
-Subject: [PATCH 07/26] Bank calls: section flag 4 keeps a section's calls on
+Subject: [PATCH 07/25] Bank calls: section flag 4 keeps a section's calls on
  the resident stubs
 
 A bank that its own stubs would overflow (NetHack's seffects, 14 KB of code and 2 KB of
@@ -16,7 +16,7 @@ Co-Authored-By: Claude <noreply@anthropic.com>
  2 files changed, 4 insertions(+), 1 deletion(-)
 
 diff --git a/oscar64/Linker.cpp b/oscar64/Linker.cpp
-index 49a95f4..e19aaa9 100644
+index 49a95f45..e19aaa9f 100644
 --- a/oscar64/Linker.cpp
 +++ b/oscar64/Linker.cpp
 @@ -676,7 +676,7 @@ void Linker::InsertBankCalls(LinkerObject* bankcall, int bankcallOffset, LinkerS
@@ -29,7 +29,7 @@ index 49a95f4..e19aaa9 100644
  			while (sobj && sobj->mBankStubBank != sbank)
  				sobj = sobj->mBankStubNext;
 diff --git a/oscar64/Linker.h b/oscar64/Linker.h
-index 8421153..ad47059 100644
+index 8421153c..ad470594 100644
 --- a/oscar64/Linker.h
 +++ b/oscar64/Linker.h
 @@ -193,6 +193,9 @@ public:

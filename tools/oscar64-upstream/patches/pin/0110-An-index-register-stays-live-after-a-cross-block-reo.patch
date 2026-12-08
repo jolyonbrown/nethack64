@@ -1,7 +1,7 @@
-From f9334c81d009a0fc75bad9c6475c3c15984856b8 Mon Sep 17 00:00:00 2001
+From f0bc71d67c43ee15fbd94ddf53cca8ebf7b7df35 Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
-Date: Fri, 4 Dec 2026 01:56:14 +0000
-Subject: [PATCH 24/26] An index register stays live after a cross-block
+Date: Tue, 8 Dec 2026 00:26:43 +0000
+Subject: [PATCH 110/119] An index register stays live after a cross-block
  reorder (upstream bb4ee04)
 
 JoinCommonHeadSequence() moves the last instruction of each entry block into the head of
@@ -13,97 +13,17 @@ high byte with Y still 0: from 9, --(*y) gave $0908. Upstream's fix of 3 Novembe
 
 NetHack's mkmaze.c move() (nethack64 r101): walkfrom() carved no maze on the C128, and the
 first object placed in a filler maze found no floor ("mazexy: can't find a place!").
-Test: autotest/switchincptrtest.c, which fails in all five native configurations before.
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
- autotest/autotest.bat           |  3 ++
- autotest/switchincptrtest.c     | 56 +++++++++++++++++++++++++++++++++
- oscar64/NativeCodeGenerator.cpp | 41 ++++++++++++++++++++++--
- 3 files changed, 97 insertions(+), 3 deletions(-)
- create mode 100644 autotest/switchincptrtest.c
+ oscar64/NativeCodeGenerator.cpp | 41 ++++++++++++++++++++++++++++++---
+ 1 file changed, 38 insertions(+), 3 deletions(-)
 
-diff --git a/autotest/autotest.bat b/autotest/autotest.bat
-index 39d7ed8..26bf1ab 100644
---- a/autotest/autotest.bat
-+++ b/autotest/autotest.bat
-@@ -498,6 +498,9 @@ rem @echo off
- @call :test switchcascadetest.c
- @if %errorlevel% neq 0 goto :error
- 
-+@call :test switchincptrtest.c
-+@if %errorlevel% neq 0 goto :error
-+
- @exit /b 0
- 
- :error
-diff --git a/autotest/switchincptrtest.c b/autotest/switchincptrtest.c
-new file mode 100644
-index 0000000..6782923
---- /dev/null
-+++ b/autotest/switchincptrtest.c
-@@ -0,0 +1,56 @@
-+#include <assert.h>
-+
-+// Each case adds or subtracts 1 to an int through a pointer; the cases share a tail
-+// that must load the high byte with the index register set for it
-+
-+__noinline void move(int *x, int *y, int dir)
-+{
-+	switch (dir)
-+	{
-+	case 0: --(*y); break;
-+	case 1: (*x)++; break;
-+	case 2: (*y)++; break;
-+	case 3: --(*x); break;
-+	}
-+}
-+
-+__noinline void moveu(unsigned *x, unsigned *y, int dir)
-+{
-+	switch (dir)
-+	{
-+	case 0: --(*y); break;
-+	case 1: (*x)++; break;
-+	case 2: (*y)++; break;
-+	case 3: --(*x); break;
-+	}
-+}
-+
-+int main(void)
-+{
-+	int x = 9, y = 9;
-+
-+	move(&x, &y, 0);
-+	assert(x == 9 && y == 8);
-+	move(&x, &y, 1);
-+	assert(x == 10 && y == 8);
-+	move(&x, &y, 2);
-+	assert(x == 10 && y == 9);
-+	move(&x, &y, 3);
-+	move(&x, &y, 3);
-+	assert(x == 8 && y == 9);
-+
-+	x = 255; y = 0;
-+	move(&x, &y, 1);
-+	move(&x, &y, 0);
-+	assert(x == 256 && y == -1);
-+	move(&x, &y, 3);
-+	move(&x, &y, 2);
-+	assert(x == 255 && y == 0);
-+
-+	unsigned ux = 0x1234, uy = 0x0100;
-+	moveu(&ux, &uy, 0);
-+	moveu(&ux, &uy, 1);
-+	assert(ux == 0x1235 && uy == 0x00ff);
-+
-+	return 0;
-+}
 diff --git a/oscar64/NativeCodeGenerator.cpp b/oscar64/NativeCodeGenerator.cpp
-index c16883c..0076a4a 100644
+index 993e080e..4fc1a83f 100644
 --- a/oscar64/NativeCodeGenerator.cpp
 +++ b/oscar64/NativeCodeGenerator.cpp
-@@ -28316,7 +28316,7 @@ bool NativeCodeBasicBlock::JoinCommonHeadSequence(void)
+@@ -28252,7 +28252,7 @@ bool NativeCodeBasicBlock::JoinCommonHeadSequence(void)
  				if (mIns[0].mType == ASMIT_STA)
  				{
  					NativeCodeBasicBlock* e0 = mEntryBlocks[0];
@@ -112,7 +32,7 @@ index c16883c..0076a4a 100644
  					if (s0 >= 2 && e0->mIns[s0 - 1].IsCommutative() && e0->mIns[s0 - 2].mType == ASMIT_LDA)
  					{
  						bool	match = true;
-@@ -28334,13 +28334,29 @@ bool NativeCodeBasicBlock::JoinCommonHeadSequence(void)
+@@ -28270,13 +28270,29 @@ bool NativeCodeBasicBlock::JoinCommonHeadSequence(void)
  						}
  						if (match)
  						{
@@ -143,7 +63,7 @@ index c16883c..0076a4a 100644
  							}
  							changed = true;
  						}
-@@ -28363,13 +28379,29 @@ bool NativeCodeBasicBlock::JoinCommonHeadSequence(void)
+@@ -28299,13 +28315,29 @@ bool NativeCodeBasicBlock::JoinCommonHeadSequence(void)
  						if (match)
  						{
  							mIns.Insert(0, NativeCodeInstruction(e0->mIns[s0 - 1].mIns, ASMIT_ADC, e0->mIns[s0 - 2]));
@@ -174,7 +94,7 @@ index c16883c..0076a4a 100644
  							}
  							changed = true;
  						}
-@@ -32782,6 +32814,9 @@ bool NativeCodeBasicBlock::JoinTailCodeSequences(bool loops)
+@@ -32718,6 +32750,9 @@ bool NativeCodeBasicBlock::JoinTailCodeSequences(bool loops)
  		CheckLive();
  		mProc->CheckBlocks();
  

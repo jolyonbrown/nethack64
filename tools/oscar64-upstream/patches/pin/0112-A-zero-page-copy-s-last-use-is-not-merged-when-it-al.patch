@@ -1,0 +1,40 @@
+From 6dc6984d5ed8c66ca8ddb07253e26822fc26219d Mon Sep 17 00:00:00 2001
+From: Jolyon Brown <jolyon@limilo.com>
+Date: Tue, 8 Dec 2026 00:26:44 +0000
+Subject: [PATCH 112/119] A zero page copy's last use is not merged when it
+ also writes the register
+
+CrossBlockZPFlood() merges two zero page registers stored from the same value, renaming
+the second to the first from the store to the second's last use. CheckCrossBlockZPFlood()
+took any reference with the register dead afterwards as that last use, including a
+read-modify-write: LSR of the copy, done for its carry in y % 2, was renamed to LSR of the
+register the code still used for y, which was then halved. Such a last use is now refused.
+Upstream main (c592e66) has the same check and the same wrong code.
+
+NetHack's sp_lev.c load_maze() (nethack64 r102): the first fill of a maze level,
+(y < 2 || ((x % 2) && (y % 2))) ? STONE : HWALL, wrote odd columns in row y/2, and 113 of
+the castle's walls stayed stone on the C128.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ oscar64/NativeCodeGenerator.cpp | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/oscar64/NativeCodeGenerator.cpp b/oscar64/NativeCodeGenerator.cpp
+index 4fc1a83f..be7e403a 100644
+--- a/oscar64/NativeCodeGenerator.cpp
++++ b/oscar64/NativeCodeGenerator.cpp
+@@ -35471,7 +35471,9 @@ bool NativeCodeBasicBlock::CheckCrossBlockZPFlood(const NativeCodeBasicBlock* bl
+ 			else if (ins.mMode == ASMIM_INDIRECT_Y && (ins.mAddress + 1 == dreg || ins.mAddress == dreg))
+ 				return false;
+ 			else if (ins.ReferencesZeroPage(dreg) && !(ins.mLive & LIVE_MEM))
+-				return true;
++				// the last use of dreg becomes a use of sreg: a read-modify-write (LSR dreg for
++				// its carry) would then change sreg, which may still be live
++				return !ins.ChangesZeroPage(dreg);
+ 			else if (ins.ChangesZeroPage(dreg))
+ 				return false;
+ 
+-- 
+2.43.0
+

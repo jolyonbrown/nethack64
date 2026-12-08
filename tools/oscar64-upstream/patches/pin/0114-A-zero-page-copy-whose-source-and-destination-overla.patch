@@ -1,8 +1,8 @@
-From 4c2e5c75ca747a2cfd0b7de5c5846414be2b2b87 Mon Sep 17 00:00:00 2001
+From e5b52df984380dfc1d3c57761ff1a1d729fd8170 Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
-Date: Sat, 5 Dec 2026 13:29:40 +0000
-Subject: [PATCH] A zero page copy whose source and destination overlap is not
- made a loop
+Date: Tue, 8 Dec 2026 00:26:44 +0000
+Subject: [PATCH 114/119] A zero page copy whose source and destination overlap
+ is not made a loop
 
 At -Os BlockSizeCopyReduction() turns a run of three or more LDA src+i / STA dst+i into a
 loop, LDX #n-1 / LDA src,x / STA dst,x / DEX / BPL, which copies the last byte first. When
@@ -15,79 +15,18 @@ and has the same wrong code.
 
 NetHack's dig.c mdig_tunnel() (nethack64 r103): if (!sobj_at(BOULDER, mtmp->mx,
 mtmp->my)) unblock_point(mtmp->mx, mtmp->my) opened the square (y, y) to vision, not the
-tunnel. Test: autotest/blockcopyoverlaptest.c, which fails natively at -Os before.
+tunnel.
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
- autotest/autotest.bat           |  3 +++
- autotest/blockcopyoverlaptest.c | 38 +++++++++++++++++++++++++++++++++
- oscar64/NativeCodeGenerator.cpp | 34 +++++++++++++++++++++++++++--
- 3 files changed, 73 insertions(+), 2 deletions(-)
- create mode 100644 autotest/blockcopyoverlaptest.c
+ oscar64/NativeCodeGenerator.cpp | 34 +++++++++++++++++++++++++++++++--
+ 1 file changed, 32 insertions(+), 2 deletions(-)
 
-diff --git a/autotest/autotest.bat b/autotest/autotest.bat
-index ca844c4..7fff5a5 100644
---- a/autotest/autotest.bat
-+++ b/autotest/autotest.bat
-@@ -504,6 +504,9 @@ rem @echo off
- @call :test zpfloodrmwtest.c
- @if %errorlevel% neq 0 goto :error
- 
-+@call :test blockcopyoverlaptest.c
-+@if %errorlevel% neq 0 goto :error
-+
- @exit /b 0
- 
- :error
-diff --git a/autotest/blockcopyoverlaptest.c b/autotest/blockcopyoverlaptest.c
-new file mode 100644
-index 0000000..72c1ee0
---- /dev/null
-+++ b/autotest/blockcopyoverlaptest.c
-@@ -0,0 +1,38 @@
-+#include <assert.h>
-+
-+// After sobj(n, x, y) returns, x and y are still in its argument registers, and the call
-+// unb(x, y) moves them down two bytes: a copy whose source and destination overlap, which
-+// must not become a loop that copies from the last byte down
-+
-+struct m { char pad[12]; signed char mx, my; };
-+struct m mon[2];
-+int gx, gy, hits;
-+
-+__noinline int sobj(int n, int x, int y)
-+{
-+	return n == x + y;
-+}
-+
-+__noinline void unb(int x, int y)
-+{
-+	gx = x; gy = y;
-+}
-+
-+__noinline void dig(struct m *mtmp)
-+{
-+	if (!sobj(427, mtmp->mx, mtmp->my))
-+		unb(mtmp->mx, mtmp->my);
-+}
-+
-+int main(void)
-+{
-+	mon[0].mx = 14; mon[0].my = 5;
-+	mon[1].mx = 3; mon[1].my = 4;
-+	hits = sobj(7, mon[1].mx, mon[1].my);
-+	dig(&mon[hits]);
-+	assert(gx == 3 && gy == 4);
-+	unb(1, 2);
-+	dig(&mon[0]);
-+	assert(gx == 14 && gy == 5);
-+	return 0;
-+}
 diff --git a/oscar64/NativeCodeGenerator.cpp b/oscar64/NativeCodeGenerator.cpp
-index d854df3..0936426 100644
+index be7e403a..0e6831c1 100644
 --- a/oscar64/NativeCodeGenerator.cpp
 +++ b/oscar64/NativeCodeGenerator.cpp
-@@ -55225,6 +55225,17 @@ static int BlockCopyIndexedSize(const NativeCodeInstruction& ins)
+@@ -55154,6 +55154,17 @@ static int BlockCopyIndexedSize(const NativeCodeInstruction& ins)
  		return 3;
  }
  
@@ -105,7 +44,7 @@ index d854df3..0936426 100644
  static bool CheckBlockCopySequence(const ExpandingArray<NativeCodeInstruction>& ins, int si, int n)
  {
  	if (si + 2 * n <= ins.Size() &&
-@@ -55312,7 +55323,7 @@ bool NativeCodeBasicBlock::BlockSizeCopyReduction(NativeCodeProcedure* proc, int
+@@ -55241,7 +55252,7 @@ bool NativeCodeBasicBlock::BlockSizeCopyReduction(NativeCodeProcedure* proc, int
  				i++;
  			}
  
@@ -114,7 +53,7 @@ index d854df3..0936426 100644
  			{
  				if (!(mIns[si + 0].mLive & LIVE_CPU_REG_X))
  				{
-@@ -55320,6 +55331,24 @@ bool NativeCodeBasicBlock::BlockSizeCopyReduction(NativeCodeProcedure* proc, int
+@@ -55249,6 +55260,24 @@ bool NativeCodeBasicBlock::BlockSizeCopyReduction(NativeCodeProcedure* proc, int
  					while (CheckBlockCopySequence(mIns, si + 2 * k * i, i))
  						k++;
  
@@ -139,7 +78,7 @@ index d854df3..0936426 100644
  					if (k == 1 && i == 4 && mIns[si + 0].mMode == ASMIM_ZERO_PAGE && mIns[si + 1].mMode == ASMIM_ZERO_PAGE)
  					{
  						if (mIns[si + 0].mAddress == BC_REG_ACCU)
-@@ -55398,7 +55427,8 @@ bool NativeCodeBasicBlock::BlockSizeCopyReduction(NativeCodeProcedure* proc, int
+@@ -55327,7 +55356,8 @@ bool NativeCodeBasicBlock::BlockSizeCopyReduction(NativeCodeProcedure* proc, int
  				i++;
  			}
  

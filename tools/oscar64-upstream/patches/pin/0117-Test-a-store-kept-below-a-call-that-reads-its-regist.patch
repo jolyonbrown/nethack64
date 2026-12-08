@@ -1,0 +1,78 @@
+From be1588eac83d2c515601861562df984ccd68d036 Mon Sep 17 00:00:00 2001
+From: Jolyon Brown <jolyon@limilo.com>
+Date: Tue, 8 Dec 2026 00:27:05 +0000
+Subject: [PATCH 117/119] Test a store kept below a call that reads its
+ register
+
+autotest/storeupcalltest.c: roll() keeps a byte of y2 - y1 in Y over a call
+to dist(), which reads the register the byte is stored to for sg(). It
+fails natively at the default level before the fix; native configurations
+only, as the makefile rule says.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ autotest/makefile          |  7 +++++++
+ autotest/storeupcalltest.c | 33 +++++++++++++++++++++++++++++++++
+ 2 files changed, 40 insertions(+)
+ create mode 100644 autotest/storeupcalltest.c
+
+diff --git a/autotest/makefile b/autotest/makefile
+index 3215a95b..a6aeeefd 100644
+--- a/autotest/makefile
++++ b/autotest/makefile
+@@ -50,6 +50,13 @@ bitshifttest: bitshifttest.c
+ 	$(OSCAR64_CC) -ea -g -bc -O3 $<
+ 	$(OSCAR64_CC) -ea -g -n $<
+ 
++storeupcalltest: storeupcalltest.c
++	$(OSCAR64_CC) -ea -g -n $<
++	$(OSCAR64_CC) -ea -g -O0 -n $<
++	$(OSCAR64_CC) -ea -g -Os -n $<
++	$(OSCAR64_CC) -ea -g -O2 -n $<
++	$(OSCAR64_CC) -ea -g -O3 -n $<
++
+ # testn
+ stripedarraytest: stripedarraytest.c
+ 	$(OSCAR64_CC) -ea -g -n $<
+diff --git a/autotest/storeupcalltest.c b/autotest/storeupcalltest.c
+new file mode 100644
+index 00000000..312f5215
+--- /dev/null
++++ b/autotest/storeupcalltest.c
+@@ -0,0 +1,33 @@
++#include <assert.h>
++
++// roll() works out x2 - x1 and y2 - y1 before it calls dist(), which leaves Y alone, and
++// keeps a byte of a difference in Y over the call; the store of that byte into sg()'s
++// argument register must not move above the call to dist(), which reads that register
++
++__noinline int dist(int x0, int y0, int x1, int y1)
++{
++	int dx = x0 - x1, dy = y0 - y1;
++	if (dx < 0) dx = -dx;
++	if (dy < 0) dy = -dy;
++	return dx < dy ? dy : dx;
++}
++
++__noinline int sg(int n, int k)
++{
++	return n < 0 ? -k : (n != 0) * k;
++}
++
++__noinline int roll(int x1, int y1, int x2, int y2)
++{
++	int d = dist(x1, y1, x2, y2);
++	int dx = sg(x2 - x1, 1);
++	int dy = sg(y2 - y1, 1);
++	return d * 16 + dx * 4 + dy;
++}
++
++int main(void)
++{
++	assert(roll(33, 17, 33, 13) == 4 * 16 - 1);
++	assert(roll(10, 4, 14, 4) == 4 * 16 + 4);
++	return 0;
++}
+-- 
+2.43.0
+

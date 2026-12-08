@@ -1,7 +1,7 @@
-From 2014a386b77330ebd7327eb456db3a0f1ab5ad58 Mon Sep 17 00:00:00 2001
+From cfffd382d4395813f1991aa33925f59c99010eb2 Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Thu, 19 Nov 2026 19:26:50 +0000
-Subject: [PATCH 06/26] Bank calls: a call from code in a bank goes through a
+Subject: [PATCH 06/25] Bank calls: a call from code in a bank goes through a
  stub in that bank
 
 The linker made one resident stub for each banked function that anything outside its
@@ -20,7 +20,7 @@ Co-Authored-By: Claude <noreply@anthropic.com>
  2 files changed, 29 insertions(+), 8 deletions(-)
 
 diff --git a/oscar64/Linker.cpp b/oscar64/Linker.cpp
-index 2c54852..49a95f4 100644
+index 2c54852b..49a95f45 100644
 --- a/oscar64/Linker.cpp
 +++ b/oscar64/Linker.cpp
 @@ -49,7 +49,7 @@ LinkerObject::LinkerObject(void)
@@ -82,7 +82,7 @@ index 2c54852..49a95f4 100644
  	}
  
 diff --git a/oscar64/Linker.h b/oscar64/Linker.h
-index 7945f2a..8421153 100644
+index 7945f2a9..8421153c 100644
 --- a/oscar64/Linker.h
 +++ b/oscar64/Linker.h
 @@ -283,7 +283,9 @@ public:

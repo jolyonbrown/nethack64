@@ -15,7 +15,8 @@
  * m_at() beyond it found the same ogre lord again (a comparison game with the host,
  * tools/parity, r2, command 2,206: the ogre lord hit twice on the C128, once on the host).
  * Expect when fixed: "Emulation result 0".
- * Workaround: none in source; fixed by the far-spaces fork's commit 29 (2026-12-06, far42:
+ * Workaround: none in source; fixed in the pin's 116 (2026-12-08, ADR-0007), first by the
+ * far-spaces fork's commit 29 (2026-12-06, far42:
  * upstream's checks), which links the C128 game from fc82.
  * FLAGS: -e -n
  */

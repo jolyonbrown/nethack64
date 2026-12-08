@@ -1,7 +1,7 @@
-From 1d7ae868b9c593c675a4e8db91b6c52c4b81e845 Mon Sep 17 00:00:00 2001
+From 6324ad824e17a450a7829201615a9e130c04e237 Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Sat, 21 Nov 2026 23:55:14 +0000
-Subject: [PATCH 12/26] Loops: a runtime call's zero page operand counts as
+Subject: [PATCH 12/25] Loops: a runtime call's zero page operand counts as
  read
 
 RemoveSimpleLoopUnusedIndex() drops a store to zero page in a one-block loop
@@ -24,7 +24,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  2 files changed, 15 insertions(+)
 
 diff --git a/autotest/farcharstest.c b/autotest/farcharstest.c
-index 9aa36da..be553ec 100644
+index 9aa36daa..be553ec6 100644
 --- a/autotest/farcharstest.c
 +++ b/autotest/farcharstest.c
 @@ -107,6 +107,7 @@ struct thing { char kind; char name[8]; int n; };
@@ -50,10 +50,10 @@ index 9aa36da..be553ec 100644
  	if (*(volatile char *)(char *)0xc100 != (char)0xee) fails |= 4096;
  
 diff --git a/oscar64/NativeCodeGenerator.cpp b/oscar64/NativeCodeGenerator.cpp
-index ece40e0..c16883c 100644
+index 8fbb1bef..42837c9a 100644
 --- a/oscar64/NativeCodeGenerator.cpp
 +++ b/oscar64/NativeCodeGenerator.cpp
-@@ -48402,6 +48402,13 @@ bool NativeCodeBasicBlock::RemoveSimpleLoopUnusedIndex(void)
+@@ -48442,6 +48442,13 @@ bool NativeCodeBasicBlock::RemoveSimpleLoopUnusedIndex(void)
  				}
  				else if (ins.mType == ASMIT_JSR)
  				{

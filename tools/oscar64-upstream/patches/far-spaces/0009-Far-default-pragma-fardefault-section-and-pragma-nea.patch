@@ -1,7 +1,7 @@
-From 9fd9b4c50e9e546f7d29d178fbf48883ceaab5df Mon Sep 17 00:00:00 2001
+From 527ffa60a16029891ebb6ad8653bccd68309129e Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Fri, 20 Nov 2026 22:00:47 +0000
-Subject: [PATCH 09/26] Far default: #pragma fardefault(section) and #pragma
+Subject: [PATCH 09/25] Far default: #pragma fardefault(section) and #pragma
  near(name, ...)
 
 A program with many small globals that code reads by name, NetHack's, can put them in
@@ -34,7 +34,7 @@ Co-Authored-By: Claude <noreply@anthropic.com>
 
 diff --git a/autotest/fardefaulttest.c b/autotest/fardefaulttest.c
 new file mode 100644
-index 0000000..4b40ac4
+index 00000000..4b40ac4b
 --- /dev/null
 +++ b/autotest/fardefaulttest.c
 @@ -0,0 +1,93 @@
@@ -132,12 +132,12 @@ index 0000000..4b40ac4
 +	return fails;
 +}
 diff --git a/autotest/makefile b/autotest/makefile
-index c370932..12d3f6a 100644
+index 85efbf72..71bac10e 100644
 --- a/autotest/makefile
 +++ b/autotest/makefile
-@@ -50,6 +50,14 @@ bitshifttest: bitshifttest.c
- 	$(OSCAR64_CC) -ea -g -bc -O3 $<
- 	$(OSCAR64_CC) -ea -g -n $<
+@@ -64,6 +64,14 @@ paramloopshifttest: paramloopshifttest.c
+ 	$(OSCAR64_CC) -ea -g -O2 -n $<
+ 	$(OSCAR64_CC) -ea -g -O3 -n $<
  
 +# testn
 +fardefaulttest: fardefaulttest.c
@@ -151,7 +151,7 @@ index c370932..12d3f6a 100644
  farspacetest: farspacetest.c
  	$(OSCAR64_CC) -ea -g -n $<
 diff --git a/oscar64/Declaration.cpp b/oscar64/Declaration.cpp
-index 80935cd..1126770 100644
+index 80935cd7..11267706 100644
 --- a/oscar64/Declaration.cpp
 +++ b/oscar64/Declaration.cpp
 @@ -1491,7 +1491,7 @@ Declaration::Declaration(const Location& loc, DecType type)
@@ -164,7 +164,7 @@ index 80935cd..1126770 100644
  	mFastCallBase(0), mFastCallSize(0), 
  	mFastCallBase2(0), mFastCallSize2(0), mVariadicSize(0),
 diff --git a/oscar64/Declaration.h b/oscar64/Declaration.h
-index 53cd6a7..4d75370 100644
+index 53cd6a78..4d753700 100644
 --- a/oscar64/Declaration.h
 +++ b/oscar64/Declaration.h
 @@ -330,6 +330,7 @@ public:
@@ -176,7 +176,7 @@ index 53cd6a7..4d75370 100644
  	int64				mInteger, mMinValue, mMaxValue;
  	double				mNumber;
 diff --git a/oscar64/InterCodeGenerator.cpp b/oscar64/InterCodeGenerator.cpp
-index 9f2011f..86efcd5 100644
+index 9f2011fc..86efcd59 100644
 --- a/oscar64/InterCodeGenerator.cpp
 +++ b/oscar64/InterCodeGenerator.cpp
 @@ -870,7 +870,7 @@ void InterCodeGenerator::InitGlobalVariable(InterCodeModule * mod, Declaration*
@@ -216,7 +216,7 @@ index 9f2011f..86efcd5 100644
  				dec->mLinkerObject = var->mLinkerObject;
  				var->mLinkerObject->AddData(dec->mData, dec->mSize);
 diff --git a/oscar64/Linker.cpp b/oscar64/Linker.cpp
-index e19aaa9..b461375 100644
+index e19aaa9f..b461375f 100644
 --- a/oscar64/Linker.cpp
 +++ b/oscar64/Linker.cpp
 @@ -178,7 +178,7 @@ LinkerOverlay::~LinkerOverlay(void)
@@ -249,7 +249,7 @@ index e19aaa9..b461375 100644
  {
  	LinkerRegion* rgn = FindRegionOfSection(section);
 diff --git a/oscar64/Linker.h b/oscar64/Linker.h
-index ad47059..2fb2fd6 100644
+index ad470594..2fb2fd60 100644
 --- a/oscar64/Linker.h
 +++ b/oscar64/Linker.h
 @@ -383,6 +383,13 @@ public:
@@ -267,7 +267,7 @@ index ad47059..2fb2fd6 100644
  	GrowingArray<LinkerObject*>		mObjects;
  	GrowingArray<LinkerOverlay*>	mOverlays;
 diff --git a/oscar64/Parser.cpp b/oscar64/Parser.cpp
-index 68559cf..1600220 100644
+index 68559cfb..16002206 100644
 --- a/oscar64/Parser.cpp
 +++ b/oscar64/Parser.cpp
 @@ -15,6 +15,7 @@ Parser::Parser(Errors* errors, Scanner* scanner, CompilationUnits* compilationUn
@@ -347,7 +347,7 @@ index 68559cf..1600220 100644
  		{
  			mScanner->NextToken();
 diff --git a/oscar64/Parser.h b/oscar64/Parser.h
-index 2277bd1..4395d42 100644
+index 2277bd18..4395d422 100644
 --- a/oscar64/Parser.h
 +++ b/oscar64/Parser.h
 @@ -20,6 +20,7 @@ public:

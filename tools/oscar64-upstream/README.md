@@ -131,7 +131,11 @@ Jolyon has read its explanation and said yes. Until then, branches stay local.
   rebuilt liveness (r105, compat #115: `rnd_class()`'s loop rotated its own counter, a giant's
   gems were scrolls and spellbooks), `autotest/paramloopshifttest.c`; the compiler's tests the
   same before and after (1,866 runs, no failures); a candidate for the pin; built and tested
-  locally, linked into fc85 (r1 matches all 3,001 commands).)
+  locally, linked into fc85 (r1 matches all 3,001 commands). On 2026-12-08 the five that
+  are not far-specific (24, 25, 27, 29, 30) joined the pin as 110-119, a fix and its test
+  each (Jolyon: "yes happy to have those into the pinned one"), and the series moved onto
+  pin 119 without them: 25 commits, the compiler sources of far43, so fc85's compiler is
+  unchanged.)
 - **Reproducible output.** v1.32.273 and the eight-commit pin read several
   members of their own data structures before anything has written them, so what
   they emit can depend on what the compiler's heap held: the install path, the

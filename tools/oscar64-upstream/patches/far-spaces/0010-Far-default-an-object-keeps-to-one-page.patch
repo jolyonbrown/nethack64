@@ -1,7 +1,7 @@
-From c7350f46f52cc7f796867c68ef1d1725e72da9f8 Mon Sep 17 00:00:00 2001
+From e108f7a6dccd04e3dbad48de34012b89e7f6bfd1 Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Sat, 21 Nov 2026 12:53:50 +0000
-Subject: [PATCH 10/26] Far default: an object keeps to one page
+Subject: [PATCH 10/25] Far default: an object keeps to one page
 
 A far access translates the page of the address it starts at, and a group of
 accesses shares one translation, so a far object must not cross a page (as
@@ -27,7 +27,7 @@ Co-Authored-By: Claude <noreply@anthropic.com>
  4 files changed, 47 insertions(+), 9 deletions(-)
 
 diff --git a/autotest/fardefaulttest.c b/autotest/fardefaulttest.c
-index 4b40ac4..1ebb01c 100644
+index 4b40ac4b..1ebb01c5 100644
 --- a/autotest/fardefaulttest.c
 +++ b/autotest/fardefaulttest.c
 @@ -53,6 +53,13 @@ struct pt { char x; int y; } pts[3] = { { 1, 10 }, { 2, 20 }, { 3, 30 } };
@@ -82,7 +82,7 @@ index 4b40ac4..1ebb01c 100644
  	if (*(unsigned char *)0x8000 != 0xee) fails |= 32;
  	return fails;
 diff --git a/oscar64/InterCodeGenerator.cpp b/oscar64/InterCodeGenerator.cpp
-index 86efcd5..1daf586 100644
+index 86efcd59..1daf5868 100644
 --- a/oscar64/InterCodeGenerator.cpp
 +++ b/oscar64/InterCodeGenerator.cpp
 @@ -870,7 +870,8 @@ void InterCodeGenerator::InitGlobalVariable(InterCodeModule * mod, Declaration*
@@ -126,7 +126,7 @@ index 86efcd5..1daf586 100644
  				dec->mLinkerObject = var->mLinkerObject;
  				var->mLinkerObject->AddData(dec->mData, dec->mSize);
 diff --git a/oscar64/Linker.cpp b/oscar64/Linker.cpp
-index b461375..f717b17 100644
+index b461375f..f717b17b 100644
 --- a/oscar64/Linker.cpp
 +++ b/oscar64/Linker.cpp
 @@ -561,8 +561,11 @@ void Linker::CheckDirectJumps(void)
@@ -158,7 +158,7 @@ index b461375..f717b17 100644
  }
  
 diff --git a/oscar64/Linker.h b/oscar64/Linker.h
-index 2fb2fd6..da9b845 100644
+index 2fb2fd60..da9b845b 100644
 --- a/oscar64/Linker.h
 +++ b/oscar64/Linker.h
 @@ -389,7 +389,7 @@ public:

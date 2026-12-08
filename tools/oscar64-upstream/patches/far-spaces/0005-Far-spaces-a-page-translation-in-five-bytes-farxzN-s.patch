@@ -1,7 +1,7 @@
-From b2aa4190c1ea774bad7cf1afaf8446571ddf87c2 Mon Sep 17 00:00:00 2001
+From 3b1a0c40b307bb23d538dbb28909bcfa4bcab656 Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Wed, 18 Nov 2026 03:45:00 +0000
-Subject: [PATCH 05/26] Far spaces: a page translation in five bytes (farxzN),
+Subject: [PATCH 05/25] Far spaces: a page translation in five bytes (farxzN),
  single accesses by page
 
 An access alone within its far object now translates only the page, as a
@@ -25,7 +25,7 @@ Co-Authored-By: Claude <noreply@anthropic.com>
  6 files changed, 93 insertions(+), 14 deletions(-)
 
 diff --git a/autotest/farspacetest.c b/autotest/farspacetest.c
-index a6236ee..43a81b4 100644
+index a6236ee3..43a81b4f 100644
 --- a/autotest/farspacetest.c
 +++ b/autotest/farspacetest.c
 @@ -37,6 +37,22 @@ __asm farxl1
@@ -52,10 +52,10 @@ index a6236ee..43a81b4 100644
  unsigned char xoff, xlo;
  
 diff --git a/autotest/makefile b/autotest/makefile
-index 5fd961d..c370932 100644
+index 72d92c4e..85efbf72 100644
 --- a/autotest/makefile
 +++ b/autotest/makefile
-@@ -57,6 +57,11 @@ farspacetest: farspacetest.c
+@@ -71,6 +71,11 @@ farspacetest: farspacetest.c
  	$(OSCAR64_CC) -ea -g -O0 -n $<
  	$(OSCAR64_CC) -ea -g -Os -n $<
  	$(OSCAR64_CC) -ea -g -O3 -n $<
@@ -68,7 +68,7 @@ index 5fd961d..c370932 100644
  stripedarraytest: stripedarraytest.c
  	$(OSCAR64_CC) -ea -g -n $<
 diff --git a/oscar64/Compiler.cpp b/oscar64/Compiler.cpp
-index 1642561..a0bee7e 100644
+index 1642561a..a0bee7e3 100644
 --- a/oscar64/Compiler.cpp
 +++ b/oscar64/Compiler.cpp
 @@ -1124,6 +1124,9 @@ bool Compiler::GenerateCode(void)
@@ -82,7 +82,7 @@ index 1642561..a0bee7e 100644
  		if (mCompilationUnits->mRuntimeScope->Lookup(Ident::Unique("farpins")))
  			RegisterRuntime(loc, Ident::Unique("farpins"));
 diff --git a/oscar64/InterCode.cpp b/oscar64/InterCode.cpp
-index 0d126bc..1c0a8c4 100644
+index 0d126bcb..1c0a8c4c 100644
 --- a/oscar64/InterCode.cpp
 +++ b/oscar64/InterCode.cpp
 @@ -27324,7 +27324,30 @@ bool InterCodeBasicBlock::LowerFarAccesses(const ExpandingArray<FarGroup>& inher
@@ -118,7 +118,7 @@ index 0d126bc..1c0a8c4 100644
  					// through the group's translation, at the field's offset
  					op.mTemp = groups[g[k]].mXTemp;
 diff --git a/oscar64/NativeCodeGenerator.cpp b/oscar64/NativeCodeGenerator.cpp
-index e894ae1..136cad3 100644
+index 5fd5ddb9..b2773abd 100644
 --- a/oscar64/NativeCodeGenerator.cpp
 +++ b/oscar64/NativeCodeGenerator.cpp
 @@ -895,7 +895,7 @@ bool NativeCodeInstruction::IsUsedResultInstructions(NumberSet& requiredTemps)
@@ -217,7 +217,7 @@ index e894ae1..136cad3 100644
  								pairs += mIns[i].mParam + j;
  						}
  					}
-@@ -41677,8 +41697,8 @@ bool NativeCodeBasicBlock::IsFinalZeroPageUseTail(const NativeCodeBasicBlock* bl
+@@ -41714,8 +41734,8 @@ bool NativeCodeBasicBlock::IsFinalZeroPageUseTail(const NativeCodeBasicBlock* bl
  			{
  				if (mIns[i].mFlags & NCIF_USE_ZP_32_X)
  				{
@@ -228,7 +228,7 @@ index e894ae1..136cad3 100644
  						return false;
  				}
  			}
-@@ -41792,8 +41812,8 @@ bool NativeCodeBasicBlock::IsFinalZeroPageUse(const NativeCodeBasicBlock* block,
+@@ -41829,8 +41849,8 @@ bool NativeCodeBasicBlock::IsFinalZeroPageUse(const NativeCodeBasicBlock* block,
  
  					if (mIns[at].mFlags & NCIF_USE_ZP_32_X)
  					{
@@ -239,7 +239,7 @@ index e894ae1..136cad3 100644
  							return false;
  					}
  				}
-@@ -72875,6 +72895,14 @@ LinkerObject* NativeCodeGenerator::AllocateShortMulTable(InterOperator op, int f
+@@ -72953,6 +72973,14 @@ LinkerObject* NativeCodeGenerator::AllocateShortMulTable(InterOperator op, int f
  	}
  }
  
@@ -255,7 +255,7 @@ index e894ae1..136cad3 100644
  {
  	int	i = 0;
 diff --git a/oscar64/NativeCodeGenerator.h b/oscar64/NativeCodeGenerator.h
-index e003f0d..71dc726 100644
+index e003f0d4..71dc726d 100644
 --- a/oscar64/NativeCodeGenerator.h
 +++ b/oscar64/NativeCodeGenerator.h
 @@ -197,12 +197,15 @@ static const uint32 NICF_USE_WORKREGS = 0x04000000;

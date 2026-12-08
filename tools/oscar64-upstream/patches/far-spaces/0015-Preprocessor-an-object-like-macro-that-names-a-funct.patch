@@ -1,7 +1,7 @@
-From 24af91c7f5fc7ffcca426279c32a3a70425cc304 Mon Sep 17 00:00:00 2001
+From a93be20b0916b790d4c6a4ef6c250043311303f8 Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Sun, 22 Nov 2026 19:49:49 +0000
-Subject: [PATCH 15/26] Preprocessor: an object-like macro that names a
+Subject: [PATCH 15/25] Preprocessor: an object-like macro that names a
  function-like one
 
 #define A1 F1 with #define F1(x) g1(x), then A1(3): C89 3.8.3.4 rescans
@@ -27,7 +27,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 
 diff --git a/autotest/macrochaintest.c b/autotest/macrochaintest.c
 new file mode 100644
-index 0000000..44817d2
+index 00000000..44817d25
 --- /dev/null
 +++ b/autotest/macrochaintest.c
 @@ -0,0 +1,38 @@
@@ -70,7 +70,7 @@ index 0000000..44817d2
 +	return 0;
 +}
 diff --git a/oscar64/Scanner.cpp b/oscar64/Scanner.cpp
-index 1ba3cbd..c8c5112 100644
+index 1ba3cbd5..c8c5112c 100644
 --- a/oscar64/Scanner.cpp
 +++ b/oscar64/Scanner.cpp
 @@ -1121,6 +1121,8 @@ void Scanner::NextPreToken(void)

@@ -1,7 +1,7 @@
-From 770919e3e27062b99ed0844c38d52d921c9c4030 Mon Sep 17 00:00:00 2001
+From ec064d5892257cadbcd8a98d225442001dfe6c4d Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Tue, 17 Nov 2026 12:04:51 +0000
-Subject: [PATCH 03/26] Far spaces: one translation for a group of accesses to
+Subject: [PATCH 03/25] Far spaces: one translation for a group of accesses to
  one object
 
 The front end records the size of the far struct object an access
@@ -24,7 +24,7 @@ Co-Authored-By: Claude <noreply@anthropic.com>
  7 files changed, 204 insertions(+), 28 deletions(-)
 
 diff --git a/autotest/farspacetest.c b/autotest/farspacetest.c
-index 6fcbf56..a6236ee 100644
+index 6fcbf56c..a6236ee3 100644
 --- a/autotest/farspacetest.c
 +++ b/autotest/farspacetest.c
 @@ -55,6 +55,10 @@ nc:		sta xlo
@@ -39,7 +39,7 @@ index 6fcbf56..a6236ee 100644
  
  __noinline int sumlist(struct rec * r)
 diff --git a/oscar64/Compiler.cpp b/oscar64/Compiler.cpp
-index 8cd0df5..1642561 100644
+index 8cd0df58..1642561a 100644
 --- a/oscar64/Compiler.cpp
 +++ b/oscar64/Compiler.cpp
 @@ -1125,6 +1125,8 @@ bool Compiler::GenerateCode(void)
@@ -52,7 +52,7 @@ index 8cd0df5..1642561 100644
  		// Optional: a program that names a bank call routine has its calls between
  		// cartridge banks go through it (Linker::InsertBankCalls)
 diff --git a/oscar64/InterCode.cpp b/oscar64/InterCode.cpp
-index 09956f6..b780517 100644
+index 09956f6b..b780517f 100644
 --- a/oscar64/InterCode.cpp
 +++ b/oscar64/InterCode.cpp
 @@ -4346,7 +4346,7 @@ void ValueSet::UpdateValue(InterCodeBasicBlock * block, InterInstruction * ins,
@@ -315,7 +315,7 @@ index 09956f6..b780517 100644
  
  		if (mTrueJump && mTrueJump->LowerFarAccesses()) changed = true;
 diff --git a/oscar64/InterCode.h b/oscar64/InterCode.h
-index fd61353..a7fe958 100644
+index fd61353f..a7fe9587 100644
 --- a/oscar64/InterCode.h
 +++ b/oscar64/InterCode.h
 @@ -298,6 +298,7 @@ public:
@@ -327,7 +327,7 @@ index fd61353..a7fe958 100644
  	void Forward(const InterOperand& op);
  	void ForwardTemp(const InterOperand& op);
 diff --git a/oscar64/InterCodeGenerator.cpp b/oscar64/InterCodeGenerator.cpp
-index ae55db9..9f2011f 100644
+index ae55db9b..9f2011fc 100644
 --- a/oscar64/InterCodeGenerator.cpp
 +++ b/oscar64/InterCodeGenerator.cpp
 @@ -71,6 +71,7 @@ InterCodeGenerator::ExValue InterCodeGenerator::Dereference(InterCodeProcedure*
@@ -457,7 +457,7 @@ index ae55db9..9f2011f 100644
  			{
  				if (vl.mReference < 1 || vl.mBits)
 diff --git a/oscar64/InterCodeGenerator.h b/oscar64/InterCodeGenerator.h
-index c5855d3..9f17a1d 100644
+index c5855d33..9f17a1d8 100644
 --- a/oscar64/InterCodeGenerator.h
 +++ b/oscar64/InterCodeGenerator.h
 @@ -23,9 +23,10 @@ public:
@@ -482,7 +482,7 @@ index c5855d3..9f17a1d 100644
  	ExValue TranslateExpression(Declaration * procType, InterCodeProcedure * proc, InterCodeBasicBlock*& block, Expression* exp, DestructStack*& destack, GotoNode*& gotos, const BranchTarget & breakBlock, const BranchTarget& continueBlock, InlineMapper * inlineMapper, ExValue * lrexp = nullptr);
  	void TranslateLogic(Declaration* procType, InterCodeProcedure* proc, InterCodeBasicBlock* block, InterCodeBasicBlock* tblock, InterCodeBasicBlock* fblock, Expression* exp, DestructStack*& destack, GotoNode*& gotos, InlineMapper* inlineMapper);
 diff --git a/oscar64/NativeCodeGenerator.cpp b/oscar64/NativeCodeGenerator.cpp
-index e8e1fe6..e894ae1 100644
+index 1f1473ba..5fd5ddb9 100644
 --- a/oscar64/NativeCodeGenerator.cpp
 +++ b/oscar64/NativeCodeGenerator.cpp
 @@ -13569,7 +13569,8 @@ void NativeCodeBasicBlock::UnaryOperator(InterCodeProcedure* proc, NativeCodePro

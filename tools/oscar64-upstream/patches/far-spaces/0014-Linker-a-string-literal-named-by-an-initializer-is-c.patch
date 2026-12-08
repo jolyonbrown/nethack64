@@ -1,7 +1,7 @@
-From 9d60a5c5d021b37c7b310091a7de532dd03556d4 Mon Sep 17 00:00:00 2001
+From 7cd6026eb7a3462ee779c0a94a0ce22129cbe43d Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Sun, 22 Nov 2026 13:38:22 +0000
-Subject: [PATCH 14/26] Linker: a string literal named by an initializer is
+Subject: [PATCH 14/25] Linker: a string literal named by an initializer is
  constant, so equal ones merge
 
 Linker::CombineSameConst() merges equal constant objects. A string
@@ -20,7 +20,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 
 diff --git a/autotest/initstringmergetest.c b/autotest/initstringmergetest.c
 new file mode 100644
-index 0000000..4f38fca
+index 00000000..4f38fcac
 --- /dev/null
 +++ b/autotest/initstringmergetest.c
 @@ -0,0 +1,29 @@
@@ -54,10 +54,10 @@ index 0000000..4f38fca
 +	return 0;
 +}
 diff --git a/autotest/makefile b/autotest/makefile
-index 5d89f61..5b7cd31 100644
+index 26ec9885..baf2e111 100644
 --- a/autotest/makefile
 +++ b/autotest/makefile
-@@ -76,6 +76,18 @@ farcharstest: farcharstest.c
+@@ -90,6 +90,18 @@ farcharstest: farcharstest.c
  	$(OSCAR64_CC) -ea -g -Os -n -dFARXZ -dOSCAR_FARCHARS $<
  	$(OSCAR64_CC) -ea -g -O3 -n -dFARXZ -dOSCAR_FARCHARS $<
  
@@ -77,7 +77,7 @@ index 5d89f61..5b7cd31 100644
  farspacetest: farspacetest.c
  	$(OSCAR64_CC) -ea -g -n $<
 diff --git a/oscar64/InterCodeGenerator.cpp b/oscar64/InterCodeGenerator.cpp
-index ec40d4b..4513ad1 100644
+index ec40d4b2..4513ad19 100644
 --- a/oscar64/InterCodeGenerator.cpp
 +++ b/oscar64/InterCodeGenerator.cpp
 @@ -6395,6 +6395,10 @@ void InterCodeGenerator::BuildInitializer(InterCodeModule * mod, uint8* dp, int

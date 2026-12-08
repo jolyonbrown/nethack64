@@ -42,6 +42,17 @@ Options:
    `struct monst_s` would fit four to a page (508). Shrinking it means moving fields elsewhere:
    a large change for a quarter more room.
 4. **Leave the panic.** The game ends where 3.4.3 would go on.
+5. **Monsters only in space 7.** Engravings and the large extensions (a shopkeeper's 2,378 bytes,
+   ten pages; a priest's; a vault guard's) go to a far space of their own, so the levels with
+   shops and temples, where the limit is lowest, keep the 381. Cheaper than 2 or 3: a far
+   space per kind of object is how the far runtime already works (ADR-0009).
+
+3.4.3 has a limit too: its `alloc()` panics "Memory allocation failure; cannot get %u bytes" when
+`malloc()` fails (`alloc.c`), which on the small machines of its day ended an endless summoning
+the same way. The C128's limit is not the REU's size but the 16-bit far pointer: one space is
+32 KB. A 24-bit pointer for monsters would remove it, at a cost in size and speed at every
+monster access in the game; it is not proposed. Jolyon, 2026-12-08: "we should avoid a panic,
+sure but do we have no options here? I assume the original game doesn't have this limit".
 
 The C64 squeeze (ADR-0003) will have less memory, not more, so whatever is chosen there needs a
 limit that fails gently.
@@ -50,8 +61,8 @@ limit that fails gently.
 Option 1. When space 7 has no room, `makemon()` (and the other places that make a new
 monster: `clone_mon()`, a renamed monster's copy in `do_name.c`, a tamed monster's in `dog.c`,
 a revived corpse's in `mkobj.c`) behave as when no square is free, and `make_engr_at()` makes no
-engraving. Restoring a level keeps the panic: a level that was saved fitted. Option 2 stays open if
-real games come near the limit.
+engraving. Restoring a level keeps the panic: a level that was saved fitted. Option 5 as a
+follow-up; option 2 stays open if real games come near the limit.
 
 ## Consequences
 - A level on the C128 holds about 370 monsters at most (fewer with shopkeepers, priests,
