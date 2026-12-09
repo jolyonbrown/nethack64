@@ -204,7 +204,8 @@ christen_monst(struct monst_s *mtmp, const char *name)
 		if (lth) NH_SETMONNAME(mtmp, name);
 		return mtmp;
 	}
-	mtmp2 = newmonst(mtmp->mxlth + lth);
+	if (!(mtmp2 = newmonst_try(mtmp->mxlth + lth)))
+	    return mtmp;	/* ADR-0012: no room for the copy; the name is not given */
 	*mtmp2 = *mtmp;
 	NH_HCOPY(NH_MEXTRAADDR(mtmp2), 7, NH_MEXTRAADDR(mtmp), 7, mtmp->mxlth);
 	mtmp2->mnamelth = lth;

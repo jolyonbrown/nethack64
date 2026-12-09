@@ -398,7 +398,9 @@ make_engr_at(int x, int y, const char *s, long e_time, xchar e_type)
 
 	if ((ep = engr_at(x,y)) != 0)
 	    del_engr(ep);
-	ep = newengr(strlen(s) + 1);
+	/* ADR-0012: no room in the monsters' far space, no engraving */
+	if (!(ep = newengr_try(strlen(s) + 1)))
+	    return;
 	ep->nxt_engr = head_engr;
 	head_engr = ep;
 	ep->engr_x = x;

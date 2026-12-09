@@ -1033,9 +1033,11 @@ get_mtraits(struct obj_s *obj, boolean copyof)
 	if (mtmp) {
 	    if (copyof) {
 		int lth = mtmp->mxlth + mtmp->mnamelth;
-		mnew = newmonst(lth);
-		lth += sizeof(struct monst_s);
-		NH_HCOPY(mnew, 7, NH_OEXTRAADDR(obj), 8, lth);
+		/* ADR-0012: 0 when the monsters' space is full (montraits() makes none) */
+		if ((mnew = newmonst_try(lth)) != 0) {
+		    lth += sizeof(struct monst_s);
+		    NH_HCOPY(mnew, 7, NH_OEXTRAADDR(obj), 8, lth);
+		}
 	    } else {
 	      /* Never insert this returned pointer into mon chains! */
 	    	mnew = mtmp;

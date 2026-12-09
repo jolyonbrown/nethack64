@@ -462,6 +462,10 @@ montraits(struct obj_s *obj, coord *cc)
 			return (struct monst_s *)0;
 		mtmp = makemon(mtmp2->data,
 				cc->x, cc->y, NO_MINVENT|MM_NOWAIT|MM_NOCOUNTBIRTH);
+#ifdef NH_FAR_HEAP_SPACES
+		/* ADR-0012: the copy goes back, or a full space would keep it */
+		if (!mtmp) dealloc_monst(mtmp2);
+#endif
 		if (!mtmp) return mtmp;
 
 		/* heal the monster */

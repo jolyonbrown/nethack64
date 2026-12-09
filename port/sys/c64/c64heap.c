@@ -233,6 +233,15 @@ nh_monalloc(unsigned n)
 	return (struct monst_s *) a;
 }
 
+/* ADR-0012: a new monster, a monster's new copy or an engraving that finds space 7 full is
+ * not made: 0, and the caller goes on as when 3.4.3's makemon() finds no free square.
+ * Restoring a level keeps nh_monalloc()'s panic: a level that was saved fitted. */
+struct monst_s *
+nh_montry(unsigned n)
+{
+	return (struct monst_s *) nh_halloc(0, n);
+}
+
 void
 nh_monfree(struct monst_s *m, unsigned n)
 {

@@ -167,12 +167,16 @@ struct monst_s {
 /* the C64's monsters come from far space 7 (sys/c64/c64heap.c, T2.14); the size freed is
  * the block's, as allocated: the struct, the extension and the name */
 extern struct monst_s *FDECL(nh_monalloc, (unsigned));
+extern struct monst_s *FDECL(nh_montry, (unsigned));
 extern void FDECL(nh_monfree, (struct monst_s *, unsigned));
 #define newmonst(xl) nh_monalloc((unsigned)(xl) + sizeof(struct monst_s))
+/* 0 when the space is full (ADR-0012) */
+#define newmonst_try(xl) nh_montry((unsigned)(xl) + sizeof(struct monst_s))
 #define dealloc_monst(mon) \
 	nh_monfree((mon), sizeof(struct monst_s) + (unsigned)(mon)->mxlth + (unsigned)(mon)->mnamelth)
 #else
 #define newmonst(xl) (struct monst_s *)alloc((unsigned)(xl) + sizeof(struct monst_s))
+#define newmonst_try(xl) newmonst(xl)
 #define dealloc_monst(mon) free((genericptr_t)(mon))
 #endif
 

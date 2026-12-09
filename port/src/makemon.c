@@ -126,6 +126,7 @@ m_initgrp(struct monst_s *mtmp, int x, int y, int n) /* make a group just like m
 		 */
 		if (enexto(&mm, mm.x, mm.y, mtmp->data)) {
 		    mon = makemon(mtmp->data, mm.x, mm.y, NO_MM_FLAGS);
+		    if (!mon) break;	/* ADR-0012: the monsters' space is full */
 		    mon->mpeaceful = FALSE;
 		    mon->mavenge = 0;
 		    set_malign(mon);
@@ -682,7 +683,8 @@ clone_mon(struct monst_s *mon, xchar x, xchar y)
 		    return (struct monst_s *)0;
 	    }
 	}
-	m2 = newmonst(0);
+	if (!(m2 = newmonst_try(0)))
+	    return (struct monst_s *)0;	/* ADR-0012: no room */
 	*m2 = *mon;			/* copy condition of old monster */
 	m2->nmon = fmon;
 	fmon = m2;
@@ -737,13 +739,18 @@ clone_mon(struct monst_s *mon, xchar x, xchar y)
 	    struct monst_s *m3;
 
 	    if (mon->isminion) {
-		m3 = newmonst(sizeof(struct epri) + mon->mnamelth);
+		m3 = newmonst_try(sizeof(struct epri) + mon->mnamelth);
+		if (!m3) {
+		    /* ADR-0012: no room for the copy; as an untamed clone */
+		    m2->mtame = 0;
+		} else {
 		*m3 = *m2;
 		m3->mxlth = sizeof(struct epri);
 		if (m2->mnamelth) NH_SETMONNAME(m3, NAME(m2));
 		*(EPRI(m3)) = *(EPRI(mon));
 		replmon(m2, m3);
 		m2 = m3;
+		}
 	    } else {
 		/* because m2 is a copy of mon it is tame but not init'ed.
 		 * however, tamedog will not re-tame a tame dog, so m2
@@ -879,11 +886,14 @@ makemon(struct permonst *ptr, int x, int y, int mmflags)
 		} while(!goodpos(x, y, &fakemon, gpflags) && tryct++ < 50);
 		mndx = monsndx(ptr);
 	}
-	(void) propagate(mndx, countbirth, FALSE);
 	xlth = ptr->pxlth;
 	if (mmflags & MM_EDOG) xlth += sizeof(struct edog_s);
 	else if (mmflags & MM_EMIN) xlth += sizeof(struct emin);
-	mtmp = newmonst(xlth);
+	/* ADR-0012: no room in the monsters' far space, no monster (and no birth counted:
+	   the allocation comes before propagate(), which uses no random numbers) */
+	if (!(mtmp = newmonst_try(xlth)))
+	    return((struct monst_s *) 0);
+	(void) propagate(mndx, countbirth, FALSE);
 	*mtmp = zeromonst;		/* clear all entries in structure */
 	NH_HFILL7(NH_MEXTRAADDR(mtmp), 0, xlth);
 	mtmp->nmon = fmon;

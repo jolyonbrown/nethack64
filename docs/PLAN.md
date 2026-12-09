@@ -44,7 +44,8 @@ r3 match all 3,001 commands (fc83) after compat #113 (far41), #114 (far42) and `
 page). r1 parted at 2,997 and w5 at 2,533 over giants' gems made as scrolls and spellbooks:
 compat #115, a zero page pass that rotated a loop's own counter, fixed in the far fork's
 commit 30 (far43). fc85, linked with it, matches r1 for all 3,001 commands, the rest of the
-set throughout, and w5 to 2,610; w5's space 7 fills at 2,611 (ADR-0012, TO-DECIDE).
+set throughout, and w5 to 2,610; w5's space 7 fills at 2,611. ADR-0012 (accepted 2026-12-08):
+a monster that finds the space full is not made, and w5 plays on past 2,611 (fc89).
 2026-12-08: the five fixes behind r101-r105 joined the pin, then r100's (122 commits); the C64
 and C128 platform builds are byte-identical, and the whole C128 game linked with the far series
 on it (fc87) is byte-identical to fc85.

@@ -1089,7 +1089,16 @@ Add new tasks at the bottom of the right section.
       stops at 2,611 as before (space 7 full, ADR-0012). The rest of the set on fc85: r2 and
       r3 match all 3,001 commands, w4 all 4,001, w1 and w3 all 2,001; n4, n5, n6, n8, n9,
       n10, n12 and n14 match to where the host's game ends.
-      Next: w5 past 2,610 once ADR-0012 is decided; shops and the quest.
+      2026-12-08: ADR-0012 accepted (Jolyon: option 1 now, option 5 to follow) and option 1
+      built: `nh_montry()` (`c64heap.c`) returns 0 where `nh_monalloc()` panics, and
+      `makemon()`, `clone_mon()`, `cloneu()`, `m_initgrp()`, `tamedog()`,
+      `christen_monst()`, `get_mtraits()`/`montraits()` and `make_engr_at()` go on without
+      the monster or engraving. fc89 (far45, the pin with 120-122 plus the far series): w5
+      plays all 434 chunks of commands 2,611-2,664 with no panic (the random numbers part
+      from 2,611, as they must; a confused level teleport at 2,641 lands on Dlvl 2, the
+      host's on 38); r1 matches all 3,001 commands. The C64 configuration's code +64 bytes.
+      Next: ADR-0012 option 5 (engravings and the large extensions in a space of their own);
+      shops and the quest.
 
 ## Phase 3 — first light
 

@@ -7,34 +7,6 @@ TASKS.md, the pin). Session notes point here rather than repeating the questions
 
 ## Open
 
-### ADR-0012: when the monsters' far space is full, no new monster
-*Raised 2026-12-06 (Claude).* The comparison game w5 ended on the C128 at command 2,611 with
-`panic("Monster space full; cannot get 80 bytes")`: on Dlvl 47 a wizard-mode hero at 1 hit
-point kept refusing to die while spellcasters summoned nasties. The host had 344 monsters on
-that level by then and kept summoning. Far space 7 (32 KB: a level's monsters, their
-extensions and its engravings) holds at most 381 plain monsters; at the panic it held 362
-blocks, every page in use. Normal play is far below that (the bot games' peak was 201), but a
-panic ends the game where 3.4.3 goes on. The options are in the ADR:
-1. `makemon()` and the other monster allocators make no monster when the space is full, as when
-   a level has no free square;
-2. a larger space (a per-space identity window in the far runtime and compiler; about 570
-   monsters);
-3. a smaller `struct monst_s`;
-4. keep the panic;
-5. engravings and the large extensions (a shopkeeper's, a priest's, a vault guard's) in a
-   space of their own, so that space 7 holds monsters only.
-
-Jolyon, 2026-12-08: "we should avoid a panic, sure but do we have no options here? I assume
-the original game doesn't have this limit". 3.4.3's limit is memory: its `alloc()` panics
-"Memory allocation failure" when `malloc()` fails (`alloc.c`), as it did on the small machines
-of its day. The C128's limit is not the REU but the 16-bit far pointer: one space is 32 KB.
-Options 2, 3 and 5 move the limit (option 5 most cheaply, and on the levels with shops and
-temples, where it is lowest); a 24-bit monster pointer would remove it at a cost to every
-monster access, and is not proposed. Whatever the limit, it needs a gentle failure.
-Recommendation: option 1 now, which the C64 squeeze needs anyway (w5 is then compared up to
-command 2,610), and option 5 as a follow-up; option 2 stays open if real games come near the
-limit.
-
 ### The joystick's fire button, and holding the stick
 *Raised 2026-11-25; built 2026-11-26 as recommended, open for Jolyon to change.* The C128's
 stick in port 2 (`src/hal/sys128.c`) works as follows:
@@ -62,6 +34,19 @@ replays and testing, but not true to the game. Changing that is game behaviour, 
 an ADR.
 
 ## Decided
+
+### ADR-0012: when the monsters' far space is full, no new monster
+*Decided 2026-12-08. Jolyon: "I think your recommendations all sound good to me": option 1
+now, option 5 as a follow-up.* w5 stopped on the C128 at command 2,611 with
+`panic("Monster space full; cannot get 80 bytes")`: far space 7 (32 KB: a level's monsters,
+their extensions and its engravings) holds at most 381 plain monsters, and on Dlvl 47 the host
+had 344 and kept summoning. 3.4.3's own limit is memory (`alloc()` panics when `malloc()`
+fails); the C128's is the 16-bit far pointer. Built (ADR-0012, "As built"): `makemon()`,
+`clone_mon()`, `cloneu()`, `tamedog()`, `christen_monst()`, `get_mtraits()` and
+`make_engr_at()` make nothing when the space is full, and their callers go on as when there is
+no free square; restoring a level keeps the panic (a level that was saved fitted). The host
+build plays as before. Option 5 (engravings and the large extensions in a space of their own) is
+next; option 2 stays open if real games come near the limit.
 
 ### Pin addition: a forward branch in `__asm` reaches its own label (r100, compat #108)
 *Decided 2026-12-08. Jolyon: "I think your recommendations all sound good to me".* Upstream's

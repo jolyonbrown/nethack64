@@ -47,10 +47,11 @@ that crossed a page of far memory. The gnome Wizard parted at command 2,997 and 
 game at 2,533, both because a giant's gems were made as scrolls and spellbooks: a compiler
 pass rotated a loop's own counter (compat #115). With the fix (the far fork's far43, build
 fc85) the gnome Wizard matches all 3,001 commands, as does every other game of the set, and
-the wizard-mode game runs to 2,610, where the monsters' far space fills (ADR-0012, to
-decide). On 2026-12-08 the five compiler fixes behind these games joined the pinned compiler,
-then a sixth for branches in `__asm` (122 commits); the platform builds and the whole C128
-game are byte-identical with it.
+the wizard-mode game matches to 2,610, where the monsters' far space fills; since ADR-0012
+(2026-12-08) a monster that finds the space full is not made, as when a level has no free
+square, and the game plays on. On 2026-12-08 the five compiler fixes behind these games
+joined the pinned compiler, then a sixth for branches in `__asm` (122 commits); the platform
+builds and the whole C128 game are byte-identical with it.
 
 How it fits (the C128 build, fc57):
 

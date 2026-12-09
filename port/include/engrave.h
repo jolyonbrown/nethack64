@@ -35,12 +35,16 @@ struct engr_ch { char c; };
 #define ENGR_TXTADDR(ep) ((char *) ((unsigned) (ep) + (unsigned) sizeof(struct engr_s)))
 #define newengr(lth) \
 	((struct engr_s *) (unsigned) nh_monalloc((unsigned)(lth) + sizeof(struct engr_s)))
+/* 0 when the space is full (ADR-0012) */
+#define newengr_try(lth) \
+	((struct engr_s *) (unsigned) nh_montry((unsigned)(lth) + sizeof(struct engr_s)))
 #define dealloc_engr(engr) nh_monfree((struct monst_s *) (unsigned) (engr), \
 	(unsigned) sizeof(struct engr_s) + (engr)->engr_lth)
 #else
 #define ENGR_CH(t, n)	((t)[n])
 #define ENGR_TXTADDR(ep) ((char *) ((ep) + 1))
 #define newengr(lth) (struct engr_s *)alloc((unsigned)(lth) + sizeof(struct engr_s))
+#define newengr_try(lth) newengr(lth)
 #define dealloc_engr(engr) free((genericptr_t) (engr))
 #endif
 

@@ -799,7 +799,8 @@ tamedog(struct monst_s *mtmp, struct obj_s *obj)
 	    return((struct monst_s *)0);
 
 	/* make a new monster which has the pet extension */
-	mtmp2 = newmonst(sizeof(struct edog_s) + mtmp->mnamelth);
+	if (!(mtmp2 = newmonst_try(sizeof(struct edog_s) + mtmp->mnamelth)))
+	    return((struct monst_s *)0);	/* ADR-0012: no room; not tamed */
 	*mtmp2 = *mtmp;
 	mtmp2->mxlth = sizeof(struct edog_s);
 	if (mtmp->mnamelth) NH_SETMONNAME(mtmp2, NAME(mtmp));
