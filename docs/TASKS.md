@@ -1097,8 +1097,10 @@ Add new tasks at the bottom of the right section.
       plays all 434 chunks of commands 2,611-2,664 with no panic (the random numbers part
       from 2,611, as they must; a confused level teleport at 2,641 lands on Dlvl 2, the
       host's on 38); r1 matches all 3,001 commands. The C64 configuration's code +64 bytes.
-      Next: ADR-0012 option 5 (engravings and the large extensions in a space of their own);
-      shops and the quest.
+      2026-12-09: option 5 scoped and deferred (Jolyon) to the C64 squeeze: a ninth far
+      space needs the compiler fork changed (spaces 1-8 only), and it buys mostly a
+      shopkeeper's ten pages (ADR-0012).
+      Next: shops and the quest.
 
 ## Phase 3 — first light
 

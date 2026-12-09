@@ -45,8 +45,11 @@ fails); the C128's is the 16-bit far pointer. Built (ADR-0012, "As built"): `mak
 `clone_mon()`, `cloneu()`, `tamedog()`, `christen_monst()`, `get_mtraits()` and
 `make_engr_at()` make nothing when the space is full, and their callers go on as when there is
 no free square; restoring a level keeps the panic (a level that was saved fitted). The host
-build plays as before. Option 5 (engravings and the large extensions in a space of their own) is
-next; option 2 stays open if real games come near the limit.
+build plays as before. Option 2 stays open if real games come near the limit. Option 5
+(engravings and the large extensions in a space of their own), scoped on 2026-12-09, needs a
+ninth far space, which the compiler fork does not allow, and the extensions moved out of the
+monster's block; it buys mostly a shopkeeper's ten pages. Jolyon, 2026-12-09: "Defer it", to
+the C64 squeeze.
 
 ### Pin addition: a forward branch in `__asm` reaches its own label (r100, compat #108)
 *Decided 2026-12-08. Jolyon: "I think your recommendations all sound good to me".* Upstream's

@@ -1,6 +1,6 @@
 # ADR-0012: When the monsters' far space is full, no new monster
 
-- Status: accepted (2026-12-08); option 1 built, option 5 to follow
+- Status: accepted (2026-12-08); option 1 built; option 5 deferred (2026-12-09)
 - Date: 2026-12-06
 - Deciders: Jolyon (+ Claude, who proposes it)
 
@@ -85,6 +85,17 @@ The ADR's first draft said the callers already handle "no monster". Two do not, 
 members) and `cloneu()` (the hero's clone). Both now stop there when `makemon()` returns 0.
 `sp_lev.c`'s statues on Medusa's level also use `makemon()`'s result unchecked, at level
 creation (a new level, with the space far from full); it is left as 3.4.3 has it.
+
+Option 5 deferred (2026-12-09). Scoped before it was started, it costs more than the options
+above said: the far-spaces compiler takes spaces 1-8 only (`#pragma farspace`), and all eight
+are in use, so a space for engravings and extensions needs the compiler fork changed, 128 more
+bytes of page table near (`nh_c128_low` is full: one cache frame fewer) and the translation
+routines resident, and the extensions moved out of the monster's block (ESHK, EPRI, EGD, save
+and restore, the copies in `clone_mon()`, `tamedog()`, `christen_monst()` and
+`get_mtraits()`/`montraits()`). What it buys is mostly the shopkeepers' ten pages each (about
+30 monsters per shop); a priest's or a vault guard's extension is a page or two, and w5's level
+had none of them. Option 1 already keeps the game going. Jolyon chose "Defer it": it stays open,
+to be looked at again in the C64 squeeze, which lays the memory out again anyway.
 
 ## Consequences
 - A level on the C128 holds about 370 monsters at most (fewer with shopkeepers, priests,
