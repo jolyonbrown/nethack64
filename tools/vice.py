@@ -264,6 +264,8 @@ def ascii_to_petscii(text):
             out.append(c + 128)
         elif ch == "\x1b":
             out.append(3)         # RUN/STOP
+        elif ch == "\x14":
+            out.append(148)       # ^T as INST: 20 is DEL (src/hal/sys128.c)
         else:
             out.append(c & 0x7F)
     return bytes(out)

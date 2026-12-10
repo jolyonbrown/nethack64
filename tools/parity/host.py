@@ -11,6 +11,16 @@ The bot attacks a monster next to it (F + direction), prays once when its hit po
 low, goes down any '>' it sees (travel, then '>'), and otherwise runs, steps and searches
 at random. In wizard mode a death asks "Die?" and ESC says no, so games can be long, and
 --descend N level-teleports one level down every N commands.
+
+--yes-after REGEX answers a --More-- whose message matches with a space and then y: for a
+prompt that takes any key, so that the bot's 'v' would answer it (wizard mode's "You are
+currently 0 and require 20." before "adjust?", the quest leader's test of alignment). --bot-after plays the bot for --cmds commands after the --script (a script alone stops
+there). --shop makes it a shopper too: it also travels to a door ('_', then '+' a few
+times: getpos() moves to the next door each time), opens a closed door next to it, picks up (','), pays ('p') and drops
+('d', answering the object prompt with one of the letters offered, not '$'), attacks a
+monster next to it only now and then (a town's are mostly peaceful), and answers yes to
+"Pay?" and "Sell it?", so that in a town it goes into shops, buys, sells and runs up bills; it does not head for
+'>'.
 """
 import argparse
 import json
@@ -45,6 +55,13 @@ def main():
     ap.add_argument('--descend', type=int, default=0,
                     help='in wizard mode, every N commands level-teleport one level down (^V)')
     ap.add_argument('--script', help="commands separated by '|' (escapes allowed), instead of the bot")
+    ap.add_argument('--bot-after', action='store_true',
+                    help='after the --script, the bot for --cmds commands')
+    ap.add_argument('--shop', action='store_true',
+                    help="the bot also picks up, pays and drops, and says yes to paying and selling")
+    ap.add_argument('--yes-after', metavar='REGEX',
+                    help="after a --More-- whose message matches, y (say, 'require \\d+': wizard "
+                         "mode's quest alignment, then its any-key 'adjust?')")
     ap.add_argument('--role', default='vhn',
                     help="the menu letters for role, race, gender and alignment, as far as asked "
                          "(default vhn: a human neutral Valkyrie); '*' picks at random")
@@ -64,9 +81,13 @@ def main():
         scr.feed(child.before + (child.after if isinstance(child.after, str) else ''))
         return i
 
-    def command(keys):
-        """keys, then 'v'; answers prompts; logs the screen once the version line is up"""
-        send(keys + 'v')
+    dropping = []     # the bot's 'd' waits for its object prompt
+
+    def command(keys, sync=True):
+        """keys, then 'v' (with sync False, only after the first prompt: the bot's 'd', whose
+        object prompt would take it); answers prompts; logs the screen once the version line
+        is up"""
+        send(keys + ('v' if sync else ''))
         for _ in range(300):
             i = expect([SYNCED, MORE, MENU_END, YN, NAMING, DIE, pexpect.EOF, GETOBJ, pexpect.TIMEOUT], 5)
             if i == 0:
@@ -81,10 +102,20 @@ def main():
             if i == 6:
                 log.append({'keys': ''.join(sent), 'screen': scr.text(), 'eof': True})
                 return False
-            if i == 1:
+            if i == 1 and a.yes_after and re.search(a.yes_after, child.before[-120:]):
+                send(' y')
+            elif i == 1:
                 send(' ')
             elif i == 3 and 'pray' in child.before[-60:]:
                 send('y')
+            elif i == 3 and a.shop and re.search(r'Pay\?|Sell it\?', child.before[-80:]):
+                send('y')
+            elif i == 7 and a.shop and dropping:
+                dropping.clear()
+                offered = re.sub(r'(\w)-(\w)', lambda m: ''.join(
+                    chr(c) for c in range(ord(m.group(1)), ord(m.group(2)) + 1)), child.match.group(1))
+                offered = offered.replace('-', '').replace('$', '')     # keep the gold to shop with
+                send(rnd.choice(offered) if offered else '\x1b')
             else:
                 send('\x1b')
             send('v')       # a prompt may have taken the 'v'
@@ -108,6 +139,8 @@ def main():
             if not ok:
                 break
             ok = command(c.encode().decode('unicode_escape'))
+    if a.script is not None and a.bot_after:
+        a.script = None
     rnd = random.Random(a.seed)
     prayed = False
     n = 0
@@ -122,18 +155,31 @@ def main():
         hp = re.search(r'HP:(\d+)\((\d+)\)', st)
         adj = [d for d in DIRS if hx >= 0 and 1 <= hy + d[1] < 22 and 0 <= hx + d[0] < len(rows[hy + d[1]])
                and rows[hy + d[1]][hx + d[0]].isalpha()]
+        doors = [d for d in DIRS if hx >= 0 and 1 <= hy + d[1] < 22 and 0 <= hx + d[0] < len(rows[hy + d[1]])
+                 and rows[hy + d[1]][hx + d[0]] == '+' and 0 in d]
         r = rnd.random()
         dl = re.search(r'Dlvl:(\d+)', st)
         if a.wizard and a.descend and n and n % a.descend == 0 and dl:
             k = '\x16%d\r' % (int(dl.group(1)) + 1)
         elif hp and int(hp.group(1)) * 7 <= int(hp.group(2)) and not prayed:
             k, prayed = '#pray\r', True
-        elif adj:
+        elif adj and (not a.shop or r < 0.3):     # a town's gnomes and watchmen are peaceful
             k = 'F' + DIRS[adj[0]]
-        elif '>' in ''.join(rows[1:22]) and r < 0.9:
+        elif '>' in ''.join(rows[1:22]) and r < 0.9 and not a.shop:
             ok = command('_>.')
             n += 1
             k = '>'
+        elif a.shop and doors and r < 0.7:
+            k = 'o' + DIRS[doors[0]]
+        elif a.shop and r < 0.10:
+            k = '_' + '+' * rnd.randint(1, 12) + '.'
+        elif a.shop and r < 0.16:
+            k = ','
+        elif a.shop and r < 0.20:
+            k = 'p'
+        elif a.shop and r < 0.24:
+            k = 'd'
+            dropping.append(True)
         elif r < 0.40:
             k = rnd.choice('HJKLYUBN')
         elif r < 0.78:
@@ -143,7 +189,7 @@ def main():
         else:
             k = '9s'
         if ok:
-            ok = command(k)
+            ok = command(k, not dropping)
             n += 1
     json.dump({'seed': a.seed, 'wizard': a.wizard, 'log': log}, open(a.out, 'w'), indent=0)
     levels = sorted(set(int(x) for e in log for x in re.findall(r'Dlvl:(\d+)', e['screen'])))

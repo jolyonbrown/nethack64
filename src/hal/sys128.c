@@ -56,9 +56,12 @@ void sys128_speed(char fast)
 
 /* PETSCII from the buffer: as sys.c's table (cursor keys as vi-keys, RETURN as '\n') */
 /* PETSCII 95, the left-arrow key, is not here: it stays '_' (travel), the only way to type
- * '_' on a C64, as the C128's matrix scan gives it; RUN/STOP is ESC (docs/TO-DECIDE.md, 2026-11-25) */
-static const char key_from[] = { 13,   20, 3,  17,  145, 29,  157, 0 };
-static const char key_to[]   = { '\n', 8,  27, 'j', 'k', 'l', 'h' };
+ * '_' on a C64, as the C128's matrix scan gives it; RUN/STOP is ESC (docs/TO-DECIDE.md, 2026-11-25).
+ * The game scans the C128's keys itself, so only VICE fills this buffer (tools/vice.py), and
+ * PETSCII 20, which a CTRL-T would be, is DEL here: tools/vice.py sends ^T (wizard mode's
+ * teleport, the comparison games) as 148, INST, which no other key gives in this buffer. */
+static const char key_from[] = { 13,   20, 3,  17,  145, 29,  157, 148, 0 };
+static const char key_to[]   = { '\n', 8,  27, 'j', 'k', 'l', 'h', 20 };
 
 static char petscii_to_ascii(char c)
 {

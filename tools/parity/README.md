@@ -35,3 +35,22 @@ you?"), where a death asks "Die?" and the bot says no.
 Pieces: `vt.py` is the little of a VT100 the tty port uses; `rngtrace.c` replaces glibc's
 `srand48`/`lrand48` (the same arithmetic) to log each draw; `wizpw.c` makes every passwd
 lookup say "wizard" for `-D`. Work files go in `build/parity/`.
+
+Scripted games: `--script 'K1|K2|...'` types commands (escapes allowed, '|' between
+commands) and stops; `--bot-after` hands over to the bot for `--cmds` more. `--shop` makes
+the bot a shopper (doors, pick up, pay, drop and sell), and `--yes-after REGEX` answers a
+`--More--` whose message matches with a space and `y`, for a prompt that takes any key
+(wizard mode's "You are currently 0 and require 20." before "adjust?"). On the C128, ^T is
+typed as INST (`tools/vice.py`; PETSCII 20 is DEL in the key buffer, `src/hal/sys128.c`).
+The two games of 2026-12-09 (the fixed clock makes the dungeon the same each time: Minetown
+is Dlvl 8, "Lahinch's rare books" 3 left and 4 up of its first fountain):
+
+```sh
+# s1: a Tourist teleported to Minetown, then into the book shop: buys a scroll, pays, sells
+tools/parity/host.py build/parity/s1.json --wizard --role tf --seed 11 --cmds 1000 \
+    --script '\x16?\r>w|\x06|\x14 {hhhkkkk.|,|p|dm' --bot-after --shop
+# q1: a Tourist at experience level 14 teleported to the quest's home, next to the leader,
+# who gives her the quest; then the bot (down to Home 2)
+tools/parity/host.py build/parity/q1.json --wizard --role tf --seed 12 --cmds 1500 \
+    --script '#levelchange\r14\r|\x16?\r>y|\x06|\x14 \\h.|s' --yes-after 'require \d+' --bot-after
+```

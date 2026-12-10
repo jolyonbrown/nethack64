@@ -51,7 +51,9 @@ the wizard-mode game matches to 2,610, where the monsters' far space fills; sinc
 (2026-12-08) a monster that finds the space full is not made, as when a level has no free
 square, and the game plays on. On 2026-12-08 the five compiler fixes behind these games
 joined the pinned compiler, then a sixth for branches in `__asm` (122 commits); the platform
-builds and the whole C128 game are byte-identical with it.
+builds and the whole C128 game are byte-identical with it. Two scripted games followed on
+2026-12-10: a Tourist buying and selling in a Minetown shop, and one given the quest by its
+leader; the C128 matches the host for every command of both.
 
 How it fits (the C128 build, fc57):
 

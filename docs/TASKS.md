@@ -1100,7 +1100,20 @@ Add new tasks at the bottom of the right section.
       2026-12-09: option 5 scoped and deferred (Jolyon) to the C64 squeeze: a ninth far
       space needs the compiler fork changed (spaces 1-8 only), and it buys mostly a
       shopkeeper's ten pages (ADR-0012).
-      Next: shops and the quest.
+      2026-12-09/10: shops and the quest, two scripted wizard-mode games
+      (`tools/parity/README.md`; `host.py` gains `--bot-after`, `--shop` and
+      `--yes-after`). s1: a Tourist teleported to Minetown (Dlvl 8) and into Lahinch's rare
+      books buys a scroll for 533 ($946 -> $413), sells it back for 100, then the bot runs
+      up and pays bills of 6 and 336; 1,007 commands. q1: a Tourist at experience level 14
+      teleported to the quest's home beside the leader, who gives her the quest (wizard
+      mode's alignment "adjust?"), then down to Home 2; 1,506 commands. Wizard mode's ^T
+      could not be typed into the C128: `tools/vice.py` feeds the KERNAL's key buffer, whose
+      PETSCII 20 the HAL reads as DEL, so INST (148) is ^T there now (`src/hal/sys128.c`,
+      a self-test in `src/main.c`; the game's own matrix scan gives CTRL-T as before). fc90
+      (fc89 with that, far45): s1 and q1 match the host for every command, as does r2
+      (3,001).
+      Next: the C64 squeeze's plan (ADR-0003), or more of T2.15's ground if Jolyon wants it:
+      a longer quest (the locate and goal levels), the castle's wand, Vlad's, the endgame.
 
 ## Phase 3 — first light
 

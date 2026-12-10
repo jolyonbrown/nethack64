@@ -245,18 +245,24 @@ static char autotest(void)
 	}
 
 	/* the keyboard buffer's PETSCII as the game sees it: the left arrow is '_' (travel),
-	   RUN/STOP ESC, CRSR-DOWN 'j', a shifted letter upper case (docs/TO-DECIDE.md) */
+	   RUN/STOP ESC, CRSR-DOWN 'j', a shifted letter upper case (docs/TO-DECIDE.md); on the
+	   C128, INST ^T (tools/vice.py's way to type it) */
 	{
 #ifdef __C128__
 		volatile char *buf = (volatile char *)0x034a, *count = (volatile char *)0x00d0;
 #else
 		volatile char *buf = (volatile char *)0x0277, *count = (volatile char *)0x00c6;
 #endif
-		static const char in[4] = { 95, 3, 17, 193 }, out[4] = { '_', 27, 'j', 'A' };
-		for (char i = 0; i < 4; i++)
+#ifdef __C128__
+#define NKEYS 5
+#else
+#define NKEYS 4
+#endif
+		static const char in[5] = { 95, 3, 17, 193, 148 }, out[5] = { '_', 27, 'j', 'A', 20 };
+		for (char i = 0; i < NKEYS; i++)
 			buf[i] = in[i];
-		*count = 4;
-		for (char i = 0; i < 4; i++)
+		*count = NKEYS;
+		for (char i = 0; i < NKEYS; i++)
 			if (sys_getkey() != out[i])
 				return T_KEYS;
 	}
