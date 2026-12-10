@@ -91,8 +91,9 @@ the port is done.
   Next is play itself, where most bank loads now are.
 - A real clock and seed (the decision is open in `docs/TO-DECIDE.md`), and
   persistence to disk.
-- Then the C64, with about 12 KB less near memory than the C128 has (ADR-0003). The C64 platform build
-  (`make`) and its self-tests stay working throughout.
+- Then the C64, with about 12-16 KB less near memory than the C128 game uses (ADR-0003). The plan
+  for that squeeze, waiting for Jolyon's go-ahead, is [docs/C64-SQUEEZE-PLAN.md](docs/C64-SQUEEZE-PLAN.md).
+  The C64 platform build (`make`) and its self-tests stay working throughout.
 
 Plan: [docs/PLAN.md](docs/PLAN.md) · next tasks: [docs/TASKS.md](docs/TASKS.md) ·
 latest session: [docs/sessions/](docs/sessions/) · open questions:

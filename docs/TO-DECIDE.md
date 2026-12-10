@@ -7,6 +7,35 @@ TASKS.md, the pin). Session notes point here rather than repeating the questions
 
 ## Open
 
+### The C64 squeeze: start steps 1 and 2?
+*Raised 2026-12-10 (Claude), at Jolyon's request to see the plan before it starts.*
+`docs/C64-SQUEEZE-PLAN.md`: the C128 game keeps about 46 KB in view beside the bank window,
+the C64 about 35 KB less its own screen, a gap of roughly 12-16 KB (from the two maps; step 1
+measures it). Levers L1-L6 (screen data under the I/O chips, a profiled resident set, stubs in
+the callers' banks, fewer cache frames, more far data, glue buffers to their peaks) come to
+12-19 KB; an 8 KB window (L7) is the reserve and would need an ADR. Steps 1 (measure: a
+memory-map spike and an unsqueezed C64 link) and 2 (the cheap levers) change no game
+behaviour. Later questions: where the far character space lives on the C64 (ADR-0010's
+range, `$C100-$FBFF` on the C128, has no twin there; 12 KB at `$D000-$FFFF` against 14.2 KB
+used), a speed target, and the C64's key for `^T` (its KERNAL turns CTRL-T into DEL).
+Recommendation: start steps 1 and 2.
+
+### A bot that can ascend: BotHack against the host build?
+*Raised 2026-12-10 (Claude), from Jolyon's question.* BotHack (krajj7, Clojure, GPL-2.0,
+archived 2021) is the only bot known to have ascended 3.4.3 (January 2015, on
+nethack.alt.org; later a Samurai and a Knight). Saiph and TAEB reached Medusa and the
+castle but never won; AutoAscend is for 3.6 (NLE). BotHack drives a local binary through a
+pty, wants 80x24, colour and an rc of vanilla options, except NAO's `msg_wall_hits` (a
+message when walking into a wall), which it uses. Its quests are mapped for Valkyries and
+Samurai only. Proposal: run it against the host build of `port/` with a fixed seed, log its
+keys, and replay the game on the C128 with `tools/parity/replay.py`, so that every game it
+plays is also a comparison game, and an ascension on the host replays as one on the C128.
+Options for `msg_wall_hits`: patch the bot to do without it (no game change; recommended),
+or add the option to `port/` (a behaviour change: an ADR first). Costs: JDK 8 or 11,
+Leiningen and the JTA terminal library on this machine, third-party code from 2016; a long
+game is perhaps 50,000-100,000 commands, about 1.5 s each to replay on the C128 at warp.
+Recommendation: try it, starting with the bot's setup on the host build only.
+
 ### The joystick's fire button, and holding the stick
 *Raised 2026-11-25; built 2026-11-26 as recommended, open for Jolyon to change.* The C128's
 stick in port 2 (`src/hal/sys128.c`) works as follows:

@@ -1,0 +1,110 @@
+# The C64 squeeze: the plan (proposal, 2026-12-10)
+
+Status: **a proposal for Jolyon**; nothing here is started. It follows ADR-0003's amendment
+of 2026-11-21: the whole game runs on the C128 first, then the C64 (EasyFlash + REU) is
+squeezed to run the same build. Game logic stays NetHack's C (ADR-0001); the C128 keeps
+working throughout, from the same source.
+
+## Where the C128 stands (fc90, measured from its map)
+
+The C128 game keeps about **46 KB** of RAM in view beside the 16 KB bank window:
+
+| Range | What | KB |
+|---|---|---|
+| `$0400-$0AFF`, `$1B00-$1BFF` | glue buffers: bank-call arguments (`nh_args`, 1 KB), stash, kept messages | 2.0 |
+| `$0B00-$1AFF` | far runtime: page tables (1 KB) and 12 cache frames (3 KB) | 4.0 |
+| `$1D00-$6457` | resident code 2.5 KB (far runtime 1.3, bank-call stubs 1.1), data 7.5 KB, bss 8.3 KB | 18.3 |
+| `$6458-$6FFF` | near heap | 2.9 |
+| `$7000-$7D51` | static frames and software stack | 3.4 |
+| `$8000-$BFFF` | bank window: 155 code banks, 63 of them on the cartridge, the rest in the REU | — |
+| `$C000-$FBFB` | resident code: 295 functions (`sformat`, `pline` family, tty, libc, far copy) | 15.3 |
+
+The 80 columns cost it nothing: the VDC has its own 16 KB.
+
+## What a C64 offers
+
+With an EasyFlash in 16 KB mode, the window shows ROM only while HIRAM is set, and HIRAM also
+maps the KERNAL. So whenever banked code runs, `$E000-$FFFF` is KERNAL ROM and `$D000-$DFFF`
+is I/O (FITTING-TOOLBOX.md 1-3; to be confirmed by a spike, step 1).
+
+| Range | C64 | KB |
+|---|---|---|
+| `$0400-$07FF` | free (the text screen is unused in bitmap mode) | 1 |
+| `$0800-$7FFF` | free | 30 |
+| `$8000-$BFFF` | bank window (ROM, or the RAM an REU bank is copied into) | — |
+| `$C000-$CFFF` | free | 4 |
+| `$D000-$DFFF` | I/O; RAM beneath, for resident code with I/O and cartridge switched out | (4) |
+| `$E000-$FFFF` | KERNAL ROM; RAM beneath holds the 80-column bitmap | (8) |
+
+About **35 KB** in view, against the C128's 46. The C64 also pays for its screen: a 768-byte
+font, about 0.6 KB of drawing code, a 2,000-byte text shadow, 250 bytes of inverse flags and
+a 1,000-byte colour matrix (`build/nethack-ef.map`). So **the gap is about 12-16 KB**,
+before any squeezing. It is an estimate from two maps; step 1 measures it.
+
+## Two design problems beside the bytes
+
+1. **The far character space (ADR-0010) needs a new address range.** On the C128, strings
+   and `char` arrays reached by pointer live in far space 6 at `$C100-$FBFF` (14.2 KB used),
+   an address range where no near byte lives (only code). On the C64, the only ranges no
+   near data pointer reaches are `$D000-$FFFF` (12 KB) and nothing else: the window holds
+   banked code's own literals. So either the character space shrinks to 12 KB (some strings
+   go back to their callers' banks), or the compiler fork learns to split it. TO-DECIDE
+   already says this layout is "designed when its squeeze starts".
+2. **Far spaces assume near objects sit below `$8000`.** A near object of a far type must not
+   sit at `$C000-$CFFF` on the C64; that range takes code and untyped data only.
+
+## Levers, cheapest first (yields are estimates until measured)
+
+| # | Lever | Yield | Cost / risk |
+|---|---|---|---|
+| L1 | Screen data under the I/O: colour matrix (the VIC sees RAM there), text shadow, inverse flags; drawn by resident code with I/O out, interrupts off | 3.2 KB | low; one AUTOTEST |
+| L2 | A smaller resident set: bankgen given a C64 budget, the hot set taken from profiles of the comparison games, cold resident code (`panic`, `impossible`, `paniclog`, `tty_display_file`, getlin, getpos, ...) banked | 4-8 KB | speed: each banked call costs ~330 cycles; measured by replaying games |
+| L3 | Bank-call stubs in the callers' banks (T2.9's open item) | ~1 KB | linker work in the fork |
+| L4 | 8 cache frames instead of 12 | 1 KB | speed: more faults (counted by `nh_faults`) |
+| L5 | More globals far (space 5 has 44 pages free); `objnam.c`'s 3 KB of name buffers into the character space | 2-5 KB | speed; `bufs` needs the character space to have room |
+| L6 | Glue buffers sized to their measured peaks (`nh_args`, the stash) | 0.5-1 KB | low |
+| L7 | (reserve) An 8 KB window: EasyFlash 8 KB mode or `$01=$36`, RAM at `$8000-$9FFF` | +8 KB | large: banks re-planned at 8 KB, more crossings; needs an ADR |
+| L8 | (reserve) Oscar64 bytecode for cold code (toolbox 15) | ~11% of what it covers | a 3 KB interpreter; slow |
+
+L1-L6 come to roughly 12-19 KB against a 12-16 KB gap: enough on paper, without much to
+spare. L7 is the backstop and the only lever that changes the architecture.
+
+Ruled out: running without the KERNAL (it hides the cartridge in 16 KB mode); an REU-only
+build (every bank call becomes a 16 KB DMA, about 17 ms).
+
+## Speed
+
+The C128 runs at 2 MHz. Measured in x128 at real speed, n5's game (fc90): a plain move
+answers in about 0.43 s, character creation and the first level take about 30 s. The C64
+runs at 1 MHz and draws its own 80 columns, so expect at least twice as long (about a second
+a move) before any work. ADR-0003's amendment already plans profiles of real play and
+assembly where it pays, in our runtime and glue only: the far runtime's fast path, the bank
+call, the string routines, `sformat`, the screen drawing. Squeezing (L2, L4, L5) costs speed,
+so each step is timed with the same replays.
+
+## Steps
+
+1. **Measure.** Spike the memory map (the window, `$01`, RAM under I/O, the VIC reading the
+   matrix there). Link the whole game for the C64 with the C128's plan, the C64 HAL and no
+   squeeze: the linker's overflow gives the real gap. The far character space's range
+   decided (a question for Jolyon, with options).
+2. **The cheap levers** (L1, L3, L4, L6), re-linked and re-measured.
+3. **The resident set and far data** (L2, L5), each timed by replaying comparison games.
+   If the gap is still open here: an ADR for L7.
+4. **First light on the C64** in x64sc: title, character, Dlvl 1. Then the comparison games
+   as on the C128 (n-series, r1-r3, w5, s1, q1), with `tools/parity/replay.py` taught the
+   C64's screen (its text shadow) and symbols.
+5. **Speed**, from profiles, to a target Jolyon sets.
+6. **Hardware questions** stay as ADR-0003 lists them: the `$DF00` rule, EasyFlash sub-type 1,
+   a real EasyFlash with an REU. Also: loading the REU's half of the game on real hardware
+   (about 1.5 MB of banked code and the far data, from disk), which affects the C128 too.
+
+Throughout: `make test` green, the C128 build linked and replayed, compiler bugs as repros
+with compat rows.
+
+## For Jolyon to decide
+
+- Go ahead with steps 1-2 (no game behaviour changes, no ADR needed).
+- Later, if needed: L7 (an ADR first); a speed target for step 5.
+- The far character space's C64 range (step 1 brings the options).
+- The C64's key for `^T` (its KERNAL turns CTRL-T into DEL).

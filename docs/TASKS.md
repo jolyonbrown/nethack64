@@ -1114,6 +1114,12 @@ Add new tasks at the bottom of the right section.
       (3,001).
       Next: the C64 squeeze's plan (ADR-0003), or more of T2.15's ground if Jolyon wants it:
       a longer quest (the locate and goal levels), the castle's wand, Vlad's, the endgame.
+      2026-12-10: the squeeze's plan written for Jolyon (`docs/C64-SQUEEZE-PLAN.md`,
+      TO-DECIDE); a bot for longer games proposed (BotHack against the host build, its games
+      replayed on the C128; TO-DECIDE). A video of n5 played on fc90 at real speed
+      (`tools/parity/record.py`): all 666 commands to the hero's death, the generator's state
+      before the last command the host's; a plain move answers in about 0.43 s (the median),
+      character creation and Dlvl 1 take 30 s, a new level up to 30 s; 21.5 minutes in all.
 
 ## Phase 3 — first light
 

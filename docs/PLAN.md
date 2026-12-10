@@ -51,7 +51,8 @@ second level) match the host for every command on fc90.
 2026-12-08: the five fixes behind r101-r105 joined the pin, then r100's (122 commits); the C64
 and C128 platform builds are byte-identical, and the whole C128 game linked with the far series
 on it (fc87) is byte-identical to fc85.
-The C64 squeeze follows (ADR-0003, amendment of 2026-11-21). The README carries the same
+The C64 squeeze follows (ADR-0003, amendment of 2026-11-21); its plan, for Jolyon's decision, is
+`docs/C64-SQUEEZE-PLAN.md` (2026-12-10). The README carries the same
 summary; keep the two in step.
 
 ## Phase 0 — Toolchain and proof of platform ✅ (2026-11-08)

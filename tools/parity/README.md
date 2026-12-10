@@ -54,3 +54,11 @@ tools/parity/host.py build/parity/s1.json --wizard --role tf --seed 11 --cmds 10
 tools/parity/host.py build/parity/q1.json --wizard --role tf --seed 12 --cmds 1500 \
     --script '#levelchange\r14\r|\x16?\r>y|\x06|\x14 \\h.|s' --yes-after 'require \d+' --bot-after
 ```
+
+## A video of a game on the C128
+
+`record.py` plays a `host.py` game's keys into x128 at real speed (no warp) and writes the VDC
+display to an MP4, stamped with emulated time so the video shows the C128's own speed. It leaves
+out the `v` sync keys (so the version line stays off the screen) and prints the generator's
+state at the end beside the host's, to show the game was the same. Its docstring has the
+command used for the n5 video of 2026-12-10 (fc90).
