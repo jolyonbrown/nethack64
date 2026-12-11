@@ -270,11 +270,12 @@ def main():
                          "what it takes the address of is called through pointers; port: the bootable "
                          "build, sys/c64/c64main.c's main() and c64sys.c's system layer (NH_PORT_MAIN, "
                          "NH_PORT_SYS; T3.2), with --hal")
-    ap.add_argument("--hal", choices=("c128",), default=None,
+    ap.add_argument("--hal", choices=("c128", "c64"), default=None,
                     help="link the hardware layer from src/hal (with --main port): c128: sys128.c, "
                          "vdc80.c, rng.c, built with HAL_IO_OUT (the MMU at $3B, the I/O switched in "
                          "around each access) and S80_NO_SHADOW (no s80_text[]: tools/vice.py "
-                         "screen --vdc reads the VDC)")
+                         "screen --vdc reads the VDC); c64 (docs/C64-SQUEEZE-PLAN.md step 1): sys.c, "
+                         "screen80.c, rng.c, with bankgen.py --c64-port, the C64's regions")
     ap.add_argument("--linker-stubs", action="store_true",
                     help="the compiler's linker inserts the bank switches (see above)")
     ap.add_argument("--far", action="store_true",
@@ -316,27 +317,31 @@ def main():
         sys.exit("--main port and --hal go together")
     if a.hal == "c128" and not (a.target == "c128" and a.io_out):
         sys.exit("--hal c128 needs --target c128 --io-out")
-    port_defs = ["NH_PORT_MAIN", "NH_PORT_SYS", "HAL_IO_OUT", "S80_NO_SHADOW"] if a.main == "port" else []
+    if a.hal == "c64" and not (a.target == "c64" and a.linker_stubs and a.far_chars and a.far_runtime):
+        sys.exit("--hal c64 needs --target c64 --linker-stubs --far-chars --far-runtime")
+    port_defs = (["NH_PORT_MAIN", "NH_PORT_SYS"] + (["HAL_IO_OUT", "S80_NO_SHADOW"] if a.hal == "c128" else [])
+                 if a.main == "port" else [])
     prg = os.path.join(out, "nethack.prg")
     if not a.check_only:
         mo.CONFIG, mo.OUT, mo.DEFS = "c64", out, mo.CONFIGS["c64"]["defs"]
         mo.setup()
         src = os.path.join(out, "src")
-        if a.hal == "c128":
-            # the hardware layer, compiled (and banked) with the game; its headers, the VDC
-            # font (make font) and, for gcc -E, Oscar64's c64/types.h, which sys.h includes
+        if a.hal:
+            # the hardware layer, compiled (and banked) with the game; its headers, the font
+            # (make font) and, for gcc -E, Oscar64's c64/types.h, which sys.h includes
             hal = os.path.join(ROOT, "src", "hal")
-            for f in ("sys128.c", "vdc80.c", "rng.c"):
+            for f in (("sys128.c", "vdc80.c") if a.hal == "c128" else ("sys.c", "screen80.c")) + ("rng.c",):
                 shutil.copy(os.path.join(hal, f), src)
             for f in ("sys.h", "screen80.h", "rng.h", "io128.h"):
                 shutil.copy(os.path.join(hal, f), os.path.join(out, "inc"))
-            font = os.path.join(ROOT, "build", "gen", "fontvdc.h")
+            font = os.path.join(ROOT, "build", "gen", "fontvdc.h" if a.hal == "c128" else "font4x8.h")
             if not os.path.exists(font):
-                sys.exit("no build/gen/fontvdc.h: make font first")
+                sys.exit("no %s: make font first" % os.path.relpath(font, ROOT))
             shutil.copy(font, os.path.join(out, "inc"))
             osc_inc = os.path.join(os.path.dirname(os.path.dirname(os.path.realpath(mo.OSCAR64))), "include")
             os.makedirs(os.path.join(out, "fakelibc", "c64"), exist_ok=True)
-            shutil.copy(os.path.join(osc_inc, "c64", "types.h"), os.path.join(out, "fakelibc", "c64"))
+            for f in ("types.h",) + (("vic.h",) if a.hal == "c64" else ()):
+                shutil.copy(os.path.join(osc_inc, "c64", f), os.path.join(out, "fakelibc", "c64"))
         files = sorted(f for f in os.listdir(src) if f.endswith(".c"))
         cpp = mo.CONFIGS["c64"]["cpp"] + ["-D" + d for d in port_defs]
         env = dict(os.environ, MKSTUBS_DEFS=" ".join(cpp))
@@ -351,6 +356,7 @@ def main():
                             "--plan", os.path.abspath(a.plan), "--dir", src,
                             "--inc", os.path.join(out, "inc"), "--inc", os.path.join(out, "stub"),
                             "--inc", os.path.join(out, "fakelibc"), "--cpp=-nostdinc",
+                            ] + (["--c64-port"] if a.hal == "c64" else []) + [
                             "--cpp=-D__attribute__(x)=", "--report", os.path.join(out, "bankgen-report.json")] +
                            ["--cpp=" + c for c in cpp] + (["--cpp=-DNH_FAR_SPACES"] if a.far else []) +
                            (["--cpp=-DNH_FAR_DEFAULT"] if far_default else []) +
@@ -381,7 +387,7 @@ def main():
             r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "bank", "farrt.py"),
                                 "--out", os.path.join(out, "nh_farrt.c"), "--target", a.target,
                                 "--from-headers", os.path.join(out, "inc")] +
-                               (["--frames-section", "nh_c128_low"] if a.target == "c128" else []) +
+                               (["--frames-section", "nh_c128_low"] if a.target == "c128" or a.hal == "c64" else []) +
                                (["--frames", str(a.frames)] if a.frames else []) +
                                (["--code-section", "nhio"] if a.io_out else []) +
                                ([] if far_default else ["--drop", "5"]) + ([] if a.far_chars else ["--drop", "6"]) +

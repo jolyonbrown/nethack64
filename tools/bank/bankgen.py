@@ -434,6 +434,10 @@ def main():
     ap.add_argument("--far-chars", action="store_true",
                     help="far characters (ADR-0010, NH_FAR_CHARS): with --target c128, the regions above "
                          "the bank window hold code only")
+    ap.add_argument("--c64-port", action="store_true",
+                    help="with --target c64 --linker-stubs --far-chars: the C64 whole game's resident "
+                         "regions, unsqueezed (docs/C64-SQUEEZE-PLAN.md step 1), the glue buffers placed as "
+                         "the C128's, and an overlay per bank as for the C128")
     ap.add_argument("--load-log", action="store_true",
                     help="with --target c128 --io-out, for measuring only: the bank call routine keeps "
                          "a ring of its last 4 REU loads, nh_flog (tools/measure/trace/loadlog.py "
@@ -903,10 +907,12 @@ def main():
 
     if a.target == "c128" and not a.linker_stubs:
         sys.exit("--target c128 needs --linker-stubs")
+    if a.c64_port and not (a.target == "c64" and a.linker_stubs and a.far_chars):
+        sys.exit("--c64-port needs --target c64 --linker-stubs --far-chars")
     text = header(sorted(report["banks"]), kept_extern, a.linker_stubs, resident_glue,
                   slice_start if slice_plan else None, a.target,
-                  region_banks(a.inc) if a.target == "c128" else (), a.far_chars, a.io_out,
-                  a.load_log)
+                  region_banks(a.inc) if a.target == "c128" or a.c64_port else (), a.far_chars, a.io_out,
+                  a.load_log, a.c64_port)
     open(os.path.join(a.dir, "nhbank.h"), "w").write(text)
     # a far default (a plan's "far_default": {"near": [...]}; c64conf.h, NH_FAR_DEFAULT): every
     # other global of NetHack's files goes to far space 5, so what must stay near is named in
@@ -1373,6 +1379,19 @@ C128_GLUE_BUFS = ("static char nh_stash_buf[4][NH_STASH_LEN];", "static char nh_
 C128_GLUE_KEEPS = ("delayed_killer", "killer", "nomovemsg", "occtxt")
 
 
+# the C64 whole game, unsqueezed (docs/C64-SQUEEZE-PLAN.md step 1): the C128's sections in the
+# C64's RAM, with an EasyFlash in 16 KB mode, whose window shows the cartridge only with the
+# KERNAL in. Above the window only $C000-$CBFF, code only (a byte pointer from $C100 up is the
+# character space's), below src/hal/screen80.h's colour matrix at $CC00; the glue buffers in
+# the 1 KB the text screen leaves at $0400 (the VIC shows the bitmap, in its bank 3) and, as
+# the far runtime's frames, the rest in main
+C64_REGIONS = """#pragma region( nh_c64_c000, 0xc000, 0xcc00, , , { code } )
+#pragma section( nh_c128_low, 0, , , bss )
+#pragma section( nh_c128_glue, 0, , , bss )
+#pragma region( nh_c64_gluer, 0x0400, 0x0800, , , { nh_c128_glue } )
+#pragma region( main, 0x0880, 0x8000, , , { code, data, bss, nh_c128_glue, nh_c128_low, heap, stack } )"""
+
+
 def region_banks(incs):
     """the banks that the headers' own regions name (the far spaces' sections), so that a
     C128 build writes them as files too"""
@@ -1428,7 +1447,7 @@ def with_load_log(bc):
 
 
 def header(banks, keep_extern={}, linker_stubs=False, resident_glue=(), slice_start=None, target="c64",
-           more_banks=(), far_chars=False, io_out=False, load_log=False):
+           more_banks=(), far_chars=False, io_out=False, load_log=False, c64_port=False):
     """keep_extern: the extern keepers assigned somewhere, with their buffers' sizes"""
     bufs_decl = "\n".join("extern char nh_keep_%s[%d];" % (n, keep_extern[n]) for n in sorted(keep_extern))
     bufs_def = "\n".join("char nh_keep_%s[%d];" % (n, keep_extern[n]) for n in sorted(keep_extern))
@@ -1455,6 +1474,9 @@ def header(banks, keep_extern={}, linker_stubs=False, resident_glue=(), slice_st
         regions += "\n/* C128: the resident regions, and each bank written as a file */\n" + \
             ((C128_REGIONS_IO_OUT.replace("{ code, data } )", "{ code } )") if far_chars else C128_REGIONS_IO_OUT)
              if io_out else (C128_REGIONS_FAR_CHARS if far_chars else C128_REGIONS)) + "\n" + C128_LOW + "\n" + \
+            "\n".join("#pragma overlay( nethack_ov%d, %d )" % (b, b) for b in sorted(set(banks) | set(more_banks)))
+    elif c64_port:
+        regions += "\n/* C64: the resident regions, and each bank written as a file */\n" + C64_REGIONS + "\n" + \
             "\n".join("#pragma overlay( nethack_ov%d, %d )" % (b, b) for b in sorted(set(banks) | set(more_banks)))
     if slice_start:
         # the slice: one region in every bank, so the linker writes its bytes into each;
@@ -1711,7 +1733,7 @@ nh_enter(int n, const char *f)
 
 #endif
 """ % (regions, setbank, bufs_decl, bufs_def)
-    if target == "c128":
+    if target == "c128" or c64_port:
         for d in C128_GLUE_BUFS + tuple("char nh_keep_%s[%d];" % (n, keep_extern[n])
                                         for n in C128_GLUE_KEEPS if n in keep_extern):
             # the definition, at the start of its line (not the extern declaration)
