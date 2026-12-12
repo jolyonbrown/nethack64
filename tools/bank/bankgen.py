@@ -436,7 +436,7 @@ def main():
                          "the bank window hold code only")
     ap.add_argument("--c64-port", action="store_true",
                     help="with --target c64 --linker-stubs --far-chars: the C64 whole game's resident "
-                         "regions, unsqueezed (docs/C64-SQUEEZE-PLAN.md step 1), the glue buffers placed as "
+                         "regions (docs/C64-SQUEEZE-PLAN.md), the glue buffers placed as "
                          "the C128's, and an overlay per bank as for the C128")
     ap.add_argument("--load-log", action="store_true",
                     help="with --target c128 --io-out, for measuring only: the bank call routine keeps "
@@ -1379,13 +1379,13 @@ C128_GLUE_BUFS = ("static char nh_stash_buf[4][NH_STASH_LEN];", "static char nh_
 C128_GLUE_KEEPS = ("delayed_killer", "killer", "nomovemsg", "occtxt")
 
 
-# the C64 whole game, unsqueezed (docs/C64-SQUEEZE-PLAN.md step 1): the C128's sections in the
-# C64's RAM, with an EasyFlash in 16 KB mode, whose window shows the cartridge only with the
-# KERNAL in. Above the window only $C000-$CBFF, code only (a byte pointer from $C100 up is the
-# character space's), below src/hal/screen80.h's colour matrix at $CC00; the glue buffers in
+# the C64 whole game (docs/C64-SQUEEZE-PLAN.md): the C128's sections in the C64's RAM, with an
+# EasyFlash in 16 KB mode, whose window shows the cartridge only with the KERNAL in. Above the
+# window $C000-$CFFF, code only (a byte pointer from $C100 up is the character space's); the
+# screen's data is under the I/O and the KERNAL (src/hal/screen80.h, lever L1); the glue buffers in
 # the 1 KB the text screen leaves at $0400 (the VIC shows the bitmap, in its bank 3) and, as
 # the far runtime's frames, the rest in main
-C64_REGIONS = """#pragma region( nh_c64_c000, 0xc000, 0xcc00, , , { code } )
+C64_REGIONS = """#pragma region( nh_c64_c000, 0xc000, 0xd000, , , { code } )
 #pragma section( nh_c128_low, 0, , , bss )
 #pragma section( nh_c128_glue, 0, , , bss )
 #pragma region( nh_c64_gluer, 0x0400, 0x0800, , , { nh_c128_glue } )

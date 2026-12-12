@@ -7,7 +7,7 @@ first draft survives as the acceptance checklist in `docs/FEATURES.md`.
 
 Each phase has exit criteria that can be checked by running something.
 
-**Where we are (2026-12-08):** the whole game plays on the C128 in x128 (Magic Desk 128 +
+**Where we are (2026-12-12):** the whole game plays on the C128 in x128 (Magic Desk 128 +
 REU; first level 2026-11-23, saves and level changes 2026-11-24). Phases 2 and 3 are done
 for the C128 apart from the items left open below; Phase 4's play-testing is under way:
 2026-11-27, the start-up and first level several times faster (the bank plan), and the
@@ -51,8 +51,9 @@ second level) match the host for every command on fc90.
 2026-12-08: the five fixes behind r101-r105 joined the pin, then r100's (122 commits); the C64
 and C128 platform builds are byte-identical, and the whole C128 game linked with the far series
 on it (fc87) is byte-identical to fc85.
-The C64 squeeze follows (ADR-0003, amendment of 2026-11-21); its plan, for Jolyon's decision, is
-`docs/C64-SQUEEZE-PLAN.md` (2026-12-10). The README carries the same
+The C64 squeeze follows (ADR-0003, amendment of 2026-11-21): `docs/C64-SQUEEZE-PLAN.md`, steps 1-2
+approved 2026-12-11; the unsqueezed link was 16,699 bytes short, 11,950 after L1 and L4
+(2026-12-12). BotHack's games replayed on the C128 (TASKS T2.15) test longer play. The README carries the same
 summary; keep the two in step.
 
 ## Phase 0 — Toolchain and proof of platform ✅ (2026-11-08)

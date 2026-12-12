@@ -91,8 +91,11 @@ the port is done.
   Next is play itself, where most bank loads now are.
 - A real clock and seed (the decision is open in `docs/TO-DECIDE.md`), and
   persistence to disk.
-- Then the C64, with about 12-16 KB less near memory than the C128 game uses (ADR-0003). The plan
-  for that squeeze, waiting for Jolyon's go-ahead, is [docs/C64-SQUEEZE-PLAN.md](docs/C64-SQUEEZE-PLAN.md).
+- Then the C64 (ADR-0003): the squeeze is under way ([docs/C64-SQUEEZE-PLAN.md](docs/C64-SQUEEZE-PLAN.md)).
+  The whole game links for the C64 and is 11,950 bytes short of RAM (16,699 before the first two
+  levers: the screen's data under the I/O chips, fewer cache frames).
+- Longer test games from a bot: BotHack, the only bot known to have ascended 3.4.3, plays the
+  host build, and its games are replayed on the C128 (the first found two display faults).
   The C64 platform build (`make`) and its self-tests stay working throughout.
 
 Plan: [docs/PLAN.md](docs/PLAN.md) · next tasks: [docs/TASKS.md](docs/TASKS.md) ·

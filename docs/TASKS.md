@@ -1120,6 +1120,23 @@ Add new tasks at the bottom of the right section.
       (`tools/parity/record.py`): all 666 commands to the hero's death, the generator's state
       before the last command the host's; a plain move answers in about 0.43 s (the median),
       character creation and Dlvl 1 take 30 s, a new level up to 30 s; 21.5 minutes in all.
+      2026-12-11/12 (Jolyon: "go ahead with squeeze steps 1 and 2, and try BotHack"):
+      - The C64 squeeze, steps 1-2 (`docs/C64-SQUEEZE-PLAN.md`): the memory-map spike passes
+        (`tests/spikes/c64map.c`); the whole game linked for the C64 (`build_c64.py --hal
+        c64`), 16,699 bytes short unsqueezed, 11,950 with L1 (the screen's data under the I/O,
+        `src/hal/screen80.c`, by Codex and corrected) and L4 (8 frames). L3 worth about 0.4 KB;
+        L6: `nh_args` peaks at 488 of 1,024 bytes in n5, 52 in s1.
+      - Compiler: compat #116-#118 (r106-r108: volatile accesses dropped or reordered; a value
+        kept in A across a call to an `__asm` function; a pointer used in `__asm` split), fixes
+        written and reviewed, a pin addition for Jolyon (TO-DECIDE).
+      - BotHack plays on the host build (12 bot-side patches, none to the game; its keys logged
+        and replayed exactly on the host). Its first game replayed on fc90 matched the host for
+        1,295 commands (`replay.py --symbols`), then found two C128 display faults no
+        comparison game had reached: a top-line message longer than a row ran on along row 0
+        (`port/sys/c64/video.c`'s `xputc('\n')` moved nothing; the fix waits for a C128 relink), and the `O` menu
+        listed 17 window-port options the host hides (a far-fork bug: `strcmp` with far
+        characters overwrites its parameters, which a caller's loop reuses; with the compiler
+        agent).
 
 ## Phase 3 — first light
 

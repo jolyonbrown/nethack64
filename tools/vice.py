@@ -8,7 +8,7 @@ The point of this tool is a tight, scriptable loop:
 without anyone touching the VICE window.
 
 The 80-column screen is a bitmap, so "reading the screen" means reading the
-program's shadow text buffer (label s80_text from the Oscar64 .lbl file).
+program's shadow text buffer (s80_text, fixed at $D400 in C64 RAM).
 For ordinary 40-column text mode it reads screen RAM at $0400.
 
 Protocol: VICE binary monitor (VICE >= 3.5), see docs/VICE-AUTOMATION.md.
@@ -44,6 +44,7 @@ import zlib
 
 HOST = "127.0.0.1"
 DEFAULT_PORT = 6502
+C64_SHADOW = 0xD400  # src/hal/screen80.h, under I/O
 
 CMD_MEM_GET = 0x01
 CMD_MEM_SET = 0x02
@@ -313,6 +314,10 @@ def load_labels(path):
             parts = line.split()
             if len(parts) == 3 and parts[0] == "al":
                 labels[parts[2].lstrip(".")] = int(parts[1], 16)
+    # The C64 bitmap font identifies builds with the fixed shadow. Honour
+    # older labels and leave C128 builds (fontvdc, possibly no shadow) alone.
+    if "font4x8" in labels:
+        labels.setdefault("s80_text", C64_SHADOW)
     return labels
 
 
@@ -402,7 +407,13 @@ def screen_text(v, a):
         labels = load_labels(lblfile)
         if a.label not in labels:
             raise SystemExit("label %s not in %s" % (a.label, lblfile))
-        data = v.mem_get(labels[a.label], a.cols * a.rows)
+        addr = labels[a.label]
+        bank = 0
+        if a.label == "s80_text" and addr == C64_SHADOW:
+            bank = v.bank_id("ram")
+            if bank is None:
+                raise ViceError("no RAM bank for the C64 shadow")
+        data = v.mem_get(addr, a.cols * a.rows, bank=bank)
         rows = []
         for r in range(a.rows):
             line = data[r * a.cols:(r + 1) * a.cols]

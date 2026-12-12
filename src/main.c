@@ -66,7 +66,7 @@ static void draw_map(void)
 {
 	for (char y = 0; room[y]; y++)
 		s80_puts_at(0, MAP_Y0 + y, room[y]);
-	under = s80_text[(unsigned)py * S80_COLS + px];
+	under = s80_char_at(px, py);
 	s80_putc_at(px, py, '@');
 	s80_color_cells(px, py, 1, 1);		/* white */
 }
@@ -92,7 +92,7 @@ static bool walkable(char c)
 static void try_move(signed char dx, signed char dy)
 {
 	char nx = px + dx, ny = py + dy;
-	char c = s80_text[(unsigned)ny * S80_COLS + nx];
+	char c = s80_char_at(nx, ny);
 	if (ny < MAP_Y0 || ny >= MAP_Y0 + MAP_ROWS || !walkable(c))
 	{
 		message("You can't move there.");
@@ -117,6 +117,7 @@ static void try_move(signed char dx, signed char dy)
 #define REU_LEVEL_SLOT 0x010000ul
 #define MAP_BYTES (MAP_ROWS * S80_COLS)
 
+#ifdef __C128__
 static bool stash_level(void)
 {
 	if (!reu_banks)
@@ -129,7 +130,7 @@ static void redraw_rows(char y0, char rows)
 {
 	for (char y = y0; y < y0 + rows; y++)
 		for (char x = 0; x < S80_COLS; x++)
-			s80_putc_at(x, y, s80_text[(unsigned)y * S80_COLS + x]);
+			s80_putc_at(x, y, s80_char_at(x, y));
 }
 
 static bool restore_level(void)
@@ -146,6 +147,43 @@ static void clear_level(void)
 	memset(s80_text + MAP_Y0 * S80_COLS, ' ', MAP_BYTES);
 	redraw_rows(MAP_Y0, MAP_ROWS);
 }
+
+#else
+/* The REU needs the I/O visible, which hides the C64 shadow. Reuse
+ * the status line buffer for one row of DMA in ordinary RAM. */
+static bool stash_level(void)
+{
+	if (!reu_banks)
+		return false;
+	for (char r = 0; r < MAP_ROWS; r++)
+	{
+		for (char x = 0; x < S80_COLS; x++)
+			msg[x] = s80_char_at(x, MAP_Y0 + r);
+		reu_store(REU_LEVEL_SLOT + (unsigned)r * S80_COLS, msg, S80_COLS);
+	}
+	return true;
+}
+
+static bool restore_level(void)
+{
+	if (!reu_banks)
+		return false;
+	for (char r = 0; r < MAP_ROWS; r++)
+	{
+		reu_load(REU_LEVEL_SLOT + (unsigned)r * S80_COLS, msg, S80_COLS);
+		for (char x = 0; x < S80_COLS; x++)
+			s80_putc_at(x, MAP_Y0 + r, ((volatile char *)msg)[x]);
+	}
+	return true;
+}
+
+static void clear_level(void)
+{
+	for (char y = MAP_Y0; y < MAP_Y0 + MAP_ROWS; y++)
+		for (char x = 0; x < S80_COLS; x++)
+			s80_putc_at(x, y, ' ');
+}
+#endif
 
 static bool handle_key(char k)
 {
@@ -193,7 +231,41 @@ static unsigned speed_ticks(void)
 
 /* Failure codes are visible as the VICE process exit status. */
 enum { T_PASS = 0, T_WALK = 2, T_BLOCK = 3, T_REU_DMA = 4, T_REU_RESTORE = 5, T_RNG = 6,
-       T_REU_PROBE = 7, T_PUTCA = 8, T_KEYS = 9, T_SPEED = 10 };
+       T_REU_PROBE = 7, T_PUTCA = 8, T_KEYS = 9, T_SPEED = 10, T_LAYOUT = 11 };
+
+#ifndef __C128__
+/* Inspect the physical RAM independently of the screen driver (compat #116). */
+static volatile unsigned screen_addr;	/* through $FB/$FC, as screen80.c (compat #118) */
+
+static char screen_byte(unsigned address)
+{
+	screen_addr = address;
+	return __asm {
+		lda screen_addr
+		sta $fb
+		lda screen_addr + 1
+		sta $fc
+		txa
+		pha
+		tya
+		pha
+		php
+		sei
+		ldx $01
+		lda #$34
+		sta $01
+		ldy #0
+		lda ($fb),y
+		sta accu
+		stx $01
+		plp
+		pla
+		tay
+		pla
+		tax
+	};
+}
+#endif
 
 static char autotest(void)
 {
@@ -224,22 +296,40 @@ static char autotest(void)
 	if (lrand48() != 0x26673e37L)
 		return T_RNG;
 
+#ifndef __C128__
+	{
+		char old = s80_char_at(0, 0);
+		s80_putca(0, 0, 'X', 2);
+		/* VIC-II reads back the unused bit 0 as one. */
+		char d018 = __asm {
+			lda $d018
+			sta accu
+		};
+		if (s80_char_at(0, 0) != 'X' || screen_byte(0xd000) != 0x20 || (d018 & 0xfe) != 0x48)
+			return T_LAYOUT;
+		s80_putca(0, 0, old, 15);
+	}
+#endif
+
 	/* s80_putca: a character with its attribute, in the shadow (and on the C64 the pair's
 	   colour in the colour matrix), then the cell put back as it was */
 	{
-		char old = s80_text[24 * S80_COLS + 79];
+		char old = s80_char_at(79, 24);
 		s80_putca(79, 24, 'Z', 7 | S80_REVERSE);
-		if (s80_text[24 * S80_COLS + 79] != 'Z')
+		if (s80_char_at(79, 24) != 'Z')
 			return T_PUTCA;
 #ifndef __C128__
-		if ((S80_COLORMAP[24 * 40 + 39] >> 4) != 7)
+		if (screen_byte(0xd3e7) != 0x70 || screen_byte(0xff3f) != 0x0f)
+			return T_PUTCA;
+		s80_invert(79, 24);
+		if (screen_byte(0xff3f) != 0)
 			return T_PUTCA;
 #endif
 		s80_putca(79, 24, old, 15);
-		if (s80_text[24 * S80_COLS + 79] != old)
+		if (s80_char_at(79, 24) != old)
 			return T_PUTCA;
 #ifndef __C128__
-		if ((S80_COLORMAP[24 * 40 + 39] >> 4) != 15)
+		if (screen_byte(0xd3e7) != 0xf0)
 			return T_PUTCA;
 #endif
 	}
@@ -310,13 +400,26 @@ static char autotest(void)
 	if (reu_banks)
 	{
 		static char copy[MAP_BYTES];
+#ifdef __C128__
 		memcpy(copy, s80_text + MAP_Y0 * S80_COLS, MAP_BYTES);
+#else
+		for (char r = 0; r < MAP_ROWS; r++)
+			for (char x = 0; x < S80_COLS; x++)
+				copy[(unsigned)r * S80_COLS + x] = s80_char_at(x, MAP_Y0 + r);
+#endif
 		if (!stash_level())
 			return T_REU_DMA;
 		clear_level();
 		restore_level();
+#ifdef __C128__
 		if (memcmp(copy, s80_text + MAP_Y0 * S80_COLS, MAP_BYTES))
 			return T_REU_RESTORE;
+#else
+		for (char r = 0; r < MAP_ROWS; r++)
+			for (char x = 0; x < S80_COLS; x++)
+				if (copy[(unsigned)r * S80_COLS + x] != s80_char_at(x, MAP_Y0 + r))
+					return T_REU_RESTORE;
+#endif
 
 		/* the size probe again: the same size, and the bytes it uses unchanged (at
 		 * offset 0 and at 128 KB, both of which it writes) */

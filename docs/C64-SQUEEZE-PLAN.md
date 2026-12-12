@@ -1,6 +1,7 @@
 # The C64 squeeze: the plan (proposal, 2026-12-10)
 
-Status: **a proposal for Jolyon**; nothing here is started. It follows ADR-0003's amendment
+Status: **steps 1 and 2 approved** (Jolyon, 2026-12-11); step 1 done, step 2 under way (see
+"Step 1, measured" below). It follows ADR-0003's amendment
 of 2026-11-21: the whole game runs on the C128 first, then the C64 (EasyFlash + REU) is
 squeezed to run the same build. Game logic stays NetHack's C (ADR-0001); the C128 keeps
 working throughout, from the same source.
@@ -81,6 +82,70 @@ a move) before any work. ADR-0003's amendment already plans profiles of real pla
 assembly where it pays, in our runtime and glue only: the far runtime's fast path, the bank
 call, the string routines, `sformat`, the screen drawing. Squeezing (L2, L4, L5) costs speed,
 so each step is timed with the same replays.
+
+## Step 1, measured (2026-12-11)
+
+**The memory map** (`tests/spikes/c64map.c`, `run_c64map.py`, x64sc, all 8 checks pass): with
+the EasyFlash in 16K mode, `$01` = `$37` shows ROML, ROMH, the I/O and the KERNAL; `$36` RAM,
+ROMH, I/O, KERNAL; `$35` RAM, RAM, I/O, RAM (no cartridge without HIRAM); `$34` and `$30` RAM
+throughout; `$33` the character ROM. A write with `$34` reaches the RAM under the I/O and not
+the VIC, and the VIC in bank 3 reads a hires colour matrix from the RAM at `$D000` (screenshot:
+red on green, not the decoy at `$CC00`). So L1 works on the hardware side. On the way:
+Oscar64 drops or reorders volatile accesses next to stores to `$01` (compat #116, r106); the
+spike's probes are assembler.
+
+**The link** (`build_c64.py --hal c64`, `bankgen.py --c64-port`; fc90's plan and far45, on the
+desktop, 13.7 GB peak): stops with the stack, the heap and the far runtime's page tables
+unplaced. Counted from its map against fc90's (static frames, which share addresses, as one
+reservation of `$7000-$7FFF`, as on the C128):
+
+| | needed | available | short |
+|---|---|---|---|
+| C128, fc90 | 46,892 B | 46,939 B | (47 B spare) |
+| C64, unsqueezed | 51,515 B | 34,816 B | **16,699 B** |
+
+The C64 needs 4.6 KB more: the screen's data (`s80_text` 2,000, the font 768, `s80_inv` 250,
+row table 50) and its code, resident (about 1 KB; the C128's VDC code is banked). It has 12.1 KB
+less: above the window only `$C000-$CBFF` (the colour matrix at `$CC00`), and 1 KB of low RAM
+for the glue against the C128's 6 KB. Not placed: the far runtime's frames and page tables
+(4 KB), `nh_args` (1 KB), `dungeons`, some buffers, the heap and the stack. Resident bank call
+stubs: 295, 1,770 B (L3's ceiling).
+
+**The far character space**: the far-characters check wraps every byte-pointer access
+(`draw_pair()` calls `nh_farxz6` for each font byte, and its bitmap writes would go to space
+6), so the C64's screen code must reach `$CC00-$FFFF` in assembler; with that rule the C64
+keeps the C128's `$C100-$FBFF` (TO-DECIDE, recommended).
+
+So the gap is at the top of the estimate. The cheap levers (L1 3.25 KB, L4 1 KB, L3 up to
+1.8 KB, L6 0.5-1 KB) leave about 10 KB for L2 and L5 (6-13 KB estimated): tight, and L7 may
+be needed.
+
+## Step 2, so far (2026-12-12)
+
+| link | levers | needed | available | short |
+|---|---|---|---|---|
+| sq1 | none | 51,515 B | 34,816 B | 16,699 B |
+| sq2 | L1, L4 | 47,790 B | 35,840 B | **11,950 B** |
+
+- **L1, screen data under the I/O** (`src/hal/screen80.c`; written by Codex, gpt-6.3-astra,
+  and corrected): the colour matrix at `$D000`, the text shadow at `$D400`, the inverse flags at
+  `$DBD0`, all reached in assembler with `$01` = `$34` for one cell or one row at a time, the
+  NMI vector in RAM at an RTI. Frees 2.3 KB of main RAM and lets code use `$CC00-$CFFF`
+  (3.7 KB with the code's change). A full screen of `s80_putca` takes 12% fewer cycles, a scroll
+  77% fewer, and the bitmap is byte for byte the old code's. `tools/vice.py screen` reads the
+  shadow from the RAM bank; `src/main.c`'s self-test check 11 tests the layout. On the way, two
+  more compiler bugs with `__asm` (compat #117, #118; r107, r108), worked around by blocks that
+  read only volatile globals and keep X and Y.
+- **L4, 8 cache frames**: 1 KB. Its speed cost is not measured yet (fault counts in a replay,
+  once the C64 build runs).
+- **L3, stubs in the callers' banks**: worth about 0.4 KB, not 1-1.8: of 295 resident stubs,
+  185 serve function addresses (they must stay resident) and 44 resident callers; 66 (396 B)
+  are called only from banks.
+- **L6, glue buffers**: `nh_args`' peak, by a sentinel fill during replays on fc90: n5 488 of
+  1,024 bytes (s1, q1 pending).
+
+So the cheap levers leave about 11 KB for step 3 (L2, a smaller resident set, and L5, more
+far data: 6-13 KB estimated) and L7 is likely needed as well; step 3 waits for Jolyon.
 
 ## Steps
 

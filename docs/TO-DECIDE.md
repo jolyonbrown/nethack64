@@ -7,34 +7,23 @@ TASKS.md, the pin). Session notes point here rather than repeating the questions
 
 ## Open
 
-### The C64 squeeze: start steps 1 and 2?
-*Raised 2026-12-10 (Claude), at Jolyon's request to see the plan before it starts.*
-`docs/C64-SQUEEZE-PLAN.md`: the C128 game keeps about 46 KB in view beside the bank window,
-the C64 about 35 KB less its own screen, a gap of roughly 12-16 KB (from the two maps; step 1
-measures it). Levers L1-L6 (screen data under the I/O chips, a profiled resident set, stubs in
-the callers' banks, fewer cache frames, more far data, glue buffers to their peaks) come to
-12-19 KB; an 8 KB window (L7) is the reserve and would need an ADR. Steps 1 (measure: a
-memory-map spike and an unsqueezed C64 link) and 2 (the cheap levers) change no game
-behaviour. Later questions: where the far character space lives on the C64 (ADR-0010's
-range, `$C100-$FBFF` on the C128, has no twin there; 12 KB at `$D000-$FFFF` against 14.2 KB
-used), a speed target, and the C64's key for `^T` (its KERNAL turns CTRL-T into DEL).
-Recommendation: start steps 1 and 2.
-
-### A bot that can ascend: BotHack against the host build?
-*Raised 2026-12-10 (Claude), from Jolyon's question.* BotHack (krajj7, Clojure, GPL-2.0,
-archived 2021) is the only bot known to have ascended 3.4.3 (January 2015, on
-nethack.alt.org; later a Samurai and a Knight). Saiph and TAEB reached Medusa and the
-castle but never won; AutoAscend is for 3.6 (NLE). BotHack drives a local binary through a
-pty, wants 80x24, colour and an rc of vanilla options, except NAO's `msg_wall_hits` (a
-message when walking into a wall), which it uses. Its quests are mapped for Valkyries and
-Samurai only. Proposal: run it against the host build of `port/` with a fixed seed, log its
-keys, and replay the game on the C128 with `tools/parity/replay.py`, so that every game it
-plays is also a comparison game, and an ascension on the host replays as one on the C128.
-Options for `msg_wall_hits`: patch the bot to do without it (no game change; recommended),
-or add the option to `port/` (a behaviour change: an ADR first). Costs: JDK 8 or 11,
-Leiningen and the JTA terminal library on this machine, third-party code from 2016; a long
-game is perhaps 50,000-100,000 commands, about 1.5 s each to replay on the C128 at warp.
-Recommendation: try it, starting with the bot's setup on the host build only.
+### The C64's far character space: keep the C128's `$C100-$FBFF`?
+*Raised 2026-12-11 (Claude), step 1 of the C64 squeeze.* ADR-0010's character space takes
+byte pointers from `$C100` to `$FBFF`; the plan feared the C64 had no such range. Step 1 shows
+it has the same one, on a condition. Above the bank window the C64 keeps only resident code
+(`$C000-$CBFF`, code only as on the C128) and the screen's data (colour matrix, the bitmap at
+`$E000`, and with lever L1 the text shadow under the I/O), and the far-characters check wraps
+every byte-pointer access (`nh_farxz6`: in the unsqueezed link `draw_pair()` calls it for each
+font byte, and its writes to the bitmap would go to the far space). So the C64's screen code
+must reach its data in assembler, never through a C pointer, which L1 needs anyway (the I/O
+switched out, compat #116) and which is faster. Options:
+1. keep `$C100-$FBFF` on the C64, the screen code in assembler (recommended: no compiler
+   change, the same REU image of the character space for both machines);
+2. a smaller range, `$D000-$FBFF` (11 KB against 14.2 KB used): some strings back into their
+   callers' banks;
+3. teach the far fork to split the space.
+Recommendation: option 1. L1 is being written to that rule (no game behaviour changes either
+way).
 
 ### The joystick's fire button, and holding the stick
 *Raised 2026-11-25; built 2026-11-26 as recommended, open for Jolyon to change.* The C128's
@@ -63,6 +52,44 @@ replays and testing, but not true to the game. Changing that is game behaviour, 
 an ADR.
 
 ## Decided
+
+### The C64 squeeze: start steps 1 and 2
+*Decided 2026-12-11. Jolyon: "Yes, go ahead with squeeze steps 1 and 2, and try BotHack".*
+Step 1 done the same day (`docs/C64-SQUEEZE-PLAN.md`, "Step 1, measured"): the unsqueezed
+C64 link is 16,699 bytes short; the memory-map spike passes. Step 2 under way. The question
+it raised is open above (the far character space).
+
+#### As raised
+*Raised 2026-12-10 (Claude), at Jolyon's request to see the plan before it starts.*
+`docs/C64-SQUEEZE-PLAN.md`: the C128 game keeps about 46 KB in view beside the bank window,
+the C64 about 35 KB less its own screen, a gap of roughly 12-16 KB (from the two maps; step 1
+measures it). Levers L1-L6 (screen data under the I/O chips, a profiled resident set, stubs in
+the callers' banks, fewer cache frames, more far data, glue buffers to their peaks) come to
+12-19 KB; an 8 KB window (L7) is the reserve and would need an ADR. Steps 1 (measure: a
+memory-map spike and an unsqueezed C64 link) and 2 (the cheap levers) change no game
+behaviour. Later questions: where the far character space lives on the C64 (ADR-0010's
+range, `$C100-$FBFF` on the C128, has no twin there; 12 KB at `$D000-$FFFF` against 14.2 KB
+used), a speed target, and the C64's key for `^T` (its KERNAL turns CTRL-T into DEL).
+Recommendation: start steps 1 and 2.
+
+### BotHack against the host build: try it
+*Decided 2026-12-11, in the same words.* Set-up on the host build first (TASKS, T2.15).
+
+#### As raised
+*Raised 2026-12-10 (Claude), from Jolyon's question.* BotHack (krajj7, Clojure, GPL-2.0,
+archived 2021) is the only bot known to have ascended 3.4.3 (January 2015, on
+nethack.alt.org; later a Samurai and a Knight). Saiph and TAEB reached Medusa and the
+castle but never won; AutoAscend is for 3.6 (NLE). BotHack drives a local binary through a
+pty, wants 80x24, colour and an rc of vanilla options, except NAO's `msg_wall_hits` (a
+message when walking into a wall), which it uses. Its quests are mapped for Valkyries and
+Samurai only. Proposal: run it against the host build of `port/` with a fixed seed, log its
+keys, and replay the game on the C128 with `tools/parity/replay.py`, so that every game it
+plays is also a comparison game, and an ascension on the host replays as one on the C128.
+Options for `msg_wall_hits`: patch the bot to do without it (no game change; recommended),
+or add the option to `port/` (a behaviour change: an ADR first). Costs: JDK 8 or 11,
+Leiningen and the JTA terminal library on this machine, third-party code from 2016; a long
+game is perhaps 50,000-100,000 commands, about 1.5 s each to replay on the C128 at warp.
+Recommendation: try it, starting with the bot's setup on the host build only.
 
 ### ADR-0012: when the monsters' far space is full, no new monster
 *Decided 2026-12-08. Jolyon: "I think your recommendations all sound good to me": option 1
