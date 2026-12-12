@@ -457,6 +457,12 @@ def main():
     # through the resident stubs (section flag 4, the far-spaces fork) and their string calls
     # through the resident trampolines, as before the glue moved into the banks
     resident_glue = set(planj.get("resident_glue", []))
+    # resident_glue banks that still get their callers' string wrappers (a plan's
+    # "glue_wrappers", once room is made in them): their other calls keep the resident stubs,
+    # but their string calls no longer need the resident trampolines (C64 squeeze, step 3)
+    glue_wrappers = set(planj.get("glue_wrappers", []))
+    if glue_wrappers - resident_glue:
+        sys.exit("bankgen: glue_wrappers not in resident_glue: %s" % sorted(glue_wrappers - resident_glue))
     # functions taking a va_list that may go into a bank all the same (a plan's
     # "va_list_banked", reviewed by hand): theirs holds no string that may be a literal of the
     # caller's bank, only pointers to near data (sys/c64/c64scanf.c's sc_scan)
@@ -695,7 +701,7 @@ def main():
         for f in files:
             for d in info[f]:
                 cb = bank_of.get("%s:%s" % (f, d["name"]))
-                if cb is None or cb in resident_glue:
+                if cb is None or (cb in resident_glue and cb not in glue_wrappers):
                     continue
                 for c in d["calls"]:
                     k = key_of(f, c)
@@ -845,7 +851,7 @@ def main():
                             sys.exit("%s: no prototype for %s" % (f, n))
                         lines.append(p)
                         declared.add(n)
-                if a.linker_stubs and b not in resident_glue:
+                if a.linker_stubs and (b not in resident_glue or b in glue_wrappers):
                     cross = {}
                     for d in run["defs"]:
                         for c in d["calls"]:

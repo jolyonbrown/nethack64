@@ -1155,6 +1155,10 @@ Add new tasks at the bottom of the right section.
         moves; `replay.py` now counts the C128's reset prompt where the host's program exits
         as the end); s1, q1, r1, r2 and r3
         match every command, n4-n14 to their ends, w5 to 2,610.
+      - Squeeze step 3 started (Jolyon, 2026-12-12: "Happy to follow your recommendations"):
+        the inventory of sq2's near memory (`docs/C64-SQUEEZE-PLAN.md`); Codex traced the 35
+        resident trampolines; sq3 gives bank 108 its callers' string wrappers (bankgen's
+        `glue_wrappers`), 10,644 bytes short (11,950 before).
 
 ## Phase 3 — first light
 

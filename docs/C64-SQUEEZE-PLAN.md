@@ -178,6 +178,27 @@ forbids reading even with the I/O switched out, unless Jolyon relaxes it for RAM
 Estimate: L2 3-5 KB (2-2.5 of it from shared trampolines), L5 3-6 KB, against 11.95 KB. So L7, an 8 KB window, is likely needed;
 an ADR for it comes with the first measured step-3 link.
 
+**Why the 35 trampolines are resident** (Codex, gpt-6.3-astra, from sq2's map and sq1's listing;
+`tools/bank/bankgen.py`): 11 are `tty_procs` entries (1,127 B), 5 other function addresses
+(`def_raw_print`, `ext_cmd_getlin_hook`, `doname`, `xname`, `mshot_xname`; 240 B), 7 have resident
+callers (`paniclog` from `impossible`, `nh_fputs`, `You_buf`, `sc_scan`, `nh_puts`, `open`,
+`panic_tail`; 523 B), and 12 (1,156 B) only because bank 108, `seffects`' bank, is
+`resident_glue`: too full for its callers' string wrappers since b4d91be, so its string calls used
+the resident trampolines.
+
+| link | levers | needed | available | short |
+|---|---|---|---|---|
+| sq3 | sq2 + bank 108's own string wrappers | 46,484 B | 35,840 B | **10,644 B** |
+
+- **sq3** (2026-12-12, far48): `mkbox_cnts` and its `boxiprobs` (939 B) move from bank 108 to
+  169 (both REU banks: the same cost per call), and bankgen's new plan key `glue_wrappers` gives
+  bank 108 its callers' string wrappers while its other calls keep the resident stubs
+  (`docs/data/bankplan-2026-12-12-c64sq3.json`; the C128's plan unchanged, its generated sources
+  identical). The 12 trampolines are no longer linked (no call to them in the listing); bank 108
+  ends at `$BF6A`. 1,306 B saved. Next, in Codex's order: the four result-only forwards (`You_buf`,
+  `doname`, `xname`, `mshot_xname`, 168 B), the five resident-only callers (372 B), then one shared
+  trampoline routine for the rest (about 1 KB more).
+
 ## Steps
 
 1. **Measure.** Spike the memory map (the window, `$01`, RAM under I/O, the VIC reading the
