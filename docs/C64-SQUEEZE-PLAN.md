@@ -189,6 +189,7 @@ the resident trampolines.
 | link | levers | needed | available | short |
 |---|---|---|---|---|
 | sq3 | sq2 + bank 108's own string wrappers | 46,484 B | 35,840 B | **10,644 B** |
+| sq4 | sq3 + ten more trampolines gone (Codex) | 45,930 B | 35,840 B | **10,090 B** |
 
 - **sq3** (2026-12-12, far48): `mkbox_cnts` and its `boxiprobs` (939 B) move from bank 108 to
   169 (both REU banks: the same cost per call), and bankgen's new plan key `glue_wrappers` gives
@@ -196,7 +197,8 @@ the resident trampolines.
   (`docs/data/bankplan-2026-12-12-c64sq3.json`; the C128's plan unchanged, its generated sources
   identical). The 12 trampolines are no longer linked (no call to them in the listing); bank 108
   ends at `$BF6A`. 1,306 B saved.
-- **sq4** (2026-12-12, generated, link pending). The ten resident bodies targeted by
+- **sq4** (2026-12-12, by Codex; linked on the desktop with far48: resident code 17,424 ->
+  16,856 B, 554 B net, the same banks past `$C000` as sq3). The ten resident bodies targeted by
   `docs/data/bankplan-2026-12-12-c64sq4.json` occupy **608 B** in sq3's far48 map.
   The net saving depends on the new calling conventions, stubs and caller sizes.
   - `result_only` (168 B) makes `You_buf`, `doname`, `xname` and `mshot_xname` aliases
@@ -207,7 +209,7 @@ the resident trampolines.
     `nh_printf` and `check_recordfile` could still bring two wrappers back if linked.
   - With `local_hooks` (68 B), `tty_get_ext_cmd` in bank 16 passes the address stub of
     `ext_cmd_getlin_hook` to `hooked_tty_getlin`. Both the hook and its invoker run in bank 21.
-  - Next, measure the link and check the remaining trampolines for a shared routine.
+  - Next: the remaining 13 trampolines through one shared routine.
 
 **L7 costs more than the plan assumed** (sq3's map): 23 banked functions are over 8 KB of code
 on their own (`mdamagem` 13.7 KB, `readobjnam` 12.8, `domove` 12.5, `seffects` 12.4, `m_move`,
