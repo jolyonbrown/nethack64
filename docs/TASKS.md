@@ -1166,7 +1166,7 @@ Add new tasks at the bottom of the right section.
         Codex generated sq5 with `shared_trampolines` for all 13 remaining entries.
         The changed files compile individually with far48. The reduced VICE test passes
         14/14 with both wrapper forms. Repros r111-r113 cover nested dispatch, a saved
-        global and the argument stack's overflow path. Next is the desktop link.
+        global and the argument stack's overflow path. sq5 linked: 9,224 bytes short (866 B net).
 
 ## Phase 3 — first light
 

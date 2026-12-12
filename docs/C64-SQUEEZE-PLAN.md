@@ -190,6 +190,7 @@ the resident trampolines.
 |---|---|---|---|---|
 | sq3 | sq2 + bank 108's own string wrappers | 46,484 B | 35,840 B | **10,644 B** |
 | sq4 | sq3 + ten more trampolines gone (Codex) | 45,930 B | 35,840 B | **10,090 B** |
+| sq5 | sq4 + one shared trampoline routine (Codex) | 45,064 B | 35,840 B | **9,224 B** |
 
 - **sq3** (2026-12-12, far48): `mkbox_cnts` and its `boxiprobs` (939 B) move from bank 108 to
   169 (both REU banks: the same cost per call), and bankgen's new plan key `glue_wrappers` gives
@@ -209,7 +210,8 @@ the resident trampolines.
     `nh_printf` and `check_recordfile` could still bring two wrappers back if linked.
   - With `local_hooks` (68 B), `tty_get_ext_cmd` in bank 16 passes the address stub of
     `ext_cmd_getlin_hook` to `hooked_tty_getlin`. Both the hook and its invoker run in bank 21.
-- **sq5** (2026-12-12, Codex, generated only). The plan's `shared_trampolines` lists
+- **sq5** (2026-12-12, Codex; linked on the desktop with far48: resident code 16,856 ->
+  15,973 B, 866 B net; untried in the whole game until the C64 runs, step 4). The plan's `shared_trampolines` lists
   the 11 `tty_procs` entries, `def_raw_print` and `sc_scan`, 1,334 B in sq4. Each
   resident entry stores its arguments in near slots and calls `nh_tramp(count)`.
   This saves the mark and calls `NH_ARG` in declaration order while the caller's
