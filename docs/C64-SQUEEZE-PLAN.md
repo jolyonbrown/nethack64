@@ -199,6 +199,25 @@ the resident trampolines.
   `doname`, `xname`, `mshot_xname`, 168 B), the five resident-only callers (372 B), then one shared
   trampoline routine for the rest (about 1 KB more).
 
+**L7 costs more than the plan assumed** (sq3's map): 23 banked functions are over 8 KB of code
+on their own (`mdamagem` 13.7 KB, `readobjnam` 12.8, `domove` 12.5, `seffects` 12.4, `m_move`,
+`moveloop`, `parseoptions`, `load_maze`, ...), 41 over 6 KB. An 8 KB window needs every one of
+them split (behaviour-preserving, but a large source change) and more crossings besides. So L7
+is the last resort, and the rest of the gap is sought without it first:
+
+| lever | KB | cost |
+|---|---|---|
+| the rest of the trampolines (Codex's list, then a shared routine) | 1.5 | bankgen and a little assembler |
+| `u` (1,381 B) far | 1.4 | speed: `u` is read everywhere |
+| `bufs` into the character space, 2-3 KB of strings back to their banks | 2-3 | speed of those strings |
+| `sformat`'s callers copy `%s` arguments first, then it banks | 1-2 | a copy per formatted call |
+| the `pline` family through `va_list`, then banked | 2.4 | a crossing per message |
+| the near heap to its measured peak (2,984 B kept; about 730 seen in use) | 1-2 | T2.15's peaks first |
+| `nh_args` to 768 B (L6) | 0.25 | low |
+| the font under the I/O at `$DD00` (if `$DF00` reads with the I/O out are allowed) | 0.75 | Jolyon's rule |
+
+About 10-13 KB against 10.6: enough on paper, again without much to spare.
+
 ## Steps
 
 1. **Measure.** Spike the memory map (the window, `$01`, RAM under I/O, the VIC reading the
