@@ -799,6 +799,9 @@ Add new tasks at the bottom of the right section.
       Then r100's fix joined as 120-122 (a branch in `__asm` takes its block's own label, a
       test, upstream's error line); the series replayed on pin 122 (far45) is unchanged, and
       fc87, linked with it, is byte-identical to fc85.
+      2026-12-12: r109's and r107's fixes (compat #119, #117) joined the pin as 123-126; the
+      series is 26 commits on pin 126 (far48: far47's compiler sources plus r107's fix); fc94,
+      linked with it, is byte-identical to fc93.
 - [ ] T2.13 The C128 platform (ADR-0003, amendment of 2026-11-21: the whole game runs first on
       a C128 + Magic Desk 128 + REU in x128, the C64 build kept working): a `-tm=c128` build of
       the banked game with its banks on a Magic Desk 128 image (16 KB at `$8000`, `$DE00`) and

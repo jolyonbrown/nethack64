@@ -1,7 +1,7 @@
-From 336c518d3edeab4653fec524cd1bbdc2b82f5d65 Mon Sep 17 00:00:00 2001
+From 261138aabd7d1f30e06a4544259a628488b90560 Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Sun, 22 Nov 2026 13:38:22 +0000
-Subject: [PATCH 14/25] Linker: a string literal named by an initializer is
+Subject: [PATCH 14/26] Linker: a string literal named by an initializer is
  constant, so equal ones merge
 
 Linker::CombineSameConst() merges equal constant objects. A string
@@ -54,10 +54,10 @@ index 00000000..4f38fcac
 +	return 0;
 +}
 diff --git a/autotest/makefile b/autotest/makefile
-index 26ec9885..baf2e111 100644
+index 05ccfc7e..1e5b027e 100644
 --- a/autotest/makefile
 +++ b/autotest/makefile
-@@ -90,6 +90,18 @@ farcharstest: farcharstest.c
+@@ -97,6 +97,18 @@ farcharstest: farcharstest.c
  	$(OSCAR64_CC) -ea -g -Os -n -dFARXZ -dOSCAR_FARCHARS $<
  	$(OSCAR64_CC) -ea -g -O3 -n -dFARXZ -dOSCAR_FARCHARS $<
  

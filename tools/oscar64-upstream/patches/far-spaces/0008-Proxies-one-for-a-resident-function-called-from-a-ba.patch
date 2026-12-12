@@ -1,7 +1,7 @@
-From 95cf33fb38b9b423d7363be2d2af8891cf9f397f Mon Sep 17 00:00:00 2001
+From b1c900afbf1b60329e1aa10f7fdffc748ae2faa6 Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Fri, 20 Nov 2026 18:55:24 +0000
-Subject: [PATCH 08/25] Proxies: one for a resident function called from a bank
+Subject: [PATCH 08/26] Proxies: one for a resident function called from a bank
  goes into the calling bank
 
 A proxy (a function's entry that loads constant arguments shared by several calls) went
@@ -19,10 +19,10 @@ Co-Authored-By: Claude <noreply@anthropic.com>
  2 files changed, 21 insertions(+), 3 deletions(-)
 
 diff --git a/oscar64/NativeCodeGenerator.cpp b/oscar64/NativeCodeGenerator.cpp
-index b2773abd..8fbb1bef 100644
+index 3b517985..f9167a5c 100644
 --- a/oscar64/NativeCodeGenerator.cpp
 +++ b/oscar64/NativeCodeGenerator.cpp
-@@ -73009,6 +73009,20 @@ static inline bool isfparam(const NativeCodeInstruction & cins, const NativeCode
+@@ -73018,6 +73018,20 @@ static inline bool isfparam(const NativeCodeInstruction & cins, const NativeCode
  	return false;
  }
  
@@ -43,7 +43,7 @@ index b2773abd..8fbb1bef 100644
  void NativeCodeGenerator::RegisterFunctionCall(NativeCodeBasicBlock* block, int at)
  {
  	LinkerObject* lo = block->mIns[at].mLinkerObject;
-@@ -73046,6 +73060,7 @@ void NativeCodeGenerator::RegisterFunctionCall(NativeCodeBasicBlock* block, int
+@@ -73055,6 +73069,7 @@ void NativeCodeGenerator::RegisterFunctionCall(NativeCodeBasicBlock* block, int
  			FunctionCall* ncp = new FunctionCall();
  			ncp->mLinkerObject = lo;
  			ncp->mOffset = block->mIns[at].mAddress;
@@ -51,7 +51,7 @@ index b2773abd..8fbb1bef 100644
  
  			ncp->mProxyObject = nullptr;
  			ncp->mCount = 1;
-@@ -73063,7 +73078,7 @@ void NativeCodeGenerator::RegisterFunctionCall(NativeCodeBasicBlock* block, int
+@@ -73072,7 +73087,7 @@ void NativeCodeGenerator::RegisterFunctionCall(NativeCodeBasicBlock* block, int
  			}
  
  			FunctionCall* cp = mFunctionCalls;
@@ -60,7 +60,7 @@ index b2773abd..8fbb1bef 100644
  				cp = cp->mNext;
  			if (!cp)
  			{
-@@ -73129,6 +73144,7 @@ bool NativeCodeGenerator::MergeFunctionCall(NativeCodeBasicBlock* block, int at)
+@@ -73138,6 +73153,7 @@ bool NativeCodeGenerator::MergeFunctionCall(NativeCodeBasicBlock* block, int at)
  			FunctionCall	ncp;
  			ncp.mLinkerObject = lo;
  			ncp.mOffset = block->mIns[at].mAddress;
@@ -68,7 +68,7 @@ index b2773abd..8fbb1bef 100644
  
  			int i = lat, lai = -1;
  			while (i < at)
-@@ -73143,7 +73159,7 @@ bool NativeCodeGenerator::MergeFunctionCall(NativeCodeBasicBlock* block, int at)
+@@ -73152,7 +73168,7 @@ bool NativeCodeGenerator::MergeFunctionCall(NativeCodeBasicBlock* block, int at)
  			}
  
  			FunctionCall* cp = mFunctionCalls;
@@ -77,7 +77,7 @@ index b2773abd..8fbb1bef 100644
  				cp = cp->mNext;
  			if (cp)
  			{
-@@ -73813,7 +73829,7 @@ void NativeCodeGenerator::BuildFunctionProxies(void)
+@@ -73822,7 +73838,7 @@ void NativeCodeGenerator::BuildFunctionProxies(void)
  			if (ncp->mCount > 1)
  			{
  				//				printf("RFC %s : %d\n", ncp->mLinkerObject->mIdent->mString, ncp->mCount);

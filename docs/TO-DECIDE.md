@@ -7,44 +7,6 @@ TASKS.md, the pin). Session notes point here rather than repeating the questions
 
 ## Open
 
-### Pin additions: compat #116-#119 (volatile accesses, `__asm`, parameter forwarding)?
-*Raised 2026-12-12 (Claude); updated the same day after three review rounds.* Four Oscar64 bugs:
-- **#119 (r109), parameter forwarding**: a caller's parameter passed on to a callee that
-  changes it is read back changed. Upstream's, in the pin too. It is in the C128 game: fc90's
-  `O` menu (compat #119) and up to 314 call sites in all. Fixed in the far fork (far46, about
-  50 lines of `GlobalOptimizer.cpp`, its suite passes); fc91 is linked with it.
-- **#117 (r107)**: a value kept in A across a call. Fix accepted by Codex after three rounds.
-- **#116 (r106)**: volatile accesses dropped or reordered; **#118 (r108)**: `__asm` operand
-  and effect tracking. Fixes much improved over three rounds (the pin suite passes,
-  programs without `volatile` or `__asm` compile byte for byte as before), but Codex still
-  finds edge cases in #116 (about 25 optimiser sites, one new risk from round 3) and one in
-  #118. Neither is in the C128 game's code (fc90's hardware code checked); the C64's new
-  screen code works around both.
-Patches and reviews: `build/pin-candidates-2026-12-12/` (local). Options:
-1. **#119 and #117 into the pin now** (small, reviewed, #119 hits the game); #116 and #118
-   another round, then decide;
-2. all four once #116/#118 converge;
-3. #119 only.
-Recommendation: 1.
-
-### The C64's far character space: keep the C128's `$C100-$FBFF`?
-*Raised 2026-12-11 (Claude), step 1 of the C64 squeeze.* ADR-0010's character space takes
-byte pointers from `$C100` to `$FBFF`; the plan feared the C64 had no such range. Step 1 shows
-it has the same one, on a condition. Above the bank window the C64 keeps only resident code
-(`$C000-$CBFF`, code only as on the C128) and the screen's data (colour matrix, the bitmap at
-`$E000`, and with lever L1 the text shadow under the I/O), and the far-characters check wraps
-every byte-pointer access (`nh_farxz6`: in the unsqueezed link `draw_pair()` calls it for each
-font byte, and its writes to the bitmap would go to the far space). So the C64's screen code
-must reach its data in assembler, never through a C pointer, which L1 needs anyway (the I/O
-switched out, compat #116) and which is faster. Options:
-1. keep `$C100-$FBFF` on the C64, the screen code in assembler (recommended: no compiler
-   change, the same REU image of the character space for both machines);
-2. a smaller range, `$D000-$FBFF` (11 KB against 14.2 KB used): some strings back into their
-   callers' banks;
-3. teach the far fork to split the space.
-Recommendation: option 1. L1 is being written to that rule (no game behaviour changes either
-way).
-
 ### The joystick's fire button, and holding the stick
 *Raised 2026-11-25; built 2026-11-26 as recommended, open for Jolyon to change.* The C128's
 stick in port 2 (`src/hal/sys128.c`) works as follows:
@@ -72,6 +34,53 @@ replays and testing, but not true to the game. Changing that is game behaviour, 
 an ADR.
 
 ## Decided
+
+### Pin additions: compat #117 and #119 now, #116 and #118 another round
+*Decided 2026-12-12. Jolyon: "Happy to follow your recommendations" (option 1).* #119 and
+#117 joined the pin as 123-126 (ADR-0007, "Added on 2026-12-12"); #116 and #118 go
+another review round, then come back here.
+
+#### As raised
+*Raised 2026-12-12 (Claude); updated the same day after three review rounds.* Four Oscar64 bugs:
+- **#119 (r109), parameter forwarding**: a caller's parameter passed on to a callee that
+  changes it is read back changed. Upstream's, in the pin too. It is in the C128 game: fc90's
+  `O` menu (compat #119) and up to 314 call sites in all. Fixed in the far fork (far46, about
+  50 lines of `GlobalOptimizer.cpp`, its suite passes); fc91 is linked with it.
+- **#117 (r107)**: a value kept in A across a call. Fix accepted by Codex after three rounds.
+- **#116 (r106)**: volatile accesses dropped or reordered; **#118 (r108)**: `__asm` operand
+  and effect tracking. Fixes much improved over three rounds (the pin suite passes,
+  programs without `volatile` or `__asm` compile byte for byte as before), but Codex still
+  finds edge cases in #116 (about 25 optimiser sites, one new risk from round 3) and one in
+  #118. Neither is in the C128 game's code (fc90's hardware code checked); the C64's new
+  screen code works around both.
+Patches and reviews: `build/pin-candidates-2026-12-12/` (local). Options:
+1. **#119 and #117 into the pin now** (small, reviewed, #119 hits the game); #116 and #118
+   another round, then decide;
+2. all four once #116/#118 converge;
+3. #119 only.
+Recommendation: 1.
+
+### The C64's far character space: keep `$C100-$FBFF`
+*Decided 2026-12-12. Jolyon: "Happy to follow your recommendations" (option 1).* The C64
+keeps the C128's range; its screen code reaches the screen's data in assembler only.
+
+#### As raised
+*Raised 2026-12-11 (Claude), step 1 of the C64 squeeze.* ADR-0010's character space takes
+byte pointers from `$C100` to `$FBFF`; the plan feared the C64 had no such range. Step 1 shows
+it has the same one, on a condition. Above the bank window the C64 keeps only resident code
+(`$C000-$CBFF`, code only as on the C128) and the screen's data (colour matrix, the bitmap at
+`$E000`, and with lever L1 the text shadow under the I/O), and the far-characters check wraps
+every byte-pointer access (`nh_farxz6`: in the unsqueezed link `draw_pair()` calls it for each
+font byte, and its writes to the bitmap would go to the far space). So the C64's screen code
+must reach its data in assembler, never through a C pointer, which L1 needs anyway (the I/O
+switched out, compat #116) and which is faster. Options:
+1. keep `$C100-$FBFF` on the C64, the screen code in assembler (recommended: no compiler
+   change, the same REU image of the character space for both machines);
+2. a smaller range, `$D000-$FBFF` (11 KB against 14.2 KB used): some strings back into their
+   callers' banks;
+3. teach the far fork to split the space.
+Recommendation: option 1. L1 is being written to that rule (no game behaviour changes either
+way).
 
 ### The C64 squeeze: start steps 1 and 2
 *Decided 2026-12-11. Jolyon: "Yes, go ahead with squeeze steps 1 and 2, and try BotHack".*

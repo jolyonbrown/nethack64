@@ -1,0 +1,118 @@
+From 1fd302a0541c450001cfe8df4609ea1f642904b0 Mon Sep 17 00:00:00 2001
+From: Jolyon Brown <jolyon@limilo.com>
+Date: Sat, 12 Dec 2026 21:00:07 +0000
+Subject: [PATCH 123/126] Parameter forwarding only into a direct callee that
+ leaves the parameter alone
+
+GlobalOptimizer let a caller's parameter passed straight on as an argument share the
+callee's parameter slot (mForwardParam), and the caller then read its parameter from the
+slot after the call, checking only its own argument for writes. A callee that changes its
+parameter (in C, or in __asm, which was taken as a read) left the caller with the changed
+value: nethack64's is_wc_option() compared against the wrong string after the first
+strcmp() (compat #119, r109). Forwarding is now refused when the callee's parameter has
+OPTF_VAR_NO_FORWARD or the callee is still being analysed, and __asm that does more than
+read a parameter sets the flag. It also needs a known, direct, non-virtual callee and two
+simple parameters (integer, bool, float, enum or pointer) of one size: a by-value struct
+whose member the callee changes, or a 16-bit parameter passed to an 8-bit one, shared the
+slot too.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ oscar64/GlobalOptimizer.cpp | 60 +++++++++++++++++++++++++++++++++++--
+ 1 file changed, 58 insertions(+), 2 deletions(-)
+
+diff --git a/oscar64/GlobalOptimizer.cpp b/oscar64/GlobalOptimizer.cpp
+index e1edd634..4782133d 100644
+--- a/oscar64/GlobalOptimizer.cpp
++++ b/oscar64/GlobalOptimizer.cpp
+@@ -1125,6 +1125,58 @@ void GlobalOptimizer::AnalyzeProcedure(Expression* exp, Declaration* procDec)
+ 	}
+ }
+ 
++// A callee whose parameter slot a caller's parameter may share: a direct call to a known,
++// non-virtual function, whose parameter flags are those of the code that runs (not a call
++// through a pointer, whose type does not carry them, nor a virtual dispatch)
++static bool ForwardTarget(const Expression* exp, const Declaration* ldec)
++{
++	return exp->mType != EX_VCALL && ldec && ldec->mType == DT_CONST_FUNCTION &&
++		!(ldec->mFlags & DTF_VIRTUAL) && !(ldec->mBase->mFlags & DTF_VIRTUAL);
++}
++
++// Whether an __asm instruction only reads its memory operand (a parameter it names
++// otherwise may be written, or its address passed on)
++static bool AsmOnlyReadsOperand(const Expression* exp)
++{
++	switch (exp->mAsmInsMode)
++	{
++	case ASMIM_IMMEDIATE:
++	case ASMIM_IMMEDIATE_ADDRESS:
++		return false;
++	case ASMIM_INDIRECT_X:
++	case ASMIM_INDIRECT_Y:
++		return true;	// the pointer itself is read
++	default:
++		break;
++	}
++
++	switch (exp->mAsmInsType)
++	{
++	case ASMIT_LDA: case ASMIT_LDX: case ASMIT_LDY:
++	case ASMIT_CMP: case ASMIT_CPX: case ASMIT_CPY:
++	case ASMIT_ADC: case ASMIT_SBC: case ASMIT_AND: case ASMIT_ORA: case ASMIT_EOR: case ASMIT_BIT:
++		return true;
++	default:
++		return false;
++	}
++}
++
++static void AsmParamAccess(Declaration* adec, const Expression* exp)
++{
++	Declaration* arg = nullptr;
++	if (adec->mType == DT_ARGUMENT)
++		arg = adec;
++	else if (adec->mType == DT_VARIABLE_REF && adec->mBase && adec->mBase->mType == DT_ARGUMENT)
++		arg = adec->mBase;
++
++	if (arg && !AsmOnlyReadsOperand(exp))
++	{
++		arg->mOptFlags |= OPTF_VAR_NO_FORWARD;
++		arg->mForwardParam = nullptr;
++		arg->mForwardCall = nullptr;
++	}
++}
++
+ void GlobalOptimizer::AnalyzeAssembler(Expression* exp, Declaration* procDec)
+ {
+ 	while (exp)
+@@ -1132,6 +1184,7 @@ void GlobalOptimizer::AnalyzeAssembler(Expression* exp, Declaration* procDec)
+ 		if (exp->mLeft && exp->mLeft->mDecValue)
+ 		{
+ 			Declaration* adec = exp->mLeft->mDecValue;
++			AsmParamAccess(adec, exp);
+ 			if (adec->mType == DT_LABEL_REF)
+ 			{
+ 
+@@ -1582,7 +1635,8 @@ Declaration* GlobalOptimizer::Analyze(Expression* exp, Declaration* procDec, uin
+ 					RegisterProc(Analyze(pex, procDec, 0));
+ 				else if (pdec && pdec->mBase->IsReference())
+ 				{
+-					if (!(procDec->mBase->mFlags & DTF_VIRTUAL) && pdec && pex && pex->mType == EX_VARIABLE && pex->mDecValue->mType == DT_ARGUMENT && pex->mDecValue->mBase->IsReference() && !pex->mDecValue->mForwardParam && !(pex->mDecValue->mOptFlags & OPTF_VAR_NO_FORWARD))
++					if (!(procDec->mBase->mFlags & DTF_VIRTUAL) && pdec && pex && pex->mType == EX_VARIABLE && pex->mDecValue->mType == DT_ARGUMENT && pex->mDecValue->mBase->IsReference() && !pex->mDecValue->mForwardParam && !(pex->mDecValue->mOptFlags & OPTF_VAR_NO_FORWARD) && !(pdec->mOptFlags & OPTF_VAR_NO_FORWARD) && !(ldec->mOptFlags & OPTF_ANALYZING) &&
++						ForwardTarget(exp, ldec))
+ 					{
+ 						pex->mDecValue->mOptFlags |= OPTF_VAR_USED | OPTF_VAR_ADDRESS;
+ 						pex->mDecValue->mForwardParam = pdec;
+@@ -1591,7 +1645,9 @@ Declaration* GlobalOptimizer::Analyze(Expression* exp, Declaration* procDec, uin
+ 					else
+ 						RegisterProc(Analyze(pex, procDec, ANAFL_LHS | ANAFL_RHS | ANAFL_COPY));
+ 				}
+-				else if (!(procDec->mBase->mFlags & DTF_VIRTUAL) && pdec && pex && pex->mType == EX_VARIABLE && pex->mDecValue->mType == DT_ARGUMENT && !pex->mDecValue->mForwardParam && !(pex->mDecValue->mOptFlags & OPTF_VAR_NO_FORWARD))
++				else if (!(procDec->mBase->mFlags & DTF_VIRTUAL) && pdec && pex && pex->mType == EX_VARIABLE && pex->mDecValue->mType == DT_ARGUMENT && !pex->mDecValue->mForwardParam && !(pex->mDecValue->mOptFlags & OPTF_VAR_NO_FORWARD) && !(pdec->mOptFlags & OPTF_VAR_NO_FORWARD) && !(ldec->mOptFlags & OPTF_ANALYZING) &&
++					ForwardTarget(exp, ldec) &&
++					pdec->mBase->IsSimpleType() && pex->mDecValue->mBase->IsSimpleType() && pdec->mBase->mSize == pex->mDecValue->mBase->mSize)
+ 				{
+ 					pex->mDecValue->mOptFlags |= OPTF_VAR_USED;
+ 					pex->mDecValue->mForwardParam = pdec;
+-- 
+2.43.0
+

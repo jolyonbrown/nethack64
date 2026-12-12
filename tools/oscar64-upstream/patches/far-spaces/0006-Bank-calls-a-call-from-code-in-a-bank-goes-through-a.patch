@@ -1,7 +1,7 @@
-From 5414e9ebb50c2d11ba930ccd58d9b0d457b6ad2c Mon Sep 17 00:00:00 2001
+From 3d1528f2c9fab2f869c701a9cc362da463e36120 Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Thu, 19 Nov 2026 19:26:50 +0000
-Subject: [PATCH 06/25] Bank calls: a call from code in a bank goes through a
+Subject: [PATCH 06/26] Bank calls: a call from code in a bank goes through a
  stub in that bank
 
 The linker made one resident stub for each banked function that anything outside its

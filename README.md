@@ -51,7 +51,8 @@ the wizard-mode game matches to 2,610, where the monsters' far space fills; sinc
 (2026-12-08) a monster that finds the space full is not made, as when a level has no free
 square, and the game plays on. On 2026-12-08 the five compiler fixes behind these games
 joined the pinned compiler, then a sixth for branches in `__asm` (122 commits); the platform
-builds and the whole C128 game are byte-identical with it. Two scripted games followed on
+builds and the whole C128 game are byte-identical with it. Two more joined on 2026-12-12
+(126 commits), among them the parameter-forwarding fix BotHack's game called for. Two scripted games followed on
 2026-12-10: a Tourist buying and selling in a Minetown shop, and one given the quest by its
 leader; the C128 matches the host for every command of both.
 
@@ -66,9 +67,9 @@ How it fits (the C128 build, fc57):
 | Near heap | 2,768 bytes (fc57); at most about 730 in use over a new game, 640 at rest |
 | Linking the whole game | one Oscar64 run, peak 13.7 GB of RAM, so it runs on a desktop |
 
-**The compiler.** Oscar64 is pinned at v1.32.273 plus 122 commits of fixes and features
-(ADR-0007, `tools/oscar64-upstream/patches/pin/`). The far-data support is 25 more commits on
-top (`patches/far-spaces/`). Each compiler bug found has a minimal repro: there are 105 in
+**The compiler.** Oscar64 is pinned at v1.32.273 plus 126 commits of fixes and features
+(ADR-0007, `tools/oscar64-upstream/patches/pin/`). The far-data support is 26 more commits on
+top (`patches/far-spaces/`). Each compiler bug found has a minimal repro: there are 109 in
 `tests/oscar64-repros/`, catalogued in `docs/OSCAR64-COMPAT.md`. Nothing goes upstream until
 the port is done.
 

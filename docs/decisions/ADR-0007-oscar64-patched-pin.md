@@ -795,3 +795,39 @@ Results 2026-12-08 (122 commits; the patch files give tree 1e908f5, the installe
   autotest 1,881 emulations, no new failures; the whole C128 game linked with it (fc87, the
   desktop: exit 0, peak 13,702 MB, the same 550 warnings) is byte-identical to fc85: program,
   map and 163 overlays.
+
+## Added on 2026-12-12 (commits 123-126)
+
+Jolyon, 2026-12-12, on the recommendation in TO-DECIDE (option 1): "Happy to follow your
+recommendations". Two of the four bugs raised that day; #116 and #118 go another review round.
+- 123: parameter forwarding (`GlobalOptimizer.cpp`'s `mForwardParam`) only into a known,
+  direct, non-virtual callee's parameter of the same simple type that the callee leaves alone
+  (no `OPTF_VAR_NO_FORWARD`, not still being analysed; `__asm` that does more than read a
+  parameter sets the flag). Compat #119, r109: BotHack's game showed the C128's `O` menu
+  listing 17 options the host hides (`is_wc_option()` compared against a changed string).
+  The bug is upstream's too; the fix is ours, the far fork's commits 26-27 (far46, far47
+  after Codex's review).
+- 124: `autotest/paramforwardtest.c`.
+- 125: a loop head's `LDA` moved in front of the loop keeps A live in the tail
+  (`OptimizeSimpleLoopInvariant`, `OptimizeLoopRegisterWrapAround`). Compat #117, r107: the
+  C64's screen code under L1. The fix is ours, accepted by Codex after three rounds.
+- 126: `autotest/loopheadaccutest.c`.
+
+Results 2026-12-12 (126 commits; `build-pin.sh` from the patch files gives the branch's
+sources, all 373 tracked files):
+- The new tests fail natively on 122 (`paramforwardtest.c` at -O2, -Os and -O3;
+  `loopheadaccutest.c` at the default level and -Os) and pass on 126.
+- Autotest: 1,801 emulations, all 0; `autotest_diff.py` against 122: no new failures.
+- Corpus against 122: 1,350 compiled by both, 1,334 identical; the 16 others are the new
+  tests, r107, r109 and two C++ stream tests (`opp_numeric.cpp`, `opp_streamtest.cpp`), whose
+  code changes with 123 alone (a build of 124 gives 126's); no status changes.
+- Repros: 68 of 109 pass (r107, r109 fixed; r106, r108 still broken).
+- nethack64: `.crt`, `.prg`, `nethack128.prg` and the test programs byte-identical to 122
+  commits' builds; `make test` 6/6.
+- NetHack's C64 configuration, the same sources measured with 122 and 126: 1,220,038 bytes
+  against 1,220,067 (+29: `shk.c` +26, `pray.c` +3, forwarding refused), no status changes.
+- The far-spaces series on 126 (far48): 26 commits, its 26th only `farparamfwdtest.c`; the
+  compiler sources of far47 plus 125; autotest 1,896 emulations, no new failures against
+  far47; the whole C128 game linked with it (fc94, the desktop: exit 0, peak 13,704 MB, the
+  same 550 warnings) is byte-identical to fc93 (far47): program, map and 163 overlays. fc93
+  matches the whole comparison set and BotHack's 19,744-command game.

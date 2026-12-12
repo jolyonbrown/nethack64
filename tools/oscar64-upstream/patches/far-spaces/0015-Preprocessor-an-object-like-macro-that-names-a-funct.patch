@@ -1,7 +1,7 @@
-From 7f7e6bfec8ef941b3eba2179472148ec88b728df Mon Sep 17 00:00:00 2001
+From 9d6bdd0ef3be31dbdc4fe816dfcc804a4293f168 Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Sun, 22 Nov 2026 19:49:49 +0000
-Subject: [PATCH 15/25] Preprocessor: an object-like macro that names a
+Subject: [PATCH 15/26] Preprocessor: an object-like macro that names a
  function-like one
 
 #define A1 F1 with #define F1(x) g1(x), then A1(3): C89 3.8.3.4 rescans

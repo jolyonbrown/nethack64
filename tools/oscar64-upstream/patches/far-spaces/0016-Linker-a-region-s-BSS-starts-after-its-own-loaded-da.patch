@@ -1,7 +1,7 @@
-From 345e632f4945f53cb5a64be90aa82350d507ed2d Mon Sep 17 00:00:00 2001
+From 2b8eab065b4217cdfe14e8f76500646cc4f5b6c2 Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Sun, 22 Nov 2026 22:11:56 +0000
-Subject: [PATCH 16/25] Linker: a region's BSS starts after its own loaded data
+Subject: [PATCH 16/26] Linker: a region's BSS starts after its own loaded data
 
 PlaceObjects() raised a region's end of loaded data (mNonzero) to the end of
 the whole section an object was placed from. A code section in two regions
@@ -79,10 +79,10 @@ index 00000000..e7b8a600
 +	return 0;
 +}
 diff --git a/autotest/makefile b/autotest/makefile
-index baf2e111..deff4fa0 100644
+index 1e5b027e..d729590d 100644
 --- a/autotest/makefile
 +++ b/autotest/makefile
-@@ -90,6 +90,13 @@ farcharstest: farcharstest.c
+@@ -97,6 +97,13 @@ farcharstest: farcharstest.c
  	$(OSCAR64_CC) -ea -g -Os -n -dFARXZ -dOSCAR_FARCHARS $<
  	$(OSCAR64_CC) -ea -g -O3 -n -dFARXZ -dOSCAR_FARCHARS $<
  

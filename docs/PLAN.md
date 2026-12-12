@@ -50,7 +50,8 @@ a monster that finds the space full is not made, and w5 plays on past 2,611 (fc8
 second level) match the host for every command on fc90.
 2026-12-08: the five fixes behind r101-r105 joined the pin, then r100's (122 commits); the C64
 and C128 platform builds are byte-identical, and the whole C128 game linked with the far series
-on it (fc87) is byte-identical to fc85.
+on it (fc87) is byte-identical to fc85. 2026-12-12: compat #119's and #117's fixes joined the pin
+(126 commits); the platform builds are byte-identical, and fc94 (the far series on it) to fc93.
 The C64 squeeze follows (ADR-0003, amendment of 2026-11-21): `docs/C64-SQUEEZE-PLAN.md`, steps 1-2
 approved 2026-12-11; the unsqueezed link was 16,699 bytes short, 11,950 after L1 and L4
 (2026-12-12). BotHack's games replayed on the C128 (TASKS T2.15) test longer play: its first,

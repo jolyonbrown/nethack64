@@ -1,0 +1,55 @@
+From e1b0d5bb5877c90adfb4b67817af11f007186293 Mon Sep 17 00:00:00 2001
+From: Jolyon Brown <jolyon@limilo.com>
+Date: Sat, 12 Dec 2026 21:00:31 +0000
+Subject: [PATCH 125/126] A loop head's load moved before the loop keeps A live
+ in the tail
+
+OptimizeSimpleLoopInvariant and OptimizeLoopRegisterWrapAround move a loop head's "LDA x"
+in front of the loop when the tail's "LDA x; CMP #n" leaves x in A for the next round.
+They noted A as required at the block boundaries but not in the tail's live flags, so a
+later step rewrote the tail to "INX; STX x; CPX #n" and the head used whatever A held:
+in nethack64's C64 screen code, a call's last result became the loop counter (compat
+#117, r107). The tail's instructions now keep A live.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ oscar64/NativeCodeGenerator.cpp | 9 +++++++++
+ 1 file changed, 9 insertions(+)
+
+diff --git a/oscar64/NativeCodeGenerator.cpp b/oscar64/NativeCodeGenerator.cpp
+index 8ddde580..b382a4ff 100644
+--- a/oscar64/NativeCodeGenerator.cpp
++++ b/oscar64/NativeCodeGenerator.cpp
+@@ -48121,6 +48121,10 @@ bool NativeCodeBasicBlock::OptimizeLoopRegisterWrapAround(void)
+ 							pblock->mIns.Insert(k, hblock->mIns[0]);
+ 							hblock->mIns.Remove(0);
+ 
++							// the tail's "LDA x; CMP #n" now leaves A for the head
++							mIns[mIns.Size() - 2].mLive |= LIVE_CPU_REG_A;
++							mIns[mIns.Size() - 1].mLive |= LIVE_CPU_REG_A;
++
+ 							pblock->mExitRequiredRegs += CPU_REG_A;
+ 							hblock->mEntryRequiredRegs += CPU_REG_A;
+ 							mExitRequiredRegs += CPU_REG_A;
+@@ -48843,6 +48847,9 @@ bool NativeCodeBasicBlock::OptimizeSimpleLoopInvariant(NativeCodeProcedure* proc
+ 		prevBlock->mIns.Push(mIns[0]);
+ 		mIns.Remove(0);
+ 
++		mIns[sz - 3].mLive |= LIVE_CPU_REG_A;
++		mIns[sz - 2].mLive |= LIVE_CPU_REG_A;
++
+ 		mEntryRequiredRegs += CPU_REG_A;
+ 		mExitRequiredRegs += CPU_REG_A;
+ 		prevBlock->mExitRequiredRegs += CPU_REG_A;
+@@ -48861,6 +48868,8 @@ bool NativeCodeBasicBlock::OptimizeSimpleLoopInvariant(NativeCodeProcedure* proc
+ 		prevBlock->mIns.Push(mIns[0]);
+ 		mIns.Remove(0);
+ 
++		mIns[sz - 2].mLive |= LIVE_CPU_REG_A;
++
+ 		mEntryRequiredRegs += CPU_REG_A;
+ 		mExitRequiredRegs += CPU_REG_A;
+ 		prevBlock->mExitRequiredRegs += CPU_REG_A;
+-- 
+2.43.0
+

@@ -1,7 +1,7 @@
-From 23d17452eca4f973c326b5249b0c2734da52a48f Mon Sep 17 00:00:00 2001
+From f615d8bcabc36a6e607dd2c1487959411d01dcf8 Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Tue, 17 Nov 2026 10:49:38 +0000
-Subject: [PATCH 01/25] Far spaces: typed far data, translated at each access
+Subject: [PATCH 01/26] Far spaces: typed far data, translated at each access
  (WIP)
 
 #pragma farspace(n, tag, ...) puts struct types in far space n, and
@@ -525,7 +525,7 @@ index ce7cf0d3..7945f2a9 100644
  	LinkerSection(void);
  
 diff --git a/oscar64/NativeCodeGenerator.cpp b/oscar64/NativeCodeGenerator.cpp
-index 8ddde580..814c94a1 100644
+index b382a4ff..c213cc16 100644
 --- a/oscar64/NativeCodeGenerator.cpp
 +++ b/oscar64/NativeCodeGenerator.cpp
 @@ -13561,6 +13561,27 @@ void NativeCodeBasicBlock::UnaryOperator(InterCodeProcedure* proc, NativeCodePro

@@ -1,0 +1,197 @@
+From ecf0511bad35d1573f5d74cc716dcedd96149904 Mon Sep 17 00:00:00 2001
+From: Jolyon Brown <jolyon@limilo.com>
+Date: Sat, 12 Dec 2026 21:00:22 +0000
+Subject: [PATCH 124/126] Test a parameter passed on to a callee that changes
+ it
+
+autotest/paramforwardtest.c: a caller's parameter passed straight to a callee that changes
+its own copy (in C and in __asm), a by-value struct member changed by the callee, and a
+16-bit parameter passed to an 8-bit one; the caller must read its own value afterwards.
+Fails on pin 122 at -O2, -Os and -O3.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ autotest/autotest.bat       |   3 +
+ autotest/makefile           |   7 ++
+ autotest/paramforwardtest.c | 137 ++++++++++++++++++++++++++++++++++++
+ 3 files changed, 147 insertions(+)
+ create mode 100644 autotest/paramforwardtest.c
+
+diff --git a/autotest/autotest.bat b/autotest/autotest.bat
+index 739c5273..6d2e4f60 100644
+--- a/autotest/autotest.bat
++++ b/autotest/autotest.bat
+@@ -417,6 +417,9 @@ rem @echo off
+ @call :testi volatiletest.c
+ @if %errorlevel% neq 0 goto :error
+ 
++@call :testn paramforwardtest.c
++@if %errorlevel% neq 0 goto :error
++
+ @call :test constlocaltest.c
+ @if %errorlevel% neq 0 goto :error
+ 
+diff --git a/autotest/makefile b/autotest/makefile
+index bfafc05b..b0c25424 100644
+--- a/autotest/makefile
++++ b/autotest/makefile
+@@ -64,6 +64,13 @@ paramloopshifttest: paramloopshifttest.c
+ 	$(OSCAR64_CC) -ea -g -O2 -n $<
+ 	$(OSCAR64_CC) -ea -g -O3 -n $<
+ 
++paramforwardtest: paramforwardtest.c
++	$(OSCAR64_CC) -ea -g -n $<
++	$(OSCAR64_CC) -ea -g -O2 -n $<
++	$(OSCAR64_CC) -ea -g -O0 -n $<
++	$(OSCAR64_CC) -ea -g -Os -n $<
++	$(OSCAR64_CC) -ea -g -O3 -n $<
++
+ # testn
+ stripedarraytest: stripedarraytest.c
+ 	$(OSCAR64_CC) -ea -g -n $<
+diff --git a/autotest/paramforwardtest.c b/autotest/paramforwardtest.c
+new file mode 100644
+index 00000000..c13343f0
+--- /dev/null
++++ b/autotest/paramforwardtest.c
+@@ -0,0 +1,137 @@
++// A caller's parameter passed straight on to a fastcall function shares that function's
++// parameter slot, and the caller reads it there again after the call.  The callee must
++// then leave its parameter alone: here one advances it in C, the other writes it in
++// __asm, and is_opt() looked for its second name at the advanced pointer.  A struct
++// passed by value whose members the callee changes, and a 16 bit parameter passed to an
++// 8 bit one (two caller parameters in adjacent byte slots), must not share either.
++
++#include <assert.h>
++
++char s1[8], s2[8], s3[8];
++char in[8];
++
++struct opt { const char * name; int flag; };
++struct opt tab[] = { { s1, 1 }, { s2, 2 }, { s3, 3 }, { 0, 0 } };
++
++__noinline char ccmp(const char * a, const char * s)
++{
++	while (*a && *a == *s)
++	{
++		a++;
++		s++;
++	}
++	return *a - *s;
++}
++
++__noinline int is_opt(const char * optnam)
++{
++	int k = 0;
++	while (tab[k].name)
++	{
++		if (ccmp(tab[k].name, optnam) == 0)
++			return k + 1;
++		k++;
++	}
++	return 0;
++}
++
++// the same with a callee that writes its parameter in __asm (as the library's strcmp
++// does when a string crosses a page, and always with far characters)
++__noinline char acmp(const char * a, const char * s)
++{
++	__asm {
++		ldy #0
++	l1:	lda (a), y
++		beq l2
++		cmp (s), y
++		bne l2
++		inc s
++		bne m1
++		inc s + 1
++	m1:	inc a
++		bne l1
++		inc a + 1
++		jmp l1
++	l2:	sec
++		sbc (s), y
++		sta accu
++	}
++}
++
++__noinline int is_opt_asm(const char * optnam)
++{
++	int k = 0;
++	while (tab[k].name)
++	{
++		if (acmp(tab[k].name, optnam) == 0)
++			return k + 1;
++		k++;
++	}
++	return 0;
++}
++
++char * volatile vin;
++
++struct S { unsigned char x, y; };
++volatile unsigned char sv, sout;
++
++__noinline void sg(struct S s)
++{
++	for (unsigned i = 0; i < sv; i++)
++	{
++		s.x += s.y;
++		s.y += s.x;
++		sout = s.x;
++	}
++}
++
++__noinline unsigned char sf(struct S s)
++{
++	for (int i = 0; i < 3; i++)
++		sg(s);
++	return s.x;
++}
++
++volatile unsigned wv, wout;
++
++__noinline void wg(unsigned char a, unsigned char b)
++{
++	wout = a + b;
++}
++
++__noinline unsigned wf(unsigned x, unsigned y)
++{
++	wg(x, y);
++	return x;
++}
++
++int main(void)
++{
++	s1[0] = 'c'; s1[1] = 'a';
++	s2[0] = 'c'; s2[1] = 'b';
++	s3[0] = 'c'; s3[1] = 'c';
++	in[0] = 'c'; in[1] = 'c';
++	vin = in;
++
++	assert(is_opt(vin) == 3);
++	assert(is_opt_asm(vin) == 3);
++
++	in[1] = 'b';
++	assert(is_opt(vin) == 2);
++	assert(is_opt_asm(vin) == 2);
++
++	in[1] = 'x';
++	assert(is_opt(vin) == 0);
++	assert(is_opt_asm(vin) == 0);
++
++	struct S s;
++	sv = 7;
++	s.x = sv;
++	s.y = 1;
++	assert(sf(s) == 7);
++
++	wv = 0x145;
++	assert(wf(wv, wv + 1) == 0x145);
++
++	return 0;
++}
+-- 
+2.43.0
+

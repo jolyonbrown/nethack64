@@ -1,0 +1,108 @@
+From 263be310550d73734d0889c5781a7841c195ce26 Mon Sep 17 00:00:00 2001
+From: Jolyon Brown <jolyon@limilo.com>
+Date: Sat, 12 Dec 2026 21:00:31 +0000
+Subject: [PATCH 126/126] Test a loop whose head's load is moved before it
+
+autotest/loopheadaccutest.c: a loop calling a function that reads its parameter in __asm,
+with and without a branch in the body; the counter must not take the call's result.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ autotest/autotest.bat       |  3 +++
+ autotest/loopheadaccutest.c | 51 +++++++++++++++++++++++++++++++++++++
+ autotest/makefile           |  7 +++++
+ 3 files changed, 61 insertions(+)
+ create mode 100644 autotest/loopheadaccutest.c
+
+diff --git a/autotest/autotest.bat b/autotest/autotest.bat
+index 6d2e4f60..11b1683a 100644
+--- a/autotest/autotest.bat
++++ b/autotest/autotest.bat
+@@ -420,6 +420,9 @@ rem @echo off
+ @call :testn paramforwardtest.c
+ @if %errorlevel% neq 0 goto :error
+ 
++@call :testn loopheadaccutest.c
++@if %errorlevel% neq 0 goto :error
++
+ @call :test constlocaltest.c
+ @if %errorlevel% neq 0 goto :error
+ 
+diff --git a/autotest/loopheadaccutest.c b/autotest/loopheadaccutest.c
+new file mode 100644
+index 00000000..7db05b3f
+--- /dev/null
++++ b/autotest/loopheadaccutest.c
+@@ -0,0 +1,51 @@
++// A loop "for (x = 0; x < 80; x++) buf[x] = at(x, y)": OptimizeSimpleLoopInvariant moved
++// the head's "LDA x" in front of the loop, since the tail "INC x; LDA x; CMP #80" left x
++// in A for the next round.  It noted A as required at the loop's exit but not in the
++// tail's live flags, so a later step rewrote the tail to "INX; STX x; CPX #80" and the
++// head passed at()'s last result as the next x.  (at() reading its parameter in __asm
++// keeps it out of line, which gives the loop this shape.)
++
++#include <assert.h>
++
++char buf[80];
++volatile char base;
++
++__noinline char at(char x, char y)
++{
++	if (x >= 80 || y >= 25)
++		return 0;
++	__asm {
++		ldx #0
++		ldy x
++	}
++	return x + 5;
++}
++
++__noinline void fill(char y)
++{
++	for (char x = 0; x < 80; x++)
++		buf[x] = at(x, y);
++}
++
++// the same with a branch in the loop body (head and tail in different blocks)
++__noinline void fill2(char y)
++{
++	for (char x = 0; x < 80; x++)
++	{
++		if (x & 1)
++			buf[x] = at(x, y);
++		else
++			buf[x] = at(x, y) + 1;
++	}
++}
++
++int main(void)
++{
++	fill(base);
++	for (char i = 0; i < 80; i++)
++		assert(buf[i] == i + 5);
++	fill2(base);
++	for (char i = 0; i < 80; i++)
++		assert(buf[i] == ((i & 1) ? i + 5 : i + 6));
++	return 0;
++}
+diff --git a/autotest/makefile b/autotest/makefile
+index b0c25424..875733e1 100644
+--- a/autotest/makefile
++++ b/autotest/makefile
+@@ -122,6 +122,13 @@ volatiletest: volatiletest.c
+ 	$(OSCAR64_CC) -eai -g -Os -n $<
+ 	$(OSCAR64_CC) -eai -g -O3 -n $<
+ 
++loopheadaccutest: loopheadaccutest.c
++	$(OSCAR64_CC) -ea -g -n $<
++	$(OSCAR64_CC) -ea -g -O2 -n $<
++	$(OSCAR64_CC) -ea -g -O0 -n $<
++	$(OSCAR64_CC) -ea -g -Os -n $<
++	$(OSCAR64_CC) -ea -g -O3 -n $<
++
+ variadic-macros: variadic_macros.c
+ 	$(OSCAR64_CC) -eai -g -n $<
+ 	$(OSCAR64_CC) -eai -g -O2 -n $<
+-- 
+2.43.0
+

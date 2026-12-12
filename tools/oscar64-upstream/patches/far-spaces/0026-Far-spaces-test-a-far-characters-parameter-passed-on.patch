@@ -1,0 +1,248 @@
+From 865aab8b50baa0d23df5b87a1fbd712745b2cfd9 Mon Sep 17 00:00:00 2001
+From: Jolyon Brown <jolyon@limilo.com>
+Date: Sat, 12 Dec 2026 21:02:14 +0000
+Subject: [PATCH 26/26] Far spaces: test a far-characters parameter passed on
+ to strcmp()
+
+autotest/farparamfwdtest.c: the far-characters strcmp() writes its translated pointers
+back to its parameters, so a caller passing its own parameter straight on must not read
+it back from the shared slot (compat #119; the fix is in the pin as 123).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ autotest/farparamfwdtest.c | 204 +++++++++++++++++++++++++++++++++++++
+ autotest/makefile          |   7 ++
+ 2 files changed, 211 insertions(+)
+ create mode 100644 autotest/farparamfwdtest.c
+
+diff --git a/autotest/farparamfwdtest.c b/autotest/farparamfwdtest.c
+new file mode 100644
+index 00000000..7c73721e
+--- /dev/null
++++ b/autotest/farparamfwdtest.c
+@@ -0,0 +1,204 @@
++/* The library's strcmp with far characters (-dOSCAR_FARCHARS) translates its pointers at
++ * entry and writes the near addresses back into its parameters.  is_wc_option() passes its
++ * own parameter straight on as strcmp's second one, so the two share a slot, and from the
++ * second round on it compared against a cache frame's address that the next page fault
++ * had reused (NetHack on the C128: the options menu listed 17 options the game hides).
++ * farxz6 here is a write-back cache of two frames, like the C128's far runtime, so a
++ * frame address kept past later translations points at another page.  Native code only. */
++#include <string.h>
++
++#pragma farchars(6)
++
++#pragma section(farstr, 0)
++#pragma farsection(farstr, 6)
++#pragma region(farstr, 0xc100, 0xd000, , , { farstr })
++#pragma region(main, 0x0900, 0xc000, , , { code, data, bss, heap, stack })
++
++#pragma strings(code, farstr)
++
++/* the character space's page table: far page p at RAM page p + $10 from $C1 up */
++unsigned char tlb6[256];
++unsigned xlats;
++
++__asm farxl6
++{
++		inc xlats
++		bne n0
++		inc xlats + 1
++n0:		cpx #$c0
++		bcc near
++		lda tlb6, x
++		rts
++near:	txa
++		rts
++}
++#pragma runtime(farxl6, farxl6)
++
++/* farxz6 as a write-back page cache of two frames, $0400 and $0500, like the C128's far
++ * runtime: a page of the space ($C1-$CF, backed at +$1000) that is not in a frame is
++ * loaded into the next frame in turn, after the page that frame held is written back.
++ * A frame address kept past later translations can point at another page. */
++unsigned char frame, savey, fpage[2];
++
++__asm farxz6
++{
++		inc xlats
++		bne n1
++		inc xlats + 1
++n1:		lda $00, x
++		sta __addr + 0
++		lda $01, x
++		cmp #$c1
++		bcc near
++		cmp fpage + 0
++		beq hit0
++		cmp fpage + 1
++		beq hit1
++		sty savey
++		pha
++		lda frame
++		eor #$01
++		sta frame
++		tax
++		lda fpage, x
++		beq load
++		clc
++		adc #$10
++		sta wdst + 2
++		txa
++		clc
++		adc #$04
++		sta wsrc + 2
++		ldy #0
++wl:
++wsrc:	lda $0400, y
++wdst:	sta $1000, y
++		iny
++		bne wl
++load:	pla
++		sta fpage, x
++		clc
++		adc #$10
++		sta src + 2
++		txa
++		clc
++		adc #$04
++		sta dst + 2
++		ldy #0
++cl:
++src:	lda $1000, y
++dst:	sta $0400, y
++		iny
++		bne cl
++		ldy savey
++		lda dst + 2
++near:	sta __addr + 1
++		rts
++hit0:	lda #$04
++		sta __addr + 1
++		rts
++hit1:	lda #$05
++		sta __addr + 1
++		rts
++}
++#pragma runtime(farxz6, farxz6)
++
++void farxzc(void)
++{
++	__asm { jmp farxz6 }
++}
++
++unsigned char xoff, xlo;
++
++__asm farxo6
++{
++		inc xlats
++		bne n2
++		inc xlats + 1
++n2:		sty xoff
++		clc
++		adc xoff
++		bcc nc
++		inx
++nc:		cpx #$c0
++		bcc near
++		sta xlo
++		lda tlb6, x
++		tax
++		lda xlo
++near:	rts
++}
++#pragma runtime(farxo6, farxo6)
++
++unsigned char farpins[4];
++#pragma runtime(farpins, farpins)
++
++
++/* the option names in the character space, a page each */
++#pragma data(farstr)
++char n0[256] = "align_message";
++char n1[256] = "font_menu";
++char n2[256] = "preload_tiles";
++char n3[256] = "eight";
++#pragma data(data)
++
++struct wco { const char * wc_name; int flag; };
++const struct wco wc_options[] = { { n0, 1 }, { n1, 2 }, { n2, 3 }, { n3, 4 }, { 0, 0 } };
++
++__noinline int is_wc_option(const char * optnam)
++{
++	int k = 0;
++	while (wc_options[k].wc_name)
++	{
++		if (strcmp(wc_options[k].wc_name, optnam) == 0)
++			return 1;
++		k++;
++	}
++	return 0;
++}
++
++/* a writable buffer in the character space, on a page of its own */
++#pragma bss(farstr)
++char fbuf[40];
++#pragma bss(bss)
++
++__noinline void mycpy(char * d, const char * s)
++{
++	while ((*d++ = *s++))
++		;
++}
++
++#pragma farchars(off)
++__noinline void setup(void)
++{
++	for (int i = 0; i < 256; i++)
++		tlb6[i] = i;
++	for (int i = 0xc1; i < 0xd0; i++)
++		tlb6[i] = i + 0x10;
++	for (unsigned a = 0xc100; a < 0xd000; a++)
++	{
++		((char *)0x1000)[a] = *(char *)a;
++		*(char *)a = (char)0xee;
++	}
++}
++#pragma farchars(on)
++
++char * volatile vbuf;
++
++int main(void)
++{
++	vbuf = fbuf;
++	setup();
++	int fails = 0;
++	mycpy(fbuf, "align_message");
++	if (!is_wc_option(vbuf)) fails |= 1;
++	mycpy(fbuf, "font_menu");
++	if (!is_wc_option(vbuf)) fails |= 2;
++	mycpy(fbuf, "preload_tiles");
++	if (!is_wc_option(vbuf)) fails |= 4;
++	mycpy(fbuf, "eight");
++	if (!is_wc_option(vbuf)) fails |= 8;
++	mycpy(fbuf, "nothing");
++	if (is_wc_option(vbuf)) fails |= 16;
++	return fails;
++}
+diff --git a/autotest/makefile b/autotest/makefile
+index d13ecffd..ee9d715e 100644
+--- a/autotest/makefile
++++ b/autotest/makefile
+@@ -71,6 +71,13 @@ paramforwardtest: paramforwardtest.c
+ 	$(OSCAR64_CC) -ea -g -Os -n $<
+ 	$(OSCAR64_CC) -ea -g -O3 -n $<
+ 
++farparamfwdtest: farparamfwdtest.c
++	$(OSCAR64_CC) -ea -g -n -dOSCAR_FARCHARS $<
++	$(OSCAR64_CC) -ea -g -O2 -n -dOSCAR_FARCHARS $<
++	$(OSCAR64_CC) -ea -g -O0 -n -dOSCAR_FARCHARS $<
++	$(OSCAR64_CC) -ea -g -Os -n -dOSCAR_FARCHARS $<
++	$(OSCAR64_CC) -ea -g -O3 -n -dOSCAR_FARCHARS $<
++
+ # testn
+ fardefaulttest: fardefaulttest.c
+ 	$(OSCAR64_CC) -ea -g -n $<
+-- 
+2.43.0
+

@@ -1,7 +1,7 @@
-From b7f31e1ac7662ea86e26aa8e9acb6a70bafcab3c Mon Sep 17 00:00:00 2001
+From 3cce87432d9c42aabad210c7f8fdb024aa1e81d1 Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Tue, 17 Nov 2026 11:12:04 +0000
-Subject: [PATCH 02/25] Far spaces: offsets, provenance, built-ins, warning
+Subject: [PATCH 02/26] Far spaces: offsets, provenance, built-ins, warning
  2026, bytecode error
 
 - farxoN: the address in A and X plus an offset under 256 in Y,
@@ -162,10 +162,10 @@ index 00000000..6fcbf56c
 +	return fails;
 +}
 diff --git a/autotest/makefile b/autotest/makefile
-index bfafc05b..72d92c4e 100644
+index 875733e1..680dfa41 100644
 --- a/autotest/makefile
 +++ b/autotest/makefile
-@@ -65,6 +65,13 @@ paramloopshifttest: paramloopshifttest.c
+@@ -72,6 +72,13 @@ paramforwardtest: paramforwardtest.c
  	$(OSCAR64_CC) -ea -g -O3 -n $<
  
  # testn
@@ -492,7 +492,7 @@ index c15bb1c0..2c54852b 100644
  			}
  		}
 diff --git a/oscar64/NativeCodeGenerator.cpp b/oscar64/NativeCodeGenerator.cpp
-index 814c94a1..1f1473ba 100644
+index c213cc16..55cc2d8b 100644
 --- a/oscar64/NativeCodeGenerator.cpp
 +++ b/oscar64/NativeCodeGenerator.cpp
 @@ -13563,21 +13563,36 @@ void NativeCodeBasicBlock::UnaryOperator(InterCodeProcedure* proc, NativeCodePro
