@@ -559,7 +559,7 @@ E int NDECL(num_genocides);
 /* ### engrave.c ### */
 
 E char *FDECL(random_engraving, (char *));
-E void FDECL(wipeout_text, (char *,int,unsigned));
+E void FDECL(wipeout_text, (char *,int,unsigned long));
 E boolean NDECL(can_reach_floor);
 E const char *FDECL(surface, (int,int));
 E const char *FDECL(ceiling, (int,int));

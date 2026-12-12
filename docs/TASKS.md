@@ -1141,7 +1141,14 @@ Add new tasks at the bottom of the right section.
         fc91 (fc90's plan, the `video.c` fix, far46; the RAM disk taken from fc90's REU
         image): n4 matches the host to its end, and b1 now matches past its options entry
         (typed with the host's keys) and past command 1,295. fc92 (far47; 13 banks differ
-        from fc91): the comparison games and b1 replaying.
+        from fc91): s1, q1, r1, r2 and r3 match every command, n4-n14 to where the host's
+        games end, w5 to 2,610 (ADR-0012's full monster space at 2,611, as before); b1 to
+        2,991. At 2,992 a shopkeeper's name: "Massis'" on the host, "Gheel's" on the C128,
+        the generator's state the same. `shknam.c` divides the game's start time by 257 into
+        an `int`, which a 16-bit `int` wraps; `shk.c` (unidentified glass prices) and
+        `read.c` (a worn T-shirt) cut the same clock to 16 bits. All three made `long`
+        (ADR-0011's Done). fc93 (fc92 with them): b1 past 2,992 with the host's name;
+        the set replaying.
 
 ## Phase 3 — first light
 

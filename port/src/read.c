@@ -90,7 +90,8 @@ doread(void)
 	    if (erosion)
 		wipeout_text(buf,
 			(int)(strlen(buf) * erosion / (2*MAX_ERODE)),
-			     scroll->o_id ^ (unsigned)u.ubirthday);
+			     /* unsigned long: the clock, not 16 bits of it (ADR-0011) */
+			     scroll->o_id ^ (unsigned long)u.ubirthday);
 	    pline("\"%s\"", buf);
 	    return 1;
 #endif	/* TOURIST */

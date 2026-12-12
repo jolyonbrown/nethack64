@@ -106,7 +106,7 @@ static const struct {
 };
 
 void
-wipeout_text(char *engr, int cnt, unsigned seed)
+wipeout_text(char *engr, int cnt, unsigned long seed)
 /* for semi-controlled randomization */
 {
 	char *s;

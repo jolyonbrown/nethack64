@@ -82,3 +82,14 @@ is a case where the C64's `int` stops the code from doing what it says.
   the hero at (6,11) on the host; the hero's track and `gettrack()` were the same on both,
   and gdb on the host showed the object search never entered. The other `* 100` products in
   `port/src` stay below 32,768 (`role.c`, `timeout.c`, `minion.c`, `objects.c`).
+- 2026-12-12: the game's start time, `u.ubirthday`, cut to 16 bits in three places. With the
+  fixed clock (1,795,348,800): `shknam.c`'s `nseed = (int)(u.ubirthday / 257)` is 6,985,792
+  on the host and -26,560 on the C128, so a shopkeeper's name (and sex) came from a different
+  place in the list; `shk.c`'s guess at an unidentified glass gem's price, `(int)u.ubirthday %
+  otyp`, priced white, red, orange and yellow glass as the other gem; `read.c`'s worn T-shirt
+  text took its seed from 16 bits of the clock. Now `long`, `long` and `unsigned long`
+  (`wipeout_text()`'s seed too; its other caller passes 0). For any clock before 2038 the
+  host computes the same values as before. Found by BotHack's game b1 at command 2,992 (Dlvl
+  3): "Welcome to Massis' jewelers!" on the host, "Gheel's" on the C128, with the
+  generator's state the same; the other two by reading every use of `u.ubirthday` (the rest
+  are `long` already).
