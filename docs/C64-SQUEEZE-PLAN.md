@@ -149,6 +149,35 @@ be needed.
 So the cheap levers leave about 11 KB for step 3 (L2, a smaller resident set, and L5, more
 far data: 6-13 KB estimated) and L7 is likely needed as well; step 3 waits for Jolyon.
 
+## Step 3, the inventory (2026-12-12)
+
+Started on Jolyon's go-ahead ("Happy to follow your recommendations", 2026-12-12). What sq2
+keeps near, from its map (`build/bank-c64-sq2`), before any change:
+
+| resident code, 18.5 KB | KB | can it move? |
+|---|---|---|
+| far runtime and glue (`nh_farmove`, `nh_arg`, `nh_keep`, faults, copies) | 2.8 | no |
+| bank-call stubs (295) | 1.8 | 0.4 (L3: 185 serve function addresses) |
+| compiler runtime (32-bit arithmetic, `crt_malloc`) | 1.3 | no |
+| screen drawing (`draw`, `rows`, `s80_putc`, ...) | 0.8 | no: it runs with `$01` = `$34`, the cartridge out |
+| libc (`sformat` 1.25, `nforml`, `nformi`, `atoi`, `str*`) | 3.7 | only if callers' strings are copied first |
+| `pline.c`'s variadic family (`vpline`, `You`, `impossible`, ...) | 2.4 | bankgen cannot bank `...`; a `va_list` rewrite could |
+| the plan's 27 hot residents (`flush_screen`, `inv_weight`, `acurr`, `rn2`, ...) | 2.4 | yes, at a bank switch per call from another bank |
+| functions the plan does not name (`dist2`, `sys_getkey`, scanf, ...) | 0.5 | yes |
+| resident trampolines (35: the tty port's, `yn_function`, `getobj`, `getpos`, ...) | 3.0 | they copy string arguments before the bank switch, so they stay; a shared routine could shrink them to about 0.6 KB |
+| proxies, `main`, startup | 0.4 | no |
+
+Resident data, 16 KB: `bufs` (`objnam.c`, 3,072), `u` 1,381, the font 768, `dungeons` 768,
+the name rings 640, `nh_heaps` 272, a dozen 256-byte buffers, and read-only tables
+(`extcmdlist` 238, `circle_data` 136, `monexplain`, `spellings`, `worn`, ...). The character
+space has about 0.9 KB free, so `bufs` cannot go there without moving strings back to banks.
+The font would fit under the I/O only at `$DD00-$DFFF`, which `AGENTS.md`'s `$DF00` rule
+forbids reading even with the I/O switched out, unless Jolyon relaxes it for RAM reads with
+`$01` = `$34`.
+
+Estimate: L2 3-5 KB (2-2.5 of it from shared trampolines), L5 3-6 KB, against 11.95 KB. So L7, an 8 KB window, is likely needed;
+an ADR for it comes with the first measured step-3 link.
+
 ## Steps
 
 1. **Measure.** Spike the memory map (the window, `$01`, RAM under I/O, the VIC reading the
