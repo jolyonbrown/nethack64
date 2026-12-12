@@ -467,6 +467,9 @@ nh_name_test(const char *p)
 		return p;
 	free(ring[next & 7]);
 	d = ring[next++ & 7] = (char *) malloc(strlen(p) + 1);
+#ifdef NH_HEAPWATCH
+	nh_heapwatch();
+#endif
 	Strcpy(d, p);
 	return d;
 }

@@ -119,6 +119,11 @@ extern void srand48(long);
  * beconf.h, these can move to an extern.h section once that layer exists.
  */
 extern void VDECL(error, (const char *,...)) PRINTF_F(1,2);
+#ifdef NH_HEAPWATCH
+/* measurement builds only (-dNH_HEAPWATCH): the near heap's low-water marks after every
+ * malloc(), read by tools/parity/replay.py --heap (c64heap.c) */
+extern void nh_heapwatch(void);
+#endif
 extern void FDECL(regularize, (char *));
 
 /*

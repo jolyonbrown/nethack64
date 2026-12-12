@@ -84,6 +84,9 @@ def main():
     ap.add_argument('--patch', action='append', default=[], metavar='ADDR:HEX',
                     help='bytes poked into the C128 once the game has loaded (a trap: code that '
                          'spins at a known address stops the replay at the command that ran it)')
+    ap.add_argument('--heap', action='store_true',
+                    help="a -dNH_HEAPWATCH build: print the near heap's low-water marks (the "
+                         "least free, the least largest free block) every 250 commands and at the end")
     a = ap.parse_args()
     d = json.load(open(a.log))
     table = json.load(open(a.symbols)) if a.symbols else None
@@ -93,6 +96,15 @@ def main():
 
     def state():
         return ''.join('%02x' % b for b in reversed(mem(sym['rng'], 6)))
+
+    def heap():
+        m = open(os.path.join(a.build, 'nethack.map')).read()
+        at = [re.search(r'^--:([0-9a-f]{4}) - [0-9a-f]{4} : %s,' % n, m, re.M) for n in
+              ('nh_heap_low', 'nh_heap_lowblk')]
+        if not all(at):
+            return 'no NH_HEAPWATCH in this build'
+        v = [mem(int(x.group(1), 16), 2) for x in at]
+        return 'near heap low-water: %d bytes free, largest free block %d' % tuple(b[0] | b[1] << 8 for b in v)
 
     # one REU copy per emulator, so replays on two VICE_PORTs can run side by side
     port = os.environ.get('VICE_PORT')
@@ -105,6 +117,11 @@ def main():
         vice('poke', hex(sym['flags'] + 7), '1')        # flags.debug
     vice('keys', ('wizard' if d.get('wizard') else 'Agent') + '\n')
     t0 = time.time()
+    def done(rc):
+        if a.heap:
+            print(heap(), flush=True)
+        return rc
+
     for i, e in enumerate(log):
         if a.stop is not None and i == a.stop:
             for x in a.extra:
@@ -112,19 +129,19 @@ def main():
                 idle(lo, hi, 120)
                 print('--- after %r: generator state %s' % (x, state()))
                 print('\n'.join(norm(vice('screen', '--vdc'))))
-            return 0
+            return done(0)
         vice('keys', e.get('c128_keys', e['keys']))
         if not idle(lo, hi):
             print('command %d (keys %r): the C128 did not come back to a key wait%s' % (
                 i, e['keys'], ' (the host game ended here)' if e.get('eof') else ''))
-            return 0 if e.get('eof') else 2
+            return done(0 if e.get('eof') else 2)
         cx = state()
         if e.get('rng') and cx != e['rng'][1]:
             prev = log[i - 1].get('rng') if i else None
             print('command %d (keys %r): generator state differs: host %s (draw %d, the command '
                   'before ended at draw %s), C128 %s' % (i, e['keys'], e['rng'][1], e['rng'][0],
                                                          prev[0] if prev else '?', cx))
-            return 3
+            return done(3)
         c, h = norm(vice('screen', '--vdc')), norm(e['screen'])
         diff = same_rows(h, c, table)
         if e.get('eof'):
@@ -133,17 +150,19 @@ def main():
             if not diff:
                 print('all %d commands: the same screens and generator state to the end of the game '
                       '(%.0f s)' % (len(log), time.time() - t0))
-                return 0
+                return done(0)
         if diff:
             print('command %d (keys %r): screens differ in rows %s' % (i, e['keys'], diff))
             for r in diff[:12]:
                 print(' %2d host %r\n    c128 %r' % (r, h[r], c[r]))
-            return 1
+            return done(1)
         if i % 25 == 0:
             st = [r for r in c if r.startswith('Dlvl')]
             print('%5d  %6.0f s  %s' % (i, time.time() - t0, st[0] if st else ''), flush=True)
+        if a.heap and i % 250 == 0:
+            print('       ' + heap(), flush=True)
     print('all %d commands: the same screens and generator state (%.0f s)' % (len(log), time.time() - t0))
-    return 0
+    return done(0)
 
 
 if __name__ == '__main__':

@@ -323,3 +323,31 @@ nh_dgnfree(unsigned a, unsigned n)
 }
 
 #endif /* NH_FAR_HEAP_SPACES */
+
+#ifdef NH_HEAPWATCH
+/* The near heap's low-water marks, for measurement builds only: the least free in all and
+ * the least largest free block seen after any malloc() (alloc() and decl.c's name ring are
+ * its only callers), to size the C64's near heap from replays (docs/C64-SQUEEZE-PLAN.md,
+ * step 3).  Oscar64's free list (stdlib.c): HeapNode, then blocks of {next, end}. */
+extern struct Heap { struct Heap *next, *end; } HeapNode;
+unsigned nh_heap_low = 0xffff, nh_heap_lowblk = 0xffff;
+
+void
+nh_heapwatch()
+{
+	unsigned total = 0, big = 0, n;
+	struct Heap *h = HeapNode.next;
+
+	while (h) {
+		n = (unsigned) ((char *) h->end - (char *) h);
+		total += n;
+		if (n > big)
+			big = n;
+		h = h->next;
+	}
+	if (total < nh_heap_low)
+		nh_heap_low = total;
+	if (big < nh_heap_lowblk)
+		nh_heap_lowblk = big;
+}
+#endif

@@ -45,6 +45,9 @@ alloc(unsigned int lth)
 	register genericptr_t ptr;
 
 	ptr = malloc(lth);
+#ifdef NH_HEAPWATCH
+	nh_heapwatch();
+#endif
 #ifndef MONITOR_HEAP
 	if (!ptr) panic("Memory allocation failure; cannot get %u bytes", lth);
 #endif
