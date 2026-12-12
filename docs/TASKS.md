@@ -1125,7 +1125,7 @@ Add new tasks at the bottom of the right section.
         (`tests/spikes/c64map.c`); the whole game linked for the C64 (`build_c64.py --hal
         c64`), 16,699 bytes short unsqueezed, 11,950 with L1 (the screen's data under the I/O,
         `src/hal/screen80.c`, by Codex and corrected) and L4 (8 frames). L3 worth about 0.4 KB;
-        L6: `nh_args` peaks at 488 of 1,024 bytes in n5, 52 in s1.
+        L6: `nh_args` peaks at 488 of 1,024 bytes in n5, 52 in s1, 102 in q1.
       - Compiler: compat #116-#118 (r106-r108: volatile accesses dropped or reordered; a value
         kept in A across a call to an `__asm` function; a pointer used in `__asm` split), fixes
         written and reviewed, a pin addition for Jolyon (TO-DECIDE).
@@ -1133,10 +1133,15 @@ Add new tasks at the bottom of the right section.
         and replayed exactly on the host). Its first game replayed on fc90 matched the host for
         1,295 commands (`replay.py --symbols`), then found two C128 display faults no
         comparison game had reached: a top-line message longer than a row ran on along row 0
-        (`port/sys/c64/video.c`'s `xputc('\n')` moved nothing; the fix waits for a C128 relink), and the `O` menu
-        listed 17 window-port options the host hides (a far-fork bug: `strcmp` with far
-        characters overwrites its parameters, which a caller's loop reuses; with the compiler
-        agent).
+        (`port/sys/c64/video.c`'s `xputc('\n')` moved nothing), and the `O` menu listed 17
+        window-port options the host hides: compat #119 (r109), an upstream optimiser bug
+        (a caller's parameter shares a callee's slot although the callee changes it; the
+        far-characters `strcmp()` writes its parameters), in the pin too, up to 314 sites in
+        fc90. Fixed in the far fork (far46, far47 after Codex's review; patches 0026-0027).
+        fc91 (fc90's plan, the `video.c` fix, far46; the RAM disk taken from fc90's REU
+        image): n4 matches the host to its end, and b1 now matches past its options entry
+        (typed with the host's keys) and past command 1,295. fc92 (far47; 13 banks differ
+        from fc91): the comparison games and b1 replaying.
 
 ## Phase 3 — first light
 

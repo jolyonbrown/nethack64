@@ -96,8 +96,16 @@ tty_delay_output(void)
 void
 xputc(CHAR_P c)
 {
-	if (c == '\n')
+	/* a newline goes to the start of the next row (and scrolls on the last), as the
+	 * host's terminal does: topl_putsym() breaks a message longer than a row with one
+	 * and puts it out after setting ttyDisplay's cursor itself, so cl_end()'s tty_curs()
+	 * moves nothing (MS-DOS's txt_cl_end() leaves its cursor on the line it cleared
+	 * instead). Found by a BotHack game replayed on the C128 (tools/parity, 2026-12-12):
+	 * an 81-character engraving ran on along row 0. */
+	if (c == '\n') {
+		s80_putc('\n');
 		return;
+	}
 	s80_putca(s80_cx, s80_cy, (char) c, attr);
 	if (s80_cx < S80_COLS - 1)
 		s80_cx++;

@@ -7,6 +7,14 @@ host's; the first difference stops the replay (exit 1 for a screen, 3 for the st
 
 --patch ADDR:HEX pokes bytes into the game once it has loaded, for traps.
 
+An entry with 'c128_keys' has those typed instead of its keys: where the two sides' menus
+differ but the same choices are made (a bot game's options, tools/parity/README.md).
+
+--symbols FILE (symbols.py's JSON) is for a host game whose options file remapped symbols,
+which the C128 cannot (dungeon, monsters, objects and traps are set only in a file): in the
+top line and the map a host glyph also matches the C128's defaults it stands for, say a
+BotHack game's ']' a closed door '+'. The status lines are compared exactly.
+
 --stop N stops before command N instead and types each --extra key (escapes allowed),
 printing the screen and state after each: for looking at one command closely, with
 tools/parity/host_at.py doing the same on the host.
@@ -53,17 +61,32 @@ def norm(screen):
     return [re.sub(r'last build [^.]*\.', 'last build X.', r).rstrip() for r in rows]
 
 
+def same_rows(h, c, table):
+    """rows that differ, a host glyph matching itself or the defaults table gives for it"""
+    diff = []
+    for r in range(25):
+        if r >= 22 or not table:
+            if c[r] != h[r]:
+                diff.append(r)
+        elif any(a != b and b not in table.get(a, '') for a, b in zip(h[r].ljust(80), c[r].ljust(80))):
+            diff.append(r)
+    return diff
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('log')
     ap.add_argument('build')
     ap.add_argument('--stop', type=int)
     ap.add_argument('--extra', nargs='*', default=[])
+    ap.add_argument('--symbols', metavar='FILE',
+                    help="symbols.py's table: host glyphs remapped by an options file")
     ap.add_argument('--patch', action='append', default=[], metavar='ADDR:HEX',
                     help='bytes poked into the C128 once the game has loaded (a trap: code that '
                          'spins at a known address stops the replay at the command that ran it)')
     a = ap.parse_args()
     d = json.load(open(a.log))
+    table = json.load(open(a.symbols)) if a.symbols else None
     log = d['log']
     sym = common.symbols(a.build)
     lo, hi = sym['waitkey']
@@ -90,7 +113,7 @@ def main():
                 print('--- after %r: generator state %s' % (x, state()))
                 print('\n'.join(norm(vice('screen', '--vdc'))))
             return 0
-        vice('keys', e['keys'])
+        vice('keys', e.get('c128_keys', e['keys']))
         if not idle(lo, hi):
             print('command %d (keys %r): the C128 did not come back to a key wait%s' % (
                 i, e['keys'], ' (the host game ended here)' if e.get('eof') else ''))
@@ -103,7 +126,7 @@ def main():
                                                          prev[0] if prev else '?', cx))
             return 3
         c, h = norm(vice('screen', '--vdc')), norm(e['screen'])
-        diff = [r for r in range(25) if c[r] != h[r]]
+        diff = same_rows(h, c, table)
         if diff:
             print('command %d (keys %r): screens differ in rows %s' % (i, e['keys'], diff))
             for r in diff[:12]:

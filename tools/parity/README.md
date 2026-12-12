@@ -62,3 +62,26 @@ display to an MP4, stamped with emulated time so the video shows the C128's own 
 out the `v` sync keys (so the version line stays off the screen) and prints the generator's
 state at the end beside the host's, to show the game was the same. Its docstring has the
 command used for the n5 video of 2026-12-10 (fc90).
+
+## A BotHack game (2026-12-12)
+
+BotHack (github.com/krajj7/BotHack, the bot that ascended 3.4.3) plays the host build through
+a bridge that logs, at every point where the game waits for a key, the keys it read since the
+last one, the screen and the generator's state: the same log `host.py` writes. The bot, the
+bridge (an LD_PRELOAD hooking `getc(stdin)`) and their patches live outside the repo. Two
+things differ from a `host.py` game:
+
+- BotHack needs options. The bridge makes the character and types them as `O` commands, so
+  the C128 gets them as keys too; but fc90's options menu has a fourth page (17 window-port
+  options the host's tty does not list: `is_wc_option()` misses them, through a far-fork
+  compiler bug in `strcmp()`'s parameters, see docs/OSCAR64-COMPAT.md), so its letters
+  differ. The log's options entry carries `c128_keys`, which `replay.py` types instead
+  (needed only until a build with the fix).
+- BotHack also remaps symbols (closed doors `]`, sinks `{`, ghosts `X`...), which only an
+  options file can do. `symbols.py RC OUT.json` lists, for each glyph the file changes, the
+  defaults it stands for; `replay.py --symbols OUT.json` lets a host glyph match those in the
+  top line and the map (`bothack-symbols.json` is BotHack's).
+
+```sh
+tools/parity/replay.py b1.json build/bank-c128-fc90 --symbols tools/parity/bothack-symbols.json
+```

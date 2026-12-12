@@ -1,0 +1,145 @@
+From d78c461865dfc4aaf543a41e882191f0182bbab1 Mon Sep 17 00:00:00 2001
+From: Jolyon Brown <jolyon@limilo.com>
+Date: Sat, 12 Dec 2026 03:08:34 +0000
+Subject: [PATCH 27/27] Parameter forwarding: only into a direct callee's
+ parameter of the same simple type
+
+After Codex's review: a by-value struct parameter whose member the callee changes, or a
+16-bit caller parameter passed to an 8-bit one, still shared the slot. Forwarding now also
+needs a known, direct, non-virtual callee and two simple parameters (integer, bool, float,
+enum or pointer) of one size. paramforwardtest.c covers both.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ autotest/paramforwardtest.c | 52 +++++++++++++++++++++++++++++++++++--
+ oscar64/GlobalOptimizer.cpp | 16 ++++++++++--
+ 2 files changed, 64 insertions(+), 4 deletions(-)
+
+diff --git a/autotest/paramforwardtest.c b/autotest/paramforwardtest.c
+index 63653229..c13343f0 100644
+--- a/autotest/paramforwardtest.c
++++ b/autotest/paramforwardtest.c
+@@ -1,7 +1,9 @@
+ // A caller's parameter passed straight on to a fastcall function shares that function's
+ // parameter slot, and the caller reads it there again after the call.  The callee must
+ // then leave its parameter alone: here one advances it in C, the other writes it in
+-// __asm, and is_opt() looked for its second name at the advanced pointer.
++// __asm, and is_opt() looked for its second name at the advanced pointer.  A struct
++// passed by value whose members the callee changes, and a 16 bit parameter passed to an
++// 8 bit one (two caller parameters in adjacent byte slots), must not share either.
+ 
+ #include <assert.h>
+ 
+@@ -44,8 +46,12 @@ __noinline char acmp(const char * a, const char * s)
+ 		cmp (s), y
+ 		bne l2
+ 		inc s
+-		inc a
++		bne m1
++		inc s + 1
++	m1:	inc a
+ 		bne l1
++		inc a + 1
++		jmp l1
+ 	l2:	sec
+ 		sbc (s), y
+ 		sta accu
+@@ -66,6 +72,39 @@ __noinline int is_opt_asm(const char * optnam)
+ 
+ char * volatile vin;
+ 
++struct S { unsigned char x, y; };
++volatile unsigned char sv, sout;
++
++__noinline void sg(struct S s)
++{
++	for (unsigned i = 0; i < sv; i++)
++	{
++		s.x += s.y;
++		s.y += s.x;
++		sout = s.x;
++	}
++}
++
++__noinline unsigned char sf(struct S s)
++{
++	for (int i = 0; i < 3; i++)
++		sg(s);
++	return s.x;
++}
++
++volatile unsigned wv, wout;
++
++__noinline void wg(unsigned char a, unsigned char b)
++{
++	wout = a + b;
++}
++
++__noinline unsigned wf(unsigned x, unsigned y)
++{
++	wg(x, y);
++	return x;
++}
++
+ int main(void)
+ {
+ 	s1[0] = 'c'; s1[1] = 'a';
+@@ -85,5 +124,14 @@ int main(void)
+ 	assert(is_opt(vin) == 0);
+ 	assert(is_opt_asm(vin) == 0);
+ 
++	struct S s;
++	sv = 7;
++	s.x = sv;
++	s.y = 1;
++	assert(sf(s) == 7);
++
++	wv = 0x145;
++	assert(wf(wv, wv + 1) == 0x145);
++
+ 	return 0;
+ }
+diff --git a/oscar64/GlobalOptimizer.cpp b/oscar64/GlobalOptimizer.cpp
+index df9786a2..4782133d 100644
+--- a/oscar64/GlobalOptimizer.cpp
++++ b/oscar64/GlobalOptimizer.cpp
+@@ -1125,6 +1125,15 @@ void GlobalOptimizer::AnalyzeProcedure(Expression* exp, Declaration* procDec)
+ 	}
+ }
+ 
++// A callee whose parameter slot a caller's parameter may share: a direct call to a known,
++// non-virtual function, whose parameter flags are those of the code that runs (not a call
++// through a pointer, whose type does not carry them, nor a virtual dispatch)
++static bool ForwardTarget(const Expression* exp, const Declaration* ldec)
++{
++	return exp->mType != EX_VCALL && ldec && ldec->mType == DT_CONST_FUNCTION &&
++		!(ldec->mFlags & DTF_VIRTUAL) && !(ldec->mBase->mFlags & DTF_VIRTUAL);
++}
++
+ // Whether an __asm instruction only reads its memory operand (a parameter it names
+ // otherwise may be written, or its address passed on)
+ static bool AsmOnlyReadsOperand(const Expression* exp)
+@@ -1626,7 +1635,8 @@ Declaration* GlobalOptimizer::Analyze(Expression* exp, Declaration* procDec, uin
+ 					RegisterProc(Analyze(pex, procDec, 0));
+ 				else if (pdec && pdec->mBase->IsReference())
+ 				{
+-					if (!(procDec->mBase->mFlags & DTF_VIRTUAL) && pdec && pex && pex->mType == EX_VARIABLE && pex->mDecValue->mType == DT_ARGUMENT && pex->mDecValue->mBase->IsReference() && !pex->mDecValue->mForwardParam && !(pex->mDecValue->mOptFlags & OPTF_VAR_NO_FORWARD) && !(pdec->mOptFlags & OPTF_VAR_NO_FORWARD) && !(ldec->mOptFlags & OPTF_ANALYZING))
++					if (!(procDec->mBase->mFlags & DTF_VIRTUAL) && pdec && pex && pex->mType == EX_VARIABLE && pex->mDecValue->mType == DT_ARGUMENT && pex->mDecValue->mBase->IsReference() && !pex->mDecValue->mForwardParam && !(pex->mDecValue->mOptFlags & OPTF_VAR_NO_FORWARD) && !(pdec->mOptFlags & OPTF_VAR_NO_FORWARD) && !(ldec->mOptFlags & OPTF_ANALYZING) &&
++						ForwardTarget(exp, ldec))
+ 					{
+ 						pex->mDecValue->mOptFlags |= OPTF_VAR_USED | OPTF_VAR_ADDRESS;
+ 						pex->mDecValue->mForwardParam = pdec;
+@@ -1635,7 +1645,9 @@ Declaration* GlobalOptimizer::Analyze(Expression* exp, Declaration* procDec, uin
+ 					else
+ 						RegisterProc(Analyze(pex, procDec, ANAFL_LHS | ANAFL_RHS | ANAFL_COPY));
+ 				}
+-				else if (!(procDec->mBase->mFlags & DTF_VIRTUAL) && pdec && pex && pex->mType == EX_VARIABLE && pex->mDecValue->mType == DT_ARGUMENT && !pex->mDecValue->mForwardParam && !(pex->mDecValue->mOptFlags & OPTF_VAR_NO_FORWARD) && !(pdec->mOptFlags & OPTF_VAR_NO_FORWARD) && !(ldec->mOptFlags & OPTF_ANALYZING))
++				else if (!(procDec->mBase->mFlags & DTF_VIRTUAL) && pdec && pex && pex->mType == EX_VARIABLE && pex->mDecValue->mType == DT_ARGUMENT && !pex->mDecValue->mForwardParam && !(pex->mDecValue->mOptFlags & OPTF_VAR_NO_FORWARD) && !(pdec->mOptFlags & OPTF_VAR_NO_FORWARD) && !(ldec->mOptFlags & OPTF_ANALYZING) &&
++					ForwardTarget(exp, ldec) &&
++					pdec->mBase->IsSimpleType() && pex->mDecValue->mBase->IsSimpleType() && pdec->mBase->mSize == pex->mDecValue->mBase->mSize)
+ 				{
+ 					pex->mDecValue->mOptFlags |= OPTF_VAR_USED;
+ 					pex->mDecValue->mForwardParam = pdec;
+-- 
+2.43.0
+

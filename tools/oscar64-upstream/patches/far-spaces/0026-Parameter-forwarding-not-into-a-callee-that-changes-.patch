@@ -1,0 +1,454 @@
+From 5f2a503440f236cce97ee9f14a83381fe0978fde Mon Sep 17 00:00:00 2001
+From: Jolyon Brown <jolyon@limilo.com>
+Date: Sat, 12 Dec 2026 02:00:58 +0000
+Subject: [PATCH 26/27] Parameter forwarding: not into a callee that changes
+ the parameter
+
+GlobalOptimizer let a caller's parameter passed straight on as an argument share the
+callee's parameter slot (mForwardParam), and the caller then read its parameter from the
+slot after the call, checking only its own argument for writes. A callee that changes its
+parameter (in C, or in __asm, which was taken as a read; the far-characters strcmp writes
+the translated pointers back) left the caller with the changed value: is_wc_option()'s
+loop compared against a cache frame after the first strcmp(). Forwarding is now refused
+when the callee's parameter has OPTF_VAR_NO_FORWARD or the callee is still being
+analysed, and __asm that does more than read a parameter sets the flag.
+autotest: paramforwardtest.c (fails on the pin at -O2/-Os/-O3), farparamfwdtest.c.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ autotest/autotest.bat       |   3 +
+ autotest/farparamfwdtest.c  | 204 ++++++++++++++++++++++++++++++++++++
+ autotest/makefile           |  14 +++
+ autotest/paramforwardtest.c |  89 ++++++++++++++++
+ oscar64/GlobalOptimizer.cpp |  48 ++++++++-
+ 5 files changed, 356 insertions(+), 2 deletions(-)
+ create mode 100644 autotest/farparamfwdtest.c
+ create mode 100644 autotest/paramforwardtest.c
+
+diff --git a/autotest/autotest.bat b/autotest/autotest.bat
+index 739c5273..6d2e4f60 100644
+--- a/autotest/autotest.bat
++++ b/autotest/autotest.bat
+@@ -417,6 +417,9 @@ rem @echo off
+ @call :testi volatiletest.c
+ @if %errorlevel% neq 0 goto :error
+ 
++@call :testn paramforwardtest.c
++@if %errorlevel% neq 0 goto :error
++
+ @call :test constlocaltest.c
+ @if %errorlevel% neq 0 goto :error
+ 
+diff --git a/autotest/farparamfwdtest.c b/autotest/farparamfwdtest.c
+new file mode 100644
+index 00000000..7c73721e
+--- /dev/null
++++ b/autotest/farparamfwdtest.c
+@@ -0,0 +1,204 @@
++/* The library's strcmp with far characters (-dOSCAR_FARCHARS) translates its pointers at
++ * entry and writes the near addresses back into its parameters.  is_wc_option() passes its
++ * own parameter straight on as strcmp's second one, so the two share a slot, and from the
++ * second round on it compared against a cache frame's address that the next page fault
++ * had reused (NetHack on the C128: the options menu listed 17 options the game hides).
++ * farxz6 here is a write-back cache of two frames, like the C128's far runtime, so a
++ * frame address kept past later translations points at another page.  Native code only. */
++#include <string.h>
++
++#pragma farchars(6)
++
++#pragma section(farstr, 0)
++#pragma farsection(farstr, 6)
++#pragma region(farstr, 0xc100, 0xd000, , , { farstr })
++#pragma region(main, 0x0900, 0xc000, , , { code, data, bss, heap, stack })
++
++#pragma strings(code, farstr)
++
++/* the character space's page table: far page p at RAM page p + $10 from $C1 up */
++unsigned char tlb6[256];
++unsigned xlats;
++
++__asm farxl6
++{
++		inc xlats
++		bne n0
++		inc xlats + 1
++n0:		cpx #$c0
++		bcc near
++		lda tlb6, x
++		rts
++near:	txa
++		rts
++}
++#pragma runtime(farxl6, farxl6)
++
++/* farxz6 as a write-back page cache of two frames, $0400 and $0500, like the C128's far
++ * runtime: a page of the space ($C1-$CF, backed at +$1000) that is not in a frame is
++ * loaded into the next frame in turn, after the page that frame held is written back.
++ * A frame address kept past later translations can point at another page. */
++unsigned char frame, savey, fpage[2];
++
++__asm farxz6
++{
++		inc xlats
++		bne n1
++		inc xlats + 1
++n1:		lda $00, x
++		sta __addr + 0
++		lda $01, x
++		cmp #$c1
++		bcc near
++		cmp fpage + 0
++		beq hit0
++		cmp fpage + 1
++		beq hit1
++		sty savey
++		pha
++		lda frame
++		eor #$01
++		sta frame
++		tax
++		lda fpage, x
++		beq load
++		clc
++		adc #$10
++		sta wdst + 2
++		txa
++		clc
++		adc #$04
++		sta wsrc + 2
++		ldy #0
++wl:
++wsrc:	lda $0400, y
++wdst:	sta $1000, y
++		iny
++		bne wl
++load:	pla
++		sta fpage, x
++		clc
++		adc #$10
++		sta src + 2
++		txa
++		clc
++		adc #$04
++		sta dst + 2
++		ldy #0
++cl:
++src:	lda $1000, y
++dst:	sta $0400, y
++		iny
++		bne cl
++		ldy savey
++		lda dst + 2
++near:	sta __addr + 1
++		rts
++hit0:	lda #$04
++		sta __addr + 1
++		rts
++hit1:	lda #$05
++		sta __addr + 1
++		rts
++}
++#pragma runtime(farxz6, farxz6)
++
++void farxzc(void)
++{
++	__asm { jmp farxz6 }
++}
++
++unsigned char xoff, xlo;
++
++__asm farxo6
++{
++		inc xlats
++		bne n2
++		inc xlats + 1
++n2:		sty xoff
++		clc
++		adc xoff
++		bcc nc
++		inx
++nc:		cpx #$c0
++		bcc near
++		sta xlo
++		lda tlb6, x
++		tax
++		lda xlo
++near:	rts
++}
++#pragma runtime(farxo6, farxo6)
++
++unsigned char farpins[4];
++#pragma runtime(farpins, farpins)
++
++
++/* the option names in the character space, a page each */
++#pragma data(farstr)
++char n0[256] = "align_message";
++char n1[256] = "font_menu";
++char n2[256] = "preload_tiles";
++char n3[256] = "eight";
++#pragma data(data)
++
++struct wco { const char * wc_name; int flag; };
++const struct wco wc_options[] = { { n0, 1 }, { n1, 2 }, { n2, 3 }, { n3, 4 }, { 0, 0 } };
++
++__noinline int is_wc_option(const char * optnam)
++{
++	int k = 0;
++	while (wc_options[k].wc_name)
++	{
++		if (strcmp(wc_options[k].wc_name, optnam) == 0)
++			return 1;
++		k++;
++	}
++	return 0;
++}
++
++/* a writable buffer in the character space, on a page of its own */
++#pragma bss(farstr)
++char fbuf[40];
++#pragma bss(bss)
++
++__noinline void mycpy(char * d, const char * s)
++{
++	while ((*d++ = *s++))
++		;
++}
++
++#pragma farchars(off)
++__noinline void setup(void)
++{
++	for (int i = 0; i < 256; i++)
++		tlb6[i] = i;
++	for (int i = 0xc1; i < 0xd0; i++)
++		tlb6[i] = i + 0x10;
++	for (unsigned a = 0xc100; a < 0xd000; a++)
++	{
++		((char *)0x1000)[a] = *(char *)a;
++		*(char *)a = (char)0xee;
++	}
++}
++#pragma farchars(on)
++
++char * volatile vbuf;
++
++int main(void)
++{
++	vbuf = fbuf;
++	setup();
++	int fails = 0;
++	mycpy(fbuf, "align_message");
++	if (!is_wc_option(vbuf)) fails |= 1;
++	mycpy(fbuf, "font_menu");
++	if (!is_wc_option(vbuf)) fails |= 2;
++	mycpy(fbuf, "preload_tiles");
++	if (!is_wc_option(vbuf)) fails |= 4;
++	mycpy(fbuf, "eight");
++	if (!is_wc_option(vbuf)) fails |= 8;
++	mycpy(fbuf, "nothing");
++	if (is_wc_option(vbuf)) fails |= 16;
++	return fails;
++}
+diff --git a/autotest/makefile b/autotest/makefile
+index ed2f5d20..b9aa4b0a 100644
+--- a/autotest/makefile
++++ b/autotest/makefile
+@@ -90,6 +90,20 @@ farcharstest: farcharstest.c
+ 	$(OSCAR64_CC) -ea -g -Os -n -dFARXZ -dOSCAR_FARCHARS $<
+ 	$(OSCAR64_CC) -ea -g -O3 -n -dFARXZ -dOSCAR_FARCHARS $<
+ 
++paramforwardtest: paramforwardtest.c
++	$(OSCAR64_CC) -ea -g -n $<
++	$(OSCAR64_CC) -ea -g -O2 -n $<
++	$(OSCAR64_CC) -ea -g -O0 -n $<
++	$(OSCAR64_CC) -ea -g -Os -n $<
++	$(OSCAR64_CC) -ea -g -O3 -n $<
++
++farparamfwdtest: farparamfwdtest.c
++	$(OSCAR64_CC) -ea -g -n -dOSCAR_FARCHARS $<
++	$(OSCAR64_CC) -ea -g -O2 -n -dOSCAR_FARCHARS $<
++	$(OSCAR64_CC) -ea -g -O0 -n -dOSCAR_FARCHARS $<
++	$(OSCAR64_CC) -ea -g -Os -n -dOSCAR_FARCHARS $<
++	$(OSCAR64_CC) -ea -g -O3 -n -dOSCAR_FARCHARS $<
++
+ farloopfieldtest: farloopfieldtest.c
+ 	$(OSCAR64_CC) -ea -g -O0 -n $<
+ 	$(OSCAR64_CC) -ea -g -Os -n $<
+diff --git a/autotest/paramforwardtest.c b/autotest/paramforwardtest.c
+new file mode 100644
+index 00000000..63653229
+--- /dev/null
++++ b/autotest/paramforwardtest.c
+@@ -0,0 +1,89 @@
++// A caller's parameter passed straight on to a fastcall function shares that function's
++// parameter slot, and the caller reads it there again after the call.  The callee must
++// then leave its parameter alone: here one advances it in C, the other writes it in
++// __asm, and is_opt() looked for its second name at the advanced pointer.
++
++#include <assert.h>
++
++char s1[8], s2[8], s3[8];
++char in[8];
++
++struct opt { const char * name; int flag; };
++struct opt tab[] = { { s1, 1 }, { s2, 2 }, { s3, 3 }, { 0, 0 } };
++
++__noinline char ccmp(const char * a, const char * s)
++{
++	while (*a && *a == *s)
++	{
++		a++;
++		s++;
++	}
++	return *a - *s;
++}
++
++__noinline int is_opt(const char * optnam)
++{
++	int k = 0;
++	while (tab[k].name)
++	{
++		if (ccmp(tab[k].name, optnam) == 0)
++			return k + 1;
++		k++;
++	}
++	return 0;
++}
++
++// the same with a callee that writes its parameter in __asm (as the library's strcmp
++// does when a string crosses a page, and always with far characters)
++__noinline char acmp(const char * a, const char * s)
++{
++	__asm {
++		ldy #0
++	l1:	lda (a), y
++		beq l2
++		cmp (s), y
++		bne l2
++		inc s
++		inc a
++		bne l1
++	l2:	sec
++		sbc (s), y
++		sta accu
++	}
++}
++
++__noinline int is_opt_asm(const char * optnam)
++{
++	int k = 0;
++	while (tab[k].name)
++	{
++		if (acmp(tab[k].name, optnam) == 0)
++			return k + 1;
++		k++;
++	}
++	return 0;
++}
++
++char * volatile vin;
++
++int main(void)
++{
++	s1[0] = 'c'; s1[1] = 'a';
++	s2[0] = 'c'; s2[1] = 'b';
++	s3[0] = 'c'; s3[1] = 'c';
++	in[0] = 'c'; in[1] = 'c';
++	vin = in;
++
++	assert(is_opt(vin) == 3);
++	assert(is_opt_asm(vin) == 3);
++
++	in[1] = 'b';
++	assert(is_opt(vin) == 2);
++	assert(is_opt_asm(vin) == 2);
++
++	in[1] = 'x';
++	assert(is_opt(vin) == 0);
++	assert(is_opt_asm(vin) == 0);
++
++	return 0;
++}
+diff --git a/oscar64/GlobalOptimizer.cpp b/oscar64/GlobalOptimizer.cpp
+index e1edd634..df9786a2 100644
+--- a/oscar64/GlobalOptimizer.cpp
++++ b/oscar64/GlobalOptimizer.cpp
+@@ -1125,6 +1125,49 @@ void GlobalOptimizer::AnalyzeProcedure(Expression* exp, Declaration* procDec)
+ 	}
+ }
+ 
++// Whether an __asm instruction only reads its memory operand (a parameter it names
++// otherwise may be written, or its address passed on)
++static bool AsmOnlyReadsOperand(const Expression* exp)
++{
++	switch (exp->mAsmInsMode)
++	{
++	case ASMIM_IMMEDIATE:
++	case ASMIM_IMMEDIATE_ADDRESS:
++		return false;
++	case ASMIM_INDIRECT_X:
++	case ASMIM_INDIRECT_Y:
++		return true;	// the pointer itself is read
++	default:
++		break;
++	}
++
++	switch (exp->mAsmInsType)
++	{
++	case ASMIT_LDA: case ASMIT_LDX: case ASMIT_LDY:
++	case ASMIT_CMP: case ASMIT_CPX: case ASMIT_CPY:
++	case ASMIT_ADC: case ASMIT_SBC: case ASMIT_AND: case ASMIT_ORA: case ASMIT_EOR: case ASMIT_BIT:
++		return true;
++	default:
++		return false;
++	}
++}
++
++static void AsmParamAccess(Declaration* adec, const Expression* exp)
++{
++	Declaration* arg = nullptr;
++	if (adec->mType == DT_ARGUMENT)
++		arg = adec;
++	else if (adec->mType == DT_VARIABLE_REF && adec->mBase && adec->mBase->mType == DT_ARGUMENT)
++		arg = adec->mBase;
++
++	if (arg && !AsmOnlyReadsOperand(exp))
++	{
++		arg->mOptFlags |= OPTF_VAR_NO_FORWARD;
++		arg->mForwardParam = nullptr;
++		arg->mForwardCall = nullptr;
++	}
++}
++
+ void GlobalOptimizer::AnalyzeAssembler(Expression* exp, Declaration* procDec)
+ {
+ 	while (exp)
+@@ -1132,6 +1175,7 @@ void GlobalOptimizer::AnalyzeAssembler(Expression* exp, Declaration* procDec)
+ 		if (exp->mLeft && exp->mLeft->mDecValue)
+ 		{
+ 			Declaration* adec = exp->mLeft->mDecValue;
++			AsmParamAccess(adec, exp);
+ 			if (adec->mType == DT_LABEL_REF)
+ 			{
+ 
+@@ -1582,7 +1626,7 @@ Declaration* GlobalOptimizer::Analyze(Expression* exp, Declaration* procDec, uin
+ 					RegisterProc(Analyze(pex, procDec, 0));
+ 				else if (pdec && pdec->mBase->IsReference())
+ 				{
+-					if (!(procDec->mBase->mFlags & DTF_VIRTUAL) && pdec && pex && pex->mType == EX_VARIABLE && pex->mDecValue->mType == DT_ARGUMENT && pex->mDecValue->mBase->IsReference() && !pex->mDecValue->mForwardParam && !(pex->mDecValue->mOptFlags & OPTF_VAR_NO_FORWARD))
++					if (!(procDec->mBase->mFlags & DTF_VIRTUAL) && pdec && pex && pex->mType == EX_VARIABLE && pex->mDecValue->mType == DT_ARGUMENT && pex->mDecValue->mBase->IsReference() && !pex->mDecValue->mForwardParam && !(pex->mDecValue->mOptFlags & OPTF_VAR_NO_FORWARD) && !(pdec->mOptFlags & OPTF_VAR_NO_FORWARD) && !(ldec->mOptFlags & OPTF_ANALYZING))
+ 					{
+ 						pex->mDecValue->mOptFlags |= OPTF_VAR_USED | OPTF_VAR_ADDRESS;
+ 						pex->mDecValue->mForwardParam = pdec;
+@@ -1591,7 +1635,7 @@ Declaration* GlobalOptimizer::Analyze(Expression* exp, Declaration* procDec, uin
+ 					else
+ 						RegisterProc(Analyze(pex, procDec, ANAFL_LHS | ANAFL_RHS | ANAFL_COPY));
+ 				}
+-				else if (!(procDec->mBase->mFlags & DTF_VIRTUAL) && pdec && pex && pex->mType == EX_VARIABLE && pex->mDecValue->mType == DT_ARGUMENT && !pex->mDecValue->mForwardParam && !(pex->mDecValue->mOptFlags & OPTF_VAR_NO_FORWARD))
++				else if (!(procDec->mBase->mFlags & DTF_VIRTUAL) && pdec && pex && pex->mType == EX_VARIABLE && pex->mDecValue->mType == DT_ARGUMENT && !pex->mDecValue->mForwardParam && !(pex->mDecValue->mOptFlags & OPTF_VAR_NO_FORWARD) && !(pdec->mOptFlags & OPTF_VAR_NO_FORWARD) && !(ldec->mOptFlags & OPTF_ANALYZING))
+ 				{
+ 					pex->mDecValue->mOptFlags |= OPTF_VAR_USED;
+ 					pex->mDecValue->mForwardParam = pdec;
+-- 
+2.43.0
+

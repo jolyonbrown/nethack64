@@ -142,7 +142,9 @@ be needed.
   185 serve function addresses (they must stay resident) and 44 resident callers; 66 (396 B)
   are called only from banks.
 - **L6, glue buffers**: `nh_args`' peak, by a sentinel fill during replays on fc90: n5 488 of
-  1,024 bytes (s1, q1 pending).
+  1,024 bytes, s1 52, q1 102. 768 bytes would save 256 with room to spare; 512 would leave 24
+  bytes over n5's peak, too close for a buffer whose overflow ends the game. Left at 1,024
+  until step 3 needs the bytes (and BotHack's longer games give more peaks).
 
 So the cheap levers leave about 11 KB for step 3 (L2, a smaller resident set, and L5, more
 far data: 6-13 KB estimated) and L7 is likely needed as well; step 3 waits for Jolyon.

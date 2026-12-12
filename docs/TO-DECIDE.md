@@ -7,6 +7,26 @@ TASKS.md, the pin). Session notes point here rather than repeating the questions
 
 ## Open
 
+### Pin additions: compat #116-#119 (volatile accesses, `__asm`, parameter forwarding)?
+*Raised 2026-12-12 (Claude); updated the same day after three review rounds.* Four Oscar64 bugs:
+- **#119 (r109), parameter forwarding**: a caller's parameter passed on to a callee that
+  changes it is read back changed. Upstream's, in the pin too. It is in the C128 game: fc90's
+  `O` menu (compat #119) and up to 314 call sites in all. Fixed in the far fork (far46, about
+  50 lines of `GlobalOptimizer.cpp`, its suite passes); fc91 is linked with it.
+- **#117 (r107)**: a value kept in A across a call. Fix accepted by Codex after three rounds.
+- **#116 (r106)**: volatile accesses dropped or reordered; **#118 (r108)**: `__asm` operand
+  and effect tracking. Fixes much improved over three rounds (the pin suite passes,
+  programs without `volatile` or `__asm` compile byte for byte as before), but Codex still
+  finds edge cases in #116 (about 25 optimiser sites, one new risk from round 3) and one in
+  #118. Neither is in the C128 game's code (fc90's hardware code checked); the C64's new
+  screen code works around both.
+Patches and reviews: `build/pin-candidates-2026-12-12/` (local). Options:
+1. **#119 and #117 into the pin now** (small, reviewed, #119 hits the game); #116 and #118
+   another round, then decide;
+2. all four once #116/#118 converge;
+3. #119 only.
+Recommendation: 1.
+
 ### The C64's far character space: keep the C128's `$C100-$FBFF`?
 *Raised 2026-12-11 (Claude), step 1 of the C64 squeeze.* ADR-0010's character space takes
 byte pointers from `$C100` to `$FBFF`; the plan feared the C64 had no such range. Step 1 shows
