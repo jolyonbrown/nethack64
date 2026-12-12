@@ -7,6 +7,17 @@ TASKS.md, the pin). Session notes point here rather than repeating the questions
 
 ## Open
 
+### The C64's font under the I/O: may code read the RAM at `$DF00-$DFFF` with the I/O out?
+*Raised 2026-12-12 (Claude), squeeze step 3.* The C64 keeps its 768-byte font in main RAM. Under
+the I/O, `$D000-$DCC9` holds the screen's data since L1, and the only room for the font is
+`$DD00-$DFFF`. `AGENTS.md` says never read `$DF00-$DFFF`, because that I/O page is shared by
+the REU and the EasyFlash. The screen code already runs each cell with `$01` = `$34`, where the
+CPU sees RAM there, not I/O: a read then reaches neither device. Options:
+1. allow RAM reads of `$DF00-$DFFF` only with `$01` = `$34` (or `$30`), in the screen code's
+   assembler, and say so in `AGENTS.md`: 768 bytes;
+2. keep the rule absolute; the font stays in main RAM.
+Recommendation: 1; the bytes are needed (`docs/C64-SQUEEZE-PLAN.md`, step 3).
+
 ### The joystick's fire button, and holding the stick
 *Raised 2026-11-25; built 2026-11-26 as recommended, open for Jolyon to change.* The C128's
 stick in port 2 (`src/hal/sys128.c`) works as follows:
