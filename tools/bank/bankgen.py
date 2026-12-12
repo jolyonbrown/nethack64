@@ -54,6 +54,23 @@ C_WORDS = {"int", "char", "short", "long", "unsigned", "signed", "void", "float"
 CHAR_PTR = re.compile(r"^(?:const\s+)?char\s*\*\s*(?:const\s*)?$")
 COMMENT_OR_STRING = re.compile(r'/\*.*?\*/|"(?:[^"\\\n]|\\.)*"|\'(?:[^\'\\\n]|\\.)*\'', re.S)
 
+# C64 squeeze, step 3. Match the audited statement in its resident caller, so a
+# different argument or a second call cannot silently skip NH_ARG. The linker
+# still switches banks. Other sites keep their usual string wrappers.
+RESIDENT_CALLS = {
+    # The literal belongs to resident code and pbuf is impossible's local array.
+    "pline.c:impossible": 'paniclog("impossible", pbuf);',
+    # Both format into c64sys.c's static nh_obuf (farchars in sq4), outside
+    # the window. Neither passes the caller's format string or varargs on.
+    "c64sys.c:nh_fprintf": "return nh_fputs(nh_obuf, f);",
+    "c64sys.c:error": "nh_puts(nh_obuf);",
+    # panic has already formatted the message into its local buf.
+    "end.c:panic": "panic_tail(buf);",
+    # Resident open_savefile gets fq_save through fqname's result wrapper
+    # (NH_RES before switching back, NH_UNWIND before releasing arguments).
+    "files.c:open_savefile": "fd = open(fq_save, O_RDONLY | O_BINARY, 0);",
+}
+
 
 def preprocess(path, inc, cpp):
     r = subprocess.run(["gcc", "-E"] + ["-I" + d for d in inc] + cpp + [path],
@@ -463,6 +480,11 @@ def main():
     glue_wrappers = set(planj.get("glue_wrappers", []))
     if glue_wrappers - resident_glue:
         sys.exit("bankgen: glue_wrappers not in resident_glue: %s" % sorted(glue_wrappers - resident_glue))
+    result_only = set(planj.get("result_only", []))
+    resident_calls = set(planj.get("resident_calls", []))
+    local_hooks = set(planj.get("local_hooks", []))
+    if (result_only or resident_calls or local_hooks) and not a.linker_stubs:
+        sys.exit("bankgen: result_only, resident_calls and local_hooks need --linker-stubs")
     # functions taking a va_list that may go into a bank all the same (a plan's
     # "va_list_banked", reviewed by hand): theirs holds no string that may be a literal of the
     # caller's bank, only pointers to near data (sys/c64/c64scanf.c's sc_scan)
@@ -498,10 +520,16 @@ def main():
 
     # pass 1: every file's definitions, so other files can declare a bank's functions
     info, data_info, macros = {}, {}, set()
+    result_names = {key.split(":")[-1] for key in result_only}
+    result_users = {}
     for f in files:
         path = os.path.join(a.dir, f)
         text = preprocess(path, a.inc, a.cpp)
         toks = tokens(text, path)
+        if result_names:
+            # Include file-scope function pointers, even in complex initialisers
+            # outside the subset of C that data_definitions handles.
+            result_users[f] = {t for t, line in toks if line and t in result_names}
         info[f] = definitions(toks)
         data_info[f] = data_definitions(toks)
         macros |= set(re.findall(r"(?m)^#define\s+([A-Za-z_]\w*)", preprocess_dm(path, a.inc, a.cpp)))
@@ -666,6 +694,46 @@ def main():
                 sys.exit("bankgen: char_space %r: no such file" % key)
             char_space.setdefault(parts[0], []).append(parts[1:])
     report["char_space"] = []
+    # A result-only wrapper needs no argument copies. Give it the public name
+    # everywhere, including prototypes, initialisers and comparisons (singular
+    # compares func with xname). An object-like alias before the includes also
+    # covers calls inside macros like YouPrefix. No per-run macro may override it,
+    # even in its own bank. The linker gives every address use the same stub.
+    aliases = {}
+    for key in sorted(result_only):
+        if key not in renamed or any(p[2] for p in sig_of[key][1]):
+            sys.exit("bankgen: result_only needs a banked string result and no string arguments: " + key)
+        f, name = key.split(":")
+        d = next(x for x in info[f] if x["name"] == name)
+        alias = "#define %s %s__x%d" % (name, name, bank_of[key])
+        if not d["static"]:
+            report.setdefault("result_aliases", []).append(alias)
+        for uf in [f] if d["static"] else files:
+            if name in result_users[uf]:
+                aliases.setdefault(uf, []).append(alias)
+        renamed.remove(key)
+
+    # tty_get_ext_cmd (bank 16 in sq4) passes its writable local buf and
+    # the hook to hooked_tty_getlin. Only this last function invokes the hook,
+    # on that buffer, in the hook's own bank. Keep the static function's name
+    # and let the linker supply its address stub as for any non-string function.
+    for key in local_hooks:
+        if key != "getline.c:ext_cmd_getlin_hook" or key not in renamed or \
+                bank_of[key] != bank_of.get("getline.c:hooked_tty_getlin"):
+            sys.exit("bankgen: unaudited hook or different invoker bank: " + key)
+        f, name = key.split(":")
+        hook = next(d for d in info[f] if d["name"] == name)
+        users = [d for d in info[f] if name in d["idents"]]
+        if not hook["static"] or [d["name"] for d in users] != ["tty_get_ext_cmd"] or \
+                {c for c, n in users[0]["passed"] if n == name} != {"hooked_tty_getlin"} or \
+                name in users[0]["calls"] or \
+                any(name in d["idents"] for d in data_info[f]):
+            sys.exit("bankgen: re-audit uses of " + key)
+        renamed.remove(key)
+
+    # Both kinds have __bN bodies. Only 'renamed' gets per-run macros and a
+    # resident fallback for sites that cannot use them.
+    bodies = renamed | result_only
     # extern functions by name, for calls between files within a bank
     extern_bank = {}
     for f in files:
@@ -713,6 +781,8 @@ def main():
         ret, params, _ = sig_of[k]
         return ("t", None) if any(p[2] for p in params) else ("x", bank_of[k])
 
+    if resident_calls - RESIDENT_CALLS.keys():
+        sys.exit("bankgen: unaudited resident_calls: %s" % sorted(resident_calls - RESIDENT_CALLS.keys()))
     for f in files:
         path = os.path.join(a.dir, f)
         raw = open(path, encoding="latin-1").read().split("\n")
@@ -777,7 +847,7 @@ def main():
                 first_line = insertion_line(raw, d["line"])
                 raw[first_line] = "__noinline " + raw[first_line]
                 report["noinline"].append("%s:%s" % (f, d["name"]))
-            if b is None or "%s:%s" % (f, d["name"]) not in renamed:
+            if b is None or "%s:%s" % (f, d["name"]) not in bodies:
                 continue
             # the definition is renamed in the text, not by the macro, which Oscar64
             # cannot have in force wherever the name appears without a `(` (r61)
@@ -874,6 +944,26 @@ def main():
                             declared.add((n, suffix, tb))
                         report["cross_macros"] += 1
                 report["banks"].add(b)
+            elif resident_calls:
+                for d in run["defs"]:
+                    key = "%s:%s" % (f, d["name"])
+                    if key not in resident_calls:
+                        continue
+                    stmt = RESIDENT_CALLS[key]
+                    name = re.search(r"(\w+)\(", stmt).group(1)
+                    ck = key_of(f, name)
+                    hits = [i for i in range(d["brace"] - 1, d["end"]) if raw[i].strip() == stmt]
+                    if key in slice_funcs or name not in d["calls"] or len(hits) != 1 or \
+                            ck is None or CHAR_PTR.match(sig_of[ck][0]):
+                        sys.exit("bankgen: re-audit resident call in " + key)
+                    if name not in declared:
+                        callee = next(x for x in info[ck.split(":")[0]] if x["name"] == name)
+                        lines.append(proto(callee, bank_of[ck]))
+                        declared.add(name)
+                    target = "%s__b%d" % (name, bank_of[ck])
+                    raw[hits[0]] = raw[hits[0]].replace(name + "(", target + "(", 1)
+                    report.setdefault("resident_calls", {})[d["name"]] = target
+                    resident_calls.remove(key)
             inserts.setdefault(starts[k], []).extend(lines)
         tail = []
         if first:
@@ -890,6 +980,9 @@ def main():
                     report["unplanned"].append(key)
                 continue
             report["banked"] += 1
+            if key in result_only:
+                tail += split_trampoline(d, sig_of[key], bank_of[key], (), report, resident=False)
+                continue
             if key not in renamed:
                 report["direct"] += 1
                 continue
@@ -898,7 +991,7 @@ def main():
                 tail += split_trampoline(d, sig_of[key], bank_of[key], sorted(call_banks.get(key, ())), report)
             else:
                 tail.append(trampoline(d, sig_of[key], bank_of[key]))
-        out = []
+        out = list(aliases.get(f, ()))
         for i, l in enumerate(raw):
             before = ends.get(i, []) + [x for x in inserts.get(i, []) if not x.startswith("NH_ENTER(")] + \
                 begins.get(i, [])
@@ -911,6 +1004,8 @@ def main():
         out += ["", "/* bankgen: trampolines */"] + tail + [""]
         open(path, "w", encoding="latin-1").write("\n".join(out))
 
+    if resident_calls:
+        sys.exit("bankgen: missing resident callers: %s" % sorted(resident_calls))
     if a.target == "c128" and not a.linker_stubs:
         sys.exit("--target c128 needs --linker-stubs")
     if a.c64_port and not (a.target == "c64" and a.linker_stubs and a.far_chars):
@@ -1005,7 +1100,7 @@ def strings(sig):
     return bool(CHAR_PTR.match(ret)) or any(p[2] for p in params)
 
 
-def split_trampoline(d, sig, bank, callers, report):
+def split_trampoline(d, sig, bank, callers, report, resident=True):
     """With linker stubs (see main): f__xN in f's bank when f returns a string, f__tA in
     each calling bank A when it takes one, and the resident f, as lines for the tail."""
     ret, params, _ = sig
@@ -1044,7 +1139,9 @@ def split_trampoline(d, sig, bank, callers, report):
         for cb in callers:
             out += ["#pragma code(nhbank_%d)" % cb, copy_in("%s__t%d" % (d["name"], cb))]
             report["caller_wrappers"] += 1
-    out += ["#pragma code(code)", copy_in(d["name"])]
+    out.append("#pragma code(code)")
+    if resident:
+        out.append(copy_in(d["name"]))
     return out
 
 

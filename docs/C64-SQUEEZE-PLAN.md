@@ -195,9 +195,19 @@ the resident trampolines.
   bank 108 its callers' string wrappers while its other calls keep the resident stubs
   (`docs/data/bankplan-2026-12-12-c64sq3.json`; the C128's plan unchanged, its generated sources
   identical). The 12 trampolines are no longer linked (no call to them in the listing); bank 108
-  ends at `$BF6A`. 1,306 B saved. Next, in Codex's order: the four result-only forwards (`You_buf`,
-  `doname`, `xname`, `mshot_xname`, 168 B), the five resident-only callers (372 B), then one shared
-  trampoline routine for the rest (about 1 KB more).
+  ends at `$BF6A`. 1,306 B saved.
+- **sq4** (2026-12-12, generated, link pending). The ten resident bodies targeted by
+  `docs/data/bankplan-2026-12-12-c64sq4.json` occupy **608 B** in sq3's far48 map.
+  The net saving depends on the new calling conventions, stubs and caller sizes.
+  - `result_only` (168 B) makes `You_buf`, `doname`, `xname` and `mshot_xname` aliases
+    of their banked result wrappers. Both sides of `singular`'s comparison with `xname`
+    get the same resident address stub. The wrapper still copies a banked result.
+  - `resident_calls` (372 B) skips argument copies at five audited calls to `paniclog`,
+    `nh_fputs`, `nh_puts`, `panic_tail` and `open`. The other sites retain protection.
+    `nh_printf` and `check_recordfile` could still bring two wrappers back if linked.
+  - With `local_hooks` (68 B), `tty_get_ext_cmd` in bank 16 passes the address stub of
+    `ext_cmd_getlin_hook` to `hooked_tty_getlin`. Both the hook and its invoker run in bank 21.
+  - Next, measure the link and check the remaining trampolines for a shared routine.
 
 **L7 costs more than the plan assumed** (sq3's map): 23 banked functions are over 8 KB of code
 on their own (`mdamagem` 13.7 KB, `readobjnam` 12.8, `domove` 12.5, `seffects` 12.4, `m_move`,

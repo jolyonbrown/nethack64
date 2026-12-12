@@ -1159,6 +1159,9 @@ Add new tasks at the bottom of the right section.
         the inventory of sq2's near memory (`docs/C64-SQUEEZE-PLAN.md`); Codex traced the 35
         resident trampolines; sq3 gives bank 108 its callers' string wrappers (bankgen's
         `glue_wrappers`), 10,644 bytes short (11,950 before).
+        Codex generated sq4 (ten more resident bodies, 608 B in sq3's map), checked the
+        changed files individually with far48 and compared the C128 sources with fc93.
+        The full sq4 link and measurement are pending.
 
 ## Phase 3 — first light
 

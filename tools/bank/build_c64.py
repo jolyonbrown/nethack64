@@ -24,8 +24,8 @@ usage: tools/bank/build_c64.py --plan PLAN.json [--out DIR] [--check-only]
 
 --linker-stubs: for an Oscar64 whose linker inserts the bank switches (Linker::InsertBankCalls,
 the pin from commit 72, ADR-0007): bankgen.py gives trampolines only to the functions that
-take or return strings, a call across banks in the intermediate code is expected (only one to
-a renamed twin, name__bN, from outside its bank is not), and the stubs are counted.
+take or return strings. A call across banks in the intermediate code is expected. Only a
+wrapper or an audited resident caller may reach name__bN from outside its bank.
 
 Environment: OSCAR64 (the compiler; it must take banks past 63 for an 84-bank plan),
 BANK_TIMEOUT (seconds for the compile, default 3600), BANK_MEMORY_MB (its address-space
@@ -191,7 +191,7 @@ WRAPPER = re.compile(r"^(\w+?)__([tx])(\d+)$")
 BANKREG = "V(-1 '')+56832"     # $DE00, EasyFlash's bank register
 
 
-def check_int(intfile, mapfile, linker_stubs=False):
+def check_int(intfile, mapfile, linker_stubs=False, resident_calls=None):
     """Calls that cross banks, from the intermediate code, which names every direct callee.
     Returns the bad calls [(caller, caller bank, callee, callee bank)], the banked
     functions that store to the bank register, the direct calls looked at, and the calls
@@ -253,6 +253,9 @@ def check_int(intfile, mapfile, linker_stubs=False):
                 continue
             if not BANKED.match(callee):
                 continue                   # the linker inserts the bank switch
+            # bankgen checked the exact call and recorded the generated target.
+            if pb is None and resident_calls and resident_calls.get(proc) == callee:
+                continue
             if re.match(r"^%s(?:__t\d+)?$" % re.escape(BANKED.match(callee).group(1)), proc):
                 continue                   # its trampoline (resident, or in the caller's bank)
         bad.append((proc, pb, callee, cb))
@@ -370,6 +373,12 @@ def main():
         if r.returncode:
             sys.exit("bankgen.py failed:\n" + r.stdout + r.stderr)
         print(r.stdout.strip())
+        # The harness's table takes function addresses too. It lives outside
+        # bankgen's source directory, so apply the same public aliases here.
+        aliases = json.load(open(os.path.join(out, "bankgen-report.json"))).get("result_aliases")
+        if aliases:
+            text = open(h).read()
+            open(h, "w").write("\n".join(aliases) + "\n" + text)
         if a.main in ("real", "port"):
             text = open(h).read()
             stubs = text[:text.index("void *nh_refs[] = {")]
@@ -439,7 +448,9 @@ def main():
     for x in zbad[:20]:
         print("  " + x)
     if os.path.exists(mp) and os.path.exists(asm[:-4] + ".int"):
-        ibad, switching, icalls, ptr, taken = check_int(asm[:-4] + ".int", mp, a.linker_stubs)
+        report = os.path.join(out, "bankgen-report.json")
+        audited = json.load(open(report)).get("resident_calls") if os.path.exists(report) else None
+        ibad, switching, icalls, ptr, taken = check_int(asm[:-4] + ".int", mp, a.linker_stubs, audited)
         print("intermediate code: %d direct calls; %d cross a bank without a trampoline; %d banked "
               "functions store to the bank register; %d calls through pointers from banked code; "
               "%d uses of a banked function's address" % (icalls, len(ibad), len(switching), ptr, len(taken)))
