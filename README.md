@@ -95,7 +95,10 @@ the port is done.
   The whole game links for the C64 and is 11,950 bytes short of RAM (16,699 before the first two
   levers: the screen's data under the I/O chips, fewer cache frames).
 - Longer test games from a bot: BotHack, the only bot known to have ascended 3.4.3, plays the
-  host build, and its games are replayed on the C128 (the first found two display faults).
+  host build, and its games are replayed on the C128. The first, 19,744 commands to the
+  death of the bot's Valkyrie on Dlvl 3 after 4,359 moves, now plays the same on the C128 as
+  on Linux to its end, after it found two display faults and a shopkeeper named from a
+  16-bit cut of the clock.
   The C64 platform build (`make`) and its self-tests stay working throughout.
 
 Plan: [docs/PLAN.md](docs/PLAN.md) · next tasks: [docs/TASKS.md](docs/TASKS.md) ·

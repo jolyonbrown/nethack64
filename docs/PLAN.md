@@ -53,7 +53,10 @@ and C128 platform builds are byte-identical, and the whole C128 game linked with
 on it (fc87) is byte-identical to fc85.
 The C64 squeeze follows (ADR-0003, amendment of 2026-11-21): `docs/C64-SQUEEZE-PLAN.md`, steps 1-2
 approved 2026-12-11; the unsqueezed link was 16,699 bytes short, 11,950 after L1 and L4
-(2026-12-12). BotHack's games replayed on the C128 (TASKS T2.15) test longer play. The README carries the same
+(2026-12-12). BotHack's games replayed on the C128 (TASKS T2.15) test longer play: its first,
+19,744 commands, matches the host to the game's end on fc93 (after two display faults, compat
+#119 and three 16-bit uses of the start time, ADR-0011, were fixed); fc93 also matches the
+whole comparison set as fc85 did. The README carries the same
 summary; keep the two in step.
 
 ## Phase 0 — Toolchain and proof of platform ✅ (2026-11-08)

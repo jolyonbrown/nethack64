@@ -127,6 +127,13 @@ def main():
             return 3
         c, h = norm(vice('screen', '--vdc')), norm(e['screen'])
         diff = same_rows(h, c, table)
+        if e.get('eof'):
+            # the host's program exits where the C128 waits to reset (c64sys.c)
+            diff = [r for r in diff if not (h[r] == '' and c[r] == 'Press a key to reset the C128.')]
+            if not diff:
+                print('all %d commands: the same screens and generator state to the end of the game '
+                      '(%.0f s)' % (len(log), time.time() - t0))
+                return 0
         if diff:
             print('command %d (keys %r): screens differ in rows %s' % (i, e['keys'], diff))
             for r in diff[:12]:

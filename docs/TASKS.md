@@ -1147,8 +1147,11 @@ Add new tasks at the bottom of the right section.
         the generator's state the same. `shknam.c` divides the game's start time by 257 into
         an `int`, which a 16-bit `int` wraps; `shk.c` (unidentified glass prices) and
         `read.c` (a worn T-shirt) cut the same clock to 16 bits. All three made `long`
-        (ADR-0011's Done). fc93 (fc92 with them): b1 past 2,992 with the host's name;
-        the set replaying.
+        (ADR-0011's Done). fc93 (fc92 with them): b1 matches all 19,744 commands to the
+        game's end (the bot's Valkyrie, fainting with hunger, died on Dlvl 3 after 4,359
+        moves; `replay.py` now counts the C128's reset prompt where the host's program exits
+        as the end); s1, q1, r1, r2 and r3
+        match every command, n4-n14 to their ends, w5 to 2,610.
 
 ## Phase 3 — first light
 
