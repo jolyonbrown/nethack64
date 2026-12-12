@@ -1163,6 +1163,10 @@ Add new tasks at the bottom of the right section.
         changed files individually with far48 and compared the C128 sources with fc93.
         sq4 linked: 10,090 bytes short (554 B net). r110 (Codex): a cast string literal's
         address lost in a folded result; not in the game's code.
+        Codex generated sq5 with `shared_trampolines` for all 13 remaining entries.
+        The changed files compile individually with far48. The reduced VICE test passes
+        14/14 with both wrapper forms. Repros r111-r113 cover nested dispatch, a saved
+        global and the argument stack's overflow path. Next is the desktop link.
 
 ## Phase 3 — first light
 

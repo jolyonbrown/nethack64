@@ -95,6 +95,8 @@ the port is done.
 - Then the C64 (ADR-0003): the squeeze is under way ([docs/C64-SQUEEZE-PLAN.md](docs/C64-SQUEEZE-PLAN.md)).
   The whole game links for the C64 and is 10,090 bytes short of RAM (16,699 before the first
   levers: the screen's data under the I/O chips, fewer cache frames, fewer resident trampolines).
+  The remaining 13 string trampolines now share a copy routine in a reduced VICE test.
+  The next whole-game link will measure the saving.
 - Longer test games from a bot: BotHack, the only bot known to have ascended 3.4.3, plays the
   host build, and its games are replayed on the C128. The first, 19,744 commands to the
   death of the bot's Valkyrie on Dlvl 3 after 4,359 moves, now plays the same on the C128 as

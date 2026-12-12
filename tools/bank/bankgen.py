@@ -483,6 +483,9 @@ def main():
     result_only = set(planj.get("result_only", []))
     resident_calls = set(planj.get("resident_calls", []))
     local_hooks = set(planj.get("local_hooks", []))
+    shared = set(planj.get("shared_trampolines", []))
+    if shared and not (a.linker_stubs and a.target == "c64"):
+        sys.exit("bankgen: shared_trampolines needs --target c64 --linker-stubs")
     if (result_only or resident_calls or local_hooks) and not a.linker_stubs:
         sys.exit("bankgen: result_only, resident_calls and local_hooks need --linker-stubs")
     # functions taking a va_list that may go into a bank all the same (a plan's
@@ -730,6 +733,9 @@ def main():
                 any(name in d["idents"] for d in data_info[f]):
             sys.exit("bankgen: re-audit uses of " + key)
         renamed.remove(key)
+
+    if shared - renamed:
+        sys.exit("bankgen: no string trampoline for %s" % sorted(shared - renamed))
 
     # Both kinds have __bN bodies. Only 'renamed' gets per-run macros and a
     # resident fallback for sites that cannot use them.
@@ -988,7 +994,8 @@ def main():
                 continue
             report["trampolines"] += 1
             if a.linker_stubs:
-                tail += split_trampoline(d, sig_of[key], bank_of[key], sorted(call_banks.get(key, ())), report)
+                tail += split_trampoline(d, sig_of[key], bank_of[key], sorted(call_banks.get(key, ())), report,
+                                         shared=key in shared)
             else:
                 tail.append(trampoline(d, sig_of[key], bank_of[key]))
         out = list(aliases.get(f, ()))
@@ -1013,7 +1020,7 @@ def main():
     text = header(sorted(report["banks"]), kept_extern, a.linker_stubs, resident_glue,
                   slice_start if slice_plan else None, a.target,
                   region_banks(a.inc) if a.target == "c128" or a.c64_port else (), a.far_chars, a.io_out,
-                  a.load_log, a.c64_port)
+                  a.load_log, a.c64_port, shared=bool(shared))
     open(os.path.join(a.dir, "nhbank.h"), "w").write(text)
     # a far default (a plan's "far_default": {"near": [...]}; c64conf.h, NH_FAR_DEFAULT): every
     # other global of NetHack's files goes to far space 5, so what must stay near is named in
@@ -1100,7 +1107,53 @@ def strings(sig):
     return bool(CHAR_PTR.match(ret)) or any(p[2] for p in params)
 
 
-def split_trampoline(d, sig, bank, callers, report, resident=True):
+def call_and_release(target, ret, sret):
+    if ret == "void":
+        return ["\t%s;" % target, "\tNH_RELEASE(nh_m);"]
+    if sret:
+        return ["\tnh_r = %s;" % target, "\treturn NH_UNWIND(nh_r, nh_m);"]
+    return ["\tnh_r = %s;" % target, "\tNH_RELEASE(nh_m);", "\treturn nh_r;"]
+
+
+def shared_entry(d, sig, bank, plist, static, sret):
+    """The resident entry calls a bank-local adapter through the linker's stub.
+    Keep both calls in C: even __noinline targets need not take stack arguments."""
+    ret, params, variadic = sig
+    name = d["name"]
+    if variadic or not (sret or ret in ("void", "char", "int")):
+        sys.exit("bankgen: unsupported shared result or varargs: " + name)
+    # Only the sq5 scalar types. In particular, va_list is a near pointer on Oscar64.
+    counts = {"str": 0, "word": 0, "byte": 0}
+    stores, args = [], []
+    for decl, arg, string in params:
+        typ = decl.removesuffix(" " + arg)
+        if string:
+            kind = "str"
+        elif typ in ("int", "winid", "const anything *", "FILE *", "va_list"):
+            kind = "word"
+        elif typ in ("char", "boolean"):
+            kind = "byte"
+        else:
+            sys.exit("bankgen: unsupported shared parameter: %s %s" % (name, decl))
+        slot = "nh_tr_%s[%d]" % (kind, counts[kind])
+        counts[kind] += 1
+        stores.append("\t%s = %s%s;" % (slot, "" if kind == "byte" else "(unsigned)", arg))
+        args.append("(%s)%s" % (typ, slot))
+    if counts["str"] not in (1, 2) or counts["word"] > 4 or counts["byte"] > 3:
+        sys.exit("bankgen: shared parameter slots do not fit: " + name)
+    target = "%s__%s%d(%s)" % (name, "x" if sret else "b", bank, ", ".join(args))
+    body = ["\tunsigned nh_m = nh_tr_mark;"]
+    if ret != "void":
+        body.append("\t%s nh_r;" % ret)
+    body += call_and_release(target, ret, sret)
+    return ["#pragma code(nhbank_%d)" % bank,
+            "__noinline static %s %s__invoke(void)" % (ret, name), "{", *body, "}",
+            "#pragma code(code)", "__noinline %s%s %s(%s)" % (static, ret, name, plist), "{",
+            *stores, "\tnh_tramp(%d);" % counts["str"],
+            "\t%s%s__invoke();" % ("" if ret == "void" else "return ", name), "}"]
+
+
+def split_trampoline(d, sig, bank, callers, report, resident=True, shared=False):
     """With linker stubs (see main): f__xN in f's bank when f returns a string, f__tA in
     each calling bank A when it takes one, and the resident f, as lines for the tail."""
     ret, params, _ = sig
@@ -1121,12 +1174,7 @@ def split_trampoline(d, sig, bank, callers, report, resident=True):
             if not void:
                 body.append("\t%s nh_r;" % ret)
             body += ["\t%s = NH_ARG(%s);" % (p[1], p[1]) for p in params if p[2]]
-            if void:
-                body += ["\t%s;" % target, "\tNH_RELEASE(nh_m);"]
-            elif sret:
-                body += ["\tnh_r = %s;" % target, "\treturn NH_UNWIND(nh_r, nh_m);"]
-            else:
-                body += ["\tnh_r = %s;" % target, "\tNH_RELEASE(nh_m);", "\treturn nh_r;"]
+            body += call_and_release(target, ret, sret)
         return "__noinline %s%s %s(%s)\n{\n%s\n}" % (static, ret, name, plist, "\n".join(body))
 
     out = []
@@ -1139,9 +1187,12 @@ def split_trampoline(d, sig, bank, callers, report, resident=True):
         for cb in callers:
             out += ["#pragma code(nhbank_%d)" % cb, copy_in("%s__t%d" % (d["name"], cb))]
             report["caller_wrappers"] += 1
-    out.append("#pragma code(code)")
-    if resident:
-        out.append(copy_in(d["name"]))
+    if shared:
+        out.extend(shared_entry(d, sig, bank, plist, static, sret))
+    else:
+        out.append("#pragma code(code)")
+        if resident:
+            out.append(copy_in(d["name"]))
     return out
 
 
@@ -1549,11 +1600,45 @@ def with_load_log(bc):
     return bc
 
 
+SHARED_DECL = """
+extern volatile unsigned nh_tr_str[2], nh_tr_word[4];
+extern volatile unsigned char nh_tr_byte[3];
+extern volatile unsigned nh_tr_mark;
+extern __noinline void nh_tramp(unsigned char count);
+"""
+
+SHARED_DEF = """
+/* Only for the hand-off. The adapter reads every slot, including the mark,
+ * before calling the body, which may immediately reuse them. As for nh_bankcall,
+ * no bank calls in an IRQ. Keep each entry's direct call to its own adapter:
+ * dispatching all targets here loses live parameters on re-entry (compat #121). */
+volatile unsigned nh_tr_str[2];
+volatile unsigned nh_tr_word[4];
+volatile unsigned char nh_tr_byte[3];
+volatile unsigned nh_tr_mark;
+
+__noinline void
+nh_tramp(unsigned char count)
+{
+	nh_tr_mark = NH_ARGMARK();
+	nh_tr_str[0] = (unsigned)NH_ARG((const char *)nh_tr_str[0]);
+	if (count == 2)
+		nh_tr_str[1] = (unsigned)NH_ARG((const char *)nh_tr_str[1]);
+}
+"""
+
+
 def header(banks, keep_extern={}, linker_stubs=False, resident_glue=(), slice_start=None, target="c64",
-           more_banks=(), far_chars=False, io_out=False, load_log=False, c64_port=False):
+           more_banks=(), far_chars=False, io_out=False, load_log=False, c64_port=False, shared=False):
     """keep_extern: the extern keepers assigned somewhere, with their buffers' sizes"""
     bufs_decl = "\n".join("extern char nh_keep_%s[%d];" % (n, keep_extern[n]) for n in sorted(keep_extern))
     bufs_def = "\n".join("char nh_keep_%s[%d];" % (n, keep_extern[n]) for n in sorted(keep_extern))
+    # Inlined into nh_arg, the overflow arm can discard nh_stash's result
+    # and return the original window pointer (compat #123, r113).
+    noinline = "__noinline " if shared else ""
+    if shared:
+        bufs_decl += SHARED_DECL
+        bufs_def += SHARED_DEF
     if linker_stubs:
         bc = BANKCALL
         if target == "c128":
@@ -1614,7 +1699,7 @@ extern volatile unsigned nh_addr;
 /* a string argument: copied onto a stack that the wrapper releases after the call (a
  * string result that points into what it releases goes to nh_stash's buffers) */
 extern unsigned nh_args_top;
-extern char *nh_stash_arg(const char *s);
+extern %schar *nh_stash_arg(const char *s);
 extern char *nh_unwind(char *r, unsigned m);
 /* calls, not macros: each wrapper then spends about 12 bytes on a copy, not 30 */
 extern __noinline char *nh_arg(const char *p);
@@ -1665,7 +1750,7 @@ nh_stash(const char *s)
 	return d;
 }
 
-char *
+%schar *
 nh_stash_arg(const char *s)
 {
 	char *d;
@@ -1835,7 +1920,7 @@ nh_enter(int n, const char *f)
 #endif
 
 #endif
-""" % (regions, setbank, bufs_decl, bufs_def)
+""" % (regions, setbank, noinline, bufs_decl, noinline, bufs_def)
     if target == "c128" or c64_port:
         for d in C128_GLUE_BUFS + tuple("char nh_keep_%s[%d];" % (n, keep_extern[n])
                                         for n in C128_GLUE_KEEPS if n in keep_extern):

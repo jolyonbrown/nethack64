@@ -209,7 +209,28 @@ the resident trampolines.
     `nh_printf` and `check_recordfile` could still bring two wrappers back if linked.
   - With `local_hooks` (68 B), `tty_get_ext_cmd` in bank 16 passes the address stub of
     `ext_cmd_getlin_hook` to `hooked_tty_getlin`. Both the hook and its invoker run in bank 21.
-  - Next: the remaining 13 trampolines through one shared routine.
+- **sq5** (2026-12-12, Codex, generated only). The plan's `shared_trampolines` lists
+  the 11 `tty_procs` entries, `def_raw_print` and `sc_scan`, 1,334 B in sq4. Each
+  resident entry stores its arguments in near slots and calls `nh_tramp(count)`.
+  This saves the mark and calls `NH_ARG` in declaration order while the caller's
+  bank is still mapped. The entry then calls its own `__invoke` adapter through
+  the linker's stub. The adapter takes the mark into a local and passes the slots
+  as typed C arguments before any nested call can reuse them. It releases the
+  copies in the target bank. For string results it calls `__xN` for `NH_RES` and
+  uses `NH_UNWIND` to protect pointers into released copies.
+  - Oscar64 chooses parameter slots across the call graph. A common indirect
+    dispatcher lost an outer argument on re-entry (r111). Direct C calls leave the
+    allocation and register saves to Oscar64 and use the existing bank switch.
+    The 1,024-byte argument stack is unchanged. sq5 keeps `nh_stash_arg` out of
+    line to preserve the overflow result (r113).
+  - Expect roughly 0.8 KB back. A reduced far48 build with all 13 signatures and
+    dummy bodies used 420 B for the entries, 69 B for the helper and its proxy,
+    17 B for slots and 1,028 B in the target banks. The full link will also
+    reflect changes in callers, stubs and the out-of-line copy.
+  - `tests/spikes/run_sharedstr.py` (far48, `-Os -xb`, x64sc, 32 calls per loop)
+    measured 499.5 to 629.5 cycles for a near-buffer put and 1,084.7 to 1,176.7
+    for a question with two one-character literals. Both versions include the
+    loop, indirect call, EasyFlash switch and r113 workaround.
 
 **L7 costs more than the plan assumed** (sq3's map): 23 banked functions are over 8 KB of code
 on their own (`mdamagem` 13.7 KB, `readobjnam` 12.8, `domove` 12.5, `seffects` 12.4, `m_move`,
