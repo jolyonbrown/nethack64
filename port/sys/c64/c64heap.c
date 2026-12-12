@@ -330,6 +330,9 @@ nh_dgnfree(unsigned a, unsigned n)
  * its only callers), to size the C64's near heap from replays (docs/C64-SQUEEZE-PLAN.md,
  * step 3).  Oscar64's free list (stdlib.c): HeapNode, then blocks of {next, end}. */
 extern struct Heap { struct Heap *next, *end; } HeapNode;
+#ifdef NH_FAR_DEFAULT
+#pragma near(nh_heap_low, nh_heap_lowblk)	/* read by the replay from near RAM */
+#endif
 unsigned nh_heap_low = 0xffff, nh_heap_lowblk = 0xffff;
 
 void
