@@ -233,7 +233,9 @@ the resident trampolines.
     measured 499.5 to 629.5 cycles for a near-buffer put and 1,084.7 to 1,176.7
     for a question with two one-character literals. Both versions include the
     loop, indirect call, EasyFlash switch and r113 workaround.
-- **sq6** (2026-12-12, Codex, generated only). The targets below occupy **5,483 B**
+- **sq6** (2026-12-12, Codex; linked with far48: about **3,800 B short**, 3,754-3,827 by two
+  counts; near code 15,973 -> 14,863 B, near data 18,774 -> 17,461 B, `bufs` in the character
+  space at `$C700`). The targets below occupy **5,483 B**
   in sq5's near memory. Allowing roughly 50 B for changes to stubs gives a projected
   gap of about **3.8 KB**. The link will determine actual packing and code sizes.
   - **3,072 B** for the object name ring. The plan's `char_space_align` gives

@@ -1170,7 +1170,14 @@ Add new tasks at the bottom of the right section.
         - [x] 2026-12-12 Codex generated sq6, moving the object name ring, cold tables and
           eight resident functions (5,483 B gross in sq5). Individual far48 compiles passed,
           as did a reduced VICE test of the ring. Four shared sources change on the C128.
-        - [ ] Link sq6, check bank and character-space headroom and replay the C128 build.
+        - [x] sq6 linked (far48): about 3,800 bytes short (3,754-3,827: gap.py now counts what
+          moved out of near RAM as unplaced, so the count takes names absent from the whole
+          map; on sq5 it gives 9,297 against gap.py's 9,224). `bufs` at $C700-$D2FF in the
+          character space, which ends at $FC00 now. The same banks past $C000.
+        - [x] Near heap low-water marks (`NH_HEAPWATCH`, fc96h, 2,808-byte heap): q1 (the
+          quest's home level) 624 bytes free, largest free block 368; s1 1,528; r2 1,600;
+          b1 1,912 so far; n4 2,076. The heap cannot shrink: the 1-2 KB lever is gone.
+        - [ ] fc97 (the C128 with sq6's four source changes, linked: exit 0) to replay.
 
 ## Phase 3 — first light
 
