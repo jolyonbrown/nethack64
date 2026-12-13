@@ -274,7 +274,7 @@ is the last resort, and the rest of the gap is sought without it first:
 | `bufs` into the character space, 2-3 KB of strings back to their banks | 2-3 | speed of those strings |
 | `sformat`'s callers copy `%s` arguments first, then it banks | 1-2 | a copy per formatted call |
 | the `pline` family through `va_list`, then banked | 2.4 | a crossing per message |
-| the near heap to its measured peak (2,984 B kept; about 730 seen in use) | 1-2 | T2.15's peaks first |
+| ~~the near heap to its measured peak~~: measured 2026-12-13, r2 leaves 416 B of 2,808 free (largest block 320) | 0 | gone |
 | `nh_args` to 768 B (L6) | 0.25 | low |
 | the font under the I/O at `$DD00` (if `$DF00` reads with the I/O out are allowed) | 0.75 | Jolyon's rule |
 

@@ -1174,9 +1174,10 @@ Add new tasks at the bottom of the right section.
           moved out of near RAM as unplaced, so the count takes names absent from the whole
           map; on sq5 it gives 9,297 against gap.py's 9,224). `bufs` at $C700-$D2FF in the
           character space, which ends at $FC00 now. The same banks past $C000.
-        - [x] Near heap low-water marks (`NH_HEAPWATCH`, fc96h, 2,808-byte heap): q1 (the
-          quest's home level) 624 bytes free, largest free block 368; s1 1,528; r2 1,600;
-          b1 1,912 so far; n4 2,076. The heap cannot shrink: the 1-2 KB lever is gone.
+        - [x] Near heap low-water marks (`NH_HEAPWATCH`, fc96h, 2,808-byte heap, all 15
+          games to their ends): r2 416 bytes free (largest free block 320), w5 420 (368),
+          r1 592 (456), q1 (the quest's home level) 624 (368); s1 1,528, r3 1,596, the
+          n-series 1,736-1,844, b1 1,912. The heap cannot shrink: the 1-2 KB lever is gone.
         - [ ] fc97 (the C128 with sq6's four source changes, linked: exit 0) to replay.
 
 ## Phase 3 — first light
