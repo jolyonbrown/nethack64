@@ -304,7 +304,7 @@ convert_arg(char c)
 			break;
 	    case 'x':	str = Blind ? "sense" : "see";
 			break;
-	    case 'Z':	str = dungeons[0].dname;
+	    case 'Z':	str = NH_DTEXT(dungeons[0].dname);
 			break;
 	    case '%':	str = "%";
 			break;

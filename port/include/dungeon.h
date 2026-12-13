@@ -60,7 +60,21 @@ typedef struct dungeon_s {	/* basic dungeon identifier */
 	xchar	dunlev_ureached; /* how deep you have been in this dungeon */
 	int	ledger_start,	/* the starting depth in "real" terms */
 		depth_start;	/* the starting depth in "logical" terms */
+#ifdef NH_FAR_DUNGEONS
+	char nh_pad[16];	/* four complete records per space-5 page */
+#endif
 } dungeon;
+
+#ifdef NH_FAR_DUNGEONS
+/* A char * cannot follow space 5. Each caller consumes the copy before
+ * the next request. Slot 0 stays free for find_branch and parent_dnum
+ * to compare the name against the dungeon file. */
+extern const char *nh_dgnname(unsigned, int);
+#define NH_DTEXT_SLOT(field, k) nh_dgnname((unsigned) (field), (k))
+#else
+#define NH_DTEXT_SLOT(field, k) (field)
+#endif
+#define NH_DTEXT(field) NH_DTEXT_SLOT(field, 1)
 
 /*
  * A branch structure defines the connection between two dungeons.  They

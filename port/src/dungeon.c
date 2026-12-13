@@ -48,10 +48,15 @@ struct nh_fb5 { char b; };
 
 static char nh_dgn_names[2][24];	/* near (the plan names it): the copies */
 
-/* a near copy of one of proto_dungeon's names (char[24], NUL-terminated); the name's address
+/* A near copy of a dungeon name (at most 23 characters plus NUL). The address
  * comes as an integer, since a call from another bank copies a char * argument from the
  * caller's bank (bankgen.py's __t wrappers), which here read the cartridge bank's own bytes */
-STATIC_OVL const char *
+#ifdef NH_FAR_DUNGEONS
+#define DGN_SCOPE
+#else
+#define DGN_SCOPE STATIC_OVL
+#endif
+DGN_SCOPE const char *
 nh_dgnname(unsigned p, int k)
 {
 	const struct nh_fb5 *q = (const struct nh_fb5 *) p;
@@ -114,7 +119,7 @@ dumpit(void)
 
 	for(i = 0; i < n_dgns; i++)  {
 	    fprintf(stderr, "\n#%d \"%s\" (%s):\n", i,
-				DD.dname, DD.proto);
+				NH_DTEXT(DD.dname), NH_DTEXT_SLOT(DD.proto, 0));
 	    fprintf(stderr, "    num_dunlevs %d, dunlev_ureached %d\n",
 				DD.num_dunlevs, DD.dunlev_ureached);
 	    fprintf(stderr, "    depth_start %d, ledger_start %d\n",
@@ -185,7 +190,15 @@ save_dungeon(int fd, boolean perform_write, boolean free_data)
 
     if (perform_write) {
 	bwrite(fd, (genericptr_t) &n_dgns, sizeof(n_dgns));
+#ifdef NH_FAR_DUNGEONS
+	/* Only the original 48 bytes belong in the save file. */
+	for (count = 0; count < n_dgns; count++) {
+	    dungeon record = dungeons[count];
+	    bwrite(fd, (genericptr_t) &record, offsetof(dungeon, nh_pad));
+	}
+#else
 	bwrite(fd, (genericptr_t) dungeons, sizeof(dungeon) * (unsigned)n_dgns);
+#endif
 	bwrite(fd, (genericptr_t) &dungeon_topology, sizeof(dungeon_topology));
 	bwrite(fd, (genericptr_t) tune, sizeof(tune));
 
@@ -225,7 +238,15 @@ restore_dungeon(int fd)
     int    count, i;
 
     mread(fd, (genericptr_t) &n_dgns, sizeof(n_dgns));
+#ifdef NH_FAR_DUNGEONS
+    for (i = 0; i < n_dgns; i++) {
+	dungeon record = dungeons[i];
+	mread(fd, (genericptr_t) &record, offsetof(dungeon, nh_pad));
+	dungeons[i] = record;
+    }
+#else
     mread(fd, (genericptr_t) dungeons, sizeof(dungeon) * (unsigned)n_dgns);
+#endif
     mread(fd, (genericptr_t) &dungeon_topology, sizeof(dungeon_topology));
     mread(fd, (genericptr_t) tune, sizeof(tune));
 
@@ -273,7 +294,7 @@ dname_to_dnum(const char *s)
 	xchar	i;
 
 	for (i = 0; i < n_dgns; i++)
-	    if (!strcmp(dungeons[i].dname, s)) return i;
+	    if (!strcmp(NH_DTEXT(dungeons[i].dname), s)) return i;
 
 	panic("Couldn't resolve dungeon number for name \"%s\".", s);
 	/*NOT REACHED*/
@@ -308,7 +329,7 @@ find_branch(const char *s, struct proto_dungeon *pd)
 	    const char *dnam;
 
 	    for (br = branches; br; br = br->next) {
-		dnam = dungeons[br->end2.dnum].dname;
+		dnam = NH_DTEXT(dungeons[br->end2.dnum].dname);
 		if (!strcmpi(dnam, s) ||
 			(!strncmpi(dnam, "The ", 4) && !strcmpi(dnam + 4, s)))
 		    break;
@@ -491,13 +512,13 @@ add_branch(int dgn, int child_entry_level, struct proto_dungeon *pd)
     int branch_num;
     branch *new_branch;
 
-    branch_num = find_branch(dungeons[dgn].dname,pd);
+    branch_num = find_branch(NH_DTEXT(dungeons[dgn].dname),pd);
     new_branch = NH_DGNALLOC(branch);
     new_branch->next = (branch *) 0;
     new_branch->id = branch_id++;
     new_branch->type = correct_branch_type(&pd->tmpbranch[branch_num]);
-    new_branch->end1.dnum = parent_dnum(dungeons[dgn].dname, pd);
-    new_branch->end1.dlevel = parent_dlevel(dungeons[dgn].dname, pd);
+    new_branch->end1.dnum = parent_dnum(NH_DTEXT(dungeons[dgn].dname), pd);
+    new_branch->end1.dlevel = parent_dlevel(NH_DTEXT(dungeons[dgn].dname), pd);
     new_branch->end2.dnum = dgn;
     new_branch->end2.dlevel = child_entry_level;
     new_branch->end1_up = pd->tmpbranch[branch_num].up ? TRUE : FALSE;
@@ -778,8 +799,20 @@ init_dungeons(void) /* initialize the "dungeon" structs */
 		continue;
 	      }
 
+#ifdef NH_FAR_DUNGEONS
+	    /* As with set_lev_proto, index the destination in its own space. */
+	    {
+		const char *s = NH_DGNAME(pd.tmpdungeon[i].name, 0);
+		int j = 0;
+		while ((dungeons[i].dname[j] = s[j]) != '\0') j++;
+		s = NH_DGNAME(pd.tmpdungeon[i].protoname, 1);
+		j = 0;
+		while ((dungeons[i].proto[j] = s[j]) != '\0') j++;
+	    }
+#else
 	    Strcpy(dungeons[i].dname, NH_DGNAME(pd.tmpdungeon[i].name, 0));
 	    Strcpy(dungeons[i].proto, NH_DGNAME(pd.tmpdungeon[i].protoname, 1));
+#endif
 	    dungeons[i].boneid = pd.tmpdungeon[i].boneschar;
 
 	    if(pd.tmpdungeon[i].lev.rand)
@@ -1016,7 +1049,7 @@ deepest_lev_reached(boolean noquest) /* return the lowest level explored in the 
 
 	for(i = 0; i < n_dgns; i++) {
 	    if((tmp.dlevel = dungeons[i].dunlev_ureached) == 0) continue;
-	    if(!strcmp(dungeons[i].dname, "The Quest") && noquest) continue;
+	    if(!strcmp(NH_DTEXT(dungeons[i].dname), "The Quest") && noquest) continue;
 
 	    tmp.dnum = i;
 	    if(depth(&tmp) > ret) ret = depth(&tmp);
@@ -1621,7 +1654,7 @@ print_branch(winid win,
 	    e1 = br->end1;
 	    Sprintf(buf,"   %s to %s: %d",
 		    br_string(br->type),
-		    dungeons[br->end2.dnum].dname,
+		    NH_DTEXT(dungeons[br->end2.dnum].dname),
 		    depth(&e1));
 	    if (bymenu) {
 		lchoices->lev[lchoices->idx] = br->end1.dlevel;
@@ -1663,10 +1696,10 @@ print_dungeon(boolean bymenu, schar *rlev, xchar *rdgn)
     for (i = 0, dptr = dungeons; i < n_dgns; i++, dptr++) {
 	nlev = dptr->num_dunlevs;
 	if (nlev > 1)
-	    Sprintf(buf, "%s: levels %d to %d", dptr->dname, dptr->depth_start,
+	    Sprintf(buf, "%s: levels %d to %d", NH_DTEXT(dptr->dname), dptr->depth_start,
 						dptr->depth_start + nlev - 1);
 	else
-	    Sprintf(buf, "%s: level %d", dptr->dname, dptr->depth_start);
+	    Sprintf(buf, "%s: level %d", NH_DTEXT(dptr->dname), dptr->depth_start);
 
 	/* Most entrances are uninteresting. */
 	if (dptr->entry_lev != 1) {
@@ -1736,7 +1769,7 @@ print_dungeon(boolean bymenu, schar *rlev, xchar *rdgn)
 		first = FALSE;
 	    }
 	    Sprintf(buf, "   %s to %s",
-			br_string(br->type), dungeons[br->end2.dnum].dname);
+			br_string(br->type), NH_DTEXT(dungeons[br->end2.dnum].dname));
 	    if (!bymenu)
 		putstr(win, 0, buf);
 	}

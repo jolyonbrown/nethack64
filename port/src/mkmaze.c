@@ -501,18 +501,18 @@ makemaz(const char *s)
 	    if(sp && sp->rndlevs) Sprintf(protofile, "%s-%d", s,
 						rnd((int) sp->rndlevs));
 	    else		 Strcpy(protofile, s);
-	} else if(*(dungeons[u.uz.dnum].proto)) {
+	} else if(dungeons[u.uz.dnum].proto[0]) {
 	    if(dunlevs_in_dungeon(&u.uz) > 1) {
 		if(sp && sp->rndlevs)
-		     Sprintf(protofile, "%s%d-%d", dungeons[u.uz.dnum].proto,
+		     Sprintf(protofile, "%s%d-%d", NH_DTEXT(dungeons[u.uz.dnum].proto),
 						dunlev(&u.uz),
 						rnd((int) sp->rndlevs));
-		else Sprintf(protofile, "%s%d", dungeons[u.uz.dnum].proto,
+		else Sprintf(protofile, "%s%d", NH_DTEXT(dungeons[u.uz.dnum].proto),
 						dunlev(&u.uz));
 	    } else if(sp && sp->rndlevs) {
-		     Sprintf(protofile, "%s-%d", dungeons[u.uz.dnum].proto,
+		     Sprintf(protofile, "%s-%d", NH_DTEXT(dungeons[u.uz.dnum].proto),
 						rnd((int) sp->rndlevs));
-	    } else Strcpy(protofile, dungeons[u.uz.dnum].proto);
+	    } else Strcpy(protofile, NH_DTEXT(dungeons[u.uz.dnum].proto));
 
 	} else Strcpy(protofile, "");
 
@@ -944,7 +944,7 @@ mkportal(xchar x, xchar y, xchar todnum, xchar todlevel)
 	}
 #ifdef DEBUG
 	pline("mkportal: at (%d,%d), to %s, level %d",
-		x, y, dungeons[todnum].dname, todlevel);
+		x, y, NH_DTEXT(dungeons[todnum].dname), todlevel);
 #endif
 	ttmp->dst.dnum = todnum;
 	ttmp->dst.dlevel = todlevel;

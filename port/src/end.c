@@ -871,7 +871,7 @@ die:
 			(u.uz.dlevel < 0) ? "passed away" : ends[how]);
 	    } else {
 		/* more conventional demise */
-		const char *where = dungeons[u.uz.dnum].dname;
+		const char *where = NH_DTEXT(dungeons[u.uz.dnum].dname);
 
 		if (Is_astralevel(&u.uz)) where = "The Astral Plane";
 		Sprintf(pbuf, "You %s in %s", ends[how], where);

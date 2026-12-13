@@ -123,7 +123,16 @@ NEARDATA struct multishot_s m_shot = { 0, 0, STRANGE_OBJECT, FALSE };
 
 NEARDATA struct dig_info digging;
 
+#ifdef NH_FAR_DUNGEONS
+#pragma bss(farmisc)
+#endif
 NEARDATA dungeon dungeons[MAXDUNGEON];	/* ini'ed by init_dungeon() */
+#ifdef NH_FAR_DUNGEONS
+#pragma bss(bss)
+#pragma align(dungeons, 64)
+static_assert(sizeof(dungeon) == 64 && offsetof(dungeon, nh_pad) == 48,
+	      "dungeon stride and save record");
+#endif
 NEARDATA s_level *sp_levchn;
 NEARDATA stairway upstair = { 0, 0 }, dnstair = { 0, 0 };
 NEARDATA stairway upladder = { 0, 0 }, dnladder = { 0, 0 };
@@ -235,11 +244,12 @@ NH_FARFILL(7)
 #ifdef NH_FAR_DEFAULT
 /* T2.14: these are reached through near pointers (a name's copy as a char *, the chain
  * proxy and the d_level as pointers), so the far default must leave them near; the
- * pragma comes before them, as nhnear.h's names do */
+ * pragma comes before them, as nhnear.h's names do. An explicit character-space
+ * section for the ring (sq7) still allows byte pointers. */
 #pragma near(nh_hname_ring, nh_chain_proxy, nh_chain_cont, nh_dltmp)
 #endif
 /* a monster's or an object's name (NAME(), ONAME()): its n bytes at address a of space sp
- * copied into the next of four near buffers, NUL-ended; a name is at most PL_PSIZ */
+ * copied into the next of four buffers, NUL-ended; a name is at most PL_PSIZ */
 static char nh_hname_ring[4][PL_PSIZ + 1];
 static unsigned char nh_hname_next;
 

@@ -536,10 +536,25 @@ def main():
     # A buffer not named keeps KEEP_SIZE; an extern assigned nowhere gets none.
     keep_sizes = {k: (v[0] if isinstance(v, list) else v) for k, v in planj.get("keep", {}).items()}
     kept_extern = {}
-    # nhnear.h goes beside c64conf.h, which includes it; empty while the sources are read
+    # c64conf.h includes nhnear.h. Supply layout defines before reading the sources.
     near_h = os.path.join(a.inc[0], "nhnear.h") if a.inc else os.path.join(a.dir, "nhnear.h")
     if planj.get("far_default") is not None:
-        open(near_h, "w").write("")
+        # The preprocessor and the compiler must see the same dungeon
+        # stride, name accessors and save path.
+        dungeons = "dungeon_s" in planj["far_default"].get("types", [])
+        near_defs = "#define NH_FAR_DUNGEONS\n" if dungeons else ""
+        open(near_h, "w").write(near_defs)
+    if "char_top" in planj:
+        if not a.c64_port or planj["char_top"] != 0x10000:
+            sys.exit("bankgen: char_top supports only the C64 port through $FFFF")
+        # Edit only the build's copy. farrt reads literal regions without
+        # preprocessing, so two #ifdef branches would extend the C128 too.
+        conf = os.path.join(a.inc[0], "c64conf.h")
+        old = "#pragma region(farchars, 0xc100, 0xfc00,"
+        source = open(conf).read()
+        if source.count(old) != 1:
+            sys.exit("bankgen: expected the original character region in c64conf.h")
+        open(conf, "w").write(source.replace(old, old.replace("0xfc00", "0x10000")))
     # the slice (a plan's "slice": {"start": address, "functions": [...], "tables": [...]}):
     # code and read-only tables at start-$BFFF of every bank, the same bytes in each (one
     # Oscar64 region with all the banks), so that they are in view whichever bank is mapped
@@ -1065,7 +1080,7 @@ def main():
     text = header(sorted(report["banks"]), kept_extern, a.linker_stubs, resident_glue,
                   slice_start if slice_plan else None, a.target,
                   region_banks(a.inc) if a.target == "c128" or a.c64_port else (), a.far_chars, a.io_out,
-                  a.load_log, a.c64_port, shared=bool(shared))
+                  a.load_log, a.c64_port, shared=bool(shared), nform_bank=planj.get("nform_bank"))
     open(os.path.join(a.dir, "nhbank.h"), "w").write(text)
     # a far default (a plan's "far_default": {"near": [...]}; c64conf.h, NH_FAR_DEFAULT): every
     # other global of NetHack's files goes to far space 5, so what must stay near is named in
@@ -1079,6 +1094,7 @@ def main():
         near = sorted(set(far_default.get("near", [])) | glue)
         report["far_default_near"] = len(near)
         lines = ["/* nhnear.h - written by bankgen.py: what the far default leaves near */"]
+        lines += near_defs.splitlines()
         # A pointer walking one of these tables must use space 5 too, in
         # every translation unit (e.g. def_skill in u_init.c and weapon.c).
         for tag in far_default.get("types", []):
@@ -1678,7 +1694,8 @@ nh_tramp(unsigned char count)
 
 
 def header(banks, keep_extern={}, linker_stubs=False, resident_glue=(), slice_start=None, target="c64",
-           more_banks=(), far_chars=False, io_out=False, load_log=False, c64_port=False, shared=False):
+           more_banks=(), far_chars=False, io_out=False, load_log=False, c64_port=False, shared=False,
+           nform_bank=None):
     """keep_extern: the extern keepers assigned somewhere, with their buffers' sizes"""
     bufs_decl = "\n".join("extern char nh_keep_%s[%d];" % (n, keep_extern[n]) for n in sorted(keep_extern))
     bufs_def = "\n".join("char nh_keep_%s[%d];" % (n, keep_extern[n]) for n in sorted(keep_extern))
@@ -1700,6 +1717,17 @@ def header(banks, keep_extern={}, linker_stubs=False, resident_glue=(), slice_st
             if io_out:
                 bc = "#pragma code( nhio )\n" + bc + "\n#pragma code( code )\n"
         bufs_def += "\n" + bc          # substituted, so no % escaping
+    if nform_bank is not None:
+        if not linker_stubs or nform_bank not in banks or not 1 <= nform_bank < 64:
+            sys.exit("bankgen: nform_bank needs linker stubs and an existing cartridge bank")
+        # Only sformat sees the format and the caller's %s pointers.
+        # The integer converters get its local sinfo and writable output.
+        bufs_def += """
+struct sinfo;
+char nformi(const struct sinfo *, char *, int, bool);
+char nforml(const struct sinfo *, char *, long, bool);
+#pragma place(nhbank_%d, nformi, nforml)
+""" % nform_bank
     setbank = ("/* through the bank call routine: an REU bank needs fetching (ADR-0008) */\n"
                "extern void nh_setbank(unsigned char b);\n#define NH_BANK(n) nh_setbank(n)"
                if linker_stubs else "#define NH_BANK(n) (nh_bank = (n), eflash.bank = (n))")

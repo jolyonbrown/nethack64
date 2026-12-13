@@ -220,7 +220,7 @@ describe_level(char *buf)
 
 	/* TODO:	Add in dungeon name */
 	if (Is_knox(&u.uz))
-		Sprintf(buf, "%s ", dungeons[u.uz.dnum].dname);
+		Sprintf(buf, "%s ", NH_DTEXT(dungeons[u.uz.dnum].dname));
 	else if (In_quest(&u.uz))
 		Sprintf(buf, "Home %d ", dunlev(&u.uz));
 	else if (In_endgame(&u.uz))

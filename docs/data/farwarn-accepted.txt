@@ -55,6 +55,8 @@ timeout.c	if (curr->kind == TIMER_OBJECT && curr->arg == (genericptr_t)obj) {	a 
 timeout.c	if (curr->kind == TIMER_OBJECT && curr->arg == (genericptr_t)src) {	a far object's address kept, compared or cast back as genericptr_t (timers, light sources)
 timeout.c	new_light_source(x, y, radius, LS_OBJECT, (genericptr_t) obj);	a far object's address kept, compared or cast back as genericptr_t (timers, light sources)
 timeout.c	} else if (!stop_timer(BURN_OBJECT, (genericptr_t) obj))	a far object's address kept, compared or cast back as genericptr_t (timers, light sources)
+dungeon.c	bwrite(fd, (genericptr_t) &record, offsetof(dungeon, nh_pad));	sq7: near local dungeon record, 48 bytes before page padding
+dungeon.c	mread(fd, (genericptr_t) &record, offsetof(dungeon, nh_pad));	sq7: near local dungeon record copied back into space 5
 dungeon.c	NH_DGN_READ(pd.tmpdungeon[i], tmpdungeon_s);	Fread() into a near local of a far type (struct type nh_r)
 dungeon.c	NH_DGN_READ(pd.tmplevel[cl], tmplevel_s);	Fread() into a near local of a far type (struct type nh_r)
 dungeon.c	NH_DGN_READ(pd.tmpbranch[cb], tmpbranch_s);	Fread() into a near local of a far type (struct type nh_r)

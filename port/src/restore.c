@@ -585,7 +585,7 @@ dorecover(int fd)
  #endif
 	clear_nhwindow(WIN_MESSAGE);
 	You("return to level %d in %s%s.",
-		depth(&u.uz), dungeons[u.uz.dnum].dname,
+		depth(&u.uz), NH_DTEXT(dungeons[u.uz.dnum].dname),
 		flags.debug ? " while in debug mode" :
 		flags.explore ? " while in explore mode" : "");
 	curs(WIN_MAP, 1, 1);

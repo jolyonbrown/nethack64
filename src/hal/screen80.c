@@ -7,7 +7,7 @@ char s80_cx, s80_cy;
 /* The C64 layout (screen80.h): the colour matrix, the text shadow and the inverse flags in
  * the RAM under the I/O, the bitmap under the KERNAL. The rules for reaching them:
  *
- * - Assembler only, never a C pointer: in the banked game a C byte pointer into $C100-$FBFF
+ * - Assembler only, never a C pointer: in the banked game a C byte pointer from $C100 up
  *   is the far character space's (ADR-0010), so it would reach the REU, not this RAM.
  * - $01 = $34 (all RAM) for each access, set and put back in the same __asm block, with
  *   interrupts off only that long (one cell, one row): Oscar64 may move a volatile access

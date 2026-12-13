@@ -616,7 +616,7 @@ outentry(int rank, struct toptenentry *t1, boolean so)
 		}
 		Sprintf(eos(linebuf), fmt, arg);
 	    } else {
-		Sprintf(eos(linebuf), " in %s", dungeons[t1->deathdnum].dname);
+		Sprintf(eos(linebuf), " in %s", NH_DTEXT(dungeons[t1->deathdnum].dname));
 		if (t1->deathdnum != knox_level.dnum)
 		    Sprintf(eos(linebuf), " on level %d", t1->deathlev);
 		if (t1->deathlev != t1->maxlvl)
