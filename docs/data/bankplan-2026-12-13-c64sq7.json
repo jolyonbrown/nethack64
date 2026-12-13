@@ -1239,7 +1239,7 @@
   "mklev.c:makelevel": 56,
   "mklev.c:makeniche": 109,
   "mklev.c:makerooms": 88,
-  "mklev.c:mineralize": 56,
+  "mklev.c:mineralize": 54,
   "mklev.c:mk_knox_portal": 81,
   "mklev.c:mkfount": 56,
   "mklev.c:mkgrave": 125,
