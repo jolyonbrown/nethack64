@@ -233,6 +233,31 @@ the resident trampolines.
     measured 499.5 to 629.5 cycles for a near-buffer put and 1,084.7 to 1,176.7
     for a question with two one-character literals. Both versions include the
     loop, indirect call, EasyFlash switch and r113 workaround.
+- **sq6** (2026-12-12, Codex, generated only). The targets below occupy **5,483 B**
+  in sq5's near memory. Allowing roughly 50 B for changes to stubs gives a projected
+  gap of about **3.8 KB**. The link will determine actual packing and code sizes.
+  - **3,072 B** for the object name ring. The plan's `char_space_align` gives
+    `objnam.c:bufs` a page boundary. Each of the twelve rows spans one page. Only
+    `nextobuf` indexes the array and its result passes through `NH_RES` unchanged.
+    No operation fills the entire ring (compat #100). The range stays $C100–$FBFF.
+  - To make room, naming `options.c:compopt_descr` in `bank_data` splits the descriptions
+    from the initialisers, including the conditional rows. Bank 54 holds the 62 strings
+    (2,186 B), their pointer table and `option_help`. The mutable records keep their
+    eight-byte stride in space 4. Spelling strings (321 B), ability messages and level
+    names (about 300 B together) follow their readers too. These are character-space
+    savings, already accounted for in moving the ring.
+  - **1,313 B** of tables. The plan's `far_default.types` makes both walkers of
+    `struct def_skill` use space 5 for the 13 skill tables (612 B). The 15 ability
+    tables follow `adjabil` to 154 (385 B), monster aliases follow `name_to_mon` to 6
+    (112 B), and `level_map` follows `init_dungeons` to 48 (100 B). The 104 B spelling
+    table and its helper join `fuzzymatch` in bank 5.
+  - **1,098 B** of resident functions. Bank 55 gets `inv_weight`, `calc_capacity`,
+    `near_capacity`, `flush_screen` and `bot`, with `weight_cap` moving from 62.
+    `savech` joins `parse` in 4, `monnear` joins `distfleeck` in 8 and
+    `reset_trapset` joins `reset_occupations` in 14.
+  - The C128 plan stays the same. Its generated `attrib.c`, `dungeon.c`, `mondata.c`
+    and `objnam.c` change. Watch the monster alias strings now at file scope and
+    bank 151 where the new helper follows `readobjnam`.
 
 **L7 costs more than the plan assumed** (sq3's map): 23 banked functions are over 8 KB of code
 on their own (`mdamagem` 13.7 KB, `readobjnam` 12.8, `domove` 12.5, `seffects` 12.4, `m_move`,

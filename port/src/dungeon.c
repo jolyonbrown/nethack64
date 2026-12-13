@@ -666,7 +666,9 @@ place_level(int proto_index, struct proto_dungeon *pd)
 struct level_map_s {
 	const char *lev_name;
 	d_level *lev_spec;
-} level_map[] = {
+};
+
+static const struct level_map_s level_map[] = {
 	{ "air",	&air_level },
 	{ "asmodeus",	&asmodeus_level },
 	{ "astral",	&astral_level },
@@ -707,7 +709,7 @@ init_dungeons(void) /* initialize the "dungeon" structs */
 #else
 	struct proto_dungeon pd;
 #endif
-	struct level_map_s *lev_map;
+	const struct level_map_s *lev_map;
 	struct version_info vers_info;
 
 	pd.n_levs = pd.n_brs = 0;

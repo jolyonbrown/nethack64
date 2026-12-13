@@ -1167,6 +1167,10 @@ Add new tasks at the bottom of the right section.
         The changed files compile individually with far48. The reduced VICE test passes
         14/14 with both wrapper forms. Repros r111-r113 cover nested dispatch, a saved
         global and the argument stack's overflow path. sq5 linked: 9,224 bytes short (866 B net).
+        - [x] 2026-12-12 Codex generated sq6, moving the object name ring, cold tables and
+          eight resident functions (5,483 B gross in sq5). Individual far48 compiles passed,
+          as did a reduced VICE test of the ring. Four shared sources change on the C128.
+        - [ ] Link sq6, check bank and character-space headroom and replay the C128 build.
 
 ## Phase 3 — first light
 

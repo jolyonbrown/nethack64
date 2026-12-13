@@ -20,33 +20,34 @@ const char	* const plusattr[] = {
 };
 
 
-static
-const struct innate {
+struct innate {
 	schar	ulevel;
 	long	*ability;
 	const char *gainstr, *losestr;
-}	arc_abil[] = { {	 1, &(HStealth), "", "" },
+};
+
+static const struct innate arc_abil[] = { {	 1, &(HStealth), "", "" },
 		     {   1, &(HFast), "", "" },
 		     {  10, &(HSearching), "perceptive", "" },
-		     {	 0, 0, 0, 0 } },
+		     {	 0, 0, 0, 0 } };
 
-	bar_abil[] = { {	 1, &(HPoison_resistance), "", "" },
+static const struct innate bar_abil[] = { {	 1, &(HPoison_resistance), "", "" },
 		     {   7, &(HFast), "quick", "slow" },
 		     {  15, &(HStealth), "stealthy", "" },
-		     {	 0, 0, 0, 0 } },
+		     {	 0, 0, 0, 0 } };
 
-	cav_abil[] = { {	 7, &(HFast), "quick", "slow" },
+static const struct innate cav_abil[] = { {	 7, &(HFast), "quick", "slow" },
 		     {	15, &(HWarning), "sensitive", "" },
-		     {	 0, 0, 0, 0 } },
+		     {	 0, 0, 0, 0 } };
 
-	hea_abil[] = { {	 1, &(HPoison_resistance), "", "" },
+static const struct innate hea_abil[] = { {	 1, &(HPoison_resistance), "", "" },
 		     {	15, &(HWarning), "sensitive", "" },
-		     {	 0, 0, 0, 0 } },
+		     {	 0, 0, 0, 0 } };
 
-	kni_abil[] = { {	 7, &(HFast), "quick", "slow" },
-		     {	 0, 0, 0, 0 } },
+static const struct innate kni_abil[] = { {	 7, &(HFast), "quick", "slow" },
+		     {	 0, 0, 0, 0 } };
 
-	mon_abil[] = { {   1, &(HFast), "", "" },
+static const struct innate mon_abil[] = { {   1, &(HFast), "", "" },
 		     {   1, &(HSleep_resistance), "", "" },
 		     {   1, &(HSee_invisible), "", "" },
 		     {   3, &(HPoison_resistance), "healthy", "" },
@@ -57,43 +58,43 @@ const struct innate {
 		     {  13, &(HCold_resistance), "warm", "cooler" },
 		     {  15, &(HShock_resistance), "insulated", "conductive" },
 		     {  17, &(HTeleport_control), "controlled","uncontrolled" },
-		     {   0, 0, 0, 0 } },
+		     {   0, 0, 0, 0 } };
 
-	pri_abil[] = { {	15, &(HWarning), "sensitive", "" },
+static const struct innate pri_abil[] = { {	15, &(HWarning), "sensitive", "" },
 		     {  20, &(HFire_resistance), "cool", "warmer" },
-		     {	 0, 0, 0, 0 } },
+		     {	 0, 0, 0, 0 } };
 
-	ran_abil[] = { {   1, &(HSearching), "", "" },
+static const struct innate ran_abil[] = { {   1, &(HSearching), "", "" },
 		     {	 7, &(HStealth), "stealthy", "" },
 		     {	15, &(HSee_invisible), "", "" },
-		     {	 0, 0, 0, 0 } },
+		     {	 0, 0, 0, 0 } };
 
-	rog_abil[] = { {	 1, &(HStealth), "", ""  },
+static const struct innate rog_abil[] = { {	 1, &(HStealth), "", ""  },
 		     {  10, &(HSearching), "perceptive", "" },
-		     {	 0, 0, 0, 0 } },
+		     {	 0, 0, 0, 0 } };
 
-	sam_abil[] = { {	 1, &(HFast), "", "" },
+static const struct innate sam_abil[] = { {	 1, &(HFast), "", "" },
 		     {  15, &(HStealth), "stealthy", "" },
-		     {	 0, 0, 0, 0 } },
+		     {	 0, 0, 0, 0 } };
 
-	tou_abil[] = { {	10, &(HSearching), "perceptive", "" },
+static const struct innate tou_abil[] = { {	10, &(HSearching), "perceptive", "" },
 		     {	20, &(HPoison_resistance), "hardy", "" },
-		     {	 0, 0, 0, 0 } },
+		     {	 0, 0, 0, 0 } };
 
-	val_abil[] = { {	 1, &(HCold_resistance), "", "" },
+static const struct innate val_abil[] = { {	 1, &(HCold_resistance), "", "" },
 		     {	 1, &(HStealth), "", "" },
 		     {   7, &(HFast), "quick", "slow" },
-		     {	 0, 0, 0, 0 } },
+		     {	 0, 0, 0, 0 } };
 
-	wiz_abil[] = { {	15, &(HWarning), "sensitive", "" },
+static const struct innate wiz_abil[] = { {	15, &(HWarning), "sensitive", "" },
 		     {  17, &(HTeleport_control), "controlled","uncontrolled" },
-		     {	 0, 0, 0, 0 } },
+		     {	 0, 0, 0, 0 } };
 
 	/* Intrinsics conferred by race */
-	elf_abil[] = { {	4, &(HSleep_resistance), "awake", "tired" },
-		     {	 0, 0, 0, 0 } },
+static const struct innate elf_abil[] = { {	4, &(HSleep_resistance), "awake", "tired" },
+		     {	 0, 0, 0, 0 } };
 
-	orc_abil[] = { {	1, &(HPoison_resistance), "", "" },
+static const struct innate orc_abil[] = { {	1, &(HPoison_resistance), "", "" },
 		     {	 0, 0, 0, 0 } };
 
 static long next_check = 600L;	/* arbitrary first setting */

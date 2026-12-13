@@ -76,11 +76,13 @@ strprepend(char *s, const char *pref)
 #endif /* OVL1 */
 #ifdef OVLB
 
+/* File scope so Oscar64's #pragma align can give each row its own page. */
+static char NEARDATA bufs[NUMOBUF][BUFSZ];
+
 /* manage a pool of BUFSZ buffers, so callers don't have to */
 static char *
 nextobuf(void)
 {
-	static char NEARDATA bufs[NUMOBUF][BUFSZ];
 	static int bufidx = 0;
 
 	bufidx = (bufidx + 1) % NUMOBUF;
@@ -1676,7 +1678,9 @@ wishymatch(const char *u_str, const char *o_str, boolean retry_inverted)
 struct alt_spellings {
 	const char *sp;
 	int ob;
-} spellings[] = {
+};
+
+static const struct alt_spellings spellings[] = {
 	{ "pickax", PICK_AXE },
 	{ "whip", BULLWHIP },
 	{ "saber", SILVER_SABER },
@@ -1706,6 +1710,19 @@ struct alt_spellings {
 	{ "grapple", GRAPPLING_HOOK },
 	{ (const char *)0, 0 },
 };
+
+/* Keep the spelling strings with their only reader.  Only the object
+ * number needs to come back across the bank switch. */
+static int
+alternate_spelling(const char *bp)
+{
+	const struct alt_spellings *as;
+
+	for (as = spellings; as->sp; as++)
+		if (fuzzymatch(bp, as->sp, " -", TRUE))
+			return as->ob;
+	return 0;
+}
 
 /*
  * Return something wished for.  Specifying a null pointer for
@@ -2006,20 +2023,11 @@ readobjnam(char *bp, struct obj_s *no_wish, boolean from_user)
 	}
 
 	/* Alternate spellings (pick-ax, silver sabre, &c) */
-    {
-	struct alt_spellings *as = spellings;
-
-	while (as->sp) {
-		if (fuzzymatch(bp, as->sp, " -", TRUE)) {
-			typ = as->ob;
-			goto typfnd;
-		}
-		as++;
-	}
+	typ = alternate_spelling(bp);
+	if (typ) goto typfnd;
 	/* can't use spellings list for this one due to shuffling */
 	if (!strncmpi(bp, "grey spell", 10))
 		*(bp + 2) = 'a';
-    }
 
 	/* dragon scales - assumes order of dragons */
 	if(!strcmpi(bp, "scales") &&

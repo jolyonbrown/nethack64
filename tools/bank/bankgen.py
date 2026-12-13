@@ -431,6 +431,43 @@ def on_cartridge(plan, key):
     return key in names or key.split(":", 1)[0] in names
 
 
+def split_compopt(path):
+    """Give option_help its own bankable table. Keep the flags writable in
+    space 4 and the 8-byte stride (no field may straddle a page). Copy the
+    conditionals too, so even the two versions of msg_window stay in step."""
+    source = open(path, encoding="latin-1").read()
+    decl = "} compopt[] = {"
+    start = source.index(decl) + len(decl)
+    end = source.index("\n};", start)
+    table = ["static const char *const compopt_descr[] = {"]
+    rows = source[start:end].splitlines()
+    for i, row in enumerate(rows):
+        if row.lstrip().startswith("#"):
+            table.append(row)
+        elif "{" in row:
+            if row.strip() == "{ (char *)0, (char *)0, 0, 0 }":
+                table.append("\t0")
+                continue
+            m = re.match(r'\s*\{\s*"\w+",\s*("[^"]+"),', row)
+            if not m:
+                sys.exit("bankgen: unrecognised compopt row: " + row)
+            table.append("\t" + m[1] + ",")
+            rows[i] = row[:m.start(1)] + "0" + row[m.end(1):]
+    table.extend(["};", '#ifdef NH_FAR_GLOBS',
+                  'static_assert(SIZE(compopt_descr) == SIZE(compopt), "missing option description");',
+                  '#endif', ''])
+    # Immediately after compopt's #pragma data(data), under the same option macros.
+    after = source.index("\n#ifdef OPTION_LISTS_ONLY", end)
+    source = source[:start] + "\n".join(rows) + source[end:after] + "\n".join(table) + source[after:]
+    # Rename the padding so any new reader of the original field fails to compile.
+    for old, new in [("*name, *descr;", "*name, *nh_pad;"),
+                     ("compopt[i].descr", "compopt_descr[i]")]:
+        if source.count(old) != 1:
+            sys.exit("bankgen: re-audit options.c: " + old)
+        source = source.replace(old, new)
+    open(path, "w", encoding="latin-1").write(source)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--plan", required=True)
@@ -520,6 +557,9 @@ def main():
     selfinc = [f for f in files if re.search(r'(?m)^\s*#\s*include\s+"%s"' % re.escape(f),
                                              open(os.path.join(a.dir, f), encoding="latin-1").read())]
     files = [f for f in files if f not in selfinc]
+
+    if "options.c:compopt_descr" in planj.get("bank_data", []):
+        split_compopt(os.path.join(a.dir, "options.c"))
 
     # pass 1: every file's definitions, so other files can declare a bank's functions
     info, data_info, macros = {}, {}, set()
@@ -690,12 +730,15 @@ def main():
     # changes; what must stay near is what platform code under farchars(off) is handed, and
     # what is stored in a name field (ADR-0010: `pl_fruit`).
     char_space = {}
+    page_aligned = set(planj.get("char_space_align", []))
     if a.far_chars:
         for key in planj.get("char_space", []):
             parts = key.split(":")
             if len(parts) not in (2, 3) or parts[0] not in info:
                 sys.exit("bankgen: char_space %r: no such file" % key)
             char_space.setdefault(parts[0], []).append(parts[1:])
+        if page_aligned - set(planj.get("char_space", [])) or any(k.count(":") != 1 for k in page_aligned):
+            sys.exit("bankgen: char_space_align needs file-scope char_space entries")
     report["char_space"] = []
     # A result-only wrapper needs no argument copies. Give it the public name
     # everywhere, including prototypes, initialisers and comparisons (singular
@@ -846,6 +889,8 @@ def main():
                 wrapped.add(start)
                 begins.setdefault(start, []).extend(["#pragma data(farchars)", "#pragma bss(farchars)"])
                 ends.setdefault(end, []).extend(["#pragma data(data)", "#pragma bss(bss)"])
+            if ":".join([f] + spec) in page_aligned:
+                ends[end].append("#pragma align(%s, 256)" % spec[0])
             report["char_space"].append(":".join([f] + spec))
         for d in defs:
             b = bank_of.get("%s:%s" % (f, d["name"]))
@@ -1034,6 +1079,10 @@ def main():
         near = sorted(set(far_default.get("near", [])) | glue)
         report["far_default_near"] = len(near)
         lines = ["/* nhnear.h - written by bankgen.py: what the far default leaves near */"]
+        # A pointer walking one of these tables must use space 5 too, in
+        # every translation unit (e.g. def_skill in u_init.c and weapon.c).
+        for tag in far_default.get("types", []):
+            lines.append("#pragma farspace(5, %s)" % tag)
         for i in range(0, len(near), 8):
             lines.append("#pragma near(%s)" % ", ".join(near[i:i + 8]))
         open(near_h, "w").write("\n".join(lines) + "\n")

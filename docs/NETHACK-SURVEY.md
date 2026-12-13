@@ -662,3 +662,17 @@ same harness. Data: `docs/data/oscar64-pin67-c64conf-2026-11-15.json` and `-base
   is 3.7 KB smaller (RAM-PLAN.md, "Measured: zero page saves"); with `-Ot-` the compiler is
   byte-identical to 78 commits'.
 
+## C64 sq6 targets, 2026-12-12
+
+Oscar64 v1.32.273 with far48, `-Os -xb`. In sq5's `nethack.error.map`, the
+object name ring occupies 3,072 B of BSS, the tables targeted by sq6 occupy
+1,313 B of data and the eight resident bodies occupy 1,098 B of code.
+The 62 compound option descriptions take 2,186 B including terminators.
+They count towards space for the ring. See [the placement plan](C64-SQUEEZE-PLAN.md).
+
+In a reduced EasyFlash build of the generated ring, result wrapper and
+eight-frame runtime, x64sc 3.7.1 with a 2 MB REU recorded 24 faults and 16
+write-backs while copying 255 characters and a NUL into each of the twelve
+rows and reading them all back in order. All bytes matched. The next twelve
+calls returned the same addresses in the same order. The reduced map placed
+the ring at $C100–$CCFF. Whole-game placement remains to be checked.
