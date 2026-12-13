@@ -7,7 +7,7 @@ first draft survives as the acceptance checklist in `docs/FEATURES.md`.
 
 Each phase has exit criteria that can be checked by running something.
 
-**Where we are (2026-12-12):** the whole game plays on the C128 in x128 (Magic Desk 128 +
+**Where we are (2026-12-13):** the whole game plays on the C128 in x128 (Magic Desk 128 +
 REU; first level 2026-11-23, saves and level changes 2026-11-24). Phases 2 and 3 are done
 for the C128 apart from the items left open below; Phase 4's play-testing is under way:
 2026-11-27, the start-up and first level several times faster (the bank plan), and the
@@ -58,7 +58,8 @@ approved 2026-12-11; the unsqueezed link was 16,699 bytes short, 11,950 after L1
 trampolines gone, by Codex): 10,090. sq5 (the remaining 13 entries' string
 preparation shared, by Codex): 9,224. sq6 (the object name ring into the
 character space, cold tables, eight functions banked; by Codex): about 3,800. The C128 with
-sq6's source changes (fc97) links; its replays are next.
+sq6's source changes (fc97) links; its replays are next. 2026-12-13, Codex generated sq7
+targeting 4,869 B gross. Its reduced cartridge passed in x64sc. Both whole-game links are pending.
 BotHack's games replayed on the C128 (TASKS T2.15) test longer play: its first,
 19,744 commands, matches the host to the game's end on fc93 (after two display faults, compat
 #119 and three 16-bit uses of the start time, ADR-0011, were fixed); fc93 also matches the

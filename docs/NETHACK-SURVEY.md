@@ -676,3 +676,22 @@ write-backs while copying 255 characters and a NUL into each of the twelve
 rows and reading them all back in order. All bytes matched. The next twelve
 calls returned the same addresses in the same order. The reduced map placed
 the ring at $C100–$CCFF. Whole-game placement remains to be checked.
+
+## C64 sq7 targets, 2026-12-13
+
+Oscar64 v1.32.273 with far48, `-Os -xb`. In sq6's `nethack.error.map`,
+the [sq7 targets](C64-SQUEEZE-PLAN.md#sq7--gross-estimate-from-the-sq6-far48-map)
+occupy 2,826 B of near data and 2,043 B of code. Space 6 ends at `$FAD2`
+exclusive in that map. The two integer converters occupy 350 and 391 B.
+The reduced link placed both in bank 54 with two 6-byte resident stubs.
+
+`tests/spikes/run_sq7.py` used the generated eight-frame runtime and C64
+HAL on x64sc 3.7.1 with a 2 MB REU. All 1,024 bytes at character addresses
+`$FC00–$FFFF` matched after a screen clear, a write to cell (79,24) and
+accesses to twelve other pages. The RAM RTI and six vector bytes matched
+their values after screen setup. Near and far outputs of a mixed integer,
+long and string format from bank 2 matched. Dungeon records occupied 64 B
+each in space 5 and 48 B each in the test's save stream. The real save
+and restore routines round-tripped all 16 names and starting depths with
+an empty branch list. The two warning 2026 sites pass a local record
+below `$8000` (at `$7FB0` in the reduced link) to the file layer.

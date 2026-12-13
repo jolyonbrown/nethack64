@@ -1,6 +1,6 @@
 # The C64 squeeze: the plan (proposal, 2026-12-10)
 
-Status: **steps 1 and 2 approved** (Jolyon, 2026-12-11); step 1 done, step 2 under way (see
+Status: **steps 1 and 2 approved** (Jolyon, 2026-12-11); steps 1–2 measured, step 3 under way (see
 "Step 1, measured" below). It follows ADR-0003's amendment
 of 2026-11-21: the whole game runs on the C128 first, then the C64 (EasyFlash + REU) is
 squeezed to run the same build. Game logic stays NetHack's C (ADR-0001); the C128 keeps
@@ -191,6 +191,8 @@ the resident trampolines.
 | sq3 | sq2 + bank 108's own string wrappers | 46,484 B | 35,840 B | **10,644 B** |
 | sq4 | sq3 + ten more trampolines gone (Codex) | 45,930 B | 35,840 B | **10,090 B** |
 | sq5 | sq4 + one shared trampoline routine (Codex) | 45,064 B | 35,840 B | **9,224 B** |
+| sq6 | sq5 + object names, tables and eight banked functions | 39,594–39,667 B | 35,840 B | **3,754–3,827 B** |
+| sq7 | sq6 + 4,869 B gross targeted below | awaiting link | 35,840 B | unknown |
 
 - **sq3** (2026-12-12, far48): `mkbox_cnts` and its `boxiprobs` (939 B) move from bank 108 to
   169 (both REU banks: the same cost per call), and bankgen's new plan key `glue_wrappers` gives
@@ -261,6 +263,63 @@ the resident trampolines.
     and `objnam.c` change. Watch the monster alias strings now at file scope and
     bank 151 where the new helper follows `readobjnam`.
 
+### sq7 — top of memory audit (2026-12-13, Codex)
+
+The C64 can use all four pages through `$FFFF` for far character addresses.
+These are addresses in REU bank `$12`. The physical RAM at the same addresses
+remains in use.
+
+- `nh_map` in `tools/bank/bankgen.py` selects `$01 = $37` for EasyFlash and
+  `$36` with the cartridge off for an REU code bank. Both map the KERNAL over
+  `$E000–$FFFF`. `sys.c` calls `$FDA3`, `$FD15`, `$FF5B` and `$FFE4` in
+  assembler. The CPU fetches the NMI, reset and IRQ/BRK vectors at
+  `$FFFA–$FFFF` directly. No C byte pointer is involved.
+- With `$01 = $34`, `screen80.c` reaches the bitmap at `$E000–$FF3F` in RAM
+  (25 × 320 bytes). That includes `$FC00–$FF3F`. `s80_init` puts an RTI at
+  `$FF40` and its address into the RAM NMI vector at `$FFFA–$FFFB`.
+  The drawing and scrolling blocks use assembler with IRQs masked and
+  restore `$01` before returning. Reserve all six vector bytes in RAM.
+  No other live RAM object appeared at `$FF41–$FFF9` in the HAL, generated
+  bank code or far48 startup. The C128 reset sequence in `c64sys.c` writes
+  `$FF00` on exit and jumps through `($FFFC)` in machine code. That path
+  still needs C64 bring-up.
+- Only code occupies `$C000–$CFFF`. The sq6 map and C64 regions put all
+  near data below `$8000`, with bank literals below `$C000`. The runtime's
+  `$FFFF` operands are patched to page-table addresses before use.
+  `farrt.py` already supports page `$FF` and reserves 128 entries per space.
+  The plan's `char_top` changes only the generated C64 region in `c64conf.h`
+  so both the linker and the runtime generator see one exclusive end,
+  `$10000`. The C128 keeps `$FC00` as its exclusive end.
+
+### sq7 — gross estimate from the sq6 far48 map
+
+[Plan](data/bankplan-2026-12-13-c64sq7.json) generated, pending a desktop link.
+The heap, `nh_args`, `u` and `pline` are unchanged.
+
+| Lever | Gross near bytes | Placement |
+|---|---:|---|
+| L5, character buffers | 1,040 | `compress_str`, `x_monnam` and `nh_hname_ring` (256 each), quest pager lines and conversion buffer (80 + 128 + 64) |
+| L2, numeric conversion | 741 | `nformi` 350 and `nforml` 391 in bank 54. After two 6-byte stubs, the projected saving is 729 B. |
+| L5, `dungeons` | 768 | 16 × 48 near bytes become 16 × 64 in space 5 |
+| L5, other tables | 1,018 | `extcmdlist` 238, `rect` 204, `tgfirst` 168, `worn` 102, `Japanese_items` 52 and four indexed string pointer tables 254 in space 5 |
+| L2, 13 more functions | 1,302 | `acurr` in 55, two distances in 37, four attack and damage helpers in 32, `is_pool`, `is_lava`, `sobj_at`, `t_at`, `engr_at` and `closed_door` in 40 |
+| **Total** | **4,869** | Before stubs, stack and packing changes |
+
+The extension adds 1,024 bytes of capacity. Sq6's section ended at
+`$FAD2` exclusive, leaving 302 bytes to `$FC00`. Only the buffers count as savings.
+`sformat` stays resident with the format and `%s` arguments. Its integer
+helpers take a local formatting record, writable destination and values.
+The new bank crossings, especially distance tests, need timing in play.
+
+Dungeon names use the existing two near slots. Slot 1 holds a live name
+while slot 0 reads the dungeon file for comparison. A near record keeps
+the save format at 48 bytes. `insert_branch` (767 B in sq6) moves from 48
+to 54 for headroom in `init_dungeons`. Check both banks, the new stubs
+in callers, the stack and both far sections on the link. The reduced
+[test](../tests/spikes/run_sq7.py) passed in x64sc with far48.
+
+### Original estimates after sq3
+
 **L7 costs more than the plan assumed** (sq3's map): 23 banked functions are over 8 KB of code
 on their own (`mdamagem` 13.7 KB, `readobjnam` 12.8, `domove` 12.5, `seffects` 12.4, `m_move`,
 `moveloop`, `parseoptions`, `load_maze`, ...), 41 over 6 KB. An 8 KB window needs every one of
@@ -278,7 +337,7 @@ is the last resort, and the rest of the gap is sought without it first:
 | `nh_args` to 768 B (L6) | 0.25 | low |
 | the font under the I/O at `$DD00` (if `$DF00` reads with the I/O out are allowed) | 0.75 | Jolyon's rule |
 
-About 10-13 KB against 10.6: enough on paper, again without much to spare.
+The original 10–13 KB estimate against sq3's 10.6 KB included 1–2 KB from the heap. The sq4–sq7 rows above track the replacements.
 
 ## Steps
 
@@ -302,7 +361,5 @@ with compat rows.
 
 ## For Jolyon to decide
 
-- Go ahead with steps 1-2 (no game behaviour changes, no ADR needed).
 - Later, if needed: L7 (an ADR first); a speed target for step 5.
-- The far character space's C64 range (step 1 brings the options).
 - The C64's key for `^T` (its KERNAL turns CTRL-T into DEL).

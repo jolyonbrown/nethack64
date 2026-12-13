@@ -1178,6 +1178,10 @@ Add new tasks at the bottom of the right section.
           games to their ends): r2 416 bytes free (largest free block 320), w5 420 (368),
           r1 592 (456), q1 (the quest's home level) 624 (368); s1 1,528, r3 1,596, the
           n-series 1,736-1,844, b1 1,912. The heap cannot shrink: the 1-2 KB lever is gone.
+        - [x] 2026-12-13 Codex generated sq7 for the C64 and the fc80 plan for the C128.
+          The C64 targets 4,869 B gross from character buffers, numeric conversion,
+          dungeons, nine tables and 13 functions. The reduced cartridge passed in x64sc.
+        - [ ] Link sq7 and the C128 build, check packing and far warnings, replay the C128.
         - [x] fc97 (the C128 with sq6's four source changes) replayed: s1, q1, r1-r3 all
           commands, the n-series to the host's end, w5 to 2,610 and b1 to the end of the
           game, as fc93. (A laptop suspend cut three replays short; they passed when rerun.)
