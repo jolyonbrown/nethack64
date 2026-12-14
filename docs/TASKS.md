@@ -1200,7 +1200,8 @@ Add new tasks at the bottom of the right section.
           five source changes, too (exit 0, 549). sq7d in x64sc: the role, race, gender and
           alignment menus read right (a human Priestess, female, neutral), Dlvl 1, and ^X's
           attributes give her gender, alignment and gods.
-        - [ ] fc99 replays.
+        - [x] fc99 replays (2026-12-14, x128): s1, q1, r1-r3 all commands, the n-series to
+          the host's end, w5 to 2,610 and b1 to the end of the game (19,744 commands), as fc93.
         - [x] 2026-12-14 Codex added C64 boot, symbols, keyboard wait and shadow to
           `tools/parity/replay.py`. sq7d's first s1 difference is command 1, the wizard
           level menu (r115, compat #125). [Screens and trace](data/c64-sq7d-s1-2026-12-14.md).
@@ -1210,7 +1211,14 @@ Add new tasks at the bottom of the right section.
         - [x] sq7e (with INST as ^T on the C64) links: exit 0, 555 warnings. **s1 matches
           the host for all 1,007 commands on the C64** (2026-12-14, x64sc, 5,817 s), the
           first comparison game on it.
-        - [ ] The rest of the comparison set on sq7e.
+        - [ ] The rest of the comparison set on sq7e. So far (x64sc): q1, r1 and r2 all
+          commands; n4, n5, n6, n8, n9, n10, n12 and n14 to the host's end, at the same
+          commands as on the C128. r3 and w5 running; b1 after them.
+        - [ ] The game's end on the C64: it printed "reset the C128" and ran the C128's
+          reset (`sta $ff00`), which on the C64 hangs in the KERNAL with BASIC's cold start
+          running into the EasyFlash's ROMH. A C64 sequence (`$01` = `$37`, `$de02` = `$04`,
+          `jmp ($fffc)`) reached READY when run from a live sq7e game in x64sc. sq7f (sq7e
+          with it) is linking.
         - [x] fc97 (the C128 with sq6's four source changes) replayed: s1, q1, r1-r3 all
           commands, the n-series to the host's end, w5 to 2,610 and b1 to the end of the
           game, as fc93. (A laptop suspend cut three replays short; they passed when rerun.)

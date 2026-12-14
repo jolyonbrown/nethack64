@@ -61,14 +61,15 @@ character space, cold tables, eight functions banked; by Codex): about 3,800; th
 its source changes (fc97) plays the comparison set as fc93. sq7 (the character space to
 $FFFF, `nformi`/`nforml` banked, `dungeons` and nine tables far, 13 functions banked; by
 Codex) moved 4,856 bytes: **2026-12-14, the whole game links for the C64** (sq7c, after two
-full cartridge banks were relieved), with a 4 KB near heap. The C128 with sq7's sources (fc98)
-links; its replays run. **Step 4 reached Dlvl 1 on the C64** in x64sc with EasyFlash,
+full cartridge banks were relieved), with a 4 KB near heap. **Step 4 reached Dlvl 1 on the C64** in x64sc with EasyFlash,
 a monitor-loaded PRG and a 4 MB REU. Agent the Valkyrie walked five steps, picked up
 28 gold pieces and opened inventory. sq7d verifies the alignment menu fix. The first
 [C64 comparison](C64-SQUEEZE-PLAN.md#comparison-replays) matched character creation,
 then s1 stopped at command 1. A compiler bug preselected every teleport destination
-(compat #125). The sq7e workaround passed a reduced x64sc test of all 13 shared
-trampolines. Link sq7e and retry s1 once the C64 has a binding for Ctrl-T.
+(compat #125). With its workaround (sq7e) **the C64 plays s1, q1, r1 and r2 as the host
+for every command, and the eight n-series games to the host's end**; r3, w5 and b1 follow.
+The C128 with the same sources (fc99) plays the whole comparison set as fc93. A fix for
+the compiler bug itself (pin candidate 127-128) awaits Jolyon in `docs/TO-DECIDE.md`.
 BotHack's games replayed on the C128 (TASKS T2.15) test longer play: its first,
 19,744 commands, matches the host to the game's end on fc93 (after two display faults, compat
 #119 and three 16-bit uses of the start time, ADR-0011, were fixed); fc93 also matches the

@@ -366,7 +366,8 @@ with compat rows.
 has the screens, including a bad alignment menu. sq7d, with the fix, links and its
 menus read right (Claude, 2026-12-14: a human Priestess, female, neutral, to Dlvl 1 and
 ^X). Its first comparison found a different menu fault (compat #125). sq7e, with its
-workaround and INST as ^T, plays s1 as the host for all 1,007 commands.
+workaround and INST as ^T, plays s1 as the host for all 1,007 commands; the rest of the
+set is under [comparison replays](#comparison-replays).
 
 ### Boot a linked build
 
@@ -441,6 +442,12 @@ session restored the expected menu and both comparisons through command 2.
 The normal replay makes no such change. See [compat #125](OSCAR64-COMPAT.md)
 and r115. Command 3 also needs Ctrl-T, which sq7d does not map from INST.
 Retry s1 after these are addressed, then run q1 and n4 if s1 matches.
+
+sq7e (the workaround, INST as ^T) in x64sc 3.7.1, 2026-12-14, one game after another on
+one VICE: s1 all 1,007 commands (5,817 s), q1 all 1,506 (5,729 s), r1 and r2 all 3,001
+(6,678 s and 3,188 s). The n-series ends where the host game ends, at the same command as
+on the C128: n4 601, n5 666, n6 546, n8 221, n9 357, n10 429, n12 626, n14 513. r3, w5
+and b1 are to come.
 
 The [harness](../tools/parity/README.md) selects x64sc for `nethack.crt`.
 On sq7d the map and labels give `sys_waitkey` at `$C45E–$C464`, `nh_rng_x`
