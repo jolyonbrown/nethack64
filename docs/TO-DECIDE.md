@@ -7,6 +7,31 @@ TASKS.md, the pin). Session notes point here rather than repeating the questions
 
 ## Open
 
+### Pin addition: a block copy across objects (r115, compat #125)
+*Raised 2026-12-14 (Claude), after three Codex review rounds.* At native `-Os`, Oscar64 turns a
+run of `LDA`/`STA` pairs at consecutive offsets into one indexed loop without checking that
+the bytes come from (and go to) one object: `out[0] = str[0]; out[1] = str[0] >> 8;
+out[2] = bytes[2];` read `str + 2` for `bytes[2]`. Upstream's (release v1.32.273 has it).
+It is in the C64 game: the shared trampolines' menu adapter took the "preselected" flag from
+the wrong slot, so the wizard's level menu teleported to the first level listed (s1, command
+1). The game works around it already (sq7e: all slots in one object), and s1 then plays as
+the host to its end on the C64. A scan of every copy loop in both games' listings (fc99,
+sq7e: 562 and 567 loops) found no other loop crossing objects.
+The fix (`build/pin-candidates-2026-12-14/`, two commits on the dev repo's
+`nethack64/pin-127`): every pair (and triple) must use the first one's objects; also, from
+the reviews, no volatile or memory mapped access joins such a loop (it runs them backwards),
+the `LDY #n / STA (zp),y` run checks its pointer, `store32`/`load32` take only literal zero
+page, at most 128 rounds, and no run from below `$100` over `$00ff` (Codex reproduced that one).
+Three autotests fail on the pin at `-Os` and pass with it at every level; Oscar64's suite
+passes; Codex accepted round 3. The game's code changes in about 30 files (+30 bytes in 1.22
+MB): rejected merges let other reductions run, and none of the changed sites was wrong before.
+Options:
+1. **add it to the pin now** (127-128), then the far series on it and both games relinked and
+   replayed, as for #117/#119;
+2. keep the workaround only, and add it with the next round of pin fixes.
+Recommendation: 1: it is small, reviewed, and the bug is easy to hit again from generated
+code (bankgen writes many such copies).
+
 ### The C64's font under the I/O: may code read the RAM at `$DF00-$DFFF` with the I/O out?
 *Raised 2026-12-12 (Claude), squeeze step 3.* The C64 keeps its 768-byte font in main RAM. Under
 the I/O, `$D000-$DCC9` holds the screen's data since L1, and the only room for the font is
