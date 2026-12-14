@@ -1,5 +1,5 @@
 """common.py - what tools/parity's scripts share: the host game as the reference plays it,
-and the C128 game booted in x128 (ADR-0011).
+and the C128 and C64 games booted in VICE (ADR-0011).
 
 The host game is build/host-clang-install (tools/host-build.sh --clang: clang evaluates a
 call's arguments left to right, as Oscar64 does), run in a 25x80 pseudo-terminal with:
@@ -7,12 +7,13 @@ call's arguments left to right, as Oscar64 does), run in a 25x80 pseudo-terminal
   - srand48()/lrand48() from rngtrace.c, logging every draw and the generator's state;
   - no options file, so both games start from the compiled-in defaults;
   - for wizard mode, -D with wizpw.c's passwd lookups (Unix NetHack takes -D only from the
-    WIZARD user), and on the C128 flags.debug poked at "Who are you?".
+    WIZARD user), and in VICE flags.debug poked at "Who are you?".
 Work files go in build/parity/.
 """
 import os
 import re
 import shutil
+import socket
 import subprocess
 import sys
 import time
@@ -22,6 +23,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 WORK = os.path.join(ROOT, 'build', 'parity')
 FIXED_TIME = 1795348800          # port/sys/c64/c64sys.c NH_FIXED_TIME
 VICE = [sys.executable, os.path.join(ROOT, 'tools', 'vice.py')]
+sys.path.insert(0, os.path.dirname(HERE))
+import vice as vm  # noqa: E402
 
 
 def fixed_time():
@@ -104,13 +107,55 @@ def boot_c128(build, reu_copy):
                    capture_output=True, cwd=ROOT, env=dict(os.environ, VICE='x128'))
 
 
+def is_c64(build):
+    return os.path.isfile(os.path.join(build, 'nethack.crt'))
+
+
 def symbols(build):
-    """from BUILD's nethack.map: sys_waitkey's range (bank code), nh_rng_x, nh_bank, flags, moves"""
+    """from BUILD's nethack.map: sys_waitkey's range, nh_rng_x, nh_bank, flags, moves"""
     m = open(os.path.join(build, 'nethack.map')).read()
 
     def near(name):
         mm = re.search(r'^--:([0-9a-f]{4}) - ([0-9a-f]{4}) : %s,' % name, m, re.M)
         return int(mm.group(1), 16) if mm else None
+
+    if is_c64(build):
+        # sys_waitkey lives in resident code on the C64. Check that the labels
+        # used for the shadow and data belong to the same link as the map.
+        labels = vm.load_labels(os.path.join(build, 'nethack.lbl'))
+        wk = re.search(r'^--:([0-9a-f]{4}) - ([0-9a-f]{4}) : sys_waitkey, NATIVE', m, re.M)
+        if not wk or 's80_text' not in labels or any(
+                name not in labels or labels[name] != near(name)
+                for name in ('sys_waitkey', 'nh_rng_x', 'flags')):
+            sys.exit('missing or inconsistent C64 symbols in %s/nethack.lbl and .map' % build)
+        return {'waitkey': (labels['sys_waitkey'], int(wk.group(2), 16)), 'rng': labels['nh_rng_x'],
+                'bank': near('nh_bank'), 'flags': labels['flags'], 'moves': near('moves')}
+
     wk = re.search(r'^[0-9a-f]{2}:([0-9a-f]{4}) - ([0-9a-f]{4}) : sys_waitkey, NATIVE', m, re.M)
     return {'waitkey': (int(wk.group(1), 16), int(wk.group(2), 16)), 'rng': near('nh_rng_x'),
             'bank': near('nh_bank'), 'flags': near('flags'), 'moves': near('moves')}
+
+
+def boot_c64(build, reu_copy):
+    """Start the KERNAL with EasyFlash disabled, then load and enter the resident PRG."""
+    port = int(os.environ.get('VICE_PORT', vm.DEFAULT_PORT))
+    with socket.socket() as s:
+        s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        try:
+            s.bind((vm.HOST, port))
+        except OSError as err:
+            sys.exit('choose a free VICE_PORT: %s' % err)
+    build = os.path.abspath(build)
+    os.makedirs(WORK, exist_ok=True)
+    shutil.copyfile(os.path.join(build, 'nethack.reu'), reu_copy)
+    mon = os.path.splitext(reu_copy)[0] + '.mon'
+    with open(mon, 'w') as f:
+        # nh_map assumes bank switching is enabled before Oscar64 startup.
+        f.write('load "%s" 0\n> de02 87\ng 080d\n' % os.path.join(build, 'nethack.prg'))
+    subprocess.run(VICE + ['launch', '--vice', 'x64sc', '--crt', os.path.join(build, 'nethack.crt'),
+                           '--reu', '4096', '--reuimage', reu_copy, '--headless', '--warp', '--',
+                           '-easyflashjumper', '+easyflashcrtwrite', '-initbreak', 'ready',
+                           '-moncommands', mon] + (['-reuimagerw'] if os.environ.get('REU_WRITE') else []),
+                   cwd=ROOT, check=True)
+    subprocess.run(VICE + ['wait-text', '--timeout', '280', 'Who are you'],
+                   stdout=subprocess.DEVNULL, cwd=ROOT, check=True)

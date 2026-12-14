@@ -1,9 +1,9 @@
-# tools/parity: does the C128 play the reference's game?
+# Comparing the C128 and C64 with the host game
 
 ADR-0011. With the clock fixed, NetHack's game is a function of the keys typed. The
 reference is the host build of the same `port/` tree compiled with clang
 (`tools/host-build.sh --clang`). clang evaluates a call's arguments left to right, as
-Oscar64 does, so for the same keys the reference and the C128 should show the same screens
+Oscar64 does, so for the same keys the reference and both ports should show the same screens
 and draw the same random numbers. A difference is a bug: in the compiler, in the port, or
 a place where NetHack's code assumes an `int` wider than the C64's 16 bits.
 
@@ -12,6 +12,24 @@ tools/host-build.sh --clang
 tools/parity/host.py build/parity/g.json --cmds 1000 --seed 2      # a bot game on the host
 tools/parity/replay.py build/parity/g.json build/bank-c128-fc64    # the same keys in x128
 ```
+
+A build with `nethack.crt` selects the C64. Put the matching `nethack.prg`,
+`nethack.reu`, `nethack.lbl` and `nethack.map` alongside it. Use a free
+monitor port. The replay leaves x64sc running for inspection.
+
+```sh
+export VICE_PORT=6510
+tools/parity/replay.py build/parity/s1.json build/bank-c64-sq7d
+tools/vice.py screen
+tools/vice.py quit
+```
+
+The [C64 boot sequence](../../docs/C64-SQUEEZE-PLAN.md#boot-a-linked-build)
+uses the monitor to load the PRG. The C64 reads its 80×25 shadow from
+RAM under I/O. It stops at a checkpoint on entry to `sys_waitkey` with
+an empty keyboard buffer. The C128 keeps its VDC read and polling loop.
+Wizard-mode Ctrl-T needs a binding in the C64 port. On sq7d the INST
+code used by the C128 gives an unknown command.
 
 `replay.py` stops at the first command whose screen or generator state differs from the
 host's. To narrow that down:
