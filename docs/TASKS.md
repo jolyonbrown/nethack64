@@ -1211,14 +1211,17 @@ Add new tasks at the bottom of the right section.
         - [x] sq7e (with INST as ^T on the C64) links: exit 0, 555 warnings. **s1 matches
           the host for all 1,007 commands on the C64** (2026-12-14, x64sc, 5,817 s), the
           first comparison game on it.
-        - [ ] The rest of the comparison set on sq7e. So far (x64sc): q1, r1 and r2 all
+        - [ ] The rest of the comparison set on sq7e. So far (x64sc): q1, r1, r2 and r3 all
           commands; n4, n5, n6, n8, n9, n10, n12 and n14 to the host's end, at the same
-          commands as on the C128. r3 and w5 running; b1 after them.
-        - [ ] The game's end on the C64: it printed "reset the C128" and ran the C128's
+          commands as on the C128. **w5 parts at command 2,582** (Dlvl 47, the hero at 1 HP
+          dies on the C64, not on the host), 29 commands before the C128's full monster
+          space: a C64-only difference, being traced. b1 still to run.
+        - [x] The game's end on the C64: it printed "reset the C128" and ran the C128's
           reset (`sta $ff00`), which on the C64 hangs in the KERNAL with BASIC's cold start
           running into the EasyFlash's ROMH. A C64 sequence (`$01` = `$37`, `$de02` = `$04`,
-          `jmp ($fffc)`) reached READY when run from a live sq7e game in x64sc. sq7f (sq7e
-          with it) is linking.
+          `jmp ($fffc)`) reached READY from a live sq7e game in x64sc. sq7f (sq7e with it,
+          exit 0, 555 warnings): #quit, the score list, "Press a key to reset the C64.", a
+          key, then BASIC's READY.
         - [x] fc97 (the C128 with sq6's four source changes) replayed: s1, q1, r1-r3 all
           commands, the n-series to the host's end, w5 to 2,610 and b1 to the end of the
           game, as fc93. (A laptop suspend cut three replays short; they passed when rerun.)

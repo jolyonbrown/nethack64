@@ -446,8 +446,10 @@ Retry s1 after these are addressed, then run q1 and n4 if s1 matches.
 sq7e (the workaround, INST as ^T) in x64sc 3.7.1, 2026-12-14, one game after another on
 one VICE: s1 all 1,007 commands (5,817 s), q1 all 1,506 (5,729 s), r1 and r2 all 3,001
 (6,678 s and 3,188 s). The n-series ends where the host game ends, at the same command as
-on the C128: n4 601, n5 666, n6 546, n8 221, n9 357, n10 429, n12 626, n14 513. r3, w5
-and b1 are to come.
+on the C128: n4 601, n5 666, n6 546, n8 221, n9 357, n10 429, n12 626, n14 513. r3 all
+3,001 (4,121 s). w5 parts at command 2,582 on Dlvl 47 (host state `3dcb0c42adef` at draw
+393,664, the C64 `d560b300332a`; the hero at 1 HP dies on the C64 only), 29 commands
+before the C128 fills its monster space (ADR-0012). b1 is to come.
 
 The [harness](../tools/parity/README.md) selects x64sc for `nethack.crt`.
 On sq7d the map and labels give `sys_waitkey` at `$C45E–$C464`, `nh_rng_x`

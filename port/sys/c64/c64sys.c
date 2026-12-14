@@ -739,12 +739,25 @@ nethack_exit(int status)
 
 	(void) status;
 	nh_puts("");
+#ifdef __C128__
 	nh_puts("Press a key to reset the C128.");
 	(void) sys_waitkey();
 	p[0] = 0x78;			/* sei */
 	p[1] = 0xa9, p[2] = 0x00;	/* lda #$00: the KERNAL's configuration */
 	p[3] = 0x8d, p[4] = 0x00, p[5] = 0xff;	/* sta $ff00 */
 	p[6] = 0x6c, p[7] = 0xfc, p[8] = 0xff;	/* jmp ($fffc) */
+#else
+	/* The C64 has no MMU at $ff00: the ROMs come back through $01, and the EasyFlash has to
+	 * be switched off ($de02 = $04), or BASIC's cold start runs into its ROMH at $a000. */
+	nh_puts("Press a key to reset the C64.");
+	(void) sys_waitkey();
+	p[0] = 0x78;			/* sei */
+	p[1] = 0xa9, p[2] = 0x37;	/* lda #$37: BASIC, KERNAL and I/O */
+	p[3] = 0x85, p[4] = 0x01;	/* sta $01 */
+	p[5] = 0xa9, p[6] = 0x04;	/* lda #$04: EasyFlash off */
+	p[7] = 0x8d, p[8] = 0x02, p[9] = 0xde;	/* sta $de02 */
+	p[10] = 0x6c, p[11] = 0xfc, p[12] = 0xff;	/* jmp ($fffc) */
+#endif
 	((nh_code) 0x0100)();
 }
 

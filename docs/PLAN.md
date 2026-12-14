@@ -67,7 +67,8 @@ a monitor-loaded PRG and a 4 MB REU. Agent the Valkyrie walked five steps, picke
 [C64 comparison](C64-SQUEEZE-PLAN.md#comparison-replays) matched character creation,
 then s1 stopped at command 1. A compiler bug preselected every teleport destination
 (compat #125). With its workaround (sq7e) **the C64 plays s1, q1, r1 and r2 as the host
-for every command, and the eight n-series games to the host's end**; r3, w5 and b1 follow.
+for every command, and the eight n-series games to the host's end**; r3 too. w5 parts at
+command 2,582, 29 commands before the C128's full monster space (being traced); b1 follows.
 The C128 with the same sources (fc99) plays the whole comparison set as fc93. A fix for
 the compiler bug itself (pin candidate 127-128) awaits Jolyon in `docs/TO-DECIDE.md`.
 BotHack's games replayed on the C128 (TASKS T2.15) test longer play: its first,
