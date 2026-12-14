@@ -1207,8 +1207,10 @@ Add new tasks at the bottom of the right section.
         - [x] 2026-12-14 Codex generated sq7e. One near object for all 13 shared entries
           and adapters (r115). All passed in a reduced x64sc test. C128 output matches fc99
           apart from the generation path comment.
-        - [ ] Link sq7e and settle C64 Ctrl-T. Retry s1, then q1 and n4
-          before the rest of the C64 comparison set.
+        - [x] sq7e (with INST as ^T on the C64) links: exit 0, 555 warnings. **s1 matches
+          the host for all 1,007 commands on the C64** (2026-12-14, x64sc, 5,817 s), the
+          first comparison game on it.
+        - [ ] The rest of the comparison set on sq7e.
         - [x] fc97 (the C128 with sq6's four source changes) replayed: s1, q1, r1-r3 all
           commands, the n-series to the host's end, w5 to 2,610 and b1 to the end of the
           game, as fc93. (A laptop suspend cut three replays short; they passed when rerun.)

@@ -109,7 +109,8 @@ the port is done.
   That menu is fixed in sq7d. The first [comparison with the host](docs/C64-SQUEEZE-PLAN.md#comparison-replays)
   matched character creation, then exposed a compiler bug that selected every destination
   in the wizard's level teleport menu. A workaround passed a reduced test of all 13
-  shared trampolines in VICE. The full game still needs a replay with it.
+  shared trampolines in VICE, and with it the whole game replays that first comparison game,
+  1,007 commands to Minetown, the same as on Linux.
 - Longer test games from a bot: BotHack, the only bot known to have ascended 3.4.3, plays the
   host build, and its games are replayed on the C128. The first, 19,744 commands to the
   death of the bot's Valkyrie on Dlvl 3 after 4,359 moves, now plays the same on the C128 as

@@ -365,7 +365,8 @@ with compat rows.
 28 gold pieces and opened inventory. The [session report](sessions/2026-12-14-codex.md)
 has the screens, including a bad alignment menu. sq7d, with the fix, links and its
 menus read right (Claude, 2026-12-14: a human Priestess, female, neutral, to Dlvl 1 and
-^X). Its first comparison found a different menu fault.
+^X). Its first comparison found a different menu fault (compat #125). sq7e, with its
+workaround and INST as ^T, plays s1 as the host for all 1,007 commands.
 
 ### Boot a linked build
 
