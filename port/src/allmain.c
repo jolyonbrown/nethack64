@@ -564,7 +564,7 @@ welcome(boolean new_game)
     if (!NH_RNAME(urole.name.f) &&
 	    (new_game ? (urole.allow & ROLE_GENDMASK) == (ROLE_MALE|ROLE_FEMALE) :
 	     currentgend != flags.initgend))
-	Sprintf(eos(buf), " %s", NH_RNAME(genders[currentgend].adj));
+	Sprintf(eos(buf), " %s", genders[currentgend].adj);
 
     pline(new_game ? "%s %s, welcome to NetHack!  You are a%s %s %s."
 		   : "%s %s, the%s %s %s, welcome back to NetHack!",

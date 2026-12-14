@@ -695,10 +695,10 @@ str2gend(char *str)
 	len = strlen(str);
 	for (i = 0; i < ROLE_GENDERS; i++) {
 	    /* Does it match the adjective? */
-	    if (!strncmpi(str, NH_RNAME(genders[i].adj), len))
+	    if (!strncmpi(str, genders[i].adj, len))
 		return i;
 	    /* Or the filecode? */
-	    if (!strcmpi(str, NH_RNAME(genders[i].filecode)))
+	    if (!strcmpi(str, genders[i].filecode))
 		return i;
 	}
 	if ((len == 1 && (*str == '*' || *str == '@')) ||
@@ -758,10 +758,10 @@ str2align(char *str)
 	len = strlen(str);
 	for (i = 0; i < ROLE_ALIGNS; i++) {
 	    /* Does it match the adjective? */
-	    if (!strncmpi(str, NH_RNAME(aligns[i].adj), len))
+	    if (!strncmpi(str, aligns[i].adj, len))
 		return i;
 	    /* Or the filecode? */
-	    if (!strcmpi(str, NH_RNAME(aligns[i].filecode)))
+	    if (!strcmpi(str, aligns[i].filecode))
 		return i;
 	}
 	if ((len == 1 && (*str == '*' || *str == '@')) ||
@@ -1129,11 +1129,11 @@ root_plselection_prompt(char *suppliedbuf,
 		/* if race specified, and multiple choice of alignments for it */
 		if ((racenum >= 0) && (aligncount > 1)) {
 			if (donefirst) Strcat(buf, " ");
-			Strcat(buf, NH_RNAME(aligns[alignnum].adj));
+			Strcat(buf, aligns[alignnum].adj);
 			donefirst = TRUE;
 		} else {
 			if (donefirst) Strcat(buf, " ");
-			Strcat(buf, NH_RNAME(aligns[alignnum].adj));
+			Strcat(buf, aligns[alignnum].adj);
 			donefirst = TRUE;
 		}
 	} else {
@@ -1161,12 +1161,12 @@ root_plselection_prompt(char *suppliedbuf,
 			if ((rolenum != ROLE_NONE) && (gendercount > 1)
 						&& !NH_RNAME(roles[rolenum].name.f)) {
 				if (donefirst) Strcat(buf, " ");
-				Strcat(buf, NH_RNAME(genders[gendnum].adj));
+				Strcat(buf, genders[gendnum].adj);
 				donefirst = TRUE;
 			}
 	        } else {
 			if (donefirst) Strcat(buf, " ");
-	        	Strcat(buf, NH_RNAME(genders[gendnum].adj));
+			Strcat(buf, genders[gendnum].adj);
 			donefirst = TRUE;
 	        }
 	} else {

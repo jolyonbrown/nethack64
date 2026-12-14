@@ -298,9 +298,9 @@ topten(int how)
 	t0->plrole[ROLESZ] = '\0';
 	(void) strncpy(t0->plrace, NH_RNAME(urace.filecode), ROLESZ);
 	t0->plrace[ROLESZ] = '\0';
-	(void) strncpy(t0->plgend, NH_RNAME(genders[flags.female].filecode), ROLESZ);
+	(void) strncpy(t0->plgend, genders[flags.female].filecode, ROLESZ);
 	t0->plgend[ROLESZ] = '\0';
-	(void) strncpy(t0->plalign, NH_RNAME(aligns[1-u.ualign.type].filecode), ROLESZ);
+	(void) strncpy(t0->plalign, aligns[1-u.ualign.type].filecode, ROLESZ);
 	t0->plalign[ROLESZ] = '\0';
 	(void) strncpy(t0->name, plname, NAMSZ);
 	t0->name[NAMSZ] = '\0';

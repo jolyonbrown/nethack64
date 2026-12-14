@@ -1155,7 +1155,7 @@ minimal_enlightenment(void)
 	Sprintf(buf, fmtstr, "role",
 		(flags.initgend && NH_RNAME(urole.name.f)) ? NH_RNAME(urole.name.f) : NH_RNAME(urole.name.m));
 	add_menu(tmpwin, NO_GLYPH, &any, 0, 0, ATR_NONE, buf, FALSE);
-	Sprintf(buf, fmtstr, "gender", NH_RNAME(genders[flags.initgend].adj));
+	Sprintf(buf, fmtstr, "gender", genders[flags.initgend].adj);
 	add_menu(tmpwin, NO_GLYPH, &any, 0, 0, ATR_NONE, buf, FALSE);
 
 	/* Starting alignment */
@@ -1178,10 +1178,10 @@ minimal_enlightenment(void)
 	}
 	/* don't want poly_gender() here; it forces `2' for non-humanoids */
 	genidx = is_neuter(youmonst.data) ? 2 : flags.female;
-	Sprintf(buf, fmtstr, "gender", NH_RNAME(genders[genidx].adj));
+	Sprintf(buf, fmtstr, "gender", genders[genidx].adj);
 	add_menu(tmpwin, NO_GLYPH, &any, 0, 0, ATR_NONE, buf, FALSE);
 	if (Upolyd && (int)u.mfemale != genidx) {
-	    Sprintf(buf, fmtstr, "gender (base)", NH_RNAME(genders[u.mfemale].adj));
+	    Sprintf(buf, fmtstr, "gender (base)", genders[u.mfemale].adj);
 	    add_menu(tmpwin, NO_GLYPH, &any, 0, 0, ATR_NONE, buf, FALSE);
 	}
 

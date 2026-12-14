@@ -22,9 +22,7 @@ import re
 import sys
 
 MEMBERS = {"mname": "NH_MNAME", "oc_name": "NH_ONAME", "oc_descr": "NH_ONAME"}
-# role.c's strings (struct Role, struct Race, and the genders' and alignments' that share
-# member names): NH_RNAME() returns a near string as it is, so a read of a member of the
-# same name in a near table only costs a call
+# Only struct Role and struct Race use role.c's farrnames section.
 ROLE_MEMBERS = ["lgod", "ngod", "cgod", "filecode", "homebase", "intermed", "noun", "adj", "coll"]
 MEMBERS.update({m: "NH_RNAME" for m in ROLE_MEMBERS})
 MEMBERS.update({"m": "NH_RNAME", "f": "NH_RNAME"})       # struct RoleName, see below
@@ -92,6 +90,10 @@ def wrap(text):
         if after.startswith("=") and not after.startswith("=="):
             continue                                  # a store
         start = expr_start(code, m.start())
+        # These tables share member names with races[] but point into the
+        # character space. At $E000 and above nh_rname would read space 3.
+        if re.match(r"(?:genders|aligns)\s*\[", code[start:]):
+            continue
         before = code[:start].rstrip()
         if before.endswith("sizeof") or re.search(r"\bNH_[MOR]NAME(?:_B)?\s*\(\s*$", before):
             continue
