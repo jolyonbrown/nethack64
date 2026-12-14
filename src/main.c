@@ -351,11 +351,7 @@ static char autotest(void)
 #else
 		volatile char *buf = (volatile char *)0x0277, *count = (volatile char *)0x00c6;
 #endif
-#ifdef __C128__
 #define NKEYS 5
-#else
-#define NKEYS 4
-#endif
 		static const char in[5] = { 95, 3, 17, 193, 148 }, out[5] = { '_', 27, 'j', 'A', 20 };
 		for (char i = 0; i < NKEYS; i++)
 			buf[i] = in[i];
