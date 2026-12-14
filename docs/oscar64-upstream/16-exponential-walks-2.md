@@ -20,7 +20,7 @@ One commit, 4 files, +324/-5: oscar64/NativeCodeGenerator.cpp and .h, autotest/c
 1. NativeCodeBasicBlock::IsSameRegisterSource keeps the (block, loop count) pairs it has verified; a pair seen again returns true (it is an AND over predecessors that stops at the first failure).
 2. NativeCodeBasicBlock::CanJoinEntryLoadStoreZP gets a visited set per check; it still sets mChecked on every block reached, so DoJoinEntryLoadStoreZP changes the same blocks.
 3. NativeCodeBasicBlock::CheckSingleUseGlobalLoadStruct does its second (poisoned) walk once per block (new flag mPatchRecheck); an arrival at a block whose second walk is running fails as before (the added "|| mPatchFail" term is defensive only and is commented as such); the one extra effect of repeating the walk is kept through mPatchRejoin plus the new helper CheckSingleUseGlobalLoadStructLoop; both flags are cleared in NativeCodeProcedure::ResetPatched. Where the old check overflowed the stack the answer is now false (store left in place).
-Commit message: /home/jolyon/nethack64/build/oscar64-wt/f16-scratch/commit-msg.txt (ends with exactly one "Co-Authored-By: Claude <noreply@anthropic.com>" trailer). Compiler rebuilt from the final commit (build exit 0); the binary /home/jolyon/nethack64/build/oscar64-wt/walks2/bin/oscar64 has the same md5 as the one the validation ran with.
+Commit message: build/oscar64-wt/f16-scratch/commit-msg.txt (ends with exactly one "Co-Authored-By: Claude <noreply@anthropic.com>" trailer). Compiler rebuilt from the final commit (build exit 0); the binary build/oscar64-wt/walks2/bin/oscar64 has the same md5 as the one the validation ran with.
 
 ## Regression test
 
@@ -42,18 +42,18 @@ nethack64 repros via run.py (REPRO_MEMORY_MB=1900):
 - nethack64/pin-r30: r29 BROKEN (hang), r30 FIXED, r31 BROKEN.
 - main 4da3147: r29 BROKEN (hang), r30 FIXED, r31 BROKEN.
 - fix/exponential-walks-2: r29 FIXED, r30 FIXED, r31 BROKEN.
-NetHack display.c (harness copy in /home/jolyon/nethack64/build/oscar64-wt/f16-scratch/nh): 8-commit pin still compiling at 140 s, three gdb samples at 60/100/140 s all inside NativeCodeBasicBlock::CanJoinEntryLoadStoreZP under JoinEntryLoadStoreZP; pin-walks-display reaches the placement errors ("error 3034: Cannot place stack section") in 4.7 s (6.1 s under load), 493 MB; pin-r30 alone still hangs (exit 124 at 150 s). Workaround checked with the 8-commit pin: `#pragma optimize(push)` / `optimize(0)` before feel_location() and `optimize(pop)` after newsym() under `#ifdef __OSCAR64C__` reaches placement in 5.2 s.
+NetHack display.c (harness copy in build/oscar64-wt/f16-scratch/nh): 8-commit pin still compiling at 140 s, three gdb samples at 60/100/140 s all inside NativeCodeBasicBlock::CanJoinEntryLoadStoreZP under JoinEntryLoadStoreZP; pin-walks-display reaches the placement errors ("error 3034: Cannot place stack section") in 4.7 s (6.1 s under load), 493 MB; pin-r30 alone still hangs (exit 124 at 150 s). Workaround checked with the 8-commit pin: `#pragma optimize(push)` / `optimize(0)` before feel_location() and `optimize(pop)` after newsym() under `#ifdef __OSCAR64C__` reaches placement in 5.2 s.
 
 **Autotest.** Run as make -k -j2 check, compared with autotest_diff.py against the base log.
-- fix/exponential-walks-2 (main + #15 + this): 1541 successful emulations on main -> 1561 (ten configurations of each of the two new tests), 0 new failures, make exit 0. Log: /home/jolyon/nethack64/build/oscar64-wt/f16-scratch/autotest-walks2.log
-- scratch/f16-alone (main + this only): 1541 -> 1551, 0 new failures. Log: /home/jolyon/nethack64/build/oscar64-wt/f16-scratch/autotest-alone.log
-- nethack64/pin-walks-display: 1241 -> 1251, 0 new failures. Log: /home/jolyon/nethack64/build/oscar64-wt/f16-scratch/autotest-pin-walks-display.log
-- nethack64/pin-r30: 1241 -> 1261, 0 new failures. Log: /home/jolyon/nethack64/build/oscar64-wt/f16-scratch/autotest-pin-r30.log
+- fix/exponential-walks-2 (main + #15 + this): 1541 successful emulations on main -> 1561 (ten configurations of each of the two new tests), 0 new failures, make exit 0. Log: build/oscar64-wt/f16-scratch/autotest-walks2.log
+- scratch/f16-alone (main + this only): 1541 -> 1551, 0 new failures. Log: build/oscar64-wt/f16-scratch/autotest-alone.log
+- nethack64/pin-walks-display: 1241 -> 1251, 0 new failures. Log: build/oscar64-wt/f16-scratch/autotest-pin-walks-display.log
+- nethack64/pin-r30: 1241 -> 1261, 0 new failures. Log: build/oscar64-wt/f16-scratch/autotest-pin-r30.log
 
 **Corpus.** corpus_diff.py, five configurations (-n -O0/-O2/-Os/-O3, -bc -O2):
-- main+#15 vs fix/exponential-walks-2: 186 files; 857 compile with both, 856 byte-identical; differs: testint16mul.c at -bc -O2; status changed 3 (conditionchainwalktest.c n-O2/n-Os/n-O3 crash -> ok). Log: /home/jolyon/nethack64/build/oscar64-wt/f16-scratch/corpus-main.log
+- main+#15 vs fix/exponential-walks-2: 186 files; 857 compile with both, 856 byte-identical; differs: testint16mul.c at -bc -O2; status changed 3 (conditionchainwalktest.c n-O2/n-Os/n-O3 crash -> ok). Log: build/oscar64-wt/f16-scratch/corpus-main.log
 - main vs scratch/f16-alone: 185 files; 847 / 846; same one difference, same three status changes.
-- testint16mul.c: the output follows the build, not the change. The walks2 binary and the plain base binary give the same bytes (md5 b9c6...), the #15 binary and the f16-alone binary give the other variant (6f5e...); each binary is reproducible run to run. This is the known build-dependent output noted in /home/jolyon/nethack64/tools/oscar64-upstream/README.md.
+- testint16mul.c: the output follows the build, not the change. The walks2 binary and the plain base binary give the same bytes (md5 b9c6...), the #15 binary and the f16-alone binary give the other variant (6f5e...); each binary is reproducible run to run. This is the known build-dependent output noted in tools/oscar64-upstream/README.md.
 - pin vs nethack64/pin-walks-display: 155 files; 695 compile with both, 694 identical (only testint16mul.c bc-O2); status changed 0.
 - pin vs nethack64/pin-r30: 156 files; 700 compile with both, 696 identical; the four differences are elementforwardwalktest.c n-O2/n-Os/n-O3 and nestedcoordinatecopytest.c n-O2, expected because the pin compiles these to wrong code; status changed 0.
 
@@ -75,11 +75,11 @@ NetHack display.c (harness copy in /home/jolyon/nethack64/build/oscar64-wt/f16-s
 
 1. **Pin branch bundled three separate decisions** (Split into nethack64/pin-walks-display (5f5034a, walks 1 and 2, the display.c fix) and nethack64/pin-r30 (2efa19d on b52c9fe and 4fed155: the two upstream commits for r30 plus walk 3). Each was built and validated on its own. The old nethack64/pin-exponential-walks-2 (ae06ee8) is superseded and left untouched.)
 
-   pin-walks-display: autotest 1241 -> 1251, 0 new failures; corpus 694/695 identical, status changed 0; display.c 4.7 s. pin-r30: autotest 1241 -> 1261, 0 new failures; corpus 696/700 identical with the four expected differences; r30 FIXED. git merge-tree: the two branches merge with each other and with pin-1ae3216, pin-charidx, pin-makemon-hang and pin-shknam-crash with 0 conflicts. Logs: /home/jolyon/nethack64/build/oscar64-wt/f16-scratch/pin.log and the two autotest-pin-*.log files.
+   pin-walks-display: autotest 1241 -> 1251, 0 new failures; corpus 694/695 identical, status changed 0; display.c 4.7 s. pin-r30: autotest 1241 -> 1261, 0 new failures; corpus 696/700 identical with the four expected differences; r30 FIXED. git merge-tree: the two branches merge with each other and with pin-1ae3216, pin-charidx, pin-makemon-hang and pin-shknam-crash with 0 conflicts. Logs: build/oscar64-wt/f16-scratch/pin.log and the two autotest-pin-*.log files.
 
 2. **IsSameRegisterSource described wrongly** (Reworded in the commit message, the test comment and the PR body: "does the A, X or Y register already hold the value this load gives, on every path into the block".)
 
-   Checked against the listing /home/jolyon/nethack64/build/oscar64-wt/f16-scratch/asm/vsum.asm: Y = 1 is kept across the chain for the second read.
+   Checked against the listing build/oscar64-wt/f16-scratch/asm/vsum.asm: Y = 1 is kept across the chain for the second read.
 
 3. **Affected optimisation levels and the -O0 time were overstated** (Now "IsSameRegisterSource at every native optimisation level, the other two above -O0" and "-O0 takes a few seconds"; the PR body gives the measured 2.1 s.)
 
@@ -87,11 +87,11 @@ NetHack display.c (harness copy in /home/jolyon/nethack64/build/oscar64-wt/f16-s
 
 4. **First-person claims and an unsupported count in the model paragraph** (Replaced by an impersonal sentence that uses only logged counts: every graph of four blocks (6.2 billion cases, 6.2 million where the old form never returns and the new one answers false) and 21 million random graphs of up to 14 blocks, 0 disagreements. No sentence suggests who ran anything.)
 
-   /home/jolyon/nethack64/build/oscar64-wt/walks2-review-scratch/model/ex4-full.log ("exhaustive: total 6212501064 bad 0"; 6,175,104 old-loops cases) and rnd-big.log (7 styles x 3,000,000, 0 bad); investigation logs /home/jolyon/nethack64/build/oscar64-wt/walks2-scratch/f52/model/big1.log and big2.log. These are the earlier runs' logs; the model was not re-run in this round. The review's differential-compiler figures (0 mismatches on 81,165 / 486,160 / 139 calls) are the review's evidence and are not quoted in the PR.
+   build/oscar64-wt/walks2-review-scratch/model/ex4-full.log ("exhaustive: total 6212501064 bad 0"; 6,175,104 old-loops cases) and rnd-big.log (7 styles x 3,000,000, 0 bad); investigation logs build/oscar64-wt/walks2-scratch/f52/model/big1.log and big2.log. These are the earlier runs' logs; the model was not re-run in this round. The review's differential-compiler figures (0 mismatches on 81,165 / 486,160 / 139 calls) are the review's evidence and are not quoted in the PR.
 
 5. **Closing sentence and the #NNN placeholder** (The PR body ends with one paragraph: the NetHack context, then exactly "Prepared with AI assistance (Claude Code); the numbers above come from the validation runs described." (docs/OSCAR64-UPSTREAM.md decision 3). "#NNN" stays as the placeholder for PR #15's upstream number and is listed under before_submitting.)
 
-   /home/jolyon/nethack64/build/oscar64-wt/f16-scratch/pr-body.md, last line; commit message has a single Co-Authored-By trailer and no session or model line.
+   build/oscar64-wt/f16-scratch/pr-body.md, last line; commit message has a single Co-Authored-By trailer and no session or model line.
 
 6. **The added "|| mPatchFail" term cannot change the result** (Kept as a defensive term; the code comment, the commit message and the PR body say so ("The mPatchFail term added to that test is defensive; the old condition already fails there.").)
 
@@ -99,7 +99,7 @@ NetHack display.c (harness copy in /home/jolyon/nethack64/build/oscar64-wt/f16-s
 
 7. **Base branch moved during the round** (fix/pr440-runaway moved twice (c15930d -> 6225078 -> ce1a99b; comment-only changes in autotest/loopconditionpathtest.c and the message). Rebased each time, kept as one commit, rebuilt from the final commit.)
 
-   git rev-parse fix/exponential-walks-2~1 = ce1a99b576c44d624709ad70d08e35c1247e5a86 = fix/pr440-runaway at the last check; rebuilt binary md5 identical to the tested one (/home/jolyon/nethack64/build/oscar64-wt/f16-scratch/build-walks2-final.log, exit 0).
+   git rev-parse fix/exponential-walks-2~1 = ce1a99b576c44d624709ad70d08e35c1247e5a86 = fix/pr440-runaway at the last check; rebuilt binary md5 identical to the tested one (build/oscar64-wt/f16-scratch/build-walks2-final.log, exit 0).
 
 8. **testint16mul.c corpus difference needed an explanation** (Shown to follow the compiler build and not the change; the PR body says so.)
 
@@ -107,7 +107,7 @@ NetHack display.c (harness copy in /home/jolyon/nethack64/build/oscar64-wt/f16-s
 
 9. **display.c sentence in the PR closing claimed more than was measured** (Reworded from "still compiling ... because of the second walk, and compiles in 4.7 s" to "was still in the second walk after 140 s, and is through code generation in 4.7 s": the file does not link on its own (placement errors follow), and what was observed is three gdb samples inside the walk.)
 
-   /home/jolyon/nethack64/build/oscar64-wt/f16-scratch/gdb-pin8-display.log (samples at 60/100/140 s in CanJoinEntryLoadStoreZP); pin-walks-display reaches "error 3034: Cannot place stack section" in 4.7 s. The function name feel_location comes from the investigation and was not re-derived.
+   build/oscar64-wt/f16-scratch/gdb-pin8-display.log (samples at 60/100/140 s in CanJoinEntryLoadStoreZP); pin-walks-display reaches "error 3034: Cannot place stack section" in 4.7 s. The function name feel_location comes from the investigation and was not re-derived.
 
 </details>
 

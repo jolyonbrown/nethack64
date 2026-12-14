@@ -49,12 +49,12 @@ The test cannot fail quickly on an unfixed compiler, it hangs; the commit messag
 a2.c (f called with addresses of two globals) on main: hangs in 8 configurations, compiles at -O3, which is why the texts say "when p is not a known address".
 
 **Autotest.** Run sequentially as (ulimit -v 2000000; make -k -j2 -C <wt>/make check), make rc 0 both times.
-Main 487a142: 1551 emulations, all "Emulation result 0"; autotest_diff.py against autotest-base-4da3147.log: base 1541, new 1551, new failures 0, fixed 0, failing in both 0; the ten new ones are structselfcopytest.c. Log: /home/jolyon/nethack64/build/oscar64-wt/f18-scratch/autotest-main-487a142.log
-Pin 08964ef: 1251 emulations, all result 0; against pin8-autotest.log: base 1241, new 1251, new failures 0, fixed 0, failing in both 0. Log: /home/jolyon/nethack64/build/oscar64-wt/f18-scratch/autotest-pin-08964ef.log
+Main 487a142: 1551 emulations, all "Emulation result 0"; autotest_diff.py against autotest-base-4da3147.log: base 1541, new 1551, new failures 0, fixed 0, failing in both 0; the ten new ones are structselfcopytest.c. Log: build/oscar64-wt/f18-scratch/autotest-main-487a142.log
+Pin 08964ef: 1251 emulations, all result 0; against pin8-autotest.log: base 1241, new 1251, new failures 0, fixed 0, failing in both 0. Log: build/oscar64-wt/f18-scratch/autotest-pin-08964ef.log
 
 **Corpus.** corpus_diff.py, -j 1, under the 2 GB cap, structselfcopytest.c left out because the base compilers hang on it; five configurations (-n -O2, -n -Os, -n -O0, -n -O3, -bc -O2).
-Main (~/src/oscar64-base/bin/oscar64 against fixed main): 184 files (158 autotest + 26 tests/oscar64-repros), 845 compile with both, 844 byte identical, 1 different (autotest/testint16mul.c bc-O2, the known build-dependent one), status changed 0. Log: /home/jolyon/nethack64/build/oscar64-wt/f18-scratch/corpus-main.log
-Pin (pin c2f5cab against fixed pin): 154 files, 690 compile with both, 690 identical, 0 different, status changed 0. Log: /home/jolyon/nethack64/build/oscar64-wt/f18-scratch/corpus-pin.log
+Main (~/src/oscar64-base/bin/oscar64 against fixed main): 184 files (158 autotest + 26 tests/oscar64-repros), 845 compile with both, 844 byte identical, 1 different (autotest/testint16mul.c bc-O2, the known build-dependent one), status changed 0. Log: build/oscar64-wt/f18-scratch/corpus-main.log
+Pin (pin c2f5cab against fixed pin): 154 files, 690 compile with both, 690 identical, 0 different, status changed 0. Log: build/oscar64-wt/f18-scratch/corpus-pin.log
 
 ## Review findings and what happened to them
 
@@ -78,7 +78,7 @@ Pin (pin c2f5cab against fixed pin): 154 files, 690 compile with both, 690 ident
 
 2. **PR text overstated the check of the build without the LoadStoreForwarding guard** (Guard kept; the PR now states only what was run and says the full autotest was not run on that build.)
 
-   Scratch build of the final commit minus the LSF guard: 33 files x 10 configurations all rc 0 (/home/jolyon/nethack64/build/oscar64-wt/f18-scratch/noguard-set.log). Deletion-only build: p_t9.c and structselfcopytest.c time out in all ten configurations (delonly.log).
+   Scratch build of the final commit minus the LSF guard: 33 files x 10 configurations all rc 0 (build/oscar64-wt/f18-scratch/noguard-set.log). Deletion-only build: p_t9.c and structselfcopytest.c time out in all ten configurations (delonly.log).
 
 3. **The r27 repro hung only because of the volatile-merge bug** (The reviewer's improved repro is used, renumbered r28; the header names r34 and PR #18.)
 
@@ -98,7 +98,7 @@ Pin (pin c2f5cab against fixed pin): 154 files, 690 compile with both, 690 ident
 
 7. **Attribution, closing sentence and first-person claims did not match decision 3** (Applied: both commits end with the single Co-Authored-By: Claude trailer and no session line; the PR body is impersonal and ends with the agreed paragraph.)
 
-   git show 487a142 and 08964ef; /home/jolyon/nethack64/build/oscar64-wt/f18-scratch/pr-body.md
+   git show 487a142 and 08964ef; build/oscar64-wt/f18-scratch/pr-body.md
 
 8. **The first r35 draft passed at -O2 and above, so it would have reported FIXED under its own FLAGS** (f is now __noinline; the header records that without it the wrong value appears only below -O2.)
 

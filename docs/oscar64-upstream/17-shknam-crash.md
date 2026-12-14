@@ -41,7 +41,7 @@ No float table case is in the test, deliberately: float truth tests have separat
 
 ## Evidence
 
-**Repro matrix.** All runs this round, one at a time, each under ulimit -v 2000000 with a 120 s timeout; ten configurations = -ea -g with -bc/-n at default, -O2, -O0, -Os, -O3. Logs in /home/jolyon/nethack64/build/oscar64-wt/f17-scratch/out/<label>/.
+**Repro matrix.** All runs this round, one at a time, each under ulimit -v 2000000 with a 120 s timeout; ten configurations = -ea -g with -bc/-n at default, -O2, -O0, -Os, -O3. Logs in build/oscar64-wt/f17-scratch/out/<label>/.
 
 PR example (t/example.c, 3 names, assert(count() == 3)):
 - 4da3147, v1.32.273, pin c2f5cab, main + r19 fix only: exit 139 in the 8 optimising configurations, pass at -O0
@@ -65,15 +65,15 @@ r27 in ten configurations: v1.32.273, 4da3147 and the pin crash in the 8 optimis
 Not re-run this round (earlier agents' measurements, unchanged trees): shknam.c in the measurement harness (pin backport: fits-not, 2578 bytes, 3 of 7 functions, names_avail folded to 30; v1.32.273, pin and integration-final3 segfault), and the gdb backtraces.
 
 **Autotest.** Not re-run this round (message-only amend; trees identical to the validated ones). Recomputed from the saved logs with tools/oscar64-upstream/autotest_diff.py:
-- Main, author's run (make -k -j2 check; this run was not under the memory cap): base 1541 emulations, new 1551, new failures 0, fixed 0, failing in both 0. Log /home/jolyon/nethack64/build/oscar64-wt/shknam-crash-scratch/v2/autotest-main-fix.log.
-- Main, reviewer's run on a from-scratch build of the same tree, under the 2 GB cap: 1541 -> 1551, new failures 0, fixed 0, failing in both 0. Log /home/jolyon/nethack64/build/oscar64-wt/shknam-crash-review-scratch/autotest-main-review.log.
-- Pin (under the cap): base 1241 (pin8-autotest.log), new 1251, new failures 0, fixed 0, failing in both 0. Log /home/jolyon/nethack64/build/oscar64-wt/shknam-crash-scratch/v2/autotest-pin-fix.log.
+- Main, author's run (make -k -j2 check; this run was not under the memory cap): base 1541 emulations, new 1551, new failures 0, fixed 0, failing in both 0. Log build/oscar64-wt/shknam-crash-scratch/v2/autotest-main-fix.log.
+- Main, reviewer's run on a from-scratch build of the same tree, under the 2 GB cap: 1541 -> 1551, new failures 0, fixed 0, failing in both 0. Log build/oscar64-wt/shknam-crash-review-scratch/autotest-main-review.log.
+- Pin (under the cap): base 1241 (pin8-autotest.log), new 1251, new failures 0, fixed 0, failing in both 0. Log build/oscar64-wt/shknam-crash-scratch/v2/autotest-pin-fix.log.
 The 10 extra emulations in each are constloopptrtest.c in its ten configurations.
 
 **Corpus.** Not re-run this round. Saved results of corpus_diff.py (-j 1, capped):
-- Main, author's run, 4da3147 against the fix: 185 files (159 autotest sources including the new test + 26 tests/oscar64-repros) x 5 configurations; both compile 846; identical 845; different 1 (autotest/testint16mul.c at bc-O2, the known build-to-build noise); status changed 4, all autotest/constloopptrtest.c crash -> ok at n-O2, n-Os, n-O3, bc-O2. /home/jolyon/nethack64/build/oscar64-wt/shknam-crash-scratch/v2/corpus-main.log
-- Main, reviewer's repeat with a clean build of the same tree: 846 both compile, 846 identical, 0 different, the same 4 status changes. /home/jolyon/nethack64/build/oscar64-wt/shknam-crash-review-scratch/corpus-main-review.log
-- Pin against backport: 155 files (129 + 26) x 5; both compile 691; identical 691; different 0; the same 4 status changes. /home/jolyon/nethack64/build/oscar64-wt/shknam-crash-scratch/v2/corpus-pin.log
+- Main, author's run, 4da3147 against the fix: 185 files (159 autotest sources including the new test + 26 tests/oscar64-repros) x 5 configurations; both compile 846; identical 845; different 1 (autotest/testint16mul.c at bc-O2, the known build-to-build noise); status changed 4, all autotest/constloopptrtest.c crash -> ok at n-O2, n-Os, n-O3, bc-O2. build/oscar64-wt/shknam-crash-scratch/v2/corpus-main.log
+- Main, reviewer's repeat with a clean build of the same tree: 846 both compile, 846 identical, 0 different, the same 4 status changes. build/oscar64-wt/shknam-crash-review-scratch/corpus-main-review.log
+- Pin against backport: 155 files (129 + 26) x 5; both compile 691; identical 691; different 0; the same 4 status changes. build/oscar64-wt/shknam-crash-scratch/v2/corpus-pin.log
 I counted the file sets this round (159 and 129 autotest sources after the makefile's helper exclusions, 26 repros); the PR text now states them.
 
 ## Review findings and what happened to them
@@ -107,7 +107,7 @@ I counted the file sets this round (159 and 129 autotest sources after the makef
 
 5. **r27 header: overstated scan claim, wrong 'found' date, workaround wording** (fixed)
 
-   Final file /home/jolyon/nethack64/build/oscar64-wt/f17-scratch/r27_const_pointer_table_loop_crash.c. Code and FLAGS unchanged. Header now says: 'In the measurement harness's results since the 2026-11-08 baseline; diagnosed 2026-11-12' (docs/data/oscar64-baseline-2026-11-08.json has shknam.c as compiler-crash, checked); 'A scan of port/src for loops that index a constant table by name found no other loop the optimiser runs this way' (scoped to what the reviewer's scan covered); 'Fixed by fix/shknam-crash on upstream main 4da3147 (proposed upstream as PR #17 in docs/OSCAR64-UPSTREAM.md) and by its backport nethack64/pin-shknam-crash on the patched pin'; 'Workaround: none needed if the backport is adopted; otherwise, in nameshk(), replace the count after nlp = shkgeneral by names_avail = SIZE(shkgeneral) - 1 (30, the same value)'. FLAGS line is at character 1882 (limit 2000); longest line 93. Run through run.py on nine compilers: BROKEN (signal 11) on the four unfixed ones, BROKEN (result 1) on the null-fix-only build, FIXED on the four fixed ones. Compat row 11b is in the nethack64 tree and is the lead's to update.
+   Final file build/oscar64-wt/f17-scratch/r27_const_pointer_table_loop_crash.c. Code and FLAGS unchanged. Header now says: 'In the measurement harness's results since the 2026-11-08 baseline; diagnosed 2026-11-12' (docs/data/oscar64-baseline-2026-11-08.json has shknam.c as compiler-crash, checked); 'A scan of port/src for loops that index a constant table by name found no other loop the optimiser runs this way' (scoped to what the reviewer's scan covered); 'Fixed by fix/shknam-crash on upstream main 4da3147 (proposed upstream as PR #17 in docs/OSCAR64-UPSTREAM.md) and by its backport nethack64/pin-shknam-crash on the patched pin'; 'Workaround: none needed if the backport is adopted; otherwise, in nameshk(), replace the count after nlp = shkgeneral by names_avail = SIZE(shkgeneral) - 1 (30, the same value)'. FLAGS line is at character 1882 (limit 2000); longest line 93. Run through run.py on nine compilers: BROKEN (signal 11) on the four unfixed ones, BROKEN (result 1) on the null-fix-only build, FIXED on the four fixed ones. Compat row 11b is in the nethack64 tree and is the lead's to update.
 
 6. **Adjacent bugs confirmed but outside this fix (pointer/float branch folds, float-table truth test, error-file crash)** (out-of-scope (no change to this PR; listed in adjacent_bugs for separate tracking))
 
