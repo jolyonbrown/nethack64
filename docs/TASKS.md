@@ -1201,8 +1201,11 @@ Add new tasks at the bottom of the right section.
           alignment menus read right (a human Priestess, female, neutral), Dlvl 1, and ^X's
           attributes give her gender, alignment and gods.
         - [ ] fc99 replays.
-        - [ ] C64 comparison replays (`tools/parity/replay.py` taught the C64's boot, screen
-          and symbols).
+        - [x] 2026-12-14 Codex added C64 boot, symbols, keyboard wait and shadow to
+          `tools/parity/replay.py`. sq7d's first s1 difference is command 1, the wizard
+          level menu (r115, compat #125). [Screens and trace](data/c64-sq7d-s1-2026-12-14.md).
+        - [ ] Fix the copy across objects and settle C64 Ctrl-T. Retry s1, then q1 and n4
+          before the rest of the C64 comparison set.
         - [x] fc97 (the C128 with sq6's four source changes) replayed: s1, q1, r1-r3 all
           commands, the n-series to the host's end, w5 to 2,610 and b1 to the end of the
           game, as fc93. (A laptop suspend cut three replays short; they passed when rerun.)

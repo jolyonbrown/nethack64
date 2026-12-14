@@ -77,7 +77,7 @@ How it fits (the C128 build, fc57):
 
 **The compiler.** Oscar64 is pinned at v1.32.273 plus 126 commits of fixes and features
 (ADR-0007, `tools/oscar64-upstream/patches/pin/`). The far-data support is 26 more commits on
-top (`patches/far-spaces/`). Each compiler bug found has a minimal repro: there are 114 in
+top (`patches/far-spaces/`). Each compiler bug found has a minimal repro: there are 115 in
 `tests/oscar64-repros/`, catalogued in `docs/OSCAR64-COMPAT.md`. Nothing goes upstream until
 the port is done.
 
@@ -106,7 +106,9 @@ the port is done.
   under the I/O chips, fewer cache frames and resident trampolines, the object name buffers
   and more strings in the character space, cold tables, the dungeon list and number
   formatting moved out to the REU or cartridge banks. The first run exposed a bug in the alignment menu.
-  Its fix awaits a whole-game link.
+  That menu is fixed in sq7d. The first [comparison with the host](docs/C64-SQUEEZE-PLAN.md#comparison-replays)
+  matched character creation, then exposed a compiler bug that selected every destination
+  in the wizard's level teleport menu.
 - Longer test games from a bot: BotHack, the only bot known to have ascended 3.4.3, plays the
   host build, and its games are replayed on the C128. The first, 19,744 commands to the
   death of the bot's Valkyrie on Dlvl 3 after 4,359 moves, now plays the same on the C128 as

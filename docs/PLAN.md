@@ -64,8 +64,10 @@ Codex) moved 4,856 bytes: **2026-12-14, the whole game links for the C64** (sq7c
 full cartridge banks were relieved), with a 4 KB near heap. The C128 with sq7's sources (fc98)
 links; its replays run. **Step 4 reached Dlvl 1 on the C64** in x64sc with EasyFlash,
 a monitor-loaded PRG and a 4 MB REU. Agent the Valkyrie walked five steps, picked up
-28 gold pieces and opened inventory. Next, link sq7d on the desktop to verify the alignment
-menu fix and start C64 comparison replays.
+28 gold pieces and opened inventory. sq7d verifies the alignment menu fix. The first
+[C64 comparison](C64-SQUEEZE-PLAN.md#comparison-replays) matched character creation,
+then s1 stopped at command 1. A compiler bug preselected every teleport destination
+(compat #125). Retry s1 after the fix and a C64 binding for Ctrl-T.
 BotHack's games replayed on the C128 (TASKS T2.15) test longer play: its first,
 19,744 commands, matches the host to the game's end on fc93 (after two display faults, compat
 #119 and three 16-bit uses of the start time, ADR-0011, were fixed); fc93 also matches the

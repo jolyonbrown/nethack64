@@ -365,7 +365,7 @@ with compat rows.
 28 gold pieces and opened inventory. The [session report](sessions/2026-12-14-codex.md)
 has the screens, including a bad alignment menu. sq7d, with the fix, links and its
 menus read right (Claude, 2026-12-14: a human Priestess, female, neutral, to Dlvl 1 and
-^X). Comparison replays are still to come.
+^X). Its first comparison found a different menu fault.
 
 ### Boot a linked build
 
@@ -424,6 +424,28 @@ tools/vice.py quit
   ranges against bank 0, and provide extra storage if needed. Set up the
   CPU and memory mapping for Oscar64 startup and arrange to preload the REU
   separately. This boot only tests VICE with the supplied REU image.
+
+### Comparison replays
+
+On 2026-12-14, `VICE_PORT=6510 tools/parity/replay.py build/parity/s1.json build/bank-c64-sq7d`
+in x64sc 3.7.1 matched character creation (command 0), then stopped with
+exit 3 at **command 1**, `\x16?\r>wv`. The host reached Minetown on Dlvl 8,
+state `a6b463ced092` (draw 3,493). The C64 stayed on Dlvl 1 at
+`c71ba88c6b4c`, unchanged from draw 2,263. [Both screens and the trace](data/c64-sq7d-s1-2026-12-14.md).
+
+The failure is in the linked game. Oscar64 far48 at `-Os` combines loads
+from two different objects in `tty_add_menu__invoke`. Every destination
+was preselected. Clearing one stale byte at the prompt in a diagnostic
+session restored the expected menu and both comparisons through command 2.
+The normal replay makes no such change. See [compat #125](OSCAR64-COMPAT.md)
+and r115. Command 3 also needs Ctrl-T, which sq7d does not map from INST.
+Retry s1 after these are addressed, then run q1 and n4 if s1 matches.
+
+The [harness](../tools/parity/README.md) selects x64sc for `nethack.crt`.
+On sq7d the map and labels give `sys_waitkey` at `$C45E–$C464`, `nh_rng_x`
+at `$4638` and `flags` at `$2EB1`. The replay waits for a new entry to
+`sys_waitkey` with `$C6` zero before comparing the 80×25 shadow and six RNG
+bytes. GETIN alone can empty the buffer before the command runs.
 
 ## For Jolyon to decide
 
