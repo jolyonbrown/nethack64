@@ -221,8 +221,16 @@ static unsigned speed_ticks(void)
 	cia2[0x04] = 0xff;
 	cia2[0x05] = 0xff;
 	cia2[0x0e] = 0x11;							/* load, start, continuous, phi2 */
-	for (volatile unsigned i = 0; i < 500; i++)
-		;
+	/* The pin drops a volatile local counter loop (r114). Eight passes
+	 * of 256 decrements give about 10,000 CPU cycles at either speed. */
+	__asm {
+		ldy #8
+		ldx #0
+ticks:		dex
+		bne ticks
+		dey
+		bne ticks
+	}
 	cia2[0x0e] = 0x00;
 	__asm { cli }
 	return 0xffff - (cia2[0x04] | (cia2[0x05] << 8));
@@ -391,7 +399,8 @@ static char autotest(void)
 		char bit = *(volatile char *)0xd030 & 1;
 		unsigned fast = speed_ticks();
 		sys128_speed(0);
-		if (!bit || (*(volatile char *)0xd030 & 1) || fast * 3u > slow * 2u)
+		if (!bit || (*(volatile char *)0xd030 & 1) ||
+		    slow < 10000u || fast < 5000u || fast * 3u > slow * 2u)
 			return T_SPEED;
 	}
 #endif
