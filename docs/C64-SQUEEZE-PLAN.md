@@ -363,8 +363,9 @@ with compat rows.
 
 **sq7c reached Dlvl 1.** In VICE 3.7.1 Agent walked five steps, picked up
 28 gold pieces and opened inventory. The [session report](sessions/2026-12-14-codex.md)
-has the screens, including a bad alignment menu. The fix is ready for a
-desktop link as sq7d. Comparison replays are still to come.
+has the screens, including a bad alignment menu. sq7d, with the fix, links and its
+menus read right (Claude, 2026-12-14: a human Priestess, female, neutral, to Dlvl 1 and
+^X). Comparison replays are still to come.
 
 ### Boot a linked build
 

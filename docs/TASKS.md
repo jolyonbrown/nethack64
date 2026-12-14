@@ -1189,14 +1189,20 @@ Add new tasks at the bottom of the right section.
           the stack's static frames from $7D51. 4,856 B left near RAM against sq6.
           Five banks have under 120 bytes free (29, 63, 4, 2, 8).
         - [x] fc98 (the C128 with sq7's shared sources) links: exit 0, 549 warnings.
-        - [ ] fc98 replays.
+        - [x] fc98 replays: stopped after 30 minutes in favour of fc99, which has sq7 and the
+          alignment fix both (fc98's build kept for a bisection).
         - [x] 2026-12-14 Codex, step 4 first light. `tools/bank/c64_images.py` and
           a monitor load in x64sc brought sq7c to the title and Dlvl 1 twice. Agent the
           Valkyrie walked five steps, picked up 28 gold pieces and opened inventory.
           [Screens and link handoff](sessions/2026-12-14-codex.md). The intermittent
           C128 speed self-test lost its timing loop (r114, compat #124), now in assembler.
-        - [ ] Link sq7d and the C128 with the same five source changes. Verify the
-          human Valkyrie's alignment menu and gender choices, then C64 comparison replays.
+        - [x] 2026-12-14 sq7d links (exit 0, 555 warnings) and fc99, the C128 with the same
+          five source changes, too (exit 0, 549). sq7d in x64sc: the role, race, gender and
+          alignment menus read right (a human Priestess, female, neutral), Dlvl 1, and ^X's
+          attributes give her gender, alignment and gods.
+        - [ ] fc99 replays.
+        - [ ] C64 comparison replays (`tools/parity/replay.py` taught the C64's boot, screen
+          and symbols).
         - [x] fc97 (the C128 with sq6's four source changes) replayed: s1, q1, r1-r3 all
           commands, the n-series to the host's end, w5 to 2,610 and b1 to the end of the
           game, as fc93. (A laptop suspend cut three replays short; they passed when rerun.)
