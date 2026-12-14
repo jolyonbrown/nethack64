@@ -1204,7 +1204,10 @@ Add new tasks at the bottom of the right section.
         - [x] 2026-12-14 Codex added C64 boot, symbols, keyboard wait and shadow to
           `tools/parity/replay.py`. sq7d's first s1 difference is command 1, the wizard
           level menu (r115, compat #125). [Screens and trace](data/c64-sq7d-s1-2026-12-14.md).
-        - [ ] Fix the copy across objects and settle C64 Ctrl-T. Retry s1, then q1 and n4
+        - [x] 2026-12-14 Codex generated sq7e. One near object for all 13 shared entries
+          and adapters (r115). All passed in a reduced x64sc test. C128 output matches fc99
+          apart from the generation path comment.
+        - [ ] Link sq7e and settle C64 Ctrl-T. Retry s1, then q1 and n4
           before the rest of the C64 comparison set.
         - [x] fc97 (the C128 with sq6's four source changes) replayed: s1, q1, r1-r3 all
           commands, the n-series to the host's end, w5 to 2,610 and b1 to the end of the

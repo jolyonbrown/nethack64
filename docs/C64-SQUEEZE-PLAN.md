@@ -447,6 +447,46 @@ at `$4638` and `flags` at `$2EB1`. The replay waits for a new entry to
 `sys_waitkey` with `$C6` zero before comparing the 80×25 shadow and six RNG
 bytes. GETIN alone can empty the buffer before the command runs.
 
+### sq7e — one object for the shared trampolines (2026-12-14, Codex)
+
+Oscar64 far48 can merge copies whose offsets run consecutively even across
+different linker objects (r115). All 13 shared entries, their `__invoke`
+adapters and `nh_tramp` now use one volatile struct, `nh_tr`. A run of
+consecutive offsets therefore addresses consecutive bytes of the same
+object. The layout is 17 bytes as before, with the string pointers at
+0–3, words at 4–11, bytes at 12–14 and the mark at 15–16. The generator
+recognises struct definitions when listing the glue that must stay near
+in `nhnear.h`. The C128 has no shared entries.
+
+A single-file far48 compile of the generated `wintty.c` with the real
+menu body and stubbed dependencies reproduced sq7d's three-byte indexed
+copy. In sq7e the map puts `nh_tr` at `$08AD`. The resident entry stores
+the flag at `$08BB` and the bank 17 adapter reads it from that same slot.
+These addresses apply only to the test build.
+
+```asm
+; tty_add_menu
+c0c5     8d bb 08  STA $08bb       ; nh_tr.byte[2]
+; tty_add_menu__invoke
+11:8016  ad ad 08  LDA $08ad       ; nh_tr.str[0], low
+11:8019  8d fd 7f  STA $7ffd
+11:801c  ad ae 08  LDA $08ae       ; high
+11:801f  8d fe 7f  STA $7ffe
+; ... other arguments ...
+11:8045  ad bb 08  LDA $08bb       ; nh_tr.byte[2], offset 14
+11:8048  8d ff 7f  STA $7fff
+; ... save the mark ...
+11:8055  20 6d 80  JSR $806d       ; tty_add_menu__b17
+```
+
+The [spike](../tests/spikes/run_sharedstr.py) leaves `$56` in the low
+byte of the second string pointer, then passes both 1 and 0 for the flag.
+With far48 `-Os -xb` in x64sc 3.7.1, sq7d failed both checks (13/15).
+The new shared and ordinary wrappers each passed 15/15. A separate
+reduced cartridge exercised all 13 generated pairs in their planned banks
+with test bodies. All passed. The [handoff](sessions/2026-12-14-codex.md#sq7e)
+covers the tree comparison and the pending whole-game link.
+
 ## For Jolyon to decide
 
 - Later, if needed: L7 (an ADR first); a speed target for step 5.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare resident and shared string wrappers in VICE (EasyFlash, port 6502)."""
+"""Compare resident and shared string wrappers in VICE (EasyFlash, VICE_PORT or 6502)."""
 import argparse
 from pathlib import Path
 import subprocess
@@ -24,6 +24,7 @@ CHECKS = [
     "NH_KEEP survives release", "bank 16 result copied", "mixed menu arguments",
     "bank, argument stack and result after timing loops", "va_list and signed int result",
     "full argument stack falls back to the stash", "far address unchanged", "127 characters and NUL",
+    "menu preselection cleared (r115)",
 ]
 
 

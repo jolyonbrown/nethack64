@@ -21,7 +21,9 @@ typedef char boolean;
 typedef union { int i; } anything;
 anything item;
 
-__noinline void check(unsigned bit, char ok)
+/* Four parameter bytes here push menu__b3's string and flag together
+ * onto far48's static stack, as in the game (r115). */
+__noinline void check(unsigned bit, unsigned ok)
 {
 	ran |= bit;
 	if (ok)
@@ -60,6 +62,12 @@ __noinline char ask__b3(const char *q, const char *r, char d)
 __noinline void menu__b3(winid w, int g, const anything *id, char a, char b,
                          int attr, const char *s, boolean pre)
 {
+	/* Clobber X so the adapter can use it for the indexed copy. */
+	__asm { ldx #0 }
+	if (s[0] == 'u') {
+		check(0x4000, pre == 0);
+		return;
+	}
 	check(0x100, w == 0x2345 && g == -1 && id == &item && a == 'a' && b == 'b'
 	             && attr == 0x3456 && s[0] == 'm' && pre == 1);
 }
@@ -131,7 +139,11 @@ __noinline void start(void)
 	check(0x40, saved == kept && saved[0] == 'o');
 	s = outer_fn((const char *)0, (char *)0);
 	check(0x80, s[0] == 'b' && s[5] == '6' && !s[6] && nh_bank == 2);
+	/* Leave 0x56 in the unused second string slot, as in r115.
+	 * With a null question ask__b3 never dereferences the second pointer. */
+	ask_fn((const char *)0, (const char *)0xc156u, 'n');
 	menu_fn(0x2345, -1, &item, 'a', 'b', 0x3456, "menu", 1);
+	menu_fn(0x2345, -1, &item, 'a', 'b', 0x3456, "unselected", 0);
 	int n = 0;
 	const char * volatile digits = "7";
 	int r = scan_args(digits, "%d", &n);

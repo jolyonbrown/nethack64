@@ -293,7 +293,8 @@ KEEP_STATIC = re.compile(r"(?m)^(?:static|STATIC_VAR|STATIC_OVL)\s+(?:NEARDATA\s
 LITERAL = re.compile(r'"(?:[^"\\\n]|\\.)*"')
 KEEP_SIZE = 128
 # a file-scope variable that nhbank.h defines (for nhnear.h)
-GLUE_VAR = re.compile(r"(?m)^(?:static\s+)?(?:volatile\s+)?(?:unsigned\s+)?(?:char|int|short|long|unsigned)\s+"
+GLUE_VAR = re.compile(r"(?m)^(?:static\s+)?(?:volatile\s+)?(?:unsigned\s+)?"
+                      r"(?:char|int|short|long|unsigned|struct\s+\w+)\s+"
                       r"(\w+)(?:\[[^\]]*\])*(?:\s*,\s*(\w+))?(?:\s*,\s*(\w+))?(?:\s*,\s*(\w+))?\s*;")
 
 
@@ -1200,14 +1201,14 @@ def shared_entry(d, sig, bank, plist, static, sret):
             kind = "byte"
         else:
             sys.exit("bankgen: unsupported shared parameter: %s %s" % (name, decl))
-        slot = "nh_tr_%s[%d]" % (kind, counts[kind])
+        slot = "nh_tr.%s[%d]" % (kind, counts[kind])
         counts[kind] += 1
         stores.append("\t%s = %s%s;" % (slot, "" if kind == "byte" else "(unsigned)", arg))
         args.append("(%s)%s" % (typ, slot))
     if counts["str"] not in (1, 2) or counts["word"] > 4 or counts["byte"] > 3:
         sys.exit("bankgen: shared parameter slots do not fit: " + name)
     target = "%s__%s%d(%s)" % (name, "x" if sret else "b", bank, ", ".join(args))
-    body = ["\tunsigned nh_m = nh_tr_mark;"]
+    body = ["\tunsigned nh_m = nh_tr.mark;"]
     if ret != "void":
         body.append("\t%s nh_r;" % ret)
     body += call_and_release(target, ret, sret)
@@ -1666,9 +1667,14 @@ def with_load_log(bc):
 
 
 SHARED_DECL = """
-extern volatile unsigned nh_tr_str[2], nh_tr_word[4];
-extern volatile unsigned char nh_tr_byte[3];
-extern volatile unsigned nh_tr_mark;
+/* One linker object: Oscar64 can merge copies at consecutive offsets even
+ * across unrelated volatile arrays (compat #125, r115). */
+struct nh_tr_slots {
+	unsigned str[2], word[4];
+	unsigned char byte[3];
+	unsigned mark;
+};
+extern volatile struct nh_tr_slots nh_tr;
 extern __noinline void nh_tramp(unsigned char count);
 """
 
@@ -1677,18 +1683,15 @@ SHARED_DEF = """
  * before calling the body, which may immediately reuse them. As for nh_bankcall,
  * no bank calls in an IRQ. Keep each entry's direct call to its own adapter:
  * dispatching all targets here loses live parameters on re-entry (compat #121). */
-volatile unsigned nh_tr_str[2];
-volatile unsigned nh_tr_word[4];
-volatile unsigned char nh_tr_byte[3];
-volatile unsigned nh_tr_mark;
+volatile struct nh_tr_slots nh_tr;
 
 __noinline void
 nh_tramp(unsigned char count)
 {
-	nh_tr_mark = NH_ARGMARK();
-	nh_tr_str[0] = (unsigned)NH_ARG((const char *)nh_tr_str[0]);
+	nh_tr.mark = NH_ARGMARK();
+	nh_tr.str[0] = (unsigned)NH_ARG((const char *)nh_tr.str[0]);
 	if (count == 2)
-		nh_tr_str[1] = (unsigned)NH_ARG((const char *)nh_tr_str[1]);
+		nh_tr.str[1] = (unsigned)NH_ARG((const char *)nh_tr.str[1]);
 }
 """
 
