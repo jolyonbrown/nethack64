@@ -377,7 +377,7 @@
   "ball.c:unplacebc": 69,
   "bones.c:can_make_bones": 29,
   "bones.c:drop_upon_death": 28,
-  "bones.c:getbones": 22,
+  "bones.c:getbones": 50,
   "bones.c:goodfruit": 123,
   "bones.c:no_bones_level": 152,
   "bones.c:resetobjs": 28,

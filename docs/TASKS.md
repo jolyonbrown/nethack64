@@ -1181,7 +1181,17 @@ Add new tasks at the bottom of the right section.
         - [x] 2026-12-13 Codex generated sq7 for the C64 and the fc80 plan for the C128.
           The C64 targets 4,869 B gross from character buffers, numeric conversion,
           dungeons, nine tables and 13 functions. The reduced cartridge passed in x64sc.
-        - [ ] Link sq7 and the C128 build, check packing and far warnings, replay the C128.
+        - [x] 2026-12-14 sq7 linked short by one 7-byte stub: bank 56 (level creation) full,
+          `makelevel` and `mktrap` 79 B larger reading the far `dungeons`. sq7b (`mineralize`
+          to bank 54): bank 22 full, the quest pager 240 B larger. sq7c (`getbones` to bank
+          50) **links: exit 0, 555 warnings, 13.7 GB peak**. Near: code to $D000, BSS to
+          $4FA4, glue to $53A4, the low section $5400-$5FFF, the heap $6000-$6FFF (4 KB),
+          the stack's static frames from $7D51. 4,856 B left near RAM against sq6.
+          Five banks have under 120 bytes free (29, 63, 4, 2, 8).
+        - [x] fc98 (the C128 with sq7's shared sources) links: exit 0, 549 warnings.
+        - [ ] fc98 replays.
+        - [ ] Step 4: boot sq7c in x64sc (an EasyFlash image and REU image from the program
+          and its bank files; nothing makes them yet), then title, character, Dlvl 1.
         - [x] fc97 (the C128 with sq6's four source changes) replayed: s1, q1, r1-r3 all
           commands, the n-series to the host's end, w5 to 2,610 and b1 to the end of the
           game, as fc93. (A laptop suspend cut three replays short; they passed when rerun.)

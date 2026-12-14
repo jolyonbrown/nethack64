@@ -57,9 +57,12 @@ approved 2026-12-11; the unsqueezed link was 16,699 bytes short, 11,950 after L1
 (2026-12-12), 10,644 after step 3's first link (sq3). sq4 (ten more resident
 trampolines gone, by Codex): 10,090. sq5 (the remaining 13 entries' string
 preparation shared, by Codex): 9,224. sq6 (the object name ring into the
-character space, cold tables, eight functions banked; by Codex): about 3,800. The C128 with
-sq6's source changes (fc97) links; its replays are next. 2026-12-13, Codex generated sq7
-targeting 4,869 B gross. Its reduced cartridge passed in x64sc. Both whole-game links are pending.
+character space, cold tables, eight functions banked; by Codex): about 3,800; the C128 with
+its source changes (fc97) plays the comparison set as fc93. sq7 (the character space to
+$FFFF, `nformi`/`nforml` banked, `dungeons` and nine tables far, 13 functions banked; by
+Codex) moved 4,856 bytes: **2026-12-14, the whole game links for the C64** (sq7c, after two
+full cartridge banks were relieved), with a 4 KB near heap. The C128 with sq7's sources (fc98)
+links; its replays run. Next: step 4, booting it in x64sc.
 BotHack's games replayed on the C128 (TASKS T2.15) test longer play: its first,
 19,744 commands, matches the host to the game's end on fc93 (after two display faults, compat
 #119 and three 16-bit uses of the start time, ADR-0011, were fixed); fc93 also matches the
