@@ -1,7 +1,7 @@
 # The C64 squeeze: the plan (proposal, 2026-12-10)
 
-Status: **steps 1 and 2 approved** (Jolyon, 2026-12-11); steps 1–2 measured, step 3 under way (see
-"Step 1, measured" below). It follows ADR-0003's amendment
+Status: **steps 1 and 2 approved** (Jolyon, 2026-12-11); steps 1–3 fit the game.
+[Step 4](#step-4--first-light-in-x64sc-2026-12-14-codex) reached Dlvl 1 in x64sc. It follows ADR-0003's amendment
 of 2026-11-21: the whole game runs on the C128 first, then the C64 (EasyFlash + REU) is
 squeezed to run the same build. Game logic stays NetHack's C (ADR-0001); the C128 keeps
 working throughout, from the same source.
@@ -293,7 +293,7 @@ remains in use.
 
 ### sq7 — gross estimate from the sq6 far48 map
 
-[Plan](data/bankplan-2026-12-13-c64sq7.json) generated, pending a desktop link.
+[Plan](data/bankplan-2026-12-13-c64sq7.json) linked as sq7c after two bank moves (TASKS).
 The heap, `nh_args`, `u` and `pline` are unchanged.
 
 | Lever | Gross near bytes | Placement |
@@ -358,6 +358,71 @@ The original 10–13 KB estimate against sq3's 10.6 KB included 1–2 KB from th
 
 Throughout: `make test` green, the C128 build linked and replayed, compiler bugs as repros
 with compat rows.
+
+## Step 4 — first light in x64sc (2026-12-14, Codex)
+
+**sq7c reached Dlvl 1.** In VICE 3.7.1 Agent walked five steps, picked up
+28 gold pieces and opened inventory. The [session report](sessions/2026-12-14-codex.md)
+has the screens, including a bad alignment menu. The fix is ready for a
+desktop link as sq7d. Comparison replays are still to come.
+
+### Boot a linked build
+
+Run from the repository root with a free monitor port. The PRG, cartridge
+and label file share a stem so `tools/vice.py screen` finds the C64 font
+label and reads the 80×25 shadow in RAM at `$D400`.
+
+```sh
+export VICE_PORT=6517
+d=build/bank-c64-sq7c
+tools/bank/c64_images.py "$d/nethack.prg" "$d/nethack.crt" "$d/nethack.reu" \
+    --disk build/reudisk-from-fc90.img
+printf 'load "%s/nethack.prg" 0\n> de02 87\ng 080d\n' "$d" > "$d/start.mon"
+tools/vice.py launch --crt "$d/nethack.crt" --reu 4096 --reuimage "$d/nethack.reu" \
+    --headless --warp -- -easyflashjumper +easyflashcrtwrite \
+    -initbreak ready -moncommands "$d/start.mon"
+tools/vice.py wait-text 'Who are you?' --timeout 60
+tools/vice.py keys 'Agent\n'
+tools/vice.py wait-text 'Shall I pick' --timeout 60
+tools/vice.py keys y
+tools/vice.py wait-text 'Dlvl:1' --timeout 180
+tools/vice.py keys ' '
+tools/vice.py wait-text 'Agent,' --timeout 60
+tools/vice.py screen
+tools/vice.py quit
+```
+
+- `-easyflashjumper` lets the KERNAL start with the cartridge disabled.
+  `-initbreak ready` and `-moncommands` load the PRG from the host (device 0)
+  at its own address, `$0801–$CFFF`. The monitor then writes `$87` to
+  `$DE02` for 16 KB EasyFlash mode and jumps to `$080D`, the PRG's SYS 2061.
+  This order matters. In sq7c, startup clears `nh_cartoff` at `$4F9F`.
+  `nh_map` at `$2361` therefore assumes the cartridge is already enabled
+  when it selects bank 4 for `nh_c64_start`. Enabling it earlier with PRG
+  autostart and a monitor command aborted the BASIC start in my trial.
+- `--reu 4096 --reuimage` selects a 4 MB REU and loads its full image.
+  The driver supplies `+reuimagerw`. Together with `+easyflashcrtwrite`
+  this keeps both images unchanged on exit. Warp speeds up level creation.
+  Omit `--headless` to see the VIC-II window.
+- The image tool accepts either `nethack_ovN.prg` or far48's
+  `nethack.prgnethack_ovN.prg`, rejecting mixed sets. Bank 0 stays empty.
+  Banks 1–63 each contribute two 8 KB flash packets at `$8000` and `$A000`.
+  For banks 64 up, `src/nhbank.h` in the generated tree subtracts 64 and
+  splits the difference across the high address bytes of a 16 KB DMA.
+  The image offset for address A in bank b is
+  `(b - 64) * $4000 + (A - $8000)`.
+- A far overlay at bank `66 + 4*n` therefore places A at `n * $10000 + A`.
+  The overlays 106, 110, 114, 130, 134, 138, 142 and 146 match spaces 1–8
+  in `nh_farrt.c`'s `nh_space_reu` (`$0A,$0B,$0C,$10,$11,$12,$13,$14`).
+  Space 6 starts at `$12C100`. The last two overlays are empty heaps.
+  Both machines use `NH_DISK = $200000` and 512 blocks of 4 KB in
+  `port/sys/c64/c64sys.c`. The C128 clock switch around DMA is conditional.
+- A self-starting cartridge will need reset vectors and bootstrap code
+  in bank 0, a source for the resident bytes and a RAM copy routine.
+  Skip the empty bank window and BSS, measure compression of the remaining
+  ranges against bank 0, and provide extra storage if needed. Set up the
+  CPU and memory mapping for Oscar64 startup and arrange to preload the REU
+  separately. This boot only tests VICE with the supplied REU image.
 
 ## For Jolyon to decide
 

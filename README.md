@@ -7,7 +7,15 @@ A long-term labour of love by Jolyon, built with Claude Code and Codex.
 x128), then gets squeezed onto the **C64 + EasyFlash + REU** (VICE, the Ultimate family,
 C64 Ultimate). Stock C64 is the white whale (ADR-0003, amended 2026-11-21).
 
-## Where it stands (2026-12-13)
+## Where it stands (2026-12-14)
+
+**NetHack reached the first level on the C64.** In VICE's x64sc, Agent the
+Valkyrie walked five steps, picked up 28 gold pieces and checked her inventory.
+The [boot instructions](docs/C64-SQUEEZE-PLAN.md#step-4--first-light-in-x64sc-2026-12-14-codex)
+use the monitor to load the resident program alongside EasyFlash and a 4 MB REU.
+A self-starting cartridge and real hardware tests are still ahead.
+
+![Agent the Valkyrie on Dlvl 1 in x64sc, with her dog and gold nearby](docs/img/c64-dlvl1-2026-12-14.png)
 
 **NetHack plays on the C128.** The whole of NetHack 3.4.3, compiled from its own C, runs in
 x128 on a Magic Desk 128 cartridge with a 4 MB REU:
@@ -69,7 +77,7 @@ How it fits (the C128 build, fc57):
 
 **The compiler.** Oscar64 is pinned at v1.32.273 plus 126 commits of fixes and features
 (ADR-0007, `tools/oscar64-upstream/patches/pin/`). The far-data support is 26 more commits on
-top (`patches/far-spaces/`). Each compiler bug found has a minimal repro: there are 109 in
+top (`patches/far-spaces/`). Each compiler bug found has a minimal repro: there are 114 in
 `tests/oscar64-repros/`, catalogued in `docs/OSCAR64-COMPAT.md`. Nothing goes upstream until
 the port is done.
 
@@ -92,12 +100,13 @@ the port is done.
   Next is play itself, where most bank loads now are.
 - A real clock and seed (the decision is open in `docs/TO-DECIDE.md`), and
   persistence to disk.
-- Then the C64 (ADR-0003): the squeeze is under way ([docs/C64-SQUEEZE-PLAN.md](docs/C64-SQUEEZE-PLAN.md)).
+- [C64 comparison games](docs/C64-SQUEEZE-PLAN.md) (ADR-0003).
   **The whole game now fits the C64** (2026-12-14): it links with every byte placed and a
   4 KB near heap. Getting there took 16,699 bytes out of the C64's RAM: the screen's data
   under the I/O chips, fewer cache frames and resident trampolines, the object name buffers
   and more strings in the character space, cold tables, the dungeon list and number
-  formatting moved out to the REU or cartridge banks. Next: booting it in VICE.
+  formatting moved out to the REU or cartridge banks. The first run exposed a bug in the alignment menu.
+  Its fix awaits a whole-game link.
 - Longer test games from a bot: BotHack, the only bot known to have ascended 3.4.3, plays the
   host build, and its games are replayed on the C128. The first, 19,744 commands to the
   death of the bot's Valkyrie on Dlvl 3 after 4,359 moves, now plays the same on the C128 as
@@ -123,8 +132,8 @@ tools/host-build.sh && tests/host_smoke.py   # port/ still plays as Linux NetHac
 ```
 
 `make`, `make prg128` and `make test` build the hardware layer and its self-tests, not
-the game. The whole game is linked by `tools/bank/build_c64.py --target c128` with the
-far-spaces compiler. It needs a machine with more than 16 GB of RAM; see T2.13 in
+the game. Use `tools/bank/build_c64.py` with the far-spaces compiler for whole-game builds
+(`--hal c64` or `--target c128 --hal c128`, with the corresponding bank plan and far options). It needs a machine with more than 16 GB of RAM; see T2.13 in
 `docs/TASKS.md`. To play a linked build in a VICE window, run `tools/play_c128.py`
 (x128, a 4 MB REU; saves are kept in `build/play-c128/` between runs).
 

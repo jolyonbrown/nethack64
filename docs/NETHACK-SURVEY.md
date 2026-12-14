@@ -695,3 +695,24 @@ each in space 5 and 48 B each in the test's save stream. The real save
 and restore routines round-tripped all 16 names and starting depths with
 an empty branch list. The two warning 2026 sites pass a local record
 below `$8000` (at `$7FB0` in the reduced link) to the file layer.
+
+## First C64 level, 2026-12-14
+
+Oscar64 v1.32.273 with far48, sq7c (`-Os -xb`), VICE 3.7.1 x64sc.
+The monitor loaded 51,199 bytes at `$0801`. The cartridge has 126 flash
+packets in banks 1–63. The 4 MB REU holds 92 code overlays, six initialised
+far overlays, two empty far heaps and the fc90 RAM disk. On the manual
+Valkyrie run `nh_fetches` at `$4FA1` read 193 after closing the introduction.
+`moves` at `$37FE` went from 1 to 3 to 6 over `ll` then `kkh`. See the
+[screen captures](data/c64-first-light-2026-12-14.md).
+
+In the map `aligns` is in space 5 at `$97C0`. Its first two adjective
+pointers are `$E48B` and `$E49E`. The corresponding bytes in space 6
+(REU `$12E48B`, `$12E49E`) spell `lawful` and `neutral`. In space 3 they
+are the tails of `Curate` and `Lama`. In bank 129 the two alignment calls
+to `nh_rname` at `$8AC6` and `$8AF0` and two gender calls at `$8E50` and
+`$8E7A` were redirected in a diagnostic image to the identity return at
+`$0D34`. The alignment menu and its keys then matched the names in space 6.
+A reduced far48 build with the character section starting at `$E000`
+exercised both parsers from generated `role.c` in x64sc. sq7c failed on
+`lawful`. sq7d passed `lawful`, `neutral`, `chaotic`, `male` and `female`.

@@ -7,7 +7,7 @@ first draft survives as the acceptance checklist in `docs/FEATURES.md`.
 
 Each phase has exit criteria that can be checked by running something.
 
-**Where we are (2026-12-13):** the whole game plays on the C128 in x128 (Magic Desk 128 +
+**Where we are (2026-12-14):** the whole game plays on the C128 in x128 (Magic Desk 128 +
 REU; first level 2026-11-23, saves and level changes 2026-11-24). Phases 2 and 3 are done
 for the C128 apart from the items left open below; Phase 4's play-testing is under way:
 2026-11-27, the start-up and first level several times faster (the bank plan), and the
@@ -62,7 +62,10 @@ its source changes (fc97) plays the comparison set as fc93. sq7 (the character s
 $FFFF, `nformi`/`nforml` banked, `dungeons` and nine tables far, 13 functions banked; by
 Codex) moved 4,856 bytes: **2026-12-14, the whole game links for the C64** (sq7c, after two
 full cartridge banks were relieved), with a 4 KB near heap. The C128 with sq7's sources (fc98)
-links; its replays run. Next: step 4, booting it in x64sc.
+links; its replays run. **Step 4 reached Dlvl 1 on the C64** in x64sc with EasyFlash,
+a monitor-loaded PRG and a 4 MB REU. Agent the Valkyrie walked five steps, picked up
+28 gold pieces and opened inventory. Next, link sq7d on the desktop to verify the alignment
+menu fix and start C64 comparison replays.
 BotHack's games replayed on the C128 (TASKS T2.15) test longer play: its first,
 19,744 commands, matches the host to the game's end on fc93 (after two display faults, compat
 #119 and three 16-bit uses of the start time, ADR-0011, were fixed); fc93 also matches the
@@ -144,7 +147,7 @@ Exit: an ADR for each choice, each backed by a measured spike in VICE.
 Met for code (ADR-0008) and data (ADR-0009, ADR-0010) by the running C128 game; text
 compression is not measured yet and is needed for the C64.
 
-## Phase 3 — First light: a NetHack level on the C64 — done on the C128 (2026-11-23)
+## Phase 3 — First light: a NetHack level on the C64 — C128 2026-11-23, C64 2026-12-14
 
 - [x] The window port: NetHack's tty port without termcap on `screen80`
       (putstr, print_glyph, nhgetch, yn, menus, status lines, `--More--`).
@@ -157,7 +160,7 @@ compression is not measured yet and is needed for the C64.
       — the RNG is bit-exact `lrand48` (`src/hal/rng.c`); `time()` is fixed for now, so every
       game starts the same (the clock is open in `docs/TO-DECIDE.md`); the rest is T3.2
 - [x] Boot -> character creation -> Dlvl 1 drawn, @ moves, `i` shows inventory
-      — 2026-11-23 on the C128 (fc29-fc30, commit 9c127a4); the C64 comes with its squeeze
+      — 2026-11-23 on the C128 (fc29-fc30, commit 9c127a4); 2026-12-14 on the C64 (sq7c in x64sc)
 - [ ] AUTOTEST: scripted keys reach Dlvl 2 via `>`; VICE exit code 0
       — a recorded game replays to Dlvl 2 on every new C128 build, driven by hand-run scripts;
       not yet a `make test` case (the whole game needs the desktop's link)
