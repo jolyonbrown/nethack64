@@ -1,0 +1,86 @@
+From 7584738901bea5799cf46d7947e2e382b27977e4 Mon Sep 17 00:00:00 2001
+From: Jolyon Brown <jolyon@limilo.com>
+Date: Tue, 15 Dec 2026 14:12:26 +0000
+Subject: [PATCH 28/30] RTS keeps the stack and frame pointers in use
+
+The native optimisations run before the epilogue is put in, on a block that ends in RTS.
+The register liveness already counts the stack and frame pointers as needed at RTS, but
+UsesZeroPage() and LoadsZeroPage() did not, so CrossBlockXYFlood() took the last store to
+SP before the RTS for dead and kept the value in X instead: popping a pushed frame
+(IC_POP_FRAME) lost its store of the low byte, and a function returned with the stack six
+bytes lower, which the frame pointer's epilogue then restored from the wrong place. Found
+by Codex's review of the previous commit; cheapinlineframetest.c checks the caller's state.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ autotest/cheapinlineframetest.c | 16 +++++++++++++++-
+ oscar64/NativeCodeGenerator.cpp | 10 ++++++++++
+ 2 files changed, 25 insertions(+), 1 deletion(-)
+
+diff --git a/autotest/cheapinlineframetest.c b/autotest/cheapinlineframetest.c
+index dd4a3bc9..6fbfc127 100644
+--- a/autotest/cheapinlineframetest.c
++++ b/autotest/cheapinlineframetest.c
+@@ -4,7 +4,9 @@
+ // parameters through the stack pointer that the push had moved.  outer() read m from
+ // "(SP),6" after subtracting 6 more, which was its argument area for callee(), and passed
+ // that on: with two arguments it passed the second as the first.  The recursion through
+-// callee() gives the functions stack frames.
++// callee() gives the functions stack frames.  With the frame pointer the frame comes back
++// from the stack pointer, so the pop of the inlined frame must keep its store to SP, which
++// the X register flooding took for dead before the epilogue's code was there (check()).
+ 
+ #include <assert.h>
+ 
+@@ -45,8 +47,20 @@ __noinline int * outer3(int * m, int k)
+ 	return res(r);
+ }
+ 
++// a caller with locals on the stack: outer() must give back the stack as it found it
++__noinline int check(int x)
++{
++	if (x == 99)
++		return check(3);
++	int a[4];
++	a[0] = x;
++	return outer(a) == a + 1 && a[0] == x;
++}
++
+ int main(void)
+ {
++	assert(check(4));
++	assert(check(5));
+ 	assert(outer(s) == s + 1);
+ 	assert(outer(s + 2) == s + 3);
+ 	assert(outer3(s, 1) == s + 3);
+diff --git a/oscar64/NativeCodeGenerator.cpp b/oscar64/NativeCodeGenerator.cpp
+index 601bee5f..87ecd1c7 100644
+--- a/oscar64/NativeCodeGenerator.cpp
++++ b/oscar64/NativeCodeGenerator.cpp
+@@ -1857,6 +1857,11 @@ bool NativeCodeInstruction::UsesZeroPage(int address) const
+ 	}
+ 	else if (mType == ASMIT_RTS)
+ 	{
++		// the epilogue, installed after the optimisations, restores the stack and frame
++		// pointers from their values here (as the liveness at RTS already says)
++		if (address == BC_REG_STACK || address == BC_REG_STACK + 1 || address == BC_REG_LOCALS || address == BC_REG_LOCALS + 1)
++			return true;
++
+ 		if (mFlags & NCIF_LOWER)
+ 		{
+ 			if (address == BC_REG_ACCU + 0)
+@@ -1932,6 +1937,11 @@ bool NativeCodeInstruction::LoadsZeroPage(int address) const
+ 	}
+ 	else if (mType == ASMIT_RTS)
+ 	{
++		// the epilogue, installed after the optimisations, restores the stack and frame
++		// pointers from their values here (as the liveness at RTS already says)
++		if (address == BC_REG_STACK || address == BC_REG_STACK + 1 || address == BC_REG_LOCALS || address == BC_REG_LOCALS + 1)
++			return true;
++
+ 		if (mFlags & NCIF_LOWER)
+ 		{
+ 			if (address == BC_REG_ACCU + 0)
+-- 
+2.43.0
+

@@ -1,0 +1,150 @@
+From 3187a4a6d47f4b191666a74e4e4df04bb21d5bd0 Mon Sep 17 00:00:00 2001
+From: Jolyon Brown <jolyon@limilo.com>
+Date: Tue, 15 Dec 2026 13:56:36 +0000
+Subject: [PATCH 27/30] A frame pushed for a cheaply inlined call makes the
+ stack dynamic
+
+CheapInlining() puts a one-block function's body, with its call, into the caller and pushes
+a frame for that call. When the caller had no common frame, CollectOuterFrame() turned the
+push into one; when it had, the push stayed dynamic, but the procedure was not marked as
+having a dynamic stack, so the native code still addressed parameters and locals through
+the stack pointer that the push moves. outer() read its parameter from inside the argument
+area it had just made for the inlined call and passed that on. The pushes left in place are
+now found (counting from level 1 changes none of them) and mark the stack as dynamic, so a
+frame pointer is used. autotest/cheapinlineframetest.c fails on far48 at every level but -O0.
+
+NetHack: bankgen's result wrapper m_monnam__x5() called x_monnam() with a stale word for
+the monster when a minion priest killed the hero (nethack64 r116, compat #126).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ autotest/autotest.bat           |  3 ++
+ autotest/cheapinlineframetest.c | 55 +++++++++++++++++++++++++++++++++
+ autotest/makefile               |  7 +++++
+ oscar64/InterCode.cpp           | 16 ++++++++++
+ 4 files changed, 81 insertions(+)
+ create mode 100644 autotest/cheapinlineframetest.c
+
+diff --git a/autotest/autotest.bat b/autotest/autotest.bat
+index 11b1683a..08be712d 100644
+--- a/autotest/autotest.bat
++++ b/autotest/autotest.bat
+@@ -423,6 +423,9 @@ rem @echo off
+ @call :testn loopheadaccutest.c
+ @if %errorlevel% neq 0 goto :error
+ 
++@call :testn cheapinlineframetest.c
++@if %errorlevel% neq 0 goto :error
++
+ @call :test constlocaltest.c
+ @if %errorlevel% neq 0 goto :error
+ 
+diff --git a/autotest/cheapinlineframetest.c b/autotest/cheapinlineframetest.c
+new file mode 100644
+index 00000000..dd4a3bc9
+--- /dev/null
++++ b/autotest/cheapinlineframetest.c
+@@ -0,0 +1,55 @@
++// A function inlined by CheapInlining() into a caller that already has a common frame: the
++// frame for the inlined function's own call is pushed dynamically (IC_PUSH_FRAME), but the
++// caller was not marked as having a dynamic stack, so the native code still addressed its
++// parameters through the stack pointer that the push had moved.  outer() read m from
++// "(SP),6" after subtracting 6 more, which was its argument area for callee(), and passed
++// that on: with two arguments it passed the second as the first.  The recursion through
++// callee() gives the functions stack frames.
++
++#include <assert.h>
++
++int s[8];
++
++int * outer(int * m);
++int * outer3(int * m, int k);
++
++__noinline int * callee(int * p, int k)
++{
++	if (k == 99)
++		return outer(p);
++	return p + k;
++}
++
++int * inner(int * m) { return callee(m, 1); }
++
++__noinline int * outer(int * m)
++{
++	return inner(m);
++}
++
++// several arguments, one constant, and a call after the inlined one
++__noinline int * callee3(int * p, int k, const char * a, int j)
++{
++	if (j == 99)
++		return outer3(p, k);
++	return p + k + j + (a ? 1 : 0);
++}
++
++int * inner3(int * m, int k) { return callee3(m, k, (char *)0, 2); }
++
++__noinline int * res(int * r) { return r; }
++
++__noinline int * outer3(int * m, int k)
++{
++	int * r = inner3(m, k);
++	return res(r);
++}
++
++int main(void)
++{
++	assert(outer(s) == s + 1);
++	assert(outer(s + 2) == s + 3);
++	assert(outer3(s, 1) == s + 3);
++	assert(outer3(s + 1, 3) == s + 6);
++	return 0;
++}
+diff --git a/autotest/makefile b/autotest/makefile
+index ee9d715e..ebc13a5b 100644
+--- a/autotest/makefile
++++ b/autotest/makefile
+@@ -71,6 +71,13 @@ paramforwardtest: paramforwardtest.c
+ 	$(OSCAR64_CC) -ea -g -Os -n $<
+ 	$(OSCAR64_CC) -ea -g -O3 -n $<
+ 
++cheapinlineframetest: cheapinlineframetest.c
++	$(OSCAR64_CC) -ea -g -n $<
++	$(OSCAR64_CC) -ea -g -O2 -n $<
++	$(OSCAR64_CC) -ea -g -O0 -n $<
++	$(OSCAR64_CC) -ea -g -Os -n $<
++	$(OSCAR64_CC) -ea -g -O3 -n $<
++
+ farparamfwdtest: farparamfwdtest.c
+ 	$(OSCAR64_CC) -ea -g -n -dOSCAR_FARCHARS $<
+ 	$(OSCAR64_CC) -ea -g -O2 -n -dOSCAR_FARCHARS $<
+diff --git a/oscar64/InterCode.cpp b/oscar64/InterCode.cpp
+index c2e0b3ef..b03f3463 100644
+--- a/oscar64/InterCode.cpp
++++ b/oscar64/InterCode.cpp
+@@ -29845,6 +29845,22 @@ void InterCodeProcedure::Close(void)
+ 				mEntryBlock->CollectOuterFrame(0, size, mHasDynamicStack, mHasInlineAssembler, mCallsByteCode);
+ 				mCommonFrameSize = size;
+ 			}
++			else
++			{
++				// The frame pushed for the inlined function's call stays a dynamic push, as
++				// the outer frame has been collected already: parameters and locals must then
++				// be addressed through the frame pointer, not the stack pointer it moves.
++				// Counting from level 1 finds the pushes and changes none of them.
++				int		size = 0;
++				bool	dynamic = false, inlineAssembler = false, byteCode = false;
++
++				ResetVisited();
++				mEntryBlock->CollectOuterFrame(1, size, dynamic, inlineAssembler, byteCode);
++				if (dynamic)
++					mHasDynamicStack = true;
++				if (inlineAssembler)
++					mHasInlineAssembler = true;
++			}
+ 		}
+ 	}
+ #endif
+-- 
+2.43.0
+

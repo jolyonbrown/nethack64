@@ -1,0 +1,56 @@
+From 7701aa414bdb169dd83a12921958c9e84996275a Mon Sep 17 00:00:00 2001
+From: Jolyon Brown <jolyon@limilo.com>
+Date: Tue, 15 Dec 2026 14:12:26 +0000
+Subject: [PATCH 30/30] Diagnostic: OSCAR64_CHEAPINLINE names what the cheap
+ inlining fixes change
+
+Each procedure that cheap inlining now marks as having a dynamic stack, and each inlined
+parameter whose store the old search would have got wrong, on stderr: for finding which
+functions of a large program the two fixes change.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ oscar64/InterCode.cpp | 12 ++++++++++++
+ 1 file changed, 12 insertions(+)
+
+diff --git a/oscar64/InterCode.cpp b/oscar64/InterCode.cpp
+index 653bdfd1..2f32490f 100644
+--- a/oscar64/InterCode.cpp
++++ b/oscar64/InterCode.cpp
+@@ -3,6 +3,7 @@
+ #include "CompilerTypes.h"
+ 
+ #include <stdio.h>
++#include <stdlib.h>
+ #include <math.h>
+ #include <algorithm>
+ 
+@@ -21191,6 +21192,11 @@ bool InterCodeBasicBlock::CheapInlining(int & numTemps)
+ 									k--;
+ 								k--;
+ 							}
++							// OSCAR64_CHEAPINLINE=1: where the search at this point (as before) finds
++							// another store
++							static const char* cheapdiag = getenv("OSCAR64_CHEAPINLINE");
++							if (cheapdiag && *cheapdiag && FindStore(this, i, nins->mSrc[0]) != k)
++								fprintf(stderr, "cheapinline-argstore %s %s\n", mProc->mIdent ? mProc->mIdent->mString : "?", proc->mIdent ? proc->mIdent->mString : "?");
+ 							if (k >= 0)
+ 							{
+ 								InterInstruction* pins = mInstructions[k]->Clone();
+@@ -29875,7 +29881,13 @@ void InterCodeProcedure::Close(void)
+ 				ResetVisited();
+ 				mEntryBlock->CollectOuterFrame(1, size, dynamic, inlineAssembler, byteCode);
+ 				if (dynamic)
++				{
++					// OSCAR64_CHEAPINLINE=1: each procedure this makes dynamic
++					static const char* cheapdiag = getenv("OSCAR64_CHEAPINLINE");
++					if (cheapdiag && *cheapdiag && !mHasDynamicStack)
++						fprintf(stderr, "cheapinline-dynamic %s\n", mIdent ? mIdent->mString : "?");
+ 					mHasDynamicStack = true;
++				}
+ 				if (inlineAssembler)
+ 					mHasInlineAssembler = true;
+ 			}
+-- 
+2.43.0
+

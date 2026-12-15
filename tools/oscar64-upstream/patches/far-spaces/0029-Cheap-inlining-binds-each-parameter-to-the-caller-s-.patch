@@ -1,0 +1,164 @@
+From 49042c1805e37d69c1dd00b7df943950ade3674c Mon Sep 17 00:00:00 2001
+From: Jolyon Brown <jolyon@limilo.com>
+Date: Tue, 15 Dec 2026 14:12:26 +0000
+Subject: [PATCH 29/30] Cheap inlining binds each parameter to the caller's
+ store before inserting
+
+CheapInlining() replaced each parameter load of the inlined function by the value the
+caller stored for that parameter, found by searching back from the call, while inserting
+the inlined body's own argument stores in front of the call as it went. A later search
+could find one of those instead: inner(a, b) calling callee(b, a) took the store of b
+meant for callee's first argument as its a, and dropped it. The stores are now found before
+anything is inserted. autotest/cheapinlineargstest.c; found by Codex.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ autotest/autotest.bat          |  3 ++
+ autotest/cheapinlineargstest.c | 55 ++++++++++++++++++++++++++++++++++
+ autotest/makefile              |  7 +++++
+ oscar64/InterCode.cpp          | 24 +++++++++++++--
+ 4 files changed, 86 insertions(+), 3 deletions(-)
+ create mode 100644 autotest/cheapinlineargstest.c
+
+diff --git a/autotest/autotest.bat b/autotest/autotest.bat
+index 08be712d..4ea4a21f 100644
+--- a/autotest/autotest.bat
++++ b/autotest/autotest.bat
+@@ -426,6 +426,9 @@ rem @echo off
+ @call :testn cheapinlineframetest.c
+ @if %errorlevel% neq 0 goto :error
+ 
++@call :testn cheapinlineargstest.c
++@if %errorlevel% neq 0 goto :error
++
+ @call :test constlocaltest.c
+ @if %errorlevel% neq 0 goto :error
+ 
+diff --git a/autotest/cheapinlineargstest.c b/autotest/cheapinlineargstest.c
+new file mode 100644
+index 00000000..27c373e2
+--- /dev/null
++++ b/autotest/cheapinlineargstest.c
+@@ -0,0 +1,55 @@
++// CheapInlining() replaces each parameter load of the inlined function by the value the
++// caller stored for it, found by searching back from the call; it inserted the inlined
++// body's own argument stores in front of the call as it went, so a later search found one of
++// those.  inner(a, b) calling callee(b, a) took the store of b for its a, and the store for
++// callee's first argument was dropped.  The recursion through callee() gives the functions
++// stack frames.
++
++#include <assert.h>
++
++int outer(int a, int b);
++int outer3(int a, int b, int c);
++
++__noinline int callee(int a, int b)
++{
++	if (a == 99)
++		return outer(a, b);
++	return a - b;
++}
++
++int inner(int a, int b) { return callee(b, a); }
++
++__noinline int outer(int a, int b)
++{
++	return inner(a, b);
++}
++
++__noinline int callee3(int a, int b, int c)
++{
++	if (a == 99)
++		return outer3(a, b, c);
++	return a * 100 + b * 10 + c;
++}
++
++int inner3(int a, int b, int c) { return callee3(c, a, b); }
++int twice(int a, int b) { return callee3(a, a, b); }
++
++__noinline int outer3(int a, int b, int c)
++{
++	return inner3(a, b, c);
++}
++
++__noinline int outer2(int a, int b)
++{
++	return twice(b, a);
++}
++
++int main(void)
++{
++	assert(outer(3, 8) == 5);
++	assert(outer(7, 9) == 2);
++	assert(outer3(1, 2, 3) == 312);
++	assert(outer3(4, 5, 6) == 645);
++	assert(outer2(1, 2) == 221);
++	return 0;
++}
+diff --git a/autotest/makefile b/autotest/makefile
+index ebc13a5b..7b39f116 100644
+--- a/autotest/makefile
++++ b/autotest/makefile
+@@ -78,6 +78,13 @@ cheapinlineframetest: cheapinlineframetest.c
+ 	$(OSCAR64_CC) -ea -g -Os -n $<
+ 	$(OSCAR64_CC) -ea -g -O3 -n $<
+ 
++cheapinlineargstest: cheapinlineargstest.c
++	$(OSCAR64_CC) -ea -g -n $<
++	$(OSCAR64_CC) -ea -g -O2 -n $<
++	$(OSCAR64_CC) -ea -g -O0 -n $<
++	$(OSCAR64_CC) -ea -g -Os -n $<
++	$(OSCAR64_CC) -ea -g -O3 -n $<
++
+ farparamfwdtest: farparamfwdtest.c
+ 	$(OSCAR64_CC) -ea -g -n -dOSCAR_FARCHARS $<
+ 	$(OSCAR64_CC) -ea -g -O2 -n -dOSCAR_FARCHARS $<
+diff --git a/oscar64/InterCode.cpp b/oscar64/InterCode.cpp
+index b03f3463..653bdfd1 100644
+--- a/oscar64/InterCode.cpp
++++ b/oscar64/InterCode.cpp
+@@ -21138,12 +21138,23 @@ bool InterCodeBasicBlock::CheapInlining(int & numTemps)
+ 				int	ntemps = numTemps;
+ 				GrowingArray<int>	tmap(-1);
+ 
++				// each parameter load's argument store, found before anything is inserted: the
++				// inlined body's own argument stores go in front of the call too, and a later
++				// search would find those (inner(a, b) calling callee(b, a) lost an argument)
++				GrowingArray<InterInstruction*>	pstores(nullptr);
++
+ 				bool	fail = false;
+ 				for (int j = 0; j < block->mInstructions.Size(); j++)
+ 				{
+ 					InterInstruction* nins(block->mInstructions[j]);
+-					if (nins->mCode == IC_LOAD && nins->mSrc[0].mTemp < 0 && FindStore(this, i, nins->mSrc[0]) < 0)
+-						fail = true;
++					if (nins->mCode == IC_LOAD && nins->mSrc[0].mTemp < 0)
++					{
++						int k = FindStore(this, i, nins->mSrc[0]);
++						if (k < 0)
++							fail = true;
++						else
++							pstores[j] = mInstructions[k];
++					}
+ 				}
+ 
+ 				if (!fail)
+@@ -21172,7 +21183,14 @@ bool InterCodeBasicBlock::CheapInlining(int & numTemps)
+ 						{
+ 						case IC_LOAD:
+ 						{
+-							int k = FindStore(this, i, nins->mSrc[0]);
++							int k = -1;
++							if (pstores[j])
++							{
++								k = i;
++								while (k > 0 && mInstructions[k - 1] != pstores[j])
++									k--;
++								k--;
++							}
+ 							if (k >= 0)
+ 							{
+ 								InterInstruction* pins = mInstructions[k]->Clone();
+-- 
+2.43.0
+

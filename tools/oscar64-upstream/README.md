@@ -142,7 +142,12 @@ Jolyon has read its explanation and said yes. Until then, branches stay local.
   a fix and its test each (Jolyon: "Happy to follow your recommendations"), and the series
   moved onto pin 126: 26 commits, its 26th now only `autotest/farparamfwdtest.c`. With the
   pin it gives far47's compiler sources plus r107's fix (far48); fc94, linked with it, is
-  byte-identical to fc93.)
+  byte-identical to fc93. 2026-12-15, far49: 27-29, not far-specific, a fix and its test
+  each, for cheap inlining (r116-r118, compat #126-#128): a frame pushed for an inlined call
+  makes the caller's stack dynamic, RTS keeps the stack and frame pointers in use, and each
+  parameter binds to the caller's own store; 30, the diagnostic `OSCAR64_CHEAPINLINE`. 1,906
+  autotests pass; candidates for the pin (`docs/TO-DECIDE.md`). sq7g, the C64 linked with
+  it, plays w5 to 2,610 as the C128.)
 - **Reproducible output.** v1.32.273 and the eight-commit pin read several
   members of their own data structures before anything has written them, so what
   they emit can depend on what the compiler's heap held: the install path, the

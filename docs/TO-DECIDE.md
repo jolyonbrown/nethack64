@@ -7,6 +7,37 @@ TASKS.md, the pin). Session notes point here rather than repeating the questions
 
 ## Open
 
+### Pin addition: cheap inlining's frame and arguments (r116-r118, compat #126-#128)
+*Raised 2026-12-15 (Claude), after Codex's review.* Oscar64's cheap inlining puts a
+one-block function's body, with its call, into the caller. Three bugs, all upstream (the
+release and main to 0092f88) and in the pin, each wrong code with no diagnostic:
+- **#126**: in a caller that already has a call frame, the frame pushed for the inlined call
+  stays dynamic, but the caller is not marked as having a dynamic stack, so it reads its own
+  parameters through the moved stack pointer. **This is w5's C64 divergence at command
+  2,582**: bankgen's `m_monnam__x5()` passed a stale word as the monster, so the minion priest
+  of Moloch that killed the hero had "unknown alignment" (the C128 has the same code; its
+  stale word happened to be harmless).
+- **#127** (found by Codex): `RTS` did not count as using SP and FP in `UsesZeroPage()` and
+  `LoadsZeroPage()`, so the store that pops such a frame just before a return was dropped,
+  leaving the stack six bytes low. Only shows with #126's shape; with #126 fixed it matters.
+- **#128** (found by Codex): an inlined function passing its parameters on in another order
+  (`inner(a, b) { return callee(b, a); }`) lost one.
+
+The fixes are the far fork's commits 27-29 (far49, `tools/oscar64-upstream/patches/far-spaces/
+0027-0029`; 0030 is an `OSCAR64_CHEAPINLINE` diagnostic), with two autotests that fail on far48
+at every level but -O0 and pass on far49; make check passes (1,906 results). In both games the
+diagnostic shows the frame fix changing three functions (`m_monnam__x5`, `doputon`,
+`makelevel`), of which only `m_monnam__x5` was wrong before; the argument fix changes none.
+The game links as sq7g (C64) and fc100 (C128) with far49 already, since far-fork fixes are
+ours; the question is the pin, which the far series sits on. With far49 the C64 plays w5 to
+2,610 as the C128 does (2026-12-15).
+Options:
+1. **add them to the pin now** (as 127-129, or after #125's 127-128 if that is approved), then
+   the far series on the new pin, as for #117/#119;
+2. keep them in the far fork only until the next round of pin fixes.
+Recommendation: 1, with #125's candidate: both are small, reviewed and tested, and the
+cheap-inlining shape is common in bankgen's wrappers.
+
 ### Pin addition: a block copy across objects (r115, compat #125)
 *Raised 2026-12-14 (Claude), after three Codex review rounds.* At native `-Os`, Oscar64 turns a
 run of `LDA`/`STA` pairs at consecutive offsets into one indexed loop without checking that
