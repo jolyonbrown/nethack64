@@ -1229,8 +1229,8 @@ Add new tasks at the bottom of the right section.
           `m_monnam__x5`, `makelevel`), no argument permutations. **w5 on the C64 (sq7g)
           now matches the host to command 2,610** and stops at 2,611 in the same generator
           state as the C128 (ADR-0012's full monster space).
-        - [ ] fc100 replays (x128): s1, q1, r1, r2, r3 all commands; the n-series to the
-          host's end; w5 to 2,610, as fc99. b1 running.
+        - [x] fc100 replays (x128): s1, q1, r1, r2, r3 all commands; the n-series to the
+          host's end; w5 to 2,610; b1 to the end of the game (19,744 commands), as fc99.
         - [x] **b1 on the C64 (sq7g) plays the same as on the host to the end of the game**
           (19,744 commands, x64sc, 13,205 s to command 19,725): the bot's Valkyrie killed by
           a coyote on Dlvl 3, 3,766 points. The one difference was the last screen's "Press
