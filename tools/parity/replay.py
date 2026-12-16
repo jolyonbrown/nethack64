@@ -205,7 +205,6 @@ def main():
                 i, e['keys'], machine, ' (the host game ended here)' if e.get('eof') else ''))
             if c64:
                 show_screens(e, screen())
-                return done(2)
             return done(0 if e.get('eof') else 2)
         cx = state()
         if e.get('rng') and cx != e['rng'][1]:

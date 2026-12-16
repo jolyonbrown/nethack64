@@ -71,8 +71,8 @@ for every command, and the eight n-series games to the host's end**; r3 too. w5 
 command 2,582: a compiler fault (compat #126) handed a stale pointer to `x_monnam()`. The far
 fork's far49 fixes it and two neighbours (#127, #128); with it (sq7g) **w5 matches to 2,610,
 as on the C128**, up to the full monster space, and BotHack's b1, 19,744 commands, to the
-game's end.
-The C128 with the same sources (fc99) plays the whole comparison set as fc93. Fixes for
+game's end: **the C64 now plays the whole comparison set as the C128 does** (sq7g reran
+the rest, 2026-12-16). The C128 with the same sources and compiler (fc100) plays it as fc99. Fixes for
 the compiler bugs themselves (pin candidates 127-128 and #126-#128) await Jolyon in
 `docs/TO-DECIDE.md`.
 BotHack's games replayed on the C128 (TASKS T2.15) test longer play: its first,

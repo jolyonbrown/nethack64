@@ -1235,7 +1235,11 @@ Add new tasks at the bottom of the right section.
           (19,744 commands, x64sc, 13,205 s to command 19,725): the bot's Valkyrie killed by
           a coyote on Dlvl 3, 3,766 points. The one difference was the last screen's "Press
           a key to reset the C64.", which `replay.py` now accepts as it did the C128's.
-        - [ ] The rest of the set on sq7g (s1, q1, r1-r3, the n-series), running.
+        - [x] The rest of the set on sq7g (x64sc, 2026-12-16): s1, q1, r1, r2 and r3 all
+          commands; n4, n5, n6, n8, n9, n10, n12 and n14 to the host's end, at the same
+          commands as on the C128. With w5 and b1 above, **the C64 plays the whole
+          comparison set as the C128 does.** (`replay.py` now exits 0 at the host's end on
+          the C64 too, as on the C128; it had exited 2.)
         - [x] The game's end on the C64: it printed "reset the C128" and ran the C128's
           reset (`sta $ff00`), which on the C64 hangs in the KERNAL with BASIC's cold start
           running into the EasyFlash's ROMH. A C64 sequence (`$01` = `$37`, `$de02` = `$04`,
