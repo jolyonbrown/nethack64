@@ -7,7 +7,7 @@ A long-term labour of love by Jolyon, built with Claude Code and Codex.
 x128), then gets squeezed onto the **C64 + EasyFlash + REU** (VICE, the Ultimate family,
 C64 Ultimate). Stock C64 is the white whale (ADR-0003, amended 2026-11-21).
 
-## Where it stands (2026-12-14)
+## Where it stands (2026-12-15)
 
 **NetHack reached the first level on the C64.** In VICE's x64sc, Agent the
 Valkyrie walked five steps, picked up 28 gold pieces and checked her inventory.
@@ -112,6 +112,10 @@ the port is done.
   shared trampolines in VICE, and with it the whole game replays that first comparison game,
   1,007 commands to Minetown, the same as on Linux. Twelve more comparison games since play
   the same too, the eight short ones to their deaths and four of 3,000 commands each.
+  The wizard-mode game parted at command 2,582, where a priest of Moloch named in the
+  hero's death came out as "unknown alignment": the compiler had passed a stale pointer
+  (compat #126). With the fix (2026-12-15) it plays the same as on the C128, to 2,610,
+  and BotHack's 19,744-command game below plays the same on the C64 to its end.
 - Longer test games from a bot: BotHack, the only bot known to have ascended 3.4.3, plays the
   host build, and its games are replayed on the C128. The first, 19,744 commands to the
   death of the bot's Valkyrie on Dlvl 3 after 4,359 moves, now plays the same on the C128 as

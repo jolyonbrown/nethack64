@@ -67,10 +67,14 @@ a monitor-loaded PRG and a 4 MB REU. Agent the Valkyrie walked five steps, picke
 [C64 comparison](C64-SQUEEZE-PLAN.md#comparison-replays) matched character creation,
 then s1 stopped at command 1. A compiler bug preselected every teleport destination
 (compat #125). With its workaround (sq7e) **the C64 plays s1, q1, r1 and r2 as the host
-for every command, and the eight n-series games to the host's end**; r3 too. w5 parts at
-command 2,582, 29 commands before the C128's full monster space (being traced); b1 follows.
-The C128 with the same sources (fc99) plays the whole comparison set as fc93. A fix for
-the compiler bug itself (pin candidate 127-128) awaits Jolyon in `docs/TO-DECIDE.md`.
+for every command, and the eight n-series games to the host's end**; r3 too. w5 parted at
+command 2,582: a compiler fault (compat #126) handed a stale pointer to `x_monnam()`. The far
+fork's far49 fixes it and two neighbours (#127, #128); with it (sq7g) **w5 matches to 2,610,
+as on the C128**, up to the full monster space, and BotHack's b1, 19,744 commands, to the
+game's end.
+The C128 with the same sources (fc99) plays the whole comparison set as fc93. Fixes for
+the compiler bugs themselves (pin candidates 127-128 and #126-#128) await Jolyon in
+`docs/TO-DECIDE.md`.
 BotHack's games replayed on the C128 (TASKS T2.15) test longer play: its first,
 19,744 commands, matches the host to the game's end on fc93 (after two display faults, compat
 #119 and three 16-bit uses of the start time, ADR-0011, were fixed); fc93 also matches the

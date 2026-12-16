@@ -451,6 +451,19 @@ on the C128: n4 601, n5 666, n6 546, n8 221, n9 357, n10 429, n12 626, n14 513. 
 393,664, the C64 `d560b300332a`; the hero at 1 HP dies on the C64 only), 29 commands
 before the C128 fills its monster space (ADR-0012). b1 is to come.
 
+The w5 difference was the compiler's (compat #126, r116). Oscar64 inlined
+`m_monnam__b5()` into its result wrapper, pushed a frame for the inlined call to
+`x_monnam()` and then read the wrapper's parameter through the stack pointer it had just
+moved. `x_monnam()` got a stale word for `mtmp`, so `priestname()` read a code byte as the
+minion's alignment ("unknown alignment.", then "Program in disorder") as the hero died.
+The far fork's far49 fixes it, with two neighbouring faults Codex found in review
+(#127, #128). sq7g, sq7f linked with far49, in x64sc 3.7.1, 2026-12-15: **w5 matches the
+host to command 2,610** and stops at 2,611 in the C128's state (`51132b75d896`), its full
+monster space (20,865 s to command 2,600).
+b1, BotHack's game (with `--symbols tools/parity/bothack-symbols.json`), matches all
+19,744 commands to the game's end on sq7g (13,205 s to command 19,725); its last screen
+differed only in the C64's reset prompt, which the harness now accepts.
+
 The [harness](../tools/parity/README.md) selects x64sc for `nethack.crt`.
 On sq7d the map and labels give `sys_waitkey` at `$C45E–$C464`, `nh_rng_x`
 at `$4638` and `flags` at `$2EB1`. The replay waits for a new entry to

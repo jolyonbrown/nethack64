@@ -1216,6 +1216,26 @@ Add new tasks at the bottom of the right section.
           commands as on the C128. **w5 parts at command 2,582** (Dlvl 47, the hero at 1 HP
           dies on the C64, not on the host), 29 commands before the C128's full monster
           space: a C64-only difference, being traced. b1 still to run.
+          — 2026-12-15: traced to the compiler (compat #126, r116). Oscar64 inlined
+          `m_monnam__b5()` into its result wrapper and read `mtmp` from the stack pointer
+          after the inlined call's frame push had moved it, so `x_monnam()` got a stale
+          word; `priestname()` then read a code byte as the god's alignment ("unknown
+          alignment", "Program in disorder") as the minion priest of Moloch killed the hero.
+          The C128's stale word happened to be harmless. Fixed in the far fork's far49
+          with two more Codex found in review (#127, r117; #128, r118). Closed by sq7g below.
+        - [x] 2026-12-15 far49 (far48 plus fork commits 27-30, patches 0027-0030): 1,906
+          autotests pass. sq7g (sq7f linked with it, exit 0) and fc100 (fc99 likewise, exit
+          0); the diagnostic names the same three functions in both (`doputon`,
+          `m_monnam__x5`, `makelevel`), no argument permutations. **w5 on the C64 (sq7g)
+          now matches the host to command 2,610** and stops at 2,611 in the same generator
+          state as the C128 (ADR-0012's full monster space).
+        - [ ] fc100 replays (x128): s1, q1, r1, r2, r3 all commands; the n-series to the
+          host's end; w5 to 2,610, as fc99. b1 running.
+        - [x] **b1 on the C64 (sq7g) plays the same as on the host to the end of the game**
+          (19,744 commands, x64sc, 13,205 s to command 19,725): the bot's Valkyrie killed by
+          a coyote on Dlvl 3, 3,766 points. The one difference was the last screen's "Press
+          a key to reset the C64.", which `replay.py` now accepts as it did the C128's.
+        - [ ] The rest of the set on sq7g (s1, q1, r1-r3, the n-series), running.
         - [x] The game's end on the C64: it printed "reset the C128" and ran the C128's
           reset (`sta $ff00`), which on the C64 hangs in the KERNAL with BASIC's cold start
           running into the EasyFlash's ROMH. A C64 sequence (`$01` = `$37`, `$de02` = `$04`,

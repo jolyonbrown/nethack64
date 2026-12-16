@@ -220,8 +220,9 @@ def main():
         c, h = norm(raw), norm(e['screen'])
         diff = same_rows(h, c, table)
         if e.get('eof'):
-            # c64sys.c prints this same reset prompt on both machines.
-            diff = [r for r in diff if not (h[r] == '' and c[r] == 'Press a key to reset the C128.')]
+            # c64sys.c's reset prompt at the game's end, which names the machine.
+            diff = [r for r in diff if not (h[r] == '' and c[r] in
+                    ('Press a key to reset the C128.', 'Press a key to reset the C64.'))]
             if not diff:
                 print('all %d commands: the same screens and generator state to the end of the game '
                       '(%.0f s)' % (len(log), time.time() - t0))
