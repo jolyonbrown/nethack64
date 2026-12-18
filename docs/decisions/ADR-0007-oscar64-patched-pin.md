@@ -873,3 +873,8 @@ sources, tree `944a5a85`):
   diagnostic (27-29 are now the pin's 129-131); the compiler sources of far49 plus 127-128;
   the patch files give its tree (`4311cb86`); autotest 1,911 emulations, no new failures
   against far49.
+- The games linked with far50 on the desktop, exit 0 (peaks 13,698 and 13,702 MB): the C64's
+  sq7h and the C128's fc101 (129 of fc100's 164 program files change). Both replay the whole
+  comparison set as sq7g and fc100: s1, q1, r1, r2 and r3 all commands; n4-n14 to the host's
+  end; w5 to 2,610, stopping at 2,611 in `51132b75d896`; b1 all 19,744 commands to the end
+  of the game.

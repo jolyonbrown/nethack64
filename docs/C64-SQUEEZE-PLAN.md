@@ -463,6 +463,10 @@ monster space (20,865 s to command 2,600).
 b1, BotHack's game (with `--symbols tools/parity/bothack-symbols.json`), matches all
 19,744 commands to the game's end on sq7g (13,205 s to command 19,725); its last screen
 differed only in the C64's reset prompt, which the harness now accepts.
+The fixes for #125-#128 joined the pinned compiler on 2026-12-18 (ADR-0007, 131 commits)
+and the far series moved onto it (far50). sq7h, sq7g's inputs linked with far50, plays the
+whole set as sq7g: s1, q1, r1-r3 all commands, the n-series to the host's end, w5 to 2,610
+(stopping at 2,611 in `51132b75d896`) and b1 all 19,744 commands (23,845 s).
 
 The [harness](../tools/parity/README.md) selects x64sc for `nethack.crt`.
 On sq7d the map and labels give `sys_waitkey` at `$C45E–$C464`, `nh_rng_x`

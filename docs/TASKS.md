@@ -1240,6 +1240,11 @@ Add new tasks at the bottom of the right section.
           commands as on the C128. With w5 and b1 above, **the C64 plays the whole
           comparison set as the C128 does.** (`replay.py` now exits 0 at the host's end on
           the C64 too, as on the C128; it had exited 2.)
+        - [x] 2026-12-18 pin 131 (Jolyon, 2026-12-17: "I agree"): #125's fix (127-128) and
+          #126-#128's (129-131) join the pinned compiler (ADR-0007); far50 is the far series
+          on it (27 commits). sq7h (C64) and fc101 (C128), linked with far50, replay the
+          whole set as sq7g and fc100: s1, q1, r1-r3 all commands; the n-series to the
+          host's end; w5 to 2,610; b1 to the end of the game.
         - [x] The game's end on the C64: it printed "reset the C128" and ran the C128's
           reset (`sta $ff00`), which on the C64 hangs in the KERNAL with BASIC's cold start
           running into the EasyFlash's ROMH. A C64 sequence (`$01` = `$37`, `$de02` = `$04`,

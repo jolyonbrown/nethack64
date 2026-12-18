@@ -72,9 +72,10 @@ command 2,582: a compiler fault (compat #126) handed a stale pointer to `x_monna
 fork's far49 fixes it and two neighbours (#127, #128); with it (sq7g) **w5 matches to 2,610,
 as on the C128**, up to the full monster space, and BotHack's b1, 19,744 commands, to the
 game's end: **the C64 now plays the whole comparison set as the C128 does** (sq7g reran
-the rest, 2026-12-16). The C128 with the same sources and compiler (fc100) plays it as fc99. Fixes for
-the compiler bugs themselves (pin candidates 127-128 and #126-#128) await Jolyon in
-`docs/TO-DECIDE.md`.
+the rest, 2026-12-16). The C128 with the same sources and compiler (fc100) plays it as fc99. The fixes
+for #125-#128 joined the pinned compiler on 2026-12-18 (131 commits, ADR-0007) and the far
+series moved onto it (far50); relinked with it, the C64 (sq7h) and the C128 (fc101) play the
+whole set as before.
 BotHack's games replayed on the C128 (TASKS T2.15) test longer play: its first,
 19,744 commands, matches the host to the game's end on fc93 (after two display faults, compat
 #119 and three 16-bit uses of the start time, ADR-0011, were fixed); fc93 also matches the
