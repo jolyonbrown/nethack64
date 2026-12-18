@@ -1,7 +1,7 @@
-From 44e0f39a61d2285b63a8ed2d8ce2e9ace1f9a611 Mon Sep 17 00:00:00 2001
+From 9889e09d7714827914891c8e2cceab4ade9fd1d0 Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Mon, 23 Nov 2026 02:58:34 +0000
-Subject: [PATCH 20/26] Far spaces: an access through a pointer variable is
+Subject: [PATCH 20/27] Far spaces: an access through a pointer variable is
  translated
 
 FarSpaceOfOperand() kept an access near when its memory base was a
@@ -169,10 +169,10 @@ index 00000000..9f310184
 +	return calls == 5 ? 0 : (calls > 99 ? 99 : calls);
 +}
 diff --git a/autotest/makefile b/autotest/makefile
-index acbf4c29..86270be7 100644
+index 3d6dcddc..078a99e5 100644
 --- a/autotest/makefile
 +++ b/autotest/makefile
-@@ -97,6 +97,13 @@ farcharstest: farcharstest.c
+@@ -111,6 +111,13 @@ farcharstest: farcharstest.c
  	$(OSCAR64_CC) -ea -g -Os -n -dFARXZ -dOSCAR_FARCHARS $<
  	$(OSCAR64_CC) -ea -g -O3 -n -dFARXZ -dOSCAR_FARCHARS $<
  
@@ -187,7 +187,7 @@ index acbf4c29..86270be7 100644
  	$(OSCAR64_CC) -ea -g -O0 -n $<
  	$(OSCAR64_CC) -ea -g -O1 -n $<
 diff --git a/oscar64/InterCode.cpp b/oscar64/InterCode.cpp
-index 08d04b54..818673e3 100644
+index d01c7d17..3e5d3a2c 100644
 --- a/oscar64/InterCode.cpp
 +++ b/oscar64/InterCode.cpp
 @@ -1,4 +1,5 @@
@@ -196,7 +196,7 @@ index 08d04b54..818673e3 100644
  #include "CompilerTypes.h"
  
  #include <stdio.h>
-@@ -27022,7 +27023,23 @@ void InterCodeBasicBlock::PeepholeOptimization(const GrowingVariableArray& stati
+@@ -27040,7 +27041,23 @@ void InterCodeBasicBlock::PeepholeOptimization(const GrowingVariableArray& stati
  // whatever the type said; an object known to be near (a global elsewhere, a local) needs
  // no translation even if its type is far (#pragma farspace's identity window: a near
  // object of a far type is at its own address); an address not known is far by its type.
@@ -221,7 +221,7 @@ index 08d04b54..818673e3 100644
  {
  	if (op.mMemory == IM_GLOBAL)
  		return (op.mLinkerObject && op.mLinkerObject->mSection) ? op.mLinkerObject->mSection->mFarSpace : 0;
-@@ -27030,8 +27047,11 @@ static int FarSpaceOfOperand(const InterOperand& op)
+@@ -27048,8 +27065,11 @@ static int FarSpaceOfOperand(const InterOperand& op)
  	{
  		if (op.mMemoryBase == IM_GLOBAL && op.mLinkerObject && op.mLinkerObject->mSection)
  			return op.mLinkerObject->mSection->mFarSpace;
@@ -234,7 +234,7 @@ index 08d04b54..818673e3 100644
  		return op.mFarSpace;
  	}
  	return 0;
-@@ -27159,7 +27179,7 @@ static bool FarGroupUsedAhead(InterCodeBasicBlock* b, int space, int temp)
+@@ -27177,7 +27197,7 @@ static bool FarGroupUsedAhead(InterCodeBasicBlock* b, int space, int temp)
  			if ((k == 0 && (ins->mCode == IC_LOAD || ins->mCode == IC_COPY)) || (k == 1 && (ins->mCode == IC_STORE || ins->mCode == IC_FILL || ins->mCode == IC_COPY)))
  			{
  				const InterOperand& op = ins->mSrc[k];
@@ -243,7 +243,7 @@ index 08d04b54..818673e3 100644
  					return true;
  			}
  		}
-@@ -27198,16 +27218,16 @@ bool InterCodeBasicBlock::LowerFarAccesses(const ExpandingArray<FarGroup>& inher
+@@ -27216,16 +27236,16 @@ bool InterCodeBasicBlock::LowerFarAccesses(const ExpandingArray<FarGroup>& inher
  		switch (ins->mCode)
  		{
  		case IC_LOAD:
@@ -264,7 +264,7 @@ index 08d04b54..818673e3 100644
  			break;
  		case IC_CALL:
  		case IC_CALL_NATIVE:
-@@ -27345,7 +27365,7 @@ bool InterCodeBasicBlock::LowerFarAccesses(const ExpandingArray<FarGroup>& inher
+@@ -27363,7 +27383,7 @@ bool InterCodeBasicBlock::LowerFarAccesses(const ExpandingArray<FarGroup>& inher
  					xins->mSrc[0].mType = IT_POINTER;
  					xins->mSrc[0].mTemp = op.mTemp;
  					xins->mConst.mType = IT_INT32;
@@ -273,7 +273,7 @@ index 08d04b54..818673e3 100644
  					xins->mNumOperands = 1;
  					xins->mDst.mType = IT_POINTER;
  					xins->mDst.mTemp = mProc->AddTemporary(IT_POINTER);
-@@ -27370,7 +27390,7 @@ bool InterCodeBasicBlock::LowerFarAccesses(const ExpandingArray<FarGroup>& inher
+@@ -27388,7 +27408,7 @@ bool InterCodeBasicBlock::LowerFarAccesses(const ExpandingArray<FarGroup>& inher
  					op.mRestricted = 0;
  				}
  				else

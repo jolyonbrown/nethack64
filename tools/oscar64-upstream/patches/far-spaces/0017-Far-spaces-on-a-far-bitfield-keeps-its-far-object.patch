@@ -1,7 +1,7 @@
-From 0f8f06af7854db74b15077b2e14475d1b15165cd Mon Sep 17 00:00:00 2001
+From dff051b28c50accc1858bc52cde052d30440abfd Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Thu, 26 Nov 2026 21:24:51 +0000
-Subject: [PATCH 17/26] Far spaces: ++/-- on a far bitfield keeps its far
+Subject: [PATCH 17/27] Far spaces: ++/-- on a far bitfield keeps its far
  object
 
 The pin's fix of ++/-- on a bitfield (its reference keeps the bitfield's bits
@@ -133,10 +133,10 @@ index 00000000..74dcca0c
 +	return 0;
 +}
 diff --git a/autotest/makefile b/autotest/makefile
-index d729590d..fc06938c 100644
+index f388261a..868f81d8 100644
 --- a/autotest/makefile
 +++ b/autotest/makefile
-@@ -97,6 +97,13 @@ farcharstest: farcharstest.c
+@@ -111,6 +111,13 @@ farcharstest: farcharstest.c
  	$(OSCAR64_CC) -ea -g -Os -n -dFARXZ -dOSCAR_FARCHARS $<
  	$(OSCAR64_CC) -ea -g -O3 -n -dFARXZ -dOSCAR_FARCHARS $<
  

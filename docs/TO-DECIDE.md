@@ -7,62 +7,6 @@ TASKS.md, the pin). Session notes point here rather than repeating the questions
 
 ## Open
 
-### Pin addition: cheap inlining's frame and arguments (r116-r118, compat #126-#128)
-*Raised 2026-12-15 (Claude), after Codex's review.* Oscar64's cheap inlining puts a
-one-block function's body, with its call, into the caller. Three bugs, all upstream (the
-release and main to 0092f88) and in the pin, each wrong code with no diagnostic:
-- **#126**: in a caller that already has a call frame, the frame pushed for the inlined call
-  stays dynamic, but the caller is not marked as having a dynamic stack, so it reads its own
-  parameters through the moved stack pointer. **This is w5's C64 divergence at command
-  2,582**: bankgen's `m_monnam__x5()` passed a stale word as the monster, so the minion priest
-  of Moloch that killed the hero had "unknown alignment" (the C128 has the same code; its
-  stale word happened to be harmless).
-- **#127** (found by Codex): `RTS` did not count as using SP and FP in `UsesZeroPage()` and
-  `LoadsZeroPage()`, so the store that pops such a frame just before a return was dropped,
-  leaving the stack six bytes low. Only shows with #126's shape; with #126 fixed it matters.
-- **#128** (found by Codex): an inlined function passing its parameters on in another order
-  (`inner(a, b) { return callee(b, a); }`) lost one.
-
-The fixes are the far fork's commits 27-29 (far49, `tools/oscar64-upstream/patches/far-spaces/
-0027-0029`; 0030 is an `OSCAR64_CHEAPINLINE` diagnostic), with two autotests that fail on far48
-at every level but -O0 and pass on far49; make check passes (1,906 results). In both games the
-diagnostic shows the frame fix changing three functions (`m_monnam__x5`, `doputon`,
-`makelevel`), of which only `m_monnam__x5` was wrong before; the argument fix changes none.
-The game links as sq7g (C64) and fc100 (C128) with far49 already, since far-fork fixes are
-ours; the question is the pin, which the far series sits on. With far49 the C64 plays w5 to
-2,610 as the C128 does (2026-12-15).
-Options:
-1. **add them to the pin now** (as 127-129, or after #125's 127-128 if that is approved), then
-   the far series on the new pin, as for #117/#119;
-2. keep them in the far fork only until the next round of pin fixes.
-Recommendation: 1, with #125's candidate: both are small, reviewed and tested, and the
-cheap-inlining shape is common in bankgen's wrappers.
-
-### Pin addition: a block copy across objects (r115, compat #125)
-*Raised 2026-12-14 (Claude), after three Codex review rounds.* At native `-Os`, Oscar64 turns a
-run of `LDA`/`STA` pairs at consecutive offsets into one indexed loop without checking that
-the bytes come from (and go to) one object: `out[0] = str[0]; out[1] = str[0] >> 8;
-out[2] = bytes[2];` read `str + 2` for `bytes[2]`. Upstream's (release v1.32.273 has it).
-It is in the C64 game: the shared trampolines' menu adapter took the "preselected" flag from
-the wrong slot, so the wizard's level menu teleported to the first level listed (s1, command
-1). The game works around it already (sq7e: all slots in one object), and s1 then plays as
-the host to its end on the C64. A scan of every copy loop in both games' listings (fc99,
-sq7e: 562 and 567 loops) found no other loop crossing objects.
-The fix (`build/pin-candidates-2026-12-14/`, two commits on the dev repo's
-`nethack64/pin-127`): every pair (and triple) must use the first one's objects; also, from
-the reviews, no volatile or memory mapped access joins such a loop (it runs them backwards),
-the `LDY #n / STA (zp),y` run checks its pointer, `store32`/`load32` take only literal zero
-page, at most 128 rounds, and no run from below `$100` over `$00ff` (Codex reproduced that one).
-Three autotests fail on the pin at `-Os` and pass with it at every level; Oscar64's suite
-passes; Codex accepted round 3. The game's code changes in about 30 files (+30 bytes in 1.22
-MB): rejected merges let other reductions run, and none of the changed sites was wrong before.
-Options:
-1. **add it to the pin now** (127-128), then the far series on it and both games relinked and
-   replayed, as for #117/#119;
-2. keep the workaround only, and add it with the next round of pin fixes.
-Recommendation: 1: it is small, reviewed, and the bug is easy to hit again from generated
-code (bankgen writes many such copies).
-
 ### The C64's font under the I/O: may code read the RAM at `$DF00-$DFFF` with the I/O out?
 *Raised 2026-12-12 (Claude), squeeze step 3.* The C64 keeps its 768-byte font in main RAM. Under
 the I/O, `$D000-$DCC9` holds the screen's data since L1, and the only room for the font is
@@ -101,6 +45,67 @@ replays and testing, but not true to the game. Changing that is game behaviour, 
 an ADR.
 
 ## Decided
+
+### Pin additions: compat #125-#128
+*Decided 2026-12-17. Jolyon: "I agree" (option 1 for both).* #125's fix joined the pin as
+127-128 and the cheap-inlining fixes (#126-#128) as 129-131 (ADR-0007, "Added on
+2026-12-18"); the far series moved onto pin 131 as 27 commits (far50).
+
+#### As raised: Pin addition: a block copy across objects (r115, compat #125)
+*Raised 2026-12-14 (Claude), after three Codex review rounds.* At native `-Os`, Oscar64 turns a
+run of `LDA`/`STA` pairs at consecutive offsets into one indexed loop without checking that
+the bytes come from (and go to) one object: `out[0] = str[0]; out[1] = str[0] >> 8;
+out[2] = bytes[2];` read `str + 2` for `bytes[2]`. Upstream's (release v1.32.273 has it).
+It is in the C64 game: the shared trampolines' menu adapter took the "preselected" flag from
+the wrong slot, so the wizard's level menu teleported to the first level listed (s1, command
+1). The game works around it already (sq7e: all slots in one object), and s1 then plays as
+the host to its end on the C64. A scan of every copy loop in both games' listings (fc99,
+sq7e: 562 and 567 loops) found no other loop crossing objects.
+The fix (`build/pin-candidates-2026-12-14/`, two commits on the dev repo's
+`nethack64/pin-127`): every pair (and triple) must use the first one's objects; also, from
+the reviews, no volatile or memory mapped access joins such a loop (it runs them backwards),
+the `LDY #n / STA (zp),y` run checks its pointer, `store32`/`load32` take only literal zero
+page, at most 128 rounds, and no run from below `$100` over `$00ff` (Codex reproduced that one).
+Three autotests fail on the pin at `-Os` and pass with it at every level; Oscar64's suite
+passes; Codex accepted round 3. The game's code changes in about 30 files (+30 bytes in 1.22
+MB): rejected merges let other reductions run, and none of the changed sites was wrong before.
+Options:
+1. **add it to the pin now** (127-128), then the far series on it and both games relinked and
+   replayed, as for #117/#119;
+2. keep the workaround only, and add it with the next round of pin fixes.
+Recommendation: 1: it is small, reviewed, and the bug is easy to hit again from generated
+code (bankgen writes many such copies).
+
+#### As raised: Pin addition: cheap inlining's frame and arguments (r116-r118, compat #126-#128)
+*Raised 2026-12-15 (Claude), after Codex's review.* Oscar64's cheap inlining puts a
+one-block function's body, with its call, into the caller. Three bugs, all upstream (the
+release and main to 0092f88) and in the pin, each wrong code with no diagnostic:
+- **#126**: in a caller that already has a call frame, the frame pushed for the inlined call
+  stays dynamic, but the caller is not marked as having a dynamic stack, so it reads its own
+  parameters through the moved stack pointer. **This is w5's C64 divergence at command
+  2,582**: bankgen's `m_monnam__x5()` passed a stale word as the monster, so the minion priest
+  of Moloch that killed the hero had "unknown alignment" (the C128 has the same code; its
+  stale word happened to be harmless).
+- **#127** (found by Codex): `RTS` did not count as using SP and FP in `UsesZeroPage()` and
+  `LoadsZeroPage()`, so the store that pops such a frame just before a return was dropped,
+  leaving the stack six bytes low. Only shows with #126's shape; with #126 fixed it matters.
+- **#128** (found by Codex): an inlined function passing its parameters on in another order
+  (`inner(a, b) { return callee(b, a); }`) lost one.
+
+The fixes are the far fork's commits 27-29 (far49, `tools/oscar64-upstream/patches/far-spaces/
+0027-0029`; 0030 is an `OSCAR64_CHEAPINLINE` diagnostic), with two autotests that fail on far48
+at every level but -O0 and pass on far49; make check passes (1,906 results). In both games the
+diagnostic shows the frame fix changing three functions (`m_monnam__x5`, `doputon`,
+`makelevel`), of which only `m_monnam__x5` was wrong before; the argument fix changes none.
+The game links as sq7g (C64) and fc100 (C128) with far49 already, since far-fork fixes are
+ours; the question is the pin, which the far series sits on. With far49 the C64 plays w5 to
+2,610 as the C128 does (2026-12-15).
+Options:
+1. **add them to the pin now** (as 127-129, or after #125's 127-128 if that is approved), then
+   the far series on the new pin, as for #117/#119;
+2. keep them in the far fork only until the next round of pin fixes.
+Recommendation: 1, with #125's candidate: both are small, reviewed and tested, and the
+cheap-inlining shape is common in bankgen's wrappers.
 
 ### Pin additions: compat #117 and #119 now, #116 and #118 another round
 *Decided 2026-12-12. Jolyon: "Happy to follow your recommendations" (option 1).* #119 and

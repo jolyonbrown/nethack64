@@ -146,8 +146,10 @@ Jolyon has read its explanation and said yes. Until then, branches stay local.
   each, for cheap inlining (r116-r118, compat #126-#128): a frame pushed for an inlined call
   makes the caller's stack dynamic, RTS keeps the stack and frame pointers in use, and each
   parameter binds to the caller's own store; 30, the diagnostic `OSCAR64_CHEAPINLINE`. 1,906
-  autotests pass; candidates for the pin (`docs/TO-DECIDE.md`). sq7g, the C64 linked with
-  it, plays w5 to 2,610 as the C128.)
+  autotests pass. sq7g, the C64 linked with it, plays w5 to 2,610 as the C128. 2026-12-18:
+  those three and compat #125's fix joined the pin as 127-131 (Jolyon: "I agree"), and the
+  series moved onto pin 131: 27 commits, far49's 26 and the diagnostic; with the pin it
+  gives far49's compiler sources plus 127-128 (far50).)
 - **Reproducible output.** v1.32.273 and the eight-commit pin read several
   members of their own data structures before anything has written them, so what
   they emit can depend on what the compiler's heap held: the install path, the

@@ -1,7 +1,7 @@
-From 843a26cd7b2a7b84bc1132ac5f8c041bec4c1001 Mon Sep 17 00:00:00 2001
+From c7eb46cbea824720f3334796811862df48c80bdc Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Wed, 18 Nov 2026 03:45:00 +0000
-Subject: [PATCH 05/26] Far spaces: a page translation in five bytes (farxzN),
+Subject: [PATCH 05/27] Far spaces: a page translation in five bytes (farxzN),
  single accesses by page
 
 An access alone within its far object now translates only the page, as a
@@ -52,10 +52,10 @@ index a6236ee3..43a81b4f 100644
  unsigned char xoff, xlo;
  
 diff --git a/autotest/makefile b/autotest/makefile
-index 680dfa41..55776478 100644
+index aefb5f34..4d026cf5 100644
 --- a/autotest/makefile
 +++ b/autotest/makefile
-@@ -78,6 +78,11 @@ farspacetest: farspacetest.c
+@@ -92,6 +92,11 @@ farspacetest: farspacetest.c
  	$(OSCAR64_CC) -ea -g -O0 -n $<
  	$(OSCAR64_CC) -ea -g -Os -n $<
  	$(OSCAR64_CC) -ea -g -O3 -n $<
@@ -82,10 +82,10 @@ index 1642561a..a0bee7e3 100644
  		if (mCompilationUnits->mRuntimeScope->Lookup(Ident::Unique("farpins")))
  			RegisterRuntime(loc, Ident::Unique("farpins"));
 diff --git a/oscar64/InterCode.cpp b/oscar64/InterCode.cpp
-index 0d126bcb..1c0a8c4c 100644
+index 59eec423..6765d4de 100644
 --- a/oscar64/InterCode.cpp
 +++ b/oscar64/InterCode.cpp
-@@ -27324,7 +27324,30 @@ bool InterCodeBasicBlock::LowerFarAccesses(const ExpandingArray<FarGroup>& inher
+@@ -27342,7 +27342,30 @@ bool InterCodeBasicBlock::LowerFarAccesses(const ExpandingArray<FarGroup>& inher
  				if (g[k] == -2)
  					continue;
  				InterOperand& op = ins->mSrc[k];
@@ -118,7 +118,7 @@ index 0d126bcb..1c0a8c4c 100644
  					// through the group's translation, at the field's offset
  					op.mTemp = groups[g[k]].mXTemp;
 diff --git a/oscar64/NativeCodeGenerator.cpp b/oscar64/NativeCodeGenerator.cpp
-index 9d49a9f7..3b517985 100644
+index b58eb7f1..09051af2 100644
 --- a/oscar64/NativeCodeGenerator.cpp
 +++ b/oscar64/NativeCodeGenerator.cpp
 @@ -895,7 +895,7 @@ bool NativeCodeInstruction::IsUsedResultInstructions(NumberSet& requiredTemps)
@@ -148,7 +148,7 @@ index 9d49a9f7..3b517985 100644
  					return true;
  			}
  
-@@ -1897,7 +1897,7 @@ bool NativeCodeInstruction::LoadsZeroPage(int address) const
+@@ -1902,7 +1902,7 @@ bool NativeCodeInstruction::LoadsZeroPage(int address) const
  
  			if (mFlags & NCIF_USE_ZP_32_X)
  			{
@@ -157,7 +157,7 @@ index 9d49a9f7..3b517985 100644
  					return true;
  			}
  
-@@ -5153,7 +5153,7 @@ void NativeCodeInstruction::FilterRegUsage(NumberSet& requiredTemps, NumberSet&
+@@ -5163,7 +5163,7 @@ void NativeCodeInstruction::FilterRegUsage(NumberSet& requiredTemps, NumberSet&
  			}
  			if (mFlags & NCIF_USE_ZP_32_X)
  			{
@@ -166,7 +166,7 @@ index 9d49a9f7..3b517985 100644
  				{
  					if (!providedTemps[mParam + i])
  						requiredTemps += mParam + i;
-@@ -13571,9 +13571,11 @@ void NativeCodeBasicBlock::UnaryOperator(InterCodeProcedure* proc, NativeCodePro
+@@ -13581,9 +13581,11 @@ void NativeCodeBasicBlock::UnaryOperator(InterCodeProcedure* proc, NativeCodePro
  		int	sreg = BC_REG_TMP + proc->mTempOffset[ins->mSrc[0].mTemp];
  		int	space = int(ins->mConst.mIntConst & 0xff), offset = int((ins->mConst.mIntConst >> 8) & 0xff);
  		int	slot = int((ins->mConst.mIntConst >> 16) & 0xff);	// a group's pin slot + 1, 0 none
@@ -180,7 +180,7 @@ index 9d49a9f7..3b517985 100644
  
  		if (offset)
  		{
-@@ -13584,6 +13586,24 @@ void NativeCodeBasicBlock::UnaryOperator(InterCodeProcedure* proc, NativeCodePro
+@@ -13594,6 +13596,24 @@ void NativeCodeBasicBlock::UnaryOperator(InterCodeProcedure* proc, NativeCodePro
  			mIns.Push(NativeCodeInstruction(ins, ASMIT_STA, ASMIM_ZERO_PAGE, treg));
  			mIns.Push(NativeCodeInstruction(ins, ASMIT_STX, ASMIM_ZERO_PAGE, treg + 1));
  		}
@@ -205,7 +205,7 @@ index 9d49a9f7..3b517985 100644
  		else
  		{
  			mIns.Push(NativeCodeInstruction(ins, ASMIT_LDX, ASMIM_ZERO_PAGE, sreg + 1));
-@@ -17406,9 +17426,9 @@ void NativeCodeBasicBlock::CollectZeroPageUsage(NumberSet& used, NumberSet &modi
+@@ -17416,9 +17436,9 @@ void NativeCodeBasicBlock::CollectZeroPageUsage(NumberSet& used, NumberSet &modi
  
  						if (mIns[i].mFlags & NCIF_USE_ZP_32_X)
  						{
@@ -217,7 +217,7 @@ index 9d49a9f7..3b517985 100644
  								pairs += mIns[i].mParam + j;
  						}
  					}
-@@ -41714,8 +41734,8 @@ bool NativeCodeBasicBlock::IsFinalZeroPageUseTail(const NativeCodeBasicBlock* bl
+@@ -41724,8 +41744,8 @@ bool NativeCodeBasicBlock::IsFinalZeroPageUseTail(const NativeCodeBasicBlock* bl
  			{
  				if (mIns[i].mFlags & NCIF_USE_ZP_32_X)
  				{
@@ -228,7 +228,7 @@ index 9d49a9f7..3b517985 100644
  						return false;
  				}
  			}
-@@ -41829,8 +41849,8 @@ bool NativeCodeBasicBlock::IsFinalZeroPageUse(const NativeCodeBasicBlock* block,
+@@ -41839,8 +41859,8 @@ bool NativeCodeBasicBlock::IsFinalZeroPageUse(const NativeCodeBasicBlock* block,
  
  					if (mIns[at].mFlags & NCIF_USE_ZP_32_X)
  					{
@@ -239,7 +239,7 @@ index 9d49a9f7..3b517985 100644
  							return false;
  					}
  				}
-@@ -72962,6 +72982,14 @@ LinkerObject* NativeCodeGenerator::AllocateShortMulTable(InterOperator op, int f
+@@ -73009,6 +73029,14 @@ LinkerObject* NativeCodeGenerator::AllocateShortMulTable(InterOperator op, int f
  	}
  }
  

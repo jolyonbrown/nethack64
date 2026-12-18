@@ -1,7 +1,7 @@
-From 58fd3cc2044f7dd19adf106d4f8bb585f2dfb242 Mon Sep 17 00:00:00 2001
+From 586b34f8d6a309bfdf7e5a9d372a1083f8f00563 Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Fri, 4 Dec 2026 21:30:37 +0000
-Subject: [PATCH 24/26] Far spaces: a procedure's summary keeps the far globals
+Subject: [PATCH 24/27] Far spaces: a procedure's summary keeps the far globals
  it reads and writes
 
 LowerFarAccesses() turns an access to a far global into an access through the global's
@@ -123,10 +123,10 @@ index 00000000..f750ffc7
 +	return fails;
 +}
 diff --git a/autotest/makefile b/autotest/makefile
-index 86270be7..58f889db 100644
+index 078a99e5..eefb5a54 100644
 --- a/autotest/makefile
 +++ b/autotest/makefile
-@@ -111,6 +111,13 @@ farcondtest: farcondtest.c
+@@ -125,6 +125,13 @@ farcondtest: farcondtest.c
  	$(OSCAR64_CC) -ea -g -O2 -n $<
  	$(OSCAR64_CC) -ea -g -O3 -n $<
  
@@ -141,10 +141,10 @@ index 86270be7..58f889db 100644
  	$(OSCAR64_CC) -ea -g -O0 -n $<
  	$(OSCAR64_CC) -ea -g -O1 -n $<
 diff --git a/oscar64/InterCode.cpp b/oscar64/InterCode.cpp
-index c263e409..a00015b7 100644
+index b771aa08..9ddabf6f 100644
 --- a/oscar64/InterCode.cpp
 +++ b/oscar64/InterCode.cpp
-@@ -27355,6 +27355,17 @@ bool InterCodeBasicBlock::LowerFarAccesses(const ExpandingArray<FarGroup>& inher
+@@ -27373,6 +27373,17 @@ bool InterCodeBasicBlock::LowerFarAccesses(const ExpandingArray<FarGroup>& inher
  				if (g[k] == -2)
  					continue;
  				InterOperand& op = ins->mSrc[k];
@@ -162,7 +162,7 @@ index c263e409..a00015b7 100644
  				if (g[k] >= 0 && groups[g[k]].mSlot < 0)
  				{
  					// an access within its object alone: its page is the pointer's (an object
-@@ -29561,6 +29572,9 @@ void InterCodeProcedure::BuildLocalAliasTable(void)
+@@ -29579,6 +29590,9 @@ void InterCodeProcedure::BuildLocalAliasTable(void)
  // entered from one block only comes after it and takes over the groups it leaves open
  bool InterCodeProcedure::LowerFarAccesses(void)
  {
@@ -172,7 +172,7 @@ index c263e409..a00015b7 100644
  	ExpandingArray<InterCodeBasicBlock*>	order, stack;
  	ResetVisited();
  	stack.Push(mEntryBlock);
-@@ -31050,6 +31064,13 @@ void InterCodeProcedure::Close(void)
+@@ -31084,6 +31098,13 @@ void InterCodeProcedure::Close(void)
  #endif
  	ResetVisited();
  	mEntryBlock->CollectGlobalReferences(mReferencedGlobals, mModifiedGlobals, mStoresIndirect, mLoadsIndirect, mGlobalsChecked);

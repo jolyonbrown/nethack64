@@ -1,7 +1,7 @@
-From 935c20133019d1146c3fbaa5c9e830fe0baf0c99 Mon Sep 17 00:00:00 2001
+From 246ff4fe32c2af20d9ba7e13af07d7d95fa9f992 Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Sat, 21 Nov 2026 23:06:11 +0000
-Subject: [PATCH 11/26] Far characters: #pragma farchars, #pragma strings
+Subject: [PATCH 11/27] Far characters: #pragma farchars, #pragma strings
 
 #pragma farchars(n) makes far space n the character space: Declaration::FarSpace
 answers it for a one-byte integer type, so a byte reached through a pointer is
@@ -287,10 +287,10 @@ index 00000000..9aa36daa
 +	return fails;
 +}
 diff --git a/autotest/makefile b/autotest/makefile
-index 9ca69496..05ccfc7e 100644
+index 8320d29d..a43b4382 100644
 --- a/autotest/makefile
 +++ b/autotest/makefile
-@@ -79,6 +79,24 @@ fardefaulttest: fardefaulttest.c
+@@ -93,6 +93,24 @@ fardefaulttest: fardefaulttest.c
  	$(OSCAR64_CC) -ea -g -Os -n $<
  	$(OSCAR64_CC) -ea -g -O3 -n $<
  
@@ -459,10 +459,10 @@ index 11267706..eec97dd2 100644
  }
  
 diff --git a/oscar64/InterCode.cpp b/oscar64/InterCode.cpp
-index 1c0a8c4c..08d04b54 100644
+index 6765d4de..d01c7d17 100644
 --- a/oscar64/InterCode.cpp
 +++ b/oscar64/InterCode.cpp
-@@ -21299,7 +21299,10 @@ bool InterCodeBasicBlock::MapLateIntrinsics(void)
+@@ -21317,7 +21317,10 @@ bool InterCodeBasicBlock::MapLateIntrinsics(void)
  		{
  			InterInstruction* ins(mInstructions[i]);
  
@@ -473,7 +473,7 @@ index 1c0a8c4c..08d04b54 100644
  				ins->mSrc[0].mLinkerObject->mProc &&
  				ins->mSrc[0].mLinkerObject->mProc->mIntrinsicFunction &&
  				!strcmp(ins->mSrc[0].mLinkerObject->mIdent->mString, "memcpy"))
-@@ -27215,6 +27218,14 @@ bool InterCodeBasicBlock::LowerFarAccesses(const ExpandingArray<FarGroup>& inher
+@@ -27233,6 +27236,14 @@ bool InterCodeBasicBlock::LowerFarAccesses(const ExpandingArray<FarGroup>& inher
  			break;
  		}
  

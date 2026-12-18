@@ -1,7 +1,7 @@
-From f615d8bcabc36a6e607dd2c1487959411d01dcf8 Mon Sep 17 00:00:00 2001
+From 790f587e0deeb7ab9136b43969ddd246de3bfabf Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Tue, 17 Nov 2026 10:49:38 +0000
-Subject: [PATCH 01/26] Far spaces: typed far data, translated at each access
+Subject: [PATCH 01/27] Far spaces: typed far data, translated at each access
  (WIP)
 
 #pragma farspace(n, tag, ...) puts struct types in far space n, and
@@ -116,7 +116,7 @@ index 2dbc06a7..53cd6a78 100644
  };
  
 diff --git a/oscar64/InterCode.cpp b/oscar64/InterCode.cpp
-index d28357f7..d89c964d 100644
+index b8c45727..4bb5b965 100644
 --- a/oscar64/InterCode.cpp
 +++ b/oscar64/InterCode.cpp
 @@ -4346,7 +4346,7 @@ void ValueSet::UpdateValue(InterCodeBasicBlock * block, InterInstruction * ins,
@@ -138,7 +138,7 @@ index d28357f7..d89c964d 100644
  	if (mMemory != IM_NONE && mMemory != IM_INDIRECT)
  	{
  		if (mVarIndex != op.mVarIndex || mLinkerObject != op.mLinkerObject)
-@@ -27012,6 +27015,158 @@ void InterCodeBasicBlock::PeepholeOptimization(const GrowingVariableArray& stati
+@@ -27030,6 +27033,158 @@ void InterCodeBasicBlock::PeepholeOptimization(const GrowingVariableArray& stati
  	}
  }
  
@@ -297,7 +297,7 @@ index d28357f7..d89c964d 100644
  void InterCodeBasicBlock::CheckNullptrDereference(void) 
  {
  	if (!mVisited)
-@@ -30356,6 +30511,13 @@ void InterCodeProcedure::Close(void)
+@@ -30390,6 +30545,13 @@ void InterCodeProcedure::Close(void)
  	mEntryBlock->ReduceTempLivetimes();
  	DisassembleDebug("reduce temp livetimes");
  
@@ -525,10 +525,10 @@ index ce7cf0d3..7945f2a9 100644
  	LinkerSection(void);
  
 diff --git a/oscar64/NativeCodeGenerator.cpp b/oscar64/NativeCodeGenerator.cpp
-index b382a4ff..c213cc16 100644
+index 5083fab7..53de5baa 100644
 --- a/oscar64/NativeCodeGenerator.cpp
 +++ b/oscar64/NativeCodeGenerator.cpp
-@@ -13561,6 +13561,27 @@ void NativeCodeBasicBlock::UnaryOperator(InterCodeProcedure* proc, NativeCodePro
+@@ -13571,6 +13571,27 @@ void NativeCodeBasicBlock::UnaryOperator(InterCodeProcedure* proc, NativeCodePro
  {
  	int	treg = BC_REG_TMP + proc->mTempOffset[ins->mDst.mTemp];
  

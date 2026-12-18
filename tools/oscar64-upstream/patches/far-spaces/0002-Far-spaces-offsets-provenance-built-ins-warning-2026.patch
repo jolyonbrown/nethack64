@@ -1,7 +1,7 @@
-From 3cce87432d9c42aabad210c7f8fdb024aa1e81d1 Mon Sep 17 00:00:00 2001
+From 30b5816a354aba036bef355e29e8dfa2e08504d6 Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Tue, 17 Nov 2026 11:12:04 +0000
-Subject: [PATCH 02/26] Far spaces: offsets, provenance, built-ins, warning
+Subject: [PATCH 02/27] Far spaces: offsets, provenance, built-ins, warning
  2026, bytecode error
 
 - farxoN: the address in A and X plus an offset under 256 in Y,
@@ -162,10 +162,10 @@ index 00000000..6fcbf56c
 +	return fails;
 +}
 diff --git a/autotest/makefile b/autotest/makefile
-index 875733e1..680dfa41 100644
+index 9e5af4bf..aefb5f34 100644
 --- a/autotest/makefile
 +++ b/autotest/makefile
-@@ -72,6 +72,13 @@ paramforwardtest: paramforwardtest.c
+@@ -86,6 +86,13 @@ cheapinlineargstest: cheapinlineargstest.c
  	$(OSCAR64_CC) -ea -g -O3 -n $<
  
  # testn
@@ -223,10 +223,10 @@ index 5823e250..34684654 100644
  	EERR_GENERIC = 3000,
  	EERR_FILE_NOT_FOUND,
 diff --git a/oscar64/InterCode.cpp b/oscar64/InterCode.cpp
-index d89c964d..09956f6b 100644
+index 4bb5b965..b1cbac1e 100644
 --- a/oscar64/InterCode.cpp
 +++ b/oscar64/InterCode.cpp
-@@ -27042,7 +27042,7 @@ static int FarSpaceOfOperand(const InterOperand& op)
+@@ -27060,7 +27060,7 @@ static int FarSpaceOfOperand(const InterOperand& op)
  static void LowerFarOperand(InterCodeProcedure* proc, GrowingInstructionArray& instructions, int& i, InterOperand& op, int space)
  {
  	InterInstruction* ins = instructions[i];
@@ -235,7 +235,7 @@ index d89c964d..09956f6b 100644
  
  	if (op.mMemory == IM_GLOBAL)
  	{
-@@ -27079,9 +27079,15 @@ static void LowerFarOperand(InterCodeProcedure* proc, GrowingInstructionArray& i
+@@ -27097,9 +27097,15 @@ static void LowerFarOperand(InterCodeProcedure* proc, GrowingInstructionArray& i
  			atemp = cins->mDst.mTemp;
  		}
  	}
@@ -252,7 +252,7 @@ index d89c964d..09956f6b 100644
  		InterInstruction* lins = new InterInstruction(ins->mLocation, IC_LEA);
  		lins->mSrc[1].mMemory = IM_INDIRECT;
  		lins->mSrc[1].mType = IT_POINTER;
-@@ -27102,8 +27108,8 @@ static void LowerFarOperand(InterCodeProcedure* proc, GrowingInstructionArray& i
+@@ -27120,8 +27126,8 @@ static void LowerFarOperand(InterCodeProcedure* proc, GrowingInstructionArray& i
  	xins->mOperator = IA_FARXLAT;
  	xins->mSrc[0].mType = IT_POINTER;
  	xins->mSrc[0].mTemp = atemp;
@@ -492,10 +492,10 @@ index c15bb1c0..2c54852b 100644
  			}
  		}
 diff --git a/oscar64/NativeCodeGenerator.cpp b/oscar64/NativeCodeGenerator.cpp
-index c213cc16..55cc2d8b 100644
+index 53de5baa..db1b3ebe 100644
 --- a/oscar64/NativeCodeGenerator.cpp
 +++ b/oscar64/NativeCodeGenerator.cpp
-@@ -13563,21 +13563,36 @@ void NativeCodeBasicBlock::UnaryOperator(InterCodeProcedure* proc, NativeCodePro
+@@ -13573,21 +13573,36 @@ void NativeCodeBasicBlock::UnaryOperator(InterCodeProcedure* proc, NativeCodePro
  
  	if (ins->mOperator == IA_FARXLAT)
  	{

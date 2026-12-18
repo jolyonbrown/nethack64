@@ -1,7 +1,7 @@
-From 49042c1805e37d69c1dd00b7df943950ade3674c Mon Sep 17 00:00:00 2001
+From c0e980da7891ff81186996fa757835716b974bee Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Tue, 15 Dec 2026 14:12:26 +0000
-Subject: [PATCH 29/30] Cheap inlining binds each parameter to the caller's
+Subject: [PATCH 131/131] Cheap inlining binds each parameter to the caller's
  store before inserting
 
 CheapInlining() replaced each parameter load of the inlined function by the value the
@@ -21,10 +21,10 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  create mode 100644 autotest/cheapinlineargstest.c
 
 diff --git a/autotest/autotest.bat b/autotest/autotest.bat
-index 08be712d..4ea4a21f 100644
+index 123c6c63..f023d3e3 100644
 --- a/autotest/autotest.bat
 +++ b/autotest/autotest.bat
-@@ -426,6 +426,9 @@ rem @echo off
+@@ -429,6 +429,9 @@ rem @echo off
  @call :testn cheapinlineframetest.c
  @if %errorlevel% neq 0 goto :error
  
@@ -96,7 +96,7 @@ index 00000000..27c373e2
 +	return 0;
 +}
 diff --git a/autotest/makefile b/autotest/makefile
-index ebc13a5b..7b39f116 100644
+index 607551db..9e5af4bf 100644
 --- a/autotest/makefile
 +++ b/autotest/makefile
 @@ -78,6 +78,13 @@ cheapinlineframetest: cheapinlineframetest.c
@@ -110,14 +110,14 @@ index ebc13a5b..7b39f116 100644
 +	$(OSCAR64_CC) -ea -g -Os -n $<
 +	$(OSCAR64_CC) -ea -g -O3 -n $<
 +
- farparamfwdtest: farparamfwdtest.c
- 	$(OSCAR64_CC) -ea -g -n -dOSCAR_FARCHARS $<
- 	$(OSCAR64_CC) -ea -g -O2 -n -dOSCAR_FARCHARS $<
+ # testn
+ stripedarraytest: stripedarraytest.c
+ 	$(OSCAR64_CC) -ea -g -n $<
 diff --git a/oscar64/InterCode.cpp b/oscar64/InterCode.cpp
-index b03f3463..653bdfd1 100644
+index 5d32a613..b8c45727 100644
 --- a/oscar64/InterCode.cpp
 +++ b/oscar64/InterCode.cpp
-@@ -21138,12 +21138,23 @@ bool InterCodeBasicBlock::CheapInlining(int & numTemps)
+@@ -21115,12 +21115,23 @@ bool InterCodeBasicBlock::CheapInlining(int & numTemps)
  				int	ntemps = numTemps;
  				GrowingArray<int>	tmap(-1);
  
@@ -143,7 +143,7 @@ index b03f3463..653bdfd1 100644
  				}
  
  				if (!fail)
-@@ -21172,7 +21183,14 @@ bool InterCodeBasicBlock::CheapInlining(int & numTemps)
+@@ -21149,7 +21160,14 @@ bool InterCodeBasicBlock::CheapInlining(int & numTemps)
  						{
  						case IC_LOAD:
  						{

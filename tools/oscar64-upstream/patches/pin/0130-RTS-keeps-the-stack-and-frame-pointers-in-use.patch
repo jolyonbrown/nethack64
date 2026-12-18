@@ -1,7 +1,7 @@
-From 7584738901bea5799cf46d7947e2e382b27977e4 Mon Sep 17 00:00:00 2001
+From 53b60dbe122538bdda7d9a7853f1489a7651e14f Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Tue, 15 Dec 2026 14:12:26 +0000
-Subject: [PATCH 28/30] RTS keeps the stack and frame pointers in use
+Subject: [PATCH 130/131] RTS keeps the stack and frame pointers in use
 
 The native optimisations run before the epilogue is put in, on a block that ends in RTS.
 The register liveness already counts the stack and frame pointers as needed at RTS, but
@@ -54,7 +54,7 @@ index dd4a3bc9..6fbfc127 100644
  	assert(outer(s + 2) == s + 3);
  	assert(outer3(s, 1) == s + 3);
 diff --git a/oscar64/NativeCodeGenerator.cpp b/oscar64/NativeCodeGenerator.cpp
-index 601bee5f..87ecd1c7 100644
+index 664fa8f3..5083fab7 100644
 --- a/oscar64/NativeCodeGenerator.cpp
 +++ b/oscar64/NativeCodeGenerator.cpp
 @@ -1857,6 +1857,11 @@ bool NativeCodeInstruction::UsesZeroPage(int address) const

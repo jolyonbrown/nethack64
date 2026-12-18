@@ -1,0 +1,133 @@
+From e97e8b32ca7a58c510b9f22da72b564e0f26f510 Mon Sep 17 00:00:00 2001
+From: nethack64 <nethack64@invalid>
+Date: Mon, 14 Dec 2026 03:48:56 +0000
+Subject: [PATCH 128/131] A block copy loop does not wrap in the zero page;
+ test volatile order
+
+A literal absolute address below 256 is assembled in its zero page form, so
+an indexed run from $fd over $00ff wrapped to $0000 (native -Os). Such a run
+is no longer made a loop, in the pair and triple forms and in each joined
+sequence. copyloopzeropagetest.c covers the run from $fd; volatiletest.c
+checks through the test I/O's mirror registers that consecutive volatile
+stores stay in order.
+---
+ autotest/copyloopzeropagetest.c | 17 +++++++++++++++++
+ autotest/volatiletest.c         | 19 +++++++++++++++++++
+ oscar64/NativeCodeGenerator.cpp | 15 +++++++++++++--
+ 3 files changed, 49 insertions(+), 2 deletions(-)
+
+diff --git a/autotest/copyloopzeropagetest.c b/autotest/copyloopzeropagetest.c
+index 38c7f4d6..bb403983 100644
+--- a/autotest/copyloopzeropagetest.c
++++ b/autotest/copyloopzeropagetest.c
+@@ -25,8 +25,25 @@ __noinline void loadzp2(void)
+ 	a = b = zv;
+ }
+ 
++// a run from $fd over $00ff: the zero page form wrapped to $0000 for the last bytes
++__noinline unsigned long loadwrap(void)
++{
++	return *(unsigned long *)0xfd;
++}
++
++__noinline void loadwrap2(void)
++{
++	a = b = *(unsigned long *)0xfd;
++}
++
+ int main(void)
+ {
++	*(unsigned long *)0xfd = 0x0badcafeUL;
++	assert(loadwrap() == 0x0badcafeUL);
++	loadwrap2();
++	assert(a == 0x0badcafeUL);
++	assert(b == 0x0badcafeUL);
++
+ 	*(unsigned long *)0xfb = 0x12345678UL;
+ 
+ 	assert(load() == 0x12345678UL);
+diff --git a/autotest/volatiletest.c b/autotest/volatiletest.c
+index fb66ba8d..9b911a51 100644
+--- a/autotest/volatiletest.c
++++ b/autotest/volatiletest.c
+@@ -149,6 +149,24 @@ void test_loop_partial(void)
+ 	assert(udiff(u0, u1) == 101);
+ }
+ 
++// stores of consecutive volatile bytes stay in order: an indexed copy loop ran them backwards
++// (the three mirror registers share one value, so the last store is the one left)
++volatile char vin[3];
++
++__noinline void copy_mirrors(void)
++{
++	testio.mirror0 = vin[0];
++	testio.mirror1 = vin[1];
++	testio.mirror2 = vin[2];
++}
++
++void test_copyorder(void)
++{
++	vin[0] = 1; vin[1] = 2; vin[2] = 3;
++	copy_mirrors();
++	assert(testio.mirror0 == 3);
++}
++
+ int main(void)
+ {
+ 	test_readorder();
+@@ -157,4 +175,5 @@ int main(void)
+ 	test_unusedread();
+ 	test_readsmallfunc();
+ 	test_loop_partial();
++	test_copyorder();
+ }
+diff --git a/oscar64/NativeCodeGenerator.cpp b/oscar64/NativeCodeGenerator.cpp
+index 61de68a1..664fa8f3 100644
+--- a/oscar64/NativeCodeGenerator.cpp
++++ b/oscar64/NativeCodeGenerator.cpp
+@@ -55184,6 +55184,13 @@ static bool BlockCopyMayReorder(const NativeCodeInstruction& ins)
+ 	return !(ins.mFlags & (NCIF_VOLATILE | NCIF_MEMMAP));
+ }
+ 
++// A literal absolute address below 256 is assembled in its zero page form, and an indexed
++// zero page access wraps within the zero page: a run from there may not pass $00ff
++static bool BlockCopyWrapsZeroPage(const NativeCodeInstruction& ins, int n)
++{
++	return ins.mMode == ASMIM_ABSOLUTE && !ins.mLinkerObject && ins.mAddress < 256 && ins.mAddress + n > 256;
++}
++
+ static bool CheckBlockCopySequence(const ExpandingArray<NativeCodeInstruction>& ins, int si, int n)
+ {
+ 	if (si + 2 * n <= ins.Size() &&
+@@ -55204,6 +55211,8 @@ static bool CheckBlockCopySequence(const ExpandingArray<NativeCodeInstruction>&
+ 		}
+ 		if (ins[si + 2 * n - 1].mLive & (LIVE_CPU_REG_A | LIVE_CPU_REG_Z))
+ 			return false;
++		if (BlockCopyWrapsZeroPage(ins[si + 0], n) || BlockCopyWrapsZeroPage(ins[si + 1], n))
++			return false;
+ 
+ 		return true;
+ 	}
+@@ -55282,7 +55291,8 @@ bool NativeCodeBasicBlock::BlockSizeCopyReduction(NativeCodeProcedure* proc, int
+ 				i++;
+ 			}
+ 
+-			if (i > 2 && !BlockCopyRangesOverlap(mIns[si + 0], mIns[si + 1], i))
++			if (i > 2 && !BlockCopyRangesOverlap(mIns[si + 0], mIns[si + 1], i) &&
++				!BlockCopyWrapsZeroPage(mIns[si + 0], i) && !BlockCopyWrapsZeroPage(mIns[si + 1], i))
+ 			{
+ 				if (!(mIns[si + 0].mLive & LIVE_CPU_REG_X))
+ 				{
+@@ -55394,7 +55404,8 @@ bool NativeCodeBasicBlock::BlockSizeCopyReduction(NativeCodeProcedure* proc, int
+ 			}
+ 
+ 			if (i > 2 && !BlockCopyRangesOverlap(mIns[si + 0], mIns[si + 1], i) &&
+-				!BlockCopyRangesOverlap(mIns[si + 0], mIns[si + 2], i) && !BlockCopyRangesOverlap(mIns[si + 1], mIns[si + 2], i))
++				!BlockCopyRangesOverlap(mIns[si + 0], mIns[si + 2], i) && !BlockCopyRangesOverlap(mIns[si + 1], mIns[si + 2], i) &&
++				!BlockCopyWrapsZeroPage(mIns[si + 0], i) && !BlockCopyWrapsZeroPage(mIns[si + 1], i) && !BlockCopyWrapsZeroPage(mIns[si + 2], i))
+ 			{
+ 				if (!(mIns[si + 0].mLive & LIVE_CPU_REG_X))
+ 				{
+-- 
+2.43.0
+

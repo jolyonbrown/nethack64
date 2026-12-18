@@ -1,0 +1,261 @@
+From 3b7cf9b7524aa9349361b270ebe9d62467471053 Mon Sep 17 00:00:00 2001
+From: nethack64 <nethack64@invalid>
+Date: Mon, 14 Dec 2026 01:14:55 +0000
+Subject: [PATCH 127/131] A block copy keeps to its objects and leaves volatile
+ accesses alone
+
+BlockSizeCopyReduction and CheckBlockCopySequence took LDA/STA pairs at
+consecutive offsets for a block copy without checking that each load and store
+names the same linker object as the first: out[0] = str[0]; out[1] = str[0] >> 8;
+out[2] = bytes[2]; became one indexed loop from str, reading str + 2 for
+bytes[2] (native -Os). The LDA/STA/STA form (one load stored twice) and the
+LDY #n / STA (zp),y run had the same gap; the first also checked its first
+store twice instead of its second.
+
+Now every pair (and triple) must use the first one's objects; no volatile or
+memory mapped access joins such a loop, which runs the accesses backwards and
+interleaves the sequences it joins; a run is at most 128 rounds (LDX #n-1 ...
+DEX; BPL); store32/load32 replace a run only between literal zero page
+addresses, since they take the other address as a literal byte.
+autotest/copyobjectstest.c
+---
+ autotest/autotest.bat           |  3 ++
+ autotest/copyobjectstest.c      | 94 +++++++++++++++++++++++++++++++++
+ autotest/makefile               |  7 +++
+ oscar64/NativeCodeGenerator.cpp | 42 ++++++++++++---
+ 4 files changed, 138 insertions(+), 8 deletions(-)
+ create mode 100644 autotest/copyobjectstest.c
+
+diff --git a/autotest/autotest.bat b/autotest/autotest.bat
+index 11b1683a..45fac74b 100644
+--- a/autotest/autotest.bat
++++ b/autotest/autotest.bat
+@@ -423,6 +423,9 @@ rem @echo off
+ @call :testn loopheadaccutest.c
+ @if %errorlevel% neq 0 goto :error
+ 
++@call :testn copyobjectstest.c
++@if %errorlevel% neq 0 goto :error
++
+ @call :test constlocaltest.c
+ @if %errorlevel% neq 0 goto :error
+ 
+diff --git a/autotest/copyobjectstest.c b/autotest/copyobjectstest.c
+new file mode 100644
+index 00000000..1e07c497
+--- /dev/null
++++ b/autotest/copyobjectstest.c
+@@ -0,0 +1,94 @@
++// "out[0] = str[0]; out[1] = str[0] >> 8; out[2] = bytes[2];" is three LDA/STA pairs at
++// offsets 0, 1 and 2.  BlockSizeCopyReduction made them one indexed loop from str, since it
++// compared only the offsets: the third byte came from str + 2, not from bytes + 2.  The
++// same for a store into another object, and for one load stored twice (LDA/STA/STA).
++// Volatile accesses must not become such a loop at all: it runs them backwards.
++
++#include <assert.h>
++
++unsigned str[2];
++unsigned char bytes[3];
++unsigned char out[3];
++
++unsigned char da[2], db[4];
++
++unsigned char sa[3], sb[3];
++unsigned char ta[3], tb[3];
++
++volatile unsigned char vin[4];
++volatile unsigned char vout[4];
++
++// values the optimiser cannot see from main
++__noinline void init(unsigned s0, unsigned s1, char b0, char b1, char b2)
++{
++	str[0] = s0; str[1] = s1;
++	bytes[0] = b0; bytes[1] = b1; bytes[2] = b2;
++	sa[0] = b0; sa[1] = b1; sa[2] = s1;
++	sb[0] = s1; sb[1] = s1; sb[2] = b2;
++}
++
++// loads from two objects
++__noinline void copy(void)
++{
++	out[0] = str[0];
++	out[1] = str[0] >> 8;
++	out[2] = bytes[2];
++}
++
++// stores into two objects
++__noinline void copy2(void)
++{
++	da[0] = bytes[0];
++	da[1] = bytes[1];
++	db[2] = bytes[2];
++}
++
++// one load stored twice, the third load from another object
++__noinline void copy3(void)
++{
++	ta[0] = tb[0] = sa[0];
++	ta[1] = tb[1] = sa[1];
++	ta[2] = tb[2] = sb[2];
++}
++
++// loads from two objects, without the shift
++__noinline void copy5(void)
++{
++	out[0] = sa[0];
++	out[1] = sa[1];
++	out[2] = sb[2];
++}
++
++// volatile: in order, never a loop
++__noinline void copy4(void)
++{
++	vout[0] = vin[0];
++	vout[1] = vin[1];
++	vout[2] = vin[2];
++	vout[3] = vin[3];
++}
++
++int main(void)
++{
++	init(0x1234, 0x56, 7, 8, 9);
++
++	copy();
++	assert(out[0] == 0x34 && out[1] == 0x12 && out[2] == 9);
++
++	db[2] = 0;
++	copy2();
++	assert(da[0] == 7 && da[1] == 8 && db[2] == 9);
++
++	copy3();
++	assert(ta[0] == 7 && ta[1] == 8 && ta[2] == 9);
++	assert(tb[0] == 7 && tb[1] == 8 && tb[2] == 9);
++
++	copy5();
++	assert(out[0] == 7 && out[1] == 8 && out[2] == 9);
++
++	vin[0] = 1; vin[1] = 2; vin[2] = 3; vin[3] = 4;
++	copy4();
++	assert(vout[0] == 1 && vout[1] == 2 && vout[2] == 3 && vout[3] == 4);
++
++	return 0;
++}
+diff --git a/autotest/makefile b/autotest/makefile
+index 875733e1..4eaaac88 100644
+--- a/autotest/makefile
++++ b/autotest/makefile
+@@ -129,6 +129,13 @@ loopheadaccutest: loopheadaccutest.c
+ 	$(OSCAR64_CC) -ea -g -Os -n $<
+ 	$(OSCAR64_CC) -ea -g -O3 -n $<
+ 
++copyobjectstest: copyobjectstest.c
++	$(OSCAR64_CC) -ea -g -n $<
++	$(OSCAR64_CC) -ea -g -O2 -n $<
++	$(OSCAR64_CC) -ea -g -O0 -n $<
++	$(OSCAR64_CC) -ea -g -Os -n $<
++	$(OSCAR64_CC) -ea -g -O3 -n $<
++
+ variadic-macros: variadic_macros.c
+ 	$(OSCAR64_CC) -eai -g -n $<
+ 	$(OSCAR64_CC) -eai -g -O2 -n $<
+diff --git a/oscar64/NativeCodeGenerator.cpp b/oscar64/NativeCodeGenerator.cpp
+index b382a4ff..61de68a1 100644
+--- a/oscar64/NativeCodeGenerator.cpp
++++ b/oscar64/NativeCodeGenerator.cpp
+@@ -55177,16 +55177,29 @@ static bool BlockCopyRangesOverlap(const NativeCodeInstruction& a, const NativeC
+ 	return a.mAddress < b.mAddress + n && b.mAddress < a.mAddress + n;
+ }
+ 
++// An indexed copy loop runs its accesses backwards and interleaves the sequences it joins: no
++// volatile or memory mapped access may take part
++static bool BlockCopyMayReorder(const NativeCodeInstruction& ins)
++{
++	return !(ins.mFlags & (NCIF_VOLATILE | NCIF_MEMMAP));
++}
++
+ static bool CheckBlockCopySequence(const ExpandingArray<NativeCodeInstruction>& ins, int si, int n)
+ {
+ 	if (si + 2 * n <= ins.Size() &&
+ 		ins[si + 0].mType == ASMIT_LDA && (ins[si + 0].mMode == ASMIM_ZERO_PAGE || ins[si + 0].mMode == ASMIM_ABSOLUTE) &&
+-		ins[si + 1].mType == ASMIT_STA && (ins[si + 1].mMode == ASMIM_ZERO_PAGE || ins[si + 1].mMode == ASMIM_ABSOLUTE))
++		ins[si + 1].mType == ASMIT_STA && (ins[si + 1].mMode == ASMIM_ZERO_PAGE || ins[si + 1].mMode == ASMIM_ABSOLUTE) &&
++		BlockCopyMayReorder(ins[si + 0]) && BlockCopyMayReorder(ins[si + 1]))
+ 	{
+ 		for (int i = 1; i < n; i++)
+ 		{
++			// each load and store must be in the first one's object: an offset one further
++			// in another object is not the next byte
+ 			if (!(ins[si + 2 * i + 0].mType == ASMIT_LDA && ins[si + 2 * i + 0].mMode == ins[si + 0].mMode && ins[si + 2 * i + 0].mAddress == ins[si + 0].mAddress + i &&
+-				  ins[si + 2 * i + 1].mType == ASMIT_STA && ins[si + 2 * i + 1].mMode == ins[si + 1].mMode && ins[si + 2 * i + 1].mAddress == ins[si + 1].mAddress + i))
++				  ins[si + 2 * i + 0].mLinkerObject == ins[si + 0].mLinkerObject &&
++				  ins[si + 2 * i + 1].mType == ASMIT_STA && ins[si + 2 * i + 1].mMode == ins[si + 1].mMode && ins[si + 2 * i + 1].mAddress == ins[si + 1].mAddress + i &&
++				  ins[si + 2 * i + 1].mLinkerObject == ins[si + 1].mLinkerObject &&
++				  BlockCopyMayReorder(ins[si + 2 * i + 0]) && BlockCopyMayReorder(ins[si + 2 * i + 1])))
+ 				return false;
+ 		}
+ 		if (ins[si + 2 * n - 1].mLive & (LIVE_CPU_REG_A | LIVE_CPU_REG_Z))
+@@ -55253,12 +55266,17 @@ bool NativeCodeBasicBlock::BlockSizeCopyReduction(NativeCodeProcedure* proc, int
+ 	{
+ 		if (si + 1 < mIns.Size() &&
+ 			mIns[si + 0].mType == ASMIT_LDA && (mIns[si + 0].mMode == ASMIM_ZERO_PAGE || mIns[si + 0].mMode == ASMIM_ABSOLUTE) &&
+-			mIns[si + 1].mType == ASMIT_STA && (mIns[si + 1].mMode == ASMIM_ZERO_PAGE || mIns[si + 1].mMode == ASMIM_ABSOLUTE))
++			mIns[si + 1].mType == ASMIT_STA && (mIns[si + 1].mMode == ASMIM_ZERO_PAGE || mIns[si + 1].mMode == ASMIM_ABSOLUTE) &&
++			BlockCopyMayReorder(mIns[si + 0]) && BlockCopyMayReorder(mIns[si + 1]))
+ 		{
++			// LDX #i - 1 ... DEX; BPL: at most 128 rounds
+ 			int i = 1;
+-			while (si + 2 * i + 1 < mIns.Size() &&
++			while (i < 128 && si + 2 * i + 1 < mIns.Size() &&
+ 				mIns[si + 2 * i + 0].mType == ASMIT_LDA && mIns[si + 2 * i + 0].mMode == mIns[si + 0].mMode && mIns[si + 2 * i + 0].mAddress == mIns[si + 0].mAddress + i &&
++				mIns[si + 2 * i + 0].mLinkerObject == mIns[si + 0].mLinkerObject &&
+ 				mIns[si + 2 * i + 1].mType == ASMIT_STA && mIns[si + 2 * i + 1].mMode == mIns[si + 1].mMode && mIns[si + 2 * i + 1].mAddress == mIns[si + 1].mAddress + i &&
++				mIns[si + 2 * i + 1].mLinkerObject == mIns[si + 1].mLinkerObject &&
++				BlockCopyMayReorder(mIns[si + 2 * i + 0]) && BlockCopyMayReorder(mIns[si + 2 * i + 1]) &&
+ 				!(mIns[si + 2 * i + 1].mLive & (LIVE_CPU_REG_A | LIVE_CPU_REG_Z)))
+ 			{
+ 				i++;
+@@ -55290,7 +55308,9 @@ bool NativeCodeBasicBlock::BlockSizeCopyReduction(NativeCodeProcedure* proc, int
+ 					}
+ 					k = kok;
+ 
+-					if (k == 1 && i == 4 && mIns[si + 0].mMode == ASMIM_ZERO_PAGE && mIns[si + 1].mMode == ASMIM_ZERO_PAGE)
++					// the runtime call takes the other address as a literal byte: no relocation
++					if (k == 1 && i == 4 && mIns[si + 0].mMode == ASMIM_ZERO_PAGE && mIns[si + 1].mMode == ASMIM_ZERO_PAGE &&
++						!mIns[si + 0].mLinkerObject && !mIns[si + 1].mLinkerObject)
+ 					{
+ 						if (mIns[si + 0].mAddress == BC_REG_ACCU)
+ 						{
+@@ -55356,13 +55376,18 @@ bool NativeCodeBasicBlock::BlockSizeCopyReduction(NativeCodeProcedure* proc, int
+ 		if (si + 2 < mIns.Size() &&
+ 			mIns[si + 0].mType == ASMIT_LDA && (mIns[si + 0].mMode == ASMIM_ZERO_PAGE || mIns[si + 0].mMode == ASMIM_ABSOLUTE) &&
+ 			mIns[si + 1].mType == ASMIT_STA && (mIns[si + 1].mMode == ASMIM_ZERO_PAGE || mIns[si + 1].mMode == ASMIM_ABSOLUTE) &&
+-			mIns[si + 1].mType == ASMIT_STA && (mIns[si + 1].mMode == ASMIM_ZERO_PAGE || mIns[si + 1].mMode == ASMIM_ABSOLUTE))
++			mIns[si + 2].mType == ASMIT_STA && (mIns[si + 2].mMode == ASMIM_ZERO_PAGE || mIns[si + 2].mMode == ASMIM_ABSOLUTE) &&
++			BlockCopyMayReorder(mIns[si + 0]) && BlockCopyMayReorder(mIns[si + 1]) && BlockCopyMayReorder(mIns[si + 2]))
+ 		{
+ 			int i = 1;
+-			while (si + 3 * i + 2 < mIns.Size() &&
++			while (i < 128 && si + 3 * i + 2 < mIns.Size() &&
+ 				mIns[si + 3 * i + 0].mType == ASMIT_LDA && mIns[si + 3 * i + 0].mMode == mIns[si + 0].mMode && mIns[si + 3 * i + 0].mAddress == mIns[si + 0].mAddress + i &&
++				mIns[si + 3 * i + 0].mLinkerObject == mIns[si + 0].mLinkerObject &&
+ 				mIns[si + 3 * i + 1].mType == ASMIT_STA && mIns[si + 3 * i + 1].mMode == mIns[si + 1].mMode && mIns[si + 3 * i + 1].mAddress == mIns[si + 1].mAddress + i &&
++				mIns[si + 3 * i + 1].mLinkerObject == mIns[si + 1].mLinkerObject &&
+ 				mIns[si + 3 * i + 2].mType == ASMIT_STA && mIns[si + 3 * i + 2].mMode == mIns[si + 2].mMode && mIns[si + 3 * i + 2].mAddress == mIns[si + 2].mAddress + i &&
++				mIns[si + 3 * i + 2].mLinkerObject == mIns[si + 2].mLinkerObject &&
++				BlockCopyMayReorder(mIns[si + 3 * i + 0]) && BlockCopyMayReorder(mIns[si + 3 * i + 1]) && BlockCopyMayReorder(mIns[si + 3 * i + 2]) &&
+ 				!(mIns[si + 3 * i + 2].mLive & (LIVE_CPU_REG_A | LIVE_CPU_REG_Z)))
+ 			{
+ 				i++;
+@@ -55419,7 +55444,8 @@ bool NativeCodeBasicBlock::BlockSizeCopyReduction(NativeCodeProcedure* proc, int
+ 				mIns[si + 2 * i + 0].mAddress == mIns[si + 0].mAddress + i &&
+ 				mIns[si + 2 * i + 1].mType == ASMIT_STA &&
+ 				mIns[si + 2 * i + 1].mMode == ASMIM_INDIRECT_Y &&
+-				mIns[si + 2 * i + 1].mAddress == mIns[si + 1].mAddress)
++				mIns[si + 2 * i + 1].mAddress == mIns[si + 1].mAddress &&
++				mIns[si + 2 * i + 1].mLinkerObject == mIns[si + 1].mLinkerObject)
+ 			{
+ 				i++;
+ 			}
+-- 
+2.43.0
+

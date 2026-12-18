@@ -1,7 +1,7 @@
-From 3187a4a6d47f4b191666a74e4e4df04bb21d5bd0 Mon Sep 17 00:00:00 2001
+From c5f5e1ff8ee88dcf8b738b69b6b5e686c7e90157 Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Tue, 15 Dec 2026 13:56:36 +0000
-Subject: [PATCH 27/30] A frame pushed for a cheaply inlined call makes the
+Subject: [PATCH 129/131] A frame pushed for a cheaply inlined call makes the
  stack dynamic
 
 CheapInlining() puts a one-block function's body, with its call, into the caller and pushes
@@ -26,11 +26,11 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  create mode 100644 autotest/cheapinlineframetest.c
 
 diff --git a/autotest/autotest.bat b/autotest/autotest.bat
-index 11b1683a..08be712d 100644
+index 45fac74b..123c6c63 100644
 --- a/autotest/autotest.bat
 +++ b/autotest/autotest.bat
-@@ -423,6 +423,9 @@ rem @echo off
- @call :testn loopheadaccutest.c
+@@ -426,6 +426,9 @@ rem @echo off
+ @call :testn copyobjectstest.c
  @if %errorlevel% neq 0 goto :error
  
 +@call :testn cheapinlineframetest.c
@@ -101,7 +101,7 @@ index 00000000..dd4a3bc9
 +	return 0;
 +}
 diff --git a/autotest/makefile b/autotest/makefile
-index ee9d715e..ebc13a5b 100644
+index 4eaaac88..607551db 100644
 --- a/autotest/makefile
 +++ b/autotest/makefile
 @@ -71,6 +71,13 @@ paramforwardtest: paramforwardtest.c
@@ -115,14 +115,14 @@ index ee9d715e..ebc13a5b 100644
 +	$(OSCAR64_CC) -ea -g -Os -n $<
 +	$(OSCAR64_CC) -ea -g -O3 -n $<
 +
- farparamfwdtest: farparamfwdtest.c
- 	$(OSCAR64_CC) -ea -g -n -dOSCAR_FARCHARS $<
- 	$(OSCAR64_CC) -ea -g -O2 -n -dOSCAR_FARCHARS $<
+ # testn
+ stripedarraytest: stripedarraytest.c
+ 	$(OSCAR64_CC) -ea -g -n $<
 diff --git a/oscar64/InterCode.cpp b/oscar64/InterCode.cpp
-index c2e0b3ef..b03f3463 100644
+index d28357f7..5d32a613 100644
 --- a/oscar64/InterCode.cpp
 +++ b/oscar64/InterCode.cpp
-@@ -29845,6 +29845,22 @@ void InterCodeProcedure::Close(void)
+@@ -29315,6 +29315,22 @@ void InterCodeProcedure::Close(void)
  				mEntryBlock->CollectOuterFrame(0, size, mHasDynamicStack, mHasInlineAssembler, mCallsByteCode);
  				mCommonFrameSize = size;
  			}

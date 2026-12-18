@@ -1,7 +1,7 @@
-From 865aab8b50baa0d23df5b87a1fbd712745b2cfd9 Mon Sep 17 00:00:00 2001
+From 977197f429cfdcc972ac1b16e1150de20cb7bd70 Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Sat, 12 Dec 2026 21:02:14 +0000
-Subject: [PATCH 26/26] Far spaces: test a far-characters parameter passed on
+Subject: [PATCH 26/27] Far spaces: test a far-characters parameter passed on
  to strcmp()
 
 autotest/farparamfwdtest.c: the far-characters strcmp() writes its translated pointers
@@ -226,10 +226,10 @@ index 00000000..7c73721e
 +	return fails;
 +}
 diff --git a/autotest/makefile b/autotest/makefile
-index d13ecffd..ee9d715e 100644
+index a923b049..bb01f514 100644
 --- a/autotest/makefile
 +++ b/autotest/makefile
-@@ -71,6 +71,13 @@ paramforwardtest: paramforwardtest.c
+@@ -85,6 +85,13 @@ cheapinlineargstest: cheapinlineargstest.c
  	$(OSCAR64_CC) -ea -g -Os -n $<
  	$(OSCAR64_CC) -ea -g -O3 -n $<
  

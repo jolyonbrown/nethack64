@@ -831,3 +831,45 @@ sources, all 373 tracked files):
   far47; the whole C128 game linked with it (fc94, the desktop: exit 0, peak 13,704 MB, the
   same 550 warnings) is byte-identical to fc93 (far47): program, map and 163 overlays. fc93
   matches the whole comparison set and BotHack's 19,744-command game.
+
+## Added on 2026-12-18 (commits 127-131)
+
+Jolyon, 2026-12-17, on the recommendations in TO-DECIDE (option 1 for both): "I agree".
+- 127: a block copy keeps to its objects: `BlockSizeCopyReduction` and
+  `CheckBlockCopySequence` merge a run of `LDA`/`STA` pairs into one indexed loop only when
+  every pair uses the first pair's objects; no volatile or memory-mapped access joins such a
+  loop (it would run them backwards). Compat #125, r115: the C64's shared trampolines' menu
+  adapter took the "preselected" flag from the wrong slot. Upstream's bug; the fix is ours,
+  accepted by Codex after three rounds. `autotest/copyobjectstest.c`, `volatiletest.c`.
+- 128: the `LDY #n / STA (zp),y` run checks its pointer, `store32`/`load32` take only
+  literal zero page, at most 128 rounds, and no run from below `$100` over `$00ff`;
+  `autotest/copyloopzeropagetest.c`.
+- 129: a frame pushed for a cheaply inlined call makes the caller's stack dynamic, so its
+  parameters are read through the frame pointer. Compat #126, r116: `m_monnam__x5()` gave
+  `x_monnam()` a stale word, and w5 parted on the C64 at command 2,582.
+  `autotest/cheapinlineframetest.c`. The far fork's commit 27 (far49).
+- 130: `RTS` keeps the stack and frame pointers in use (`UsesZeroPage()`,
+  `LoadsZeroPage()`), so the store that pops such a frame before a return stays. Compat
+  #127, r117, found by Codex; the test above checks it.
+- 131: cheap inlining binds each parameter to the caller's own store before inserting.
+  Compat #128, r118 (an inlined `inner(a, b) { return callee(b, a); }` lost one), found by
+  Codex. `autotest/cheapinlineargstest.c`.
+
+Results 2026-12-18 (131 commits; `build-pin.sh` from the patch files gives the branch's
+sources, tree `944a5a85`):
+- The cheap-inlining tests fail natively on 128 at every level but -O0 and pass on 131 at
+  all five; #125's tests fail on 126 at -Os and pass on 128 (2026-12-14).
+- Autotest: 1,816 emulations, all 0; `autotest_diff.py` against 128: no new failures.
+- Corpus against 126: 1,408 compiled by both, 1,385 identical; the 23 others are the new
+  tests and r115-r118, and four programs whose copy loops 127-128 change (`floatcmptest.c`,
+  `tempsavetest.c` and r70 at -Os, `opp_vector.cpp` at -bc -O2; 129-131 change none of the
+  four); no status changes.
+- Repros: 72 of 118 pass (r115-r118 fixed).
+- nethack64: `.crt`, `.prg`, `nethack128.prg` and the test programs byte-identical to 126
+  commits' builds.
+- NetHack's C64 configuration, the same sources measured with 126 and 131: 1,220,076 bytes
+  against 1,220,167 (+91 in 28 files, `teleport.c` +61 the most), no status changes.
+- The far-spaces series on 131 (far50): 27 commits, far49's 26 and its `OSCAR64_CHEAPINLINE`
+  diagnostic (27-29 are now the pin's 129-131); the compiler sources of far49 plus 127-128;
+  the patch files give its tree (`4311cb86`); autotest 1,911 emulations, no new failures
+  against far49.

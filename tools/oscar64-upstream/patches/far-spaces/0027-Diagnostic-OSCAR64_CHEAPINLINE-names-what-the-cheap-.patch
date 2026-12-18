@@ -1,7 +1,7 @@
-From 7701aa414bdb169dd83a12921958c9e84996275a Mon Sep 17 00:00:00 2001
+From 6a5a69cec07ab77c6edf1de032c9159d6bb6a4ed Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Tue, 15 Dec 2026 14:12:26 +0000
-Subject: [PATCH 30/30] Diagnostic: OSCAR64_CHEAPINLINE names what the cheap
+Subject: [PATCH 27/27] Diagnostic: OSCAR64_CHEAPINLINE names what the cheap
  inlining fixes change
 
 Each procedure that cheap inlining now marks as having a dynamic stack, and each inlined
