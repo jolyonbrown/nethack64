@@ -42,8 +42,9 @@ def main():
                                                           os.path.basename(a.reu_out), len(banks_r)))
 
 
-def pack_banks(prg, first, reu_kb, disk_path):
-    """Both machines use the same 16 KB window and the same REU layout."""
+def pack_banks(prg, first, reu_kb, disk_path, ends=None):
+    """Both machines use the same 16 KB window and the same REU layout. ends, if given,
+    gets each cartridge bank's overlay end address (tools/bank/c64_boot.py fills the rest)."""
     cart = bytearray(64 * BANK)
     reu = bytearray(reu_kb * 1024)
     used_reu = {}
@@ -76,9 +77,13 @@ def pack_banks(prg, first, reu_kb, disk_path):
         if b < first:
             if b >= 64 or load < 0x8000 or load + len(body) > 0xC000:
                 sys.exit("%s: bank %d at $%04x, %d B: not inside a cartridge bank" % (f, b, load, len(body)))
+            if b in banks_c:
+                sys.exit("%s: a second file for bank %d" % (f, b))
             o = b * BANK + load - 0x8000
             cart[o:o + len(body)] = body
             banks_c.append(b)
+            if ends is not None:
+                ends[b] = load + len(body)
         else:
             if load < 0x8000 or load + len(body) > 0x10000:
                 sys.exit("%s: bank %d at $%04x, %d B: outside $8000-$ffff" % (f, b, load, len(body)))

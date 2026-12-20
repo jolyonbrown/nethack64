@@ -11,9 +11,9 @@ C64 Ultimate). Stock C64 is the white whale (ADR-0003, amended 2026-11-21).
 
 **NetHack reached the first level on the C64.** In VICE's x64sc, Agent the
 Valkyrie walked five steps, picked up 28 gold pieces and checked her inventory.
-The [boot instructions](docs/C64-SQUEEZE-PLAN.md#step-4--first-light-in-x64sc-2026-12-14-codex)
-use the monitor to load the resident program alongside EasyFlash and a 4 MB REU.
-A self-starting cartridge and real hardware tests are still ahead.
+Since 2026-12-20 the [cartridge starts the game itself](docs/C64-SQUEEZE-PLAN.md#a-self-starting-cartridge-2026-12-20)
+at power-on, with a 4 MB REU that VICE loads with the game's other half.
+Loading that half on a real machine, and real hardware tests, are still ahead.
 
 ![Agent the Valkyrie on Dlvl 1 in x64sc, with her dog and gold nearby](docs/img/c64-dlvl1-2026-12-14.png)
 

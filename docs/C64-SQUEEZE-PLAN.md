@@ -369,11 +369,49 @@ menus read right (Claude, 2026-12-14: a human Priestess, female, neutral, to Dlv
 workaround and INST as ^T, plays s1 as the host for all 1,007 commands; the rest of the
 set is under [comparison replays](#comparison-replays).
 
-### Boot a linked build
+### A self-starting cartridge (2026-12-20)
 
-Run from the repository root with a free monitor port. The PRG, cartridge
-and label file share a stem so `tools/vice.py screen` finds the C64 font
-label and reads the 80×25 shadow in RAM at `$D400`.
+`tools/bank/c64_images.py` now puts a start in bank 0 (`tools/bank/c64_boot.py`), so the
+cartridge runs the game at power-on:
+
+```sh
+export VICE_PORT=6517
+d=build/bank-c64-sq7h-boot      # nethack.prg, its _ovN.prg banks, .map and .lbl
+tools/bank/c64_images.py "$d/nethack.prg" "$d/nethack.crt" "$d/nethack.reu" \
+    --disk build/reudisk-from-fc90.img
+tools/vice.py launch --crt "$d/nethack.crt" --reu 4096 --reuimage "$d/nethack.reu" \
+    --headless --warp -- +easyflashjumper +easyflashcrtwrite
+tools/vice.py wait-text 'Who are you?' --timeout 120
+```
+
+- The EasyFlash starts in Ultimax mode with bank 0's ROMH at `$E000`. The reset vector
+  enters a stub in its last page, which copies the next stage to `$0120` (page 1, below
+  the stack: RAMTAS clears pages 0, 2 and 3).
+- That stage switches the cartridge off (`$DE02` = `$04`), runs the KERNAL's start
+  (IOINIT, RAMTAS, RESTOR, CINT, as the EasyFlash's sample start does), blanks the screen,
+  selects 16 KB mode (`$DE02` = `$87`, as the monitor boot did), clears `$0800-$7FFF` and
+  `$C000-$CFFF` (RAM powers up in a pattern; a loaded PRG's zeros are real), then copies
+  the PRG's bytes from a table at `$8000` in bank 0: bank, source, destination, length.
+  Last it selects bank 0, sets `$01` = `$37`, enables interrupts and jumps to `$080D`,
+  where Oscar64's startup clears BSS.
+- The PRG's nonzero bytes, zero gaps of 16 or more left out, are 16,750 for sq7h, in 28
+  pieces: bank 0 below the stub, then the tails of banks 1-5 after their overlays (the
+  game's 63 banks leave 82 KB free between them). No compression is needed.
+- `tests/c64_boot_test.py` (in `make test`) boots a synthetic program the same way and
+  compares RAM with it at the entry, zeros included, and the overlays in the image.
+- `tools/parity/replay.py` uses the cartridge's own start when bank 0 has one.
+- Still to do: the REU's half of the game is preloaded by VICE (`-reuimage`); real
+  hardware needs it loaded (step 6). RUN/STOP-RESTORE goes through the KERNAL's NMI to
+  `($A002)`, in whichever bank is selected, as with the monitor boot; RESTORE during
+  RAMTAS, which clears the NMI vector before RESTOR sets it, jumps to `$0000`, as in the
+  C64's own reset. Codex reviewed the start (2026-12-20): it assembled both routines with
+  ca65 to the same bytes and checked the entry state and sq7h's RAM in x64sc.
+
+### Boot with the monitor (before the cartridge's own start)
+
+`--no-boot` leaves bank 0 empty, for this older way. Run from the repository root with a
+free monitor port. The PRG, cartridge and label file share a stem so `tools/vice.py screen`
+finds the C64 font label and reads the 80×25 shadow in RAM at `$D400`.
 
 ```sh
 export VICE_PORT=6517
@@ -420,12 +458,7 @@ tools/vice.py quit
   Space 6 starts at `$12C100`. The last two overlays are empty heaps.
   Both machines use `NH_DISK = $200000` and 512 blocks of 4 KB in
   `port/sys/c64/c64sys.c`. The C128 clock switch around DMA is conditional.
-- A self-starting cartridge will need reset vectors and bootstrap code
-  in bank 0, a source for the resident bytes and a RAM copy routine.
-  Skip the empty bank window and BSS, measure compression of the remaining
-  ranges against bank 0, and provide extra storage if needed. Set up the
-  CPU and memory mapping for Oscar64 startup and arrange to preload the REU
-  separately. This boot only tests VICE with the supplied REU image.
+- The cartridge's own start (above) replaces this boot.
 
 ### Comparison replays
 

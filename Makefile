@@ -96,6 +96,7 @@ $(BUILD)/test128.prg: $(SRCS128) $(HDRS128)
 
 test: $(BUILD)/test.prg $(BUILD)/test-ef.crt $(BUILD)/test128.prg
 	VICE=$(VICE) $(PYTHON) tests/run_selftests.py $(BUILD)
+	$(PYTHON) tests/c64_boot_test.py
 
 repros:
 	OSCAR64=$(OSCAR64) $(PYTHON) tests/oscar64-repros/run.py

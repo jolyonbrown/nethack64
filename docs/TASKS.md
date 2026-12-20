@@ -1211,7 +1211,7 @@ Add new tasks at the bottom of the right section.
         - [x] sq7e (with INST as ^T on the C64) links: exit 0, 555 warnings. **s1 matches
           the host for all 1,007 commands on the C64** (2026-12-14, x64sc, 5,817 s), the
           first comparison game on it.
-        - [ ] The rest of the comparison set on sq7e. So far (x64sc): q1, r1, r2 and r3 all
+        - [x] The rest of the comparison set on sq7e (closed by sq7g below). So far (x64sc): q1, r1, r2 and r3 all
           commands; n4, n5, n6, n8, n9, n10, n12 and n14 to the host's end, at the same
           commands as on the C128. **w5 parts at command 2,582** (Dlvl 47, the hero at 1 HP
           dies on the C64, not on the host), 29 commands before the C128's full monster
@@ -1245,6 +1245,14 @@ Add new tasks at the bottom of the right section.
           on it (27 commits). sq7h (C64) and fc101 (C128), linked with far50, replay the
           whole set as sq7g and fc100: s1, q1, r1-r3 all commands; the n-series to the
           host's end; w5 to 2,610; b1 to the end of the game.
+        - [x] 2026-12-20 **A self-starting cartridge**: `tools/bank/c64_images.py` puts a
+          start in bank 0 (`tools/bank/c64_boot.py`) that runs the KERNAL's start, copies
+          the resident PRG's 16,750 nonzero bytes from bank 0 and the tails of banks 1-5,
+          and enters it, so the game starts at power-on with no monitor. sq7h's images with
+          it (`build/bank-c64-sq7h-boot`) replay s1, q1 and the n-series as sq7h.
+          `tests/c64_boot_test.py`, in `make test`, checks the copy on a synthetic program.
+        - [ ] The REU's half of the game on real hardware: VICE preloads it (`-reuimage`);
+          a real machine needs it loaded, from disk or a larger cartridge (squeeze step 6).
         - [x] The game's end on the C64: it printed "reset the C128" and ran the C128's
           reset (`sta $ff00`), which on the C64 hangs in the KERNAL with BASIC's cold start
           running into the EasyFlash's ROMH. A C64 sequence (`$01` = `$37`, `$de02` = `$04`,

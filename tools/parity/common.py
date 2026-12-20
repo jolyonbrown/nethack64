@@ -136,8 +136,25 @@ def symbols(build):
             'bank': near('nh_bank'), 'flags': near('flags'), 'moves': near('moves')}
 
 
+def self_starting(crt):
+    """True if the cartridge has tools/bank/c64_boot.py's start: a reset vector at the
+    end of bank 0's ROMH."""
+    import struct
+    image = open(crt, 'rb').read()
+    p = 64
+    while p + 16 <= len(image):
+        plen, bank, addr, size = struct.unpack('>I2xHHH', image[p + 4:p + 16])
+        if plen < 16:
+            sys.exit('%s: a malformed CHIP packet' % crt)
+        if bank == 0 and addr == 0xA000 and size == 0x2000:
+            return image[p + 16 + 0x1FFC:p + 16 + 0x1FFE] != b'\0\0'
+        p += plen
+    return False
+
+
 def boot_c64(build, reu_copy):
-    """Start the KERNAL with EasyFlash disabled, then load and enter the resident PRG."""
+    """Start the cartridge: its own start if it has one (c64_boot.py), else the KERNAL
+    with EasyFlash disabled, then the monitor loads and enters the resident PRG."""
     port = int(os.environ.get('VICE_PORT', vm.DEFAULT_PORT))
     with socket.socket() as s:
         s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
@@ -148,14 +165,19 @@ def boot_c64(build, reu_copy):
     build = os.path.abspath(build)
     os.makedirs(WORK, exist_ok=True)
     shutil.copyfile(os.path.join(build, 'nethack.reu'), reu_copy)
-    mon = os.path.splitext(reu_copy)[0] + '.mon'
-    with open(mon, 'w') as f:
-        # nh_map assumes bank switching is enabled before Oscar64 startup.
-        f.write('load "%s" 0\n> de02 87\ng 080d\n' % os.path.join(build, 'nethack.prg'))
-    subprocess.run(VICE + ['launch', '--vice', 'x64sc', '--crt', os.path.join(build, 'nethack.crt'),
+    crt = os.path.join(build, 'nethack.crt')
+    if self_starting(crt):
+        start = ['+easyflashjumper']
+    else:
+        mon = os.path.splitext(reu_copy)[0] + '.mon'
+        with open(mon, 'w') as f:
+            # nh_map assumes bank switching is enabled before Oscar64 startup.
+            f.write('load "%s" 0\n> de02 87\ng 080d\n' % os.path.join(build, 'nethack.prg'))
+        start = ['-easyflashjumper', '-initbreak', 'ready', '-moncommands', mon]
+    subprocess.run(VICE + ['launch', '--vice', 'x64sc', '--crt', crt,
                            '--reu', '4096', '--reuimage', reu_copy, '--headless', '--warp', '--',
-                           '-easyflashjumper', '+easyflashcrtwrite', '-initbreak', 'ready',
-                           '-moncommands', mon] + (['-reuimagerw'] if os.environ.get('REU_WRITE') else []),
+                           '+easyflashcrtwrite'] + start
+                   + (['-reuimagerw'] if os.environ.get('REU_WRITE') else []),
                    cwd=ROOT, check=True)
     subprocess.run(VICE + ['wait-text', '--timeout', '280', 'Who are you'],
                    stdout=subprocess.DEVNULL, cwd=ROOT, check=True)
