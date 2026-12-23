@@ -39,9 +39,12 @@ are recorded in `docs/OSCAR64-COMPAT.md`, 118 with repros. Native 6502 code at `
 `-Ot -xb`. Compiled file by file with near pointers and no banking, the game's code is
 **1,220,167 bytes** in the C64 configuration (`tools/measure/measure_oscar64.py`), with about
 210 KB of string literals besides. **Linked, the 155 banks hold 2,148,169 bytes** (966,305 on
-the cartridge, 1,181,864 in the REU): the far data's translations, 9,691 six-byte bank-call
-stubs, 1,298 string-argument wrappers, proxies and per-bank copies of literals add about
-0.9 MB. A whole-game link takes about 14 GB of host RAM.
+the cartridge, 1,181,864 in the REU). The byte census (`docs/FOOTPRINT-CENSUS.md`,
+2026-12-23) splits them: 1,773,034 bytes of function bodies, of which 245 KB is the far
+data's translations and the code around them; 116 KB of string wrappers; 58 KB of 9,691
+six-byte bank-call stubs; 178 KB of literals; 18 KB of proxies. The per-file figure is too
+low to be the game's size: compiled whole with far data off, the same functions are 1.19
+times their per-file size. A whole-game link takes about 14 GB of host RAM.
 
 ## Code: 155 banks of 16 KB
 

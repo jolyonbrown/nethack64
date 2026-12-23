@@ -76,7 +76,9 @@ the rest, 2026-12-16). The C128 with the same sources and compiler (fc100) plays
 for #125-#128 joined the pinned compiler on 2026-12-18 (131 commits, ADR-0007) and the far
 series moved onto it (far50); relinked with it, the C64 (sq7h) and the C128 (fc101) play the
 whole set as before. Since 2026-12-20 the C64's cartridge starts the game itself
-(`tools/bank/c64_boot.py`); the REU's half is still preloaded by VICE.
+(`tools/bank/c64_boot.py`); the REU's half is still preloaded by VICE. How small the game
+could get is being measured, not yet changed: a panel of models (`docs/FOOTPRINT-PANEL.md`,
+2026-12-22) and the byte and compression censuses (`docs/FOOTPRINT-CENSUS.md`, 2026-12-23).
 BotHack's games replayed on the C128 (TASKS T2.15) test longer play: its first,
 19,744 commands, matches the host to the game's end on fc93 (after two display faults, compat
 #119 and three 16-bit uses of the start time, ADR-0011, were fixed); fc93 also matches the

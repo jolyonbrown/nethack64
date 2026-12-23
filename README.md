@@ -7,13 +7,15 @@ A long-term labour of love by Jolyon, built with Claude Code and Codex.
 x128), then gets squeezed onto the **C64 + EasyFlash + REU** (VICE, the Ultimate family,
 C64 Ultimate). Stock C64 is the white whale (ADR-0003, amended 2026-11-21).
 
-## Where it stands (2026-12-18)
+## Where it stands (2026-12-23)
 
 **NetHack reached the first level on the C64.** In VICE's x64sc, Agent the
 Valkyrie walked five steps, picked up 28 gold pieces and checked her inventory.
 Since 2026-12-20 the [cartridge starts the game itself](docs/C64-SQUEEZE-PLAN.md#a-self-starting-cartridge-2026-12-20)
 at power-on, with a 4 MB REU that VICE loads with the game's other half.
 Loading that half on a real machine, and real hardware tests, are still ahead.
+How small the game could get is being measured, without changing it yet: a
+[panel of models](docs/FOOTPRINT-PANEL.md) and a [census of where the bytes go](docs/FOOTPRINT-CENSUS.md).
 
 ![Agent the Valkyrie on Dlvl 1 in x64sc, with her dog and gold nearby](docs/img/c64-dlvl1-2026-12-14.png)
 

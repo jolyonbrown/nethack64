@@ -1,0 +1,845 @@
+{
+ "classes": {
+  "function bodies": {
+   "cart": 814380,
+   "reu": 958654
+  },
+  "caller wrappers": {
+   "cart": 36124,
+   "reu": 60409
+  },
+  "result wrappers": {
+   "cart": 8434,
+   "reu": 8305
+  },
+  "shared-entry adapters": {
+   "cart": 1742,
+   "reu": 924
+  },
+  "proxies": {
+   "cart": 9251,
+   "reu": 9083
+  },
+  "bank-call stubs": {
+   "cart": 25248,
+   "reu": 32898
+  },
+  "literals": {
+   "cart": 68940,
+   "reu": 109421
+  },
+  "named data": {
+   "cart": 2186,
+   "reu": 2170
+  },
+  "free": {
+   "cart": 65887,
+   "reu": 325464
+  }
+ },
+ "objects": {
+  "function bodies": 2110,
+  "literals": 9733,
+  "proxies": 1783,
+  "caller wrappers": 1298,
+  "bank-call stubs": 9691,
+  "named data": 138,
+  "result wrappers": 127,
+  "shared-entry adapters": 13
+ },
+ "far_translation_bytes": {
+  "cart": 55391,
+  "reu": 59471
+ },
+ "far_calls": {
+  "nh_farxz5": 2903,
+  "nh_farxz6": 1061,
+  "nh_farxz8": 5447,
+  "nh_farxz1": 3210,
+  "nh_farxz7": 4176,
+  "nh_farxz3": 1434,
+  "nh_farxz4": 1254,
+  "farxo4": 129,
+  "nh_farxz2": 589,
+  "farxo7": 437,
+  "farxo6": 82,
+  "farxo8": 3,
+  "farxo2": 138,
+  "farxo1": 62,
+  "farxo5": 90,
+  "farxo3": 20
+ },
+ "literal_text_bytes": 178250,
+ "literal_copies_bytes": 15366,
+ "calls": {
+  "nh_farxz8": 5447,
+  "nh_farxz7": 4176,
+  "nh_farxz1": 3210,
+  "nh_farxz5": 2903,
+  "nh_farxz3": 1434,
+  "rn2": 1400,
+  "pline": 1371,
+  "nh_farxz4": 1254,
+  "nh_farxz6": 1061,
+  "You": 839,
+  "nh_farxz2": 589,
+  "bcexec": 579,
+  "farxo7": 437,
+  "sprintf": 400,
+  "rnd": 390,
+  "worm_known": 369,
+  "mul16by8": 267,
+  "strcat": 267,
+  "which_armor": 258,
+  "Monnam__x7": 255,
+  "on_level": 249,
+  "dist2": 247,
+  "impossible": 244,
+  "pline_The": 233,
+  "Your": 231,
+  "sobj_at": 192,
+  "strcmp": 192,
+  "dmgtype": 185,
+  "You_feel": 164,
+  "is_pool": 163,
+  "mon_nam__x7": 162,
+  "newsym": 160,
+  "strchr": 153,
+  "nh_keep": 146,
+  "m_carrying": 146,
+  "farxo2": 138,
+  "nh_arg": 137,
+  "t_at": 136,
+  "body_part__x39": 131,
+  "farxo4": 129,
+  "eos": 128,
+  "in_rooms__x50": 121,
+  "exercise": 119,
+  "crt_free": 114,
+  "panic": 111,
+  "nh_mname": 110,
+  "verbalize": 108,
+  "strlen": 108,
+  "You_hear": 98,
+  "strncmp": 98,
+  "xname__x7": 93,
+  "d": 92,
+  "nomul": 91,
+  "divs16": 90,
+  "inhishop": 90,
+  "farxo5": 90,
+  "divs32": 89,
+  "enlght_line__t101": 83,
+  "farxo6": 82,
+  "nh_rname": 82,
+  "acurr": 80,
+  "closed_door": 80,
+  "surface__x14": 80,
+  "monsndx": 76,
+  "nh_objalloc": 74,
+  "Shk_Your__x5": 73,
+  "mread": 70,
+  "makemon": 68,
+  "bwrite": 68,
+  "strncmpi__b6": 68,
+  "obj_resists": 67,
+  "is_lava": 64,
+  "sgn": 64,
+  "nh_unwind": 64,
+  "place_monster": 63,
+  "shieldeff": 63,
+  "farxo1": 62,
+  "seetrap": 60,
+  "mongets": 59,
+  "alloc": 58,
+  "add_to_minv": 58,
+  "load32": 57,
+  "pickup_object": 57,
+  "You_cant": 54,
+  "stop_occupation": 53,
+  "enexto": 52,
+  "abs": 52,
+  "is_ice": 52,
+  "resists_magm": 52,
+  "ledger_no": 51,
+  "depth": 50,
+  "match_optname__b78": 50,
+  "strcpy": 49,
+  "obj_extract_self": 48,
+  "highc": 47,
+  "store32": 47,
+  "rnl": 47,
+  "resist": 45,
+  "weight": 45,
+  "shop_keeper": 45,
+  "encumber_msg": 44,
+  "see_monsters": 44,
+  "s_suffix__x6": 43,
+  "strncmpi__t78": 43,
+  "string_for_opt__t78": 43,
+  "dealloc_obj": 42,
+  "unblock_point": 41,
+  "mul16": 41,
+  "nh_oname": 41,
+  "delete_savefile": 41,
+  "count_wsegs": 41,
+  "tele_restrict": 40,
+  "attacktype": 40,
+  "welded": 40,
+  "nh_hname__x173": 40,
+  "mksobj": 39,
+  "tele": 39,
+  "place_object": 39,
+  "newuhs": 37,
+  "useup": 37,
+  "deltrap": 37,
+  "bad_rock": 36,
+  "mul32": 35,
+  "option_help": 35,
+  "mods16": 34,
+  "mul32by8": 34,
+  "xkilled": 34,
+  "nh_fgets__x34": 34,
+  "vision_recalc": 33,
+  "mods32": 33,
+  "rloc": 33,
+  "onscary": 32,
+  "adjalign": 32,
+  "fseek": 32,
+  "hitmsg": 32,
+  "oname__b67": 32,
+  "could_seduce": 31,
+  "discover_object": 31,
+  "tmp_at": 31,
+  "splitobj": 31,
+  "delobj": 31,
+  "monnear": 30,
+  "dismount_steed": 30,
+  "is_quest_artifact": 30,
+  "setworn": 30,
+  "There": 29,
+  "doname__x7": 29,
+  "an__x29": 29,
+  "m_useup": 29,
+  "check_leash": 28,
+  "clear_path": 28,
+  "passes_bars": 28,
+  "m_unleash": 28,
+  "unmap_object": 28,
+  "In_hell": 28,
+  "find_ac": 27,
+  "done": 27,
+  "close": 27,
+  "wake_nearto": 27,
+  "stackobj": 27,
+  "feel_location": 27,
+  "makeplural__x24": 27,
+  "distmin": 26,
+  "pronoun_gender": 26,
+  "switch_graphics": 26,
+  "create_levelfile": 26,
+  "show_glyph": 26,
+  "singular__x61": 26,
+  "somexy": 26,
+  "mongone": 25,
+  "unstuck": 25,
+  "dtoxy": 25,
+  "obfree": 25,
+  "mondied": 25,
+  "setuwep": 25,
+  "nh_res": 25,
+  "nh_fread": 25,
+  "can_carry": 24,
+  "": 24,
+  "stagger__x11": 24,
+  "make_blinded": 24,
+  "remove_object": 24,
+  "near_capacity": 23,
+  "change_luck": 23,
+  "u_wipe_engr": 23,
+  "movebubbles": 23,
+  "gettrack": 23,
+  "mattackm": 23,
+  "strstri__x11": 23,
+  "um_dist": 23,
+  "monflee": 23,
+  "set_mimic_sym": 23,
+  "level_difficulty": 23,
+  "set_mon_data": 23,
+  "setmangry": 23,
+  "hold_another_object__b76": 23,
+  "bot": 22,
+  "Norep": 22,
+  "next_to_u": 22,
+  "pushch": 22
+ },
+ "near": {
+  "functions": 1902,
+  "near_bytes": 1178810,
+  "linked_bytes": 1627271,
+  "far_bytes": 106367,
+  "only_near": 41192,
+  "only_linked": 145763,
+  "by_file": {
+   "pickup": [
+    24250,
+    30763,
+    1600
+   ],
+   "hack": [
+    27814,
+    33534,
+    2170
+   ],
+   "cmd": [
+    27497,
+    33611,
+    1006
+   ],
+   "allmain": [
+    4545,
+    14229,
+    663
+   ],
+   "mon": [
+    30886,
+    49089,
+    4253
+   ],
+   "eat": [
+    22746,
+    30039,
+    1955
+   ],
+   "mondata": [
+    4506,
+    5474,
+    466
+   ],
+   "steed": [
+    6991,
+    10753,
+    695
+   ],
+   "monmove": [
+    15540,
+    24937,
+    2399
+   ],
+   "mthrowu": [
+    12484,
+    18240,
+    1398
+   ],
+   "engrave": [
+    9785,
+    14844,
+    974
+   ],
+   "track": [
+    330,
+    296,
+    0
+   ],
+   "dig": [
+    12051,
+    19970,
+    1402
+   ],
+   "attrib": [
+    3701,
+    4561,
+    168
+   ],
+   "video": [
+    614,
+    1055,
+    120
+   ],
+   "questpgr": [
+    3467,
+    3708,
+    217
+   ],
+   "zap": [
+    46242,
+    64102,
+    4582
+   ],
+   "dogmove": [
+    10076,
+    11287,
+    943
+   ],
+   "dog": [
+    8692,
+    13487,
+    1398
+   ],
+   "hacklib": [
+    2399,
+    2328,
+    168
+   ],
+   "save": [
+    5650,
+    6699,
+    265
+   ],
+   "wield": [
+    4969,
+    12995,
+    845
+   ],
+   "objnam": [
+    23623,
+    29547,
+    1961
+   ],
+   "shk": [
+    45555,
+    63334,
+    4576
+   ],
+   "worm": [
+    3715,
+    5472,
+    413
+   ],
+   "potion": [
+    26218,
+    37485,
+    2436
+   ],
+   "invent": [
+    25329,
+    32851,
+    1974
+   ],
+   "dungeon": [
+    12899,
+    14821,
+    891
+   ],
+   "makemon": [
+    17701,
+    16178,
+    1482
+   ],
+   "shknam": [
+    3024,
+    1666,
+    154
+   ],
+   "trap": [
+    44908,
+    62191,
+    3368
+   ],
+   "read": [
+    19587,
+    28302,
+    2189
+   ],
+   "display": [
+    17816,
+    21185,
+    1333
+   ],
+   "do_wear": [
+    13207,
+    30504,
+    1941
+   ],
+   "wizard": [
+    4310,
+    5963,
+    447
+   ],
+   "do_name": [
+    9275,
+    12780,
+    820
+   ],
+   "mcastu": [
+    9338,
+    7559,
+    626
+   ],
+   "minion": [
+    3207,
+    4844,
+    242
+   ],
+   "mkobj": [
+    12589,
+    17231,
+    1606
+   ],
+   "fountain": [
+    6853,
+    11048,
+    734
+   ],
+   "vault": [
+    9508,
+    14361,
+    1249
+   ],
+   "wintty": [
+    20194,
+    25722,
+    1227
+   ],
+   "topl": [
+    3763,
+    4975,
+    240
+   ],
+   "getline": [
+    1532,
+    2205,
+    153
+   ],
+   "botl": [
+    2328,
+    3074,
+    88
+   ],
+   "mhitu": [
+    30274,
+    44687,
+    2619
+   ],
+   "polyself": [
+    12527,
+    19239,
+    941
+   ],
+   "muse": [
+    27343,
+    42756,
+    3384
+   ],
+   "mkmaze": [
+    10909,
+    11418,
+    464
+   ],
+   "quest": [
+    1993,
+    2067,
+    47
+   ],
+   "mhitm": [
+    22508,
+    37323,
+    3467
+   ],
+   "apply": [
+    33763,
+    37674,
+    2212
+   ],
+   "rumors": [
+    3172,
+    4396,
+    153
+   ],
+   "spell": [
+    9002,
+    12276,
+    748
+   ],
+   "worn": [
+    10201,
+    14297,
+    1287
+   ],
+   "priest": [
+    7382,
+    10463,
+    789
+   ],
+   "dbridge": [
+    9388,
+    12259,
+    814
+   ],
+   "region": [
+    8906,
+    11767,
+    529
+   ],
+   "artifact": [
+    13821,
+    18883,
+    1131
+   ],
+   "sp_lev": [
+    24239,
+    26952,
+    1796
+   ],
+   "weapon": [
+    11200,
+    15583,
+    968
+   ],
+   "drawing": [
+    723,
+    772,
+    45
+   ],
+   "version": [
+    816,
+    971,
+    15
+   ],
+   "teleport": [
+    12084,
+    15258,
+    518
+   ],
+   "vision": [
+    14433,
+    17917,
+    1246
+   ],
+   "files": [
+    4582,
+    4515,
+    115
+   ],
+   "detect": [
+    15777,
+    23606,
+    1781
+   ],
+   "mail": [
+    1013,
+    1402,
+    99
+   ],
+   "end": [
+    10688,
+    14568,
+    737
+   ],
+   "role": [
+    6595,
+    8026,
+    676
+   ],
+   "alloc": [
+    56,
+    110,
+    0
+   ],
+   "do": [
+    15371,
+    21829,
+    1226
+   ],
+   "steal": [
+    2279,
+    8068,
+    550
+   ],
+   "lock": [
+    7749,
+    12686,
+    1056
+   ],
+   "uhitm": [
+    34072,
+    51681,
+    3808
+   ],
+   "restore": [
+    7072,
+    11033,
+    749
+   ],
+   "were": [
+    2496,
+    3588,
+    245
+   ],
+   "options": [
+    21432,
+    25094,
+    1060
+   ],
+   "dokick": [
+    19066,
+    26859,
+    1980
+   ],
+   "light": [
+    3221,
+    3739,
+    114
+   ],
+   "timeout": [
+    13704,
+    18310,
+    731
+   ],
+   "pray": [
+    10681,
+    16508,
+    902
+   ],
+   "pline": [
+    2635,
+    3131,
+    210
+   ],
+   "mklev": [
+    13472,
+    17518,
+    1184
+   ],
+   "o_init": [
+    2775,
+    3822,
+    266
+   ],
+   "dothrow": [
+    15912,
+    25915,
+    1520
+   ],
+   "music": [
+    6300,
+    9612,
+    599
+   ],
+   "mkmap": [
+    4872,
+    5160,
+    500
+   ],
+   "bones": [
+    2661,
+    4574,
+    244
+   ],
+   "pager": [
+    10485,
+    14406,
+    636
+   ],
+   "mkroom": [
+    6987,
+    7917,
+    604
+   ],
+   "exper": [
+    2230,
+    2534,
+    35
+   ],
+   "rnd": [
+    743,
+    613,
+    0
+   ],
+   "extralev": [
+    4459,
+    5083,
+    171
+   ],
+   "c64scanf": [
+    272,
+    177,
+    5
+   ],
+   "ball": [
+    6620,
+    10871,
+    1116
+   ],
+   "u_init": [
+    3982,
+    6143,
+    403
+   ],
+   "sounds": [
+    7163,
+    10560,
+    760
+   ],
+   "c64tty": [
+    102,
+    135,
+    10
+   ],
+   "mplayer": [
+    3154,
+    3280,
+    103
+   ],
+   "sit": [
+    4010,
+    5796,
+    175
+   ],
+   "topten": [
+    6471,
+    7488,
+    200
+   ],
+   "windows": [
+    256,
+    306,
+    15
+   ],
+   "rect": [
+    1323,
+    1712,
+    118
+   ],
+   "explode": [
+    6440,
+    8293,
+    340
+   ],
+   "write": [
+    2348,
+    2931,
+    199
+   ],
+   "rip": [
+    886,
+    1415,
+    115
+   ]
+  }
+ },
+ "compare": {
+  "far": {
+   "function bodies": 1773034,
+   "literals": 178361,
+   "proxies": 18334,
+   "caller wrappers": 96533,
+   "bank-call stubs": 58146,
+   "named data": 4356,
+   "result wrappers": 16739,
+   "shared-entry adapters": 2666
+  },
+  "off": {
+   "function bodies": 1527787,
+   "literals": 178361,
+   "proxies": 19034,
+   "caller wrappers": 96260,
+   "bank-call stubs": 58218,
+   "named data": 4356,
+   "result wrappers": 15323,
+   "shared-entry adapters": 2403
+  },
+  "bodies_far": 1772818,
+  "bodies_off": 1527787
+ }
+}

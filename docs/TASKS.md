@@ -1253,6 +1253,13 @@ Add new tasks at the bottom of the right section.
           `tests/c64_boot_test.py`, in `make test`, checks the copy on a synthetic program.
         - [ ] The REU's half of the game on real hardware: VICE preloads it (`-reuimage`);
           a real machine needs it loaded, from disk or a larger cartridge (squeeze step 6).
+        - [x] 2026-12-23 **The byte and compression censuses** (`docs/FOOTPRINT-CENSUS.md`,
+          measurements only): of sq7h's 2,148,169 banked bytes, about 435 KB is machinery
+          (far translations 245 KB, measured against the same sources compiled with far data
+          off; string wrappers 116 KB; bank-call stubs 58 KB; copied literals 15 KB) and
+          391 KB of the banks is free. The RAM disk's 901 KB of blocks would be about 244 KB
+          as an archive of 4 KB ZX0 chunks, with `xcrypt()` undone; the code banks compress
+          to 1,068,445 bytes one by one.
         - [x] The game's end on the C64: it printed "reset the C128" and ran the C128's
           reset (`sta $ff00`), which on the C64 hangs in the KERNAL with BASIC's cold start
           running into the EasyFlash's ROMH. A C64 sequence (`$01` = `$37`, `$de02` = `$04`,

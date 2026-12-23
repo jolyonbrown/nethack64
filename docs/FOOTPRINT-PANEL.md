@@ -16,6 +16,10 @@ checked the contested claims and wrote this summary. Nothing here is decided.
 
 ## What all five found
 
+*Measured since (2026-12-23, `docs/FOOTPRINT-CENSUS.md`): the machinery is about 435 KB, not
+0.9 MB; most of the difference is the per-file figure being too low. The RAM disk comes to
+about 244 KB as an archive of 4 KB ZX0 chunks.*
+
 1. **The linked code is about 0.9 MB bigger than NetHack's code.** The brief said 1.22 MB;
    the 155 banks hold 2,148,169 bytes (Astra summed them; Fable and Opus 5.6 got the same from
    the map; corrected in the brief). The difference is the cost of the machinery: far
@@ -112,10 +116,10 @@ of REU needs a denser code, not only a compressor.
 The panel agrees on the order of work more than on the destination, and the first steps cost
 nothing in the game:
 
-1. **A byte census of the sq7h link** (host only): every banked byte attributed to function
+1. **A byte census of the sq7h link** (done 2026-12-23: `docs/FOOTPRINT-CENSUS.md`; host only): every banked byte attributed to function
    bodies, far translations, stubs, wrappers, literals and padding. It says how much of the
    0.9 MB can come back without a new compiler. All five ask for it first.
-2. **A compression census** (host only, one VICE timing): the archive with `xcrypt` undone,
+2. **A compression census** (done 2026-12-23 apart from the VICE timing; host only, one VICE timing): the archive with `xcrypt` undone,
    the string pool, per-bank code, Astra's packing into the REU gaps; and the decoder's cycles
    a kilobyte.
 3. **A size-only bytecode model** of about 40 real functions (Opus 5.6's decision rule: at or
