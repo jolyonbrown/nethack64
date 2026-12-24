@@ -7,6 +7,31 @@ TASKS.md, the pin). Session notes point here rather than repeating the questions
 
 ## Open
 
+### Pin addition: the `__hwinterrupt` register fix (compat #130), for the demo lab
+
+Asked 2026-12-24. The VIC-II demo lab (Jolyon's new C64 demo project, which builds with
+this pin) found that an interrupt handler declared `__hwinterrupt` saves the wrong index
+register: one that uses X saves Y, and the other way round, so the interrupted program's
+register is destroyed. It's a pair of arguments swapped on one line of
+`NativeCodeGenerator.cpp`; upstream main (767a772) already has them the right way round,
+so this would be a backport. The two sessions agree on the fix and on keeping one shared
+pin rather than the demo project building its own compiler.
+
+Evidence (scratch copy of the pin, the real one untouched):
+- Repro r120: wrong at -O1 to -O3 on 131 commits and on the plain release; right at all
+  five levels with the fix.
+- The change is inside `if (mInterProc->mInterrupt)`, so programs without interrupt
+  functions can't be affected. NetHack has none. Our `.crt`, `.prg` and `nethack128.prg`
+  are byte-identical with and without it.
+- Oscar64's autotest: 1,816 emulations on both, no failures on either (`autotest_diff.py`:
+  no new failures).
+- Our repros: r120 flips to FIXED; every other repro has the same status (72 of 122 pass
+  on 131 commits, 73 with the fix).
+
+Options: (a) add it as pin commit 132 (and rebase the far series as far51); (b) leave the
+pin as it is, and the demo lab keeps refusing handlers that have the fault.
+Recommendation: (a). The demo lab reruns its timing calibration after any pin change.
+
 ### The C64's font under the I/O: may code read the RAM at `$DF00-$DFFF` with the I/O out?
 *Raised 2026-12-12 (Claude), squeeze step 3.* The C64 keeps its 768-byte font in main RAM. Under
 the I/O, `$D000-$DCC9` holds the screen's data since L1, and the only room for the font is

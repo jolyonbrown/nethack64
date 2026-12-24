@@ -1266,6 +1266,13 @@ Add new tasks at the bottom of the right section.
           which carries the far translation inline). Codex reviewed it adversarially and
           hand-encoded two functions within 2% of the model. The undecided zone, close to the
           0.45 build line; the deciding experiment is a real host-side encoder with a verifier.
+        - [x] 2026-12-24 **Compiler findings from the VIC-II demo lab** (Jolyon's new demo
+          project, which builds with this pin): compat #129-#131 (r119-r121: a discarded
+          volatile read dropped; `__hwinterrupt` saving the wrong index register; an indexed
+          volatile read lost) and #132 (r122, a compiler crash found writing them). None
+          reaches NetHack. The `__hwinterrupt` fix is a pin candidate in `docs/TO-DECIDE.md`:
+          autotest 1,816 emulations clean, repros 73 of 122 with it, our programs
+          byte-identical.
         - [x] The game's end on the C64: it printed "reset the C128" and ran the C128's
           reset (`sta $ff00`), which on the C64 hangs in the KERNAL with BASIC's cold start
           running into the EasyFlash's ROMH. A C64 sequence (`$01` = `$37`, `$de02` = `$04`,
