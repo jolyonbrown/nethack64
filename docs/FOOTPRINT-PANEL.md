@@ -122,7 +122,7 @@ nothing in the game:
 2. **A compression census** (done 2026-12-23 apart from the VICE timing; host only, one VICE timing): the archive with `xcrypt` undone,
    the string pool, per-bank code, Astra's packing into the REU gaps; and the decoder's cycles
    a kilobyte.
-3. **A size-only bytecode model** of about 40 real functions (Opus 5.6's decision rule: at or
+3. **A size-only bytecode model** (done 2026-12-24 for the whole game, not 40 functions: `docs/BYTECODE-MODEL.md`; about 0.47 of near-native, the undecided zone; next, a real host-side encoder) (Opus 5.6's decision rule: at or
    under 0.45 of near-native size it is worth building; over 0.55 it is not, and tiers (a)
    and (b) go with it).
 4. **A working-set trace** of b1, w5 and q1: bank transitions both ways, far pages, heap and

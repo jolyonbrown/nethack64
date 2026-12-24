@@ -78,7 +78,7 @@ series moved onto it (far50); relinked with it, the C64 (sq7h) and the C128 (fc1
 whole set as before. Since 2026-12-20 the C64's cartridge starts the game itself
 (`tools/bank/c64_boot.py`); the REU's half is still preloaded by VICE. How small the game
 could get is being measured, not yet changed: a panel of models (`docs/FOOTPRINT-PANEL.md`,
-2026-12-22) and the byte and compression censuses (`docs/FOOTPRINT-CENSUS.md`, 2026-12-23).
+2026-12-22), the byte and compression censuses (`docs/FOOTPRINT-CENSUS.md`, 2026-12-23) and a bytecode size model (`docs/BYTECODE-MODEL.md`, 2026-12-24: about 0.47 of near-native code, just short of the panel's build line).
 BotHack's games replayed on the C128 (TASKS T2.15) test longer play: its first,
 19,744 commands, matches the host to the game's end on fc93 (after two display faults, compat
 #119 and three 16-bit uses of the start time, ADR-0011, were fixed); fc93 also matches the

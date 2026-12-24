@@ -1,0 +1,293 @@
+{
+ "functions": 2317,
+ "bytecode_total": 707095,
+ "maps": {
+  "sq7h": {
+   "whole_game_ratio": 0.4013,
+   "matched": 2046,
+   "native": 1761824,
+   "bytecode": 664101,
+   "ratio": 0.3769,
+   "median_ratio": 0.3483,
+   "bytecode_only": 42994,
+   "native_only": 22156,
+   "native_only_names": 193,
+   "largest": [
+    [
+     "mdamagem",
+     13693,
+     5198
+    ],
+    [
+     "readobjnam",
+     12775,
+     9387
+    ],
+    [
+     "domove",
+     12451,
+     5629
+    ],
+    [
+     "seffects",
+     12395,
+     5691
+    ],
+    [
+     "m_move",
+     11183,
+     6739
+    ],
+    [
+     "moveloop",
+     11132,
+     2187
+    ],
+    [
+     "parseoptions",
+     10501,
+     5154
+    ],
+    [
+     "load_maze",
+     10475,
+     3931
+    ],
+    [
+     "enlightenment",
+     9983,
+     3977
+    ],
+    [
+     "peffects",
+     9770,
+     4090
+    ],
+    [
+     "dochug",
+     9677,
+     2456
+    ],
+    [
+     "dokick_at",
+     9663,
+     3777
+    ],
+    [
+     "doengrave",
+     9599,
+     5036
+    ],
+    [
+     "use_defensive",
+     9527,
+     3893
+    ],
+    [
+     "mintrap",
+     9290,
+     3826
+    ]
+   ]
+  },
+  "near2": {
+   "whole_game_ratio": 0.4658,
+   "matched": 2046,
+   "native": 1518161,
+   "bytecode": 664101,
+   "ratio": 0.4374,
+   "median_ratio": 0.4033,
+   "bytecode_only": 42994,
+   "native_only": 18741,
+   "native_only_names": 181,
+   "largest": [
+    [
+     "readobjnam",
+     11390,
+     9387
+    ],
+    [
+     "mdamagem",
+     10824,
+     5198
+    ],
+    [
+     "domove",
+     10409,
+     5629
+    ],
+    [
+     "seffects",
+     10141,
+     5691
+    ],
+    [
+     "moveloop",
+     10085,
+     2187
+    ],
+    [
+     "enlightenment",
+     9460,
+     3977
+    ],
+    [
+     "parseoptions",
+     9410,
+     5154
+    ],
+    [
+     "load_maze",
+     9193,
+     3931
+    ],
+    [
+     "m_move",
+     8977,
+     6739
+    ],
+    [
+     "doengrave",
+     8641,
+     5036
+    ],
+    [
+     "dotrap",
+     8287,
+     3991
+    ],
+    [
+     "peffects",
+     8268,
+     4090
+    ],
+    [
+     "use_defensive",
+     8117,
+     3893
+    ],
+    [
+     "hmon_hitmon",
+     8055,
+     2841
+    ],
+    [
+     "mintrap",
+     8046,
+     3826
+    ]
+   ]
+  }
+ },
+ "by_file": {
+  "allmain.ll": 2622,
+  "alloc.ll": 33,
+  "apply.ll": 20011,
+  "dbridge.ll": 5228,
+  "detect.ll": 9331,
+  "dig.ll": 9787,
+  "display.ll": 10947,
+  "do_name.ll": 4997,
+  "dogmove.ll": 6191,
+  "dokick.ll": 11698,
+  "dothrow.ll": 10274,
+  "explode.ll": 4105,
+  "hack.ll": 18490,
+  "mail.ll": 1407,
+  "makemon.ll": 9629,
+  "mklev.ll": 7347,
+  "mkmap.ll": 2658,
+  "mkmaze.ll": 6692,
+  "mkroom.ll": 3782,
+  "monmove.ll": 12471,
+  "mthrowu.ll": 6779,
+  "muse.ll": 19030,
+  "music.ll": 3661,
+  "pickup.ll": 11036,
+  "pray.ll": 11592,
+  "read.ll": 13977,
+  "region.ll": 4160,
+  "shk.ll": 20086,
+  "shknam.ll": 1560,
+  "sp_lev.ll": 14045,
+  "spell.ll": 5274,
+  "steed.ll": 4200,
+  "teleport.ll": 6227,
+  "trap.ll": 26333,
+  "vault.ll": 5664,
+  "vision.ll": 8593,
+  "zap.ll": 27290,
+  "artifact.ll": 7795,
+  "attrib.ll": 2895,
+  "ball.ll": 4646,
+  "bones.ll": 1805,
+  "botl.ll": 1456,
+  "cmd.ll": 11887,
+  "decl.ll": 3,
+  "do.ll": 8863,
+  "do_wear.ll": 11668,
+  "dog.ll": 5961,
+  "drawing.ll": 559,
+  "dungeon.ll": 5788,
+  "questpgr.ll": 1505,
+  "eat.ll": 13016,
+  "end.ll": 5271,
+  "engrave.ll": 6951,
+  "exper.ll": 1092,
+  "extralev.ll": 2525,
+  "files.ll": 2034,
+  "fountain.ll": 3831,
+  "getline.ll": 906,
+  "hacklib.ll": 1438,
+  "invent.ll": 13170,
+  "light.ll": 1728,
+  "lock.ll": 5888,
+  "mapglyph.ll": 779,
+  "mcastu.ll": 6202,
+  "mhitm.ll": 15448,
+  "mhitu.ll": 19619,
+  "minion.ll": 1722,
+  "mkobj.ll": 6157,
+  "mon.ll": 17271,
+  "mondata.ll": 2845,
+  "monst.ll": 3,
+  "monstr.ll": 3,
+  "mplayer.ll": 1751,
+  "o_init.ll": 1772,
+  "objects.ll": 3,
+  "objnam.ll": 18510,
+  "options.ll": 13813,
+  "pager.ll": 6740,
+  "pline.ll": 1997,
+  "polyself.ll": 8034,
+  "potion.ll": 14948,
+  "priest.ll": 4253,
+  "quest.ll": 1622,
+  "rect.ll": 620,
+  "restore.ll": 3200,
+  "rip.ll": 455,
+  "rnd.ll": 210,
+  "role.ll": 3725,
+  "rumors.ll": 1362,
+  "save.ll": 2100,
+  "sit.ll": 2675,
+  "sounds.ll": 5832,
+  "steal.ll": 2897,
+  "timeout.ll": 6679,
+  "topl.ll": 2431,
+  "topten.ll": 3719,
+  "track.ll": 187,
+  "u_init.ll": 2537,
+  "uhitm.ll": 21652,
+  "version.ll": 334,
+  "weapon.ll": 6353,
+  "were.ll": 1359,
+  "wield.ll": 4445,
+  "windows.ll": 144,
+  "wintty.ll": 10110,
+  "wizard.ll": 2389,
+  "worm.ll": 1966,
+  "worn.ll": 5247,
+  "write.ll": 1087
+ }
+}

@@ -1260,6 +1260,12 @@ Add new tasks at the bottom of the right section.
           391 KB of the banks is free. The RAM disk's 901 KB of blocks would be about 244 KB
           as an archive of 4 KB ZX0 chunks, with `xcrypt()` undone; the code banks compress
           to 1,068,445 bytes one by one.
+        - [x] 2026-12-24 **The bytecode size model** (`docs/BYTECODE-MODEL.md`, host only, panel
+          experiment 3): clang's 16-bit IR of the 2,317 game functions priced in a compact
+          stack bytecode comes to 707,095 bytes, 0.466 of near2's native code (0.401 of sq7h's,
+          which carries the far translation inline). Codex reviewed it adversarially and
+          hand-encoded two functions within 2% of the model. The undecided zone, close to the
+          0.45 build line; the deciding experiment is a real host-side encoder with a verifier.
         - [x] The game's end on the C64: it printed "reset the C128" and ran the C128's
           reset (`sta $ff00`), which on the C64 hangs in the KERNAL with BASIC's cold start
           running into the EasyFlash's ROMH. A C64 sequence (`$01` = `$37`, `$de02` = `$04`,
