@@ -1,4 +1,4 @@
-From 2fd86ccb12003424a5b8719475d2ea397ea74e66 Mon Sep 17 00:00:00 2001
+From 07deadcd703a31e9974b133a76585bd957473c76 Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Sun, 22 Nov 2026 22:11:56 +0000
 Subject: [PATCH 16/27] Linker: a region's BSS starts after its own loaded data
@@ -79,10 +79,10 @@ index 00000000..e7b8a600
 +	return 0;
 +}
 diff --git a/autotest/makefile b/autotest/makefile
-index ec91e764..f388261a 100644
+index a7758bae..95644c7f 100644
 --- a/autotest/makefile
 +++ b/autotest/makefile
-@@ -111,6 +111,13 @@ farcharstest: farcharstest.c
+@@ -118,6 +118,13 @@ farcharstest: farcharstest.c
  	$(OSCAR64_CC) -ea -g -Os -n -dFARXZ -dOSCAR_FARCHARS $<
  	$(OSCAR64_CC) -ea -g -O3 -n -dFARXZ -dOSCAR_FARCHARS $<
  

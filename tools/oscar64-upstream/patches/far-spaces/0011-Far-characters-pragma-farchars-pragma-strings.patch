@@ -1,4 +1,4 @@
-From 246ff4fe32c2af20d9ba7e13af07d7d95fa9f992 Mon Sep 17 00:00:00 2001
+From 625320636a681946d5f4c5e960e300fe40601a8f Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Sat, 21 Nov 2026 23:06:11 +0000
 Subject: [PATCH 11/27] Far characters: #pragma farchars, #pragma strings
@@ -287,10 +287,10 @@ index 00000000..9aa36daa
 +	return fails;
 +}
 diff --git a/autotest/makefile b/autotest/makefile
-index 8320d29d..a43b4382 100644
+index 70d9d103..ed856246 100644
 --- a/autotest/makefile
 +++ b/autotest/makefile
-@@ -93,6 +93,24 @@ fardefaulttest: fardefaulttest.c
+@@ -100,6 +100,24 @@ fardefaulttest: fardefaulttest.c
  	$(OSCAR64_CC) -ea -g -Os -n $<
  	$(OSCAR64_CC) -ea -g -O3 -n $<
  

@@ -1,4 +1,4 @@
-From 6bd033a93f4ec0dd20e82038cc91c6cf4913c1ab Mon Sep 17 00:00:00 2001
+From 637a81dff98d0c6ada0563075cb398d9fc3ea38a Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Fri, 20 Nov 2026 04:19:21 +0000
 Subject: [PATCH 07/27] Bank calls: section flag 4 keeps a section's calls on

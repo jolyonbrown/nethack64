@@ -33,9 +33,9 @@ Ultimate), which emulates the EasyFlash and an REU up to 16 MB. A stock C64 is a
 
 ## The compiler
 
-Oscar64 v1.32.273 plus 131 commits of fixes and features (ADR-0007), plus 27 more for the
-whole-game link, "far spaces" (`tools/oscar64-upstream/patches/`). 128 compatibility problems
-are recorded in `docs/OSCAR64-COMPAT.md`, 118 with repros. Native 6502 code at `-Os` with
+Oscar64 v1.32.273 plus 132 commits of fixes and features (ADR-0007), plus 27 more for the
+whole-game link, "far spaces" (`tools/oscar64-upstream/patches/`). 132 compatibility problems
+are recorded in `docs/OSCAR64-COMPAT.md`, 122 with repros. Native 6502 code at `-Os` with
 `-Ot -xb`. Compiled file by file with near pointers and no banking, the game's code is
 **1,220,167 bytes** in the C64 configuration (`tools/measure/measure_oscar64.py`), with about
 210 KB of string literals besides. **Linked, the 155 banks hold 2,148,169 bytes** (966,305 on

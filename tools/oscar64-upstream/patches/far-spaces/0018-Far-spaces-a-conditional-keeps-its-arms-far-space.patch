@@ -1,4 +1,4 @@
-From 45da3ee3c5dbc8f8787aa44f3ea3d9b7a3ff23e7 Mon Sep 17 00:00:00 2001
+From 608166db80f85cccebc1e32d55789092619a2d39 Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Mon, 23 Nov 2026 01:23:26 +0000
 Subject: [PATCH 18/27] Far spaces: a conditional keeps its arms' far space
@@ -130,10 +130,10 @@ index 00000000..1432e752
 +	return fails;
 +}
 diff --git a/autotest/makefile b/autotest/makefile
-index 868f81d8..3d6dcddc 100644
+index 67c1c6da..a7f8fb56 100644
 --- a/autotest/makefile
 +++ b/autotest/makefile
-@@ -111,6 +111,13 @@ farcharstest: farcharstest.c
+@@ -118,6 +118,13 @@ farcharstest: farcharstest.c
  	$(OSCAR64_CC) -ea -g -Os -n -dFARXZ -dOSCAR_FARCHARS $<
  	$(OSCAR64_CC) -ea -g -O3 -n -dFARXZ -dOSCAR_FARCHARS $<
  

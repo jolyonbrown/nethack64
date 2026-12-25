@@ -1,4 +1,4 @@
-From 89e600e1a4e121c853b41baf8bf668108a8c0518 Mon Sep 17 00:00:00 2001
+From aa780f481acae80b37607410f6088931ff7d496a Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Sun, 22 Nov 2026 13:38:22 +0000
 Subject: [PATCH 14/27] Linker: a string literal named by an initializer is
@@ -54,10 +54,10 @@ index 00000000..4f38fcac
 +	return 0;
 +}
 diff --git a/autotest/makefile b/autotest/makefile
-index a43b4382..ec91e764 100644
+index ed856246..a7758bae 100644
 --- a/autotest/makefile
 +++ b/autotest/makefile
-@@ -111,6 +111,18 @@ farcharstest: farcharstest.c
+@@ -118,6 +118,18 @@ farcharstest: farcharstest.c
  	$(OSCAR64_CC) -ea -g -Os -n -dFARXZ -dOSCAR_FARCHARS $<
  	$(OSCAR64_CC) -ea -g -O3 -n -dFARXZ -dOSCAR_FARCHARS $<
  

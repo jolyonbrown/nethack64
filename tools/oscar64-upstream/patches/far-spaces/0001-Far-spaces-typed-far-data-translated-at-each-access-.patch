@@ -1,4 +1,4 @@
-From 790f587e0deeb7ab9136b43969ddd246de3bfabf Mon Sep 17 00:00:00 2001
+From ffce081403076cae7e8cbcbb20eefc071a2aefa1 Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Tue, 17 Nov 2026 10:49:38 +0000
 Subject: [PATCH 01/27] Far spaces: typed far data, translated at each access
@@ -525,7 +525,7 @@ index ce7cf0d3..7945f2a9 100644
  	LinkerSection(void);
  
 diff --git a/oscar64/NativeCodeGenerator.cpp b/oscar64/NativeCodeGenerator.cpp
-index 5083fab7..53de5baa 100644
+index ea92ed77..0c8f83ea 100644
 --- a/oscar64/NativeCodeGenerator.cpp
 +++ b/oscar64/NativeCodeGenerator.cpp
 @@ -13571,6 +13571,27 @@ void NativeCodeBasicBlock::UnaryOperator(InterCodeProcedure* proc, NativeCodePro

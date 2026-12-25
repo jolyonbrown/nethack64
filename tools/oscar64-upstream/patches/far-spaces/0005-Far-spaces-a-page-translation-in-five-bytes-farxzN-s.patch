@@ -1,4 +1,4 @@
-From c7eb46cbea824720f3334796811862df48c80bdc Mon Sep 17 00:00:00 2001
+From b61cb1a1a511426c0c8253f00be710662b9dd4b1 Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Wed, 18 Nov 2026 03:45:00 +0000
 Subject: [PATCH 05/27] Far spaces: a page translation in five bytes (farxzN),
@@ -52,10 +52,10 @@ index a6236ee3..43a81b4f 100644
  unsigned char xoff, xlo;
  
 diff --git a/autotest/makefile b/autotest/makefile
-index aefb5f34..4d026cf5 100644
+index 681182cb..79b83f05 100644
 --- a/autotest/makefile
 +++ b/autotest/makefile
-@@ -92,6 +92,11 @@ farspacetest: farspacetest.c
+@@ -99,6 +99,11 @@ farspacetest: farspacetest.c
  	$(OSCAR64_CC) -ea -g -O0 -n $<
  	$(OSCAR64_CC) -ea -g -Os -n $<
  	$(OSCAR64_CC) -ea -g -O3 -n $<
@@ -118,7 +118,7 @@ index 59eec423..6765d4de 100644
  					// through the group's translation, at the field's offset
  					op.mTemp = groups[g[k]].mXTemp;
 diff --git a/oscar64/NativeCodeGenerator.cpp b/oscar64/NativeCodeGenerator.cpp
-index b58eb7f1..09051af2 100644
+index b384b5e8..686079de 100644
 --- a/oscar64/NativeCodeGenerator.cpp
 +++ b/oscar64/NativeCodeGenerator.cpp
 @@ -895,7 +895,7 @@ bool NativeCodeInstruction::IsUsedResultInstructions(NumberSet& requiredTemps)

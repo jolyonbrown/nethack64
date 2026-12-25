@@ -878,3 +878,30 @@ sources, tree `944a5a85`):
   comparison set as sq7g and fc100: s1, q1, r1, r2 and r3 all commands; n4-n14 to the host's
   end; w5 to 2,610, stopping at 2,611 in `51132b75d896`; b1 all 19,744 commands to the end
   of the game.
+
+## Added on 2026-12-25 (commit 132)
+
+Jolyon, 2026-12-25, on the TO-DECIDE item: "Yes please".
+- 132: a hardware interrupt saves the index register it uses. The interrupt prologue
+  called `CollectZeroPageSet(zpLocal, zpGlobal, yreg, xreg, true)` against the
+  declaration's `(..., xreg, yreg, ...)`, so a `__hwinterrupt` handler using X saved and
+  restored Y (and the other way round). Compat #130, r120; found by the VIC-II demo lab
+  (Jolyon's demo project, which builds with this pin). Upstream main (767a772) already
+  has the right order, so this is a backport. `autotest/hwinterruptregtest.c`.
+
+Results 2026-12-25 (132 commits; `build-pin.sh` from the patch files gives the branch's
+sources, tree `62e7d5dc`):
+- The new test fails natively on 131 at the default level, -O2, -Os and -O3 and passes on
+  132 at all five; r120 likewise (right at -O0 on both).
+- Autotest: 1,821 emulations, all 0; `autotest_diff.py` against 131: no new failures.
+- Corpus against 131: 1,429 compiled by both, 1,421 identical; the 8 others are the new
+  test and r120 (four configurations each); no status changes.
+- Repros: 73 of 122 pass (r120 fixed; r119, r121 and r122, the demo lab's other findings
+  and a crash found writing them, still fail).
+- nethack64: `.crt`, `.prg` and `nethack128.prg` byte-identical to 131's; `make test` 6/6.
+  The change is inside `if (mInterProc->mInterrupt)`, and NetHack has no interrupt
+  functions, so the game's own code cannot change with it.
+- The far-spaces series on 132 (far51): the same 27 commits (one makefile hunk merged
+  beside the new test's); its compiler sources are far50's plus 132; the patch files give
+  its tree (`19721dfd`); autotest 1,916 emulations, no new failures against far50. The
+  games were not relinked: for the reason above, far51 links them as far50 did.

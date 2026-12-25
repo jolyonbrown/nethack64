@@ -1,4 +1,4 @@
-From 6a5a69cec07ab77c6edf1de032c9159d6bb6a4ed Mon Sep 17 00:00:00 2001
+From 9868443c6547c0f287f4f6b011961897931249d8 Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Tue, 15 Dec 2026 14:12:26 +0000
 Subject: [PATCH 27/27] Diagnostic: OSCAR64_CHEAPINLINE names what the cheap

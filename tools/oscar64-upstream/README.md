@@ -149,7 +149,9 @@ Jolyon has read its explanation and said yes. Until then, branches stay local.
   autotests pass. sq7g, the C64 linked with it, plays w5 to 2,610 as the C128. 2026-12-18:
   those three and compat #125's fix joined the pin as 127-131 (Jolyon: "I agree"), and the
   series moved onto pin 131: 27 commits, far49's 26 and the diagnostic; with the pin it
-  gives far49's compiler sources plus 127-128 (far50).)
+  gives far49's compiler sources plus 127-128 (far50). 2026-12-25: the `__hwinterrupt`
+  register fix (compat #130, found by the VIC-II demo lab) joined the pin as 132 (Jolyon:
+  "Yes please"), and the series moved onto it unchanged (far51).)
 - **Reproducible output.** v1.32.273 and the eight-commit pin read several
   members of their own data structures before anything has written them, so what
   they emit can depend on what the compiler's heap held: the install path, the

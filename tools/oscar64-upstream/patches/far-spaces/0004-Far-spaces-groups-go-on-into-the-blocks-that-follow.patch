@@ -1,4 +1,4 @@
-From e44c09921ceafe51c3921c3b2ba96f715abc33ac Mon Sep 17 00:00:00 2001
+From 26b675a8525f4af043eddef97cd6dc6c05738539 Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Tue, 17 Nov 2026 12:12:22 +0000
 Subject: [PATCH 04/27] Far spaces: groups go on into the blocks that follow

@@ -1270,9 +1270,10 @@ Add new tasks at the bottom of the right section.
           project, which builds with this pin): compat #129-#131 (r119-r121: a discarded
           volatile read dropped; `__hwinterrupt` saving the wrong index register; an indexed
           volatile read lost) and #132 (r122, a compiler crash found writing them). None
-          reaches NetHack. The `__hwinterrupt` fix is a pin candidate in `docs/TO-DECIDE.md`:
-          autotest 1,816 emulations clean, repros 73 of 122 with it, our programs
-          byte-identical.
+          reaches NetHack. 2026-12-25: the `__hwinterrupt` fix joined the pin as commit 132
+          (Jolyon: "Yes please"; ADR-0007), far51 is the far series on it: autotest 1,821
+          emulations clean, corpus changes only the two interrupt programs, repros 73 of
+          122, our programs byte-identical, `make test` 6/6.
         - [x] The game's end on the C64: it printed "reset the C128" and ran the C128's
           reset (`sta $ff00`), which on the C64 hangs in the KERNAL with BASIC's cold start
           running into the EasyFlash's ROMH. A C64 sequence (`$01` = `$37`, `$de02` = `$04`,

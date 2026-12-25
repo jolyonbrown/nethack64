@@ -1,4 +1,4 @@
-From 30b5816a354aba036bef355e29e8dfa2e08504d6 Mon Sep 17 00:00:00 2001
+From 4b46172857c2813e9f0a3bbb77e7076d430f7a71 Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Tue, 17 Nov 2026 11:12:04 +0000
 Subject: [PATCH 02/27] Far spaces: offsets, provenance, built-ins, warning
@@ -162,10 +162,10 @@ index 00000000..6fcbf56c
 +	return fails;
 +}
 diff --git a/autotest/makefile b/autotest/makefile
-index 9e5af4bf..aefb5f34 100644
+index 01bce31e..681182cb 100644
 --- a/autotest/makefile
 +++ b/autotest/makefile
-@@ -86,6 +86,13 @@ cheapinlineargstest: cheapinlineargstest.c
+@@ -93,6 +93,13 @@ hwinterruptregtest: hwinterruptregtest.c
  	$(OSCAR64_CC) -ea -g -O3 -n $<
  
  # testn
@@ -492,7 +492,7 @@ index c15bb1c0..2c54852b 100644
  			}
  		}
 diff --git a/oscar64/NativeCodeGenerator.cpp b/oscar64/NativeCodeGenerator.cpp
-index 53de5baa..db1b3ebe 100644
+index 0c8f83ea..340bf6a8 100644
 --- a/oscar64/NativeCodeGenerator.cpp
 +++ b/oscar64/NativeCodeGenerator.cpp
 @@ -13573,21 +13573,36 @@ void NativeCodeBasicBlock::UnaryOperator(InterCodeProcedure* proc, NativeCodePro

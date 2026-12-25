@@ -1,4 +1,4 @@
-From dbbd7624374c09df12706fd6ef7cac18a837d570 Mon Sep 17 00:00:00 2001
+From 9fcd59c8827532cd3e4be80441983095ab9e7cda Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Sun, 29 Nov 2026 21:21:11 +0000
 Subject: [PATCH 23/27] Diagnostic: OSCAR64_PTRCALLS lists the calls through

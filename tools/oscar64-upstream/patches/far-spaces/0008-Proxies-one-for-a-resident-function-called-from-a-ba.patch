@@ -1,4 +1,4 @@
-From f75c1faa7de2c4b979c8bf45520c989513b7e3c3 Mon Sep 17 00:00:00 2001
+From c72f4a64f1c931a342419d9386331c6007b62c20 Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Fri, 20 Nov 2026 18:55:24 +0000
 Subject: [PATCH 08/27] Proxies: one for a resident function called from a bank
@@ -19,7 +19,7 @@ Co-Authored-By: Claude <noreply@anthropic.com>
  2 files changed, 21 insertions(+), 3 deletions(-)
 
 diff --git a/oscar64/NativeCodeGenerator.cpp b/oscar64/NativeCodeGenerator.cpp
-index 09051af2..dd7d113c 100644
+index 686079de..cdb555db 100644
 --- a/oscar64/NativeCodeGenerator.cpp
 +++ b/oscar64/NativeCodeGenerator.cpp
 @@ -73065,6 +73065,20 @@ static inline bool isfparam(const NativeCodeInstruction & cins, const NativeCode

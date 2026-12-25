@@ -1,4 +1,4 @@
-From 533bce058bd88c38ce53e04b8aac8651abe2122d Mon Sep 17 00:00:00 2001
+From e936635daa882ceeae79eb4ce81534a18863d318 Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Fri, 20 Nov 2026 22:00:47 +0000
 Subject: [PATCH 09/27] Far default: #pragma fardefault(section) and #pragma
@@ -132,10 +132,10 @@ index 00000000..4b40ac4b
 +	return fails;
 +}
 diff --git a/autotest/makefile b/autotest/makefile
-index 4d026cf5..8320d29d 100644
+index 79b83f05..70d9d103 100644
 --- a/autotest/makefile
 +++ b/autotest/makefile
-@@ -85,6 +85,14 @@ cheapinlineargstest: cheapinlineargstest.c
+@@ -92,6 +92,14 @@ hwinterruptregtest: hwinterruptregtest.c
  	$(OSCAR64_CC) -ea -g -Os -n $<
  	$(OSCAR64_CC) -ea -g -O3 -n $<
  

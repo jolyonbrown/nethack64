@@ -1,4 +1,4 @@
-From dff051b28c50accc1858bc52cde052d30440abfd Mon Sep 17 00:00:00 2001
+From d677ccb13470a321971dd31fca989c8f5bcb2ad3 Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Thu, 26 Nov 2026 21:24:51 +0000
 Subject: [PATCH 17/27] Far spaces: ++/-- on a far bitfield keeps its far
@@ -133,10 +133,10 @@ index 00000000..74dcca0c
 +	return 0;
 +}
 diff --git a/autotest/makefile b/autotest/makefile
-index f388261a..868f81d8 100644
+index 95644c7f..67c1c6da 100644
 --- a/autotest/makefile
 +++ b/autotest/makefile
-@@ -111,6 +111,13 @@ farcharstest: farcharstest.c
+@@ -118,6 +118,13 @@ farcharstest: farcharstest.c
  	$(OSCAR64_CC) -ea -g -Os -n -dFARXZ -dOSCAR_FARCHARS $<
  	$(OSCAR64_CC) -ea -g -O3 -n -dFARXZ -dOSCAR_FARCHARS $<
  

@@ -1,0 +1,124 @@
+From 436dee9cb8a8cec017ecc5a832070d6260998fee Mon Sep 17 00:00:00 2001
+From: Jolyon Brown <jolyon@limilo.com>
+Date: Fri, 25 Dec 2026 12:06:55 +0000
+Subject: [PATCH] A hardware interrupt saves the index register it uses
+
+The interrupt prologue collected the registers a handler uses with
+CollectZeroPageSet(zpLocal, zpGlobal, yreg, xreg, true), against the
+declaration's (..., xreg, yreg, ...), so a __hwinterrupt handler that used X
+saved and restored Y instead, and destroyed the interrupted program's X (and
+the other way round). Right at -O0, wrong from -O1. Upstream main has the
+arguments in this order. autotest/hwinterruptregtest.c; found by the VIC-II
+demo lab.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ autotest/autotest.bat           |  3 +++
+ autotest/hwinterruptregtest.c   | 48 +++++++++++++++++++++++++++++++++
+ autotest/makefile               |  7 +++++
+ oscar64/NativeCodeGenerator.cpp |  2 +-
+ 4 files changed, 59 insertions(+), 1 deletion(-)
+ create mode 100644 autotest/hwinterruptregtest.c
+
+diff --git a/autotest/autotest.bat b/autotest/autotest.bat
+index f023d3e3..c2f6f7b6 100644
+--- a/autotest/autotest.bat
++++ b/autotest/autotest.bat
+@@ -432,6 +432,9 @@ rem @echo off
+ @call :testn cheapinlineargstest.c
+ @if %errorlevel% neq 0 goto :error
+ 
++@call :testn hwinterruptregtest.c
++@if %errorlevel% neq 0 goto :error
++
+ @call :test constlocaltest.c
+ @if %errorlevel% neq 0 goto :error
+ 
+diff --git a/autotest/hwinterruptregtest.c b/autotest/hwinterruptregtest.c
+new file mode 100644
+index 00000000..a5998931
+--- /dev/null
++++ b/autotest/hwinterruptregtest.c
+@@ -0,0 +1,48 @@
++// A __hwinterrupt handler must save the index registers it uses. The prologue
++// passed the X and Y flags swapped, so a handler using X saved Y and destroyed
++// the interrupted program's X. The handler below uses X (an indexed read).
++
++#define V(a) (*(volatile unsigned char *)(a))
++
++__hwinterrupt void irq(void)
++{
++	char t = V(0xdd04);
++	char v = ((volatile char *)0x10ff)[t];
++	V(0xd019) = 0xff;
++}
++
++__noinline const unsigned char * code_irq(void)
++{
++	unsigned a = __asm {
++		lda #<irq
++		sta accu
++		lda #>irq
++		sta accu + 1
++	};
++	return (const unsigned char *)a;
++}
++
++int main(void)
++{
++	const unsigned char * f = code_irq();
++	*(void **)0x0314 = irq;
++
++	// The prologue: PHA, then TXA/PHA and/or TYA/PHA before the body.
++	bool	savesx = false, savesy = false, usesx = false;
++	char	i = 0;
++	if (f[i] == 0x48)
++		i++;
++	while (i < 8 && (f[i] == 0x8a || f[i] == 0x98) && f[i + 1] == 0x48)
++	{
++		if (f[i] == 0x8a)
++			savesx = true;
++		else
++			savesy = true;
++		i += 2;
++	}
++	// The body's first instruction loads X from $DD04 (LDX abs = $AE).
++	if (f[i] == 0xae)
++		usesx = true;
++
++	return (usesx && !savesx) ? 1 : 0;
++}
+diff --git a/autotest/makefile b/autotest/makefile
+index 9e5af4bf..01bce31e 100644
+--- a/autotest/makefile
++++ b/autotest/makefile
+@@ -85,6 +85,13 @@ cheapinlineargstest: cheapinlineargstest.c
+ 	$(OSCAR64_CC) -ea -g -Os -n $<
+ 	$(OSCAR64_CC) -ea -g -O3 -n $<
+ 
++hwinterruptregtest: hwinterruptregtest.c
++	$(OSCAR64_CC) -ea -g -n $<
++	$(OSCAR64_CC) -ea -g -O2 -n $<
++	$(OSCAR64_CC) -ea -g -O0 -n $<
++	$(OSCAR64_CC) -ea -g -Os -n $<
++	$(OSCAR64_CC) -ea -g -O3 -n $<
++
+ # testn
+ stripedarraytest: stripedarraytest.c
+ 	$(OSCAR64_CC) -ea -g -n $<
+diff --git a/oscar64/NativeCodeGenerator.cpp b/oscar64/NativeCodeGenerator.cpp
+index 5083fab7..ea92ed77 100644
+--- a/oscar64/NativeCodeGenerator.cpp
++++ b/oscar64/NativeCodeGenerator.cpp
+@@ -69359,7 +69359,7 @@ void NativeCodeProcedure::Compile(InterCodeProcedure* proc)
+ 		bool		yreg = false, xreg = false;
+ 		ZeroPageSet	zpLocal, zpGlobal;
+ 		ResetVisited();
+-		if (mEntryBlock->CollectZeroPageSet(zpLocal, zpGlobal, yreg, xreg, true))
++		if (mEntryBlock->CollectZeroPageSet(zpLocal, zpGlobal, xreg, yreg, true))
+ 			zpLocal |= zpGlobal;
+ 		else
+ 			mGenerator->mErrors->Error(mLocation, ERRR_INTERRUPT_TO_COMPLEX, "No recursive functions in interrupt");
+-- 
+2.43.0
+

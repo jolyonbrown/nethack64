@@ -1,4 +1,4 @@
-From 977197f429cfdcc972ac1b16e1150de20cb7bd70 Mon Sep 17 00:00:00 2001
+From bc5b3f5c3bc1735e6cbe90f3d1211365e3b59996 Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Sat, 12 Dec 2026 21:02:14 +0000
 Subject: [PATCH 26/27] Far spaces: test a far-characters parameter passed on
@@ -226,10 +226,10 @@ index 00000000..7c73721e
 +	return fails;
 +}
 diff --git a/autotest/makefile b/autotest/makefile
-index a923b049..bb01f514 100644
+index 6381d4a2..d1873df3 100644
 --- a/autotest/makefile
 +++ b/autotest/makefile
-@@ -85,6 +85,13 @@ cheapinlineargstest: cheapinlineargstest.c
+@@ -92,6 +92,13 @@ hwinterruptregtest: hwinterruptregtest.c
  	$(OSCAR64_CC) -ea -g -Os -n $<
  	$(OSCAR64_CC) -ea -g -O3 -n $<
  

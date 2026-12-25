@@ -1,4 +1,4 @@
-From 586b34f8d6a309bfdf7e5a9d372a1083f8f00563 Mon Sep 17 00:00:00 2001
+From a128717c168f35e9181759bc5f5bb106f33b60dd Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Fri, 4 Dec 2026 21:30:37 +0000
 Subject: [PATCH 24/27] Far spaces: a procedure's summary keeps the far globals
@@ -123,10 +123,10 @@ index 00000000..f750ffc7
 +	return fails;
 +}
 diff --git a/autotest/makefile b/autotest/makefile
-index 078a99e5..eefb5a54 100644
+index a2053737..5f5ccb86 100644
 --- a/autotest/makefile
 +++ b/autotest/makefile
-@@ -125,6 +125,13 @@ farcondtest: farcondtest.c
+@@ -132,6 +132,13 @@ farcondtest: farcondtest.c
  	$(OSCAR64_CC) -ea -g -O2 -n $<
  	$(OSCAR64_CC) -ea -g -O3 -n $<
  

@@ -75,7 +75,8 @@ game's end: **the C64 now plays the whole comparison set as the C128 does** (sq7
 the rest, 2026-12-16). The C128 with the same sources and compiler (fc100) plays it as fc99. The fixes
 for #125-#128 joined the pinned compiler on 2026-12-18 (131 commits, ADR-0007) and the far
 series moved onto it (far50); relinked with it, the C64 (sq7h) and the C128 (fc101) play the
-whole set as before. Since 2026-12-20 the C64's cartridge starts the game itself
+whole set as before. On 2026-12-25 a fix for interrupt handlers, found by Jolyon's demo
+project, joined it as commit 132 (far51); NetHack's code is unchanged by it. Since 2026-12-20 the C64's cartridge starts the game itself
 (`tools/bank/c64_boot.py`); the REU's half is still preloaded by VICE. How small the game
 could get is being measured, not yet changed: a panel of models (`docs/FOOTPRINT-PANEL.md`,
 2026-12-22), the byte and compression censuses (`docs/FOOTPRINT-CENSUS.md`, 2026-12-23) and a bytecode size model (`docs/BYTECODE-MODEL.md`, 2026-12-24: about 0.47 of near-native code, just short of the panel's build line).
