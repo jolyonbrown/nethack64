@@ -122,6 +122,9 @@ actual byte streams from this IR, with:
 If that stream is at or under about 683 KB against near2, the bytecode is worth building. Its
 interpreter and native boundary are priced separately.
 
+Done 2026-12-26: `docs/BYTECODE-ENCODER.md`. The real stream is 542,260 bytes, 0.357 of
+near2, well under the line; the model was pessimistic by about 165 KB.
+
 ## What it would mean for the tiers (arithmetic, not a plan)
 
 At about 0.70 MB of bytecode plus 178 KB of literals (`docs/FOOTPRINT-CENSUS.md`), all of the

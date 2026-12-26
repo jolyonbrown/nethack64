@@ -1,0 +1,22 @@
+{
+ "near2": {
+  "matched": 2046,
+  "bytecode_matched": 508032,
+  "native_matched": 1518161,
+  "ratio": 0.3346,
+  "median": 0.3341,
+  "bytecode_only": 34228,
+  "native_total": 1536902,
+  "whole": 0.3528
+ },
+ "sq7h": {
+  "matched": 2046,
+  "bytecode_matched": 508032,
+  "native_matched": 1761824,
+  "ratio": 0.2884,
+  "median": 0.2876,
+  "bytecode_only": 34228,
+  "native_total": 1783980,
+  "whole": 0.304
+ }
+}

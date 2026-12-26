@@ -1,0 +1,23 @@
+2352 functions lowered; 0 failed
+  copies                         21481
+  copies coalesced               8118
+  narrowed loads                 3090
+  narrowed rmw                   560
+  normalise S                    1223
+  normalise Z                    747
+  normalise at def               5
+  odd width 14                   2
+  odd width 5                    2
+  odd width 6                    2
+  space char                     1529
+  space gep                      16728
+  space global                   23317
+  space near struct              1703
+  space prov                     7127
+  space tbaa                     333
+  space unknown                  1657
+80 native functions called; 0 signature conflicts
+difftest: {'pass': 6198, 'functions': 1176, 'functions with a pass': 1084, 'inconclusive': 5578, 'inconclusive: step budget': 5281, 'retried': 118, 'inconclusive: shift': 58, 'inconclusive: unreachable': 4, 'inconclusive: i1 load': 234, 'inconclusive: div0': 1}
+  0 functions failed
+  no conclusive run: 92: o_unleash unleash_all next_to_u litter@ball drop_upon_death@bones add_debug_extended_commands food_detect do_dknown_of@detect trap_detect sokoban_detect rot_organic see_monsters see_objects realloc_obj update_mlstmv keepdogs obj_delivery save_dungeon print_branch@dungeon parent_dlevel@dungeon engr_at del_engr rest_engravings monstinroom@hack inv_cnt sobj_at getobj display_pickinv@invent identify_pack del_light_source maybe_write_ls@light relink_light_sources obj_split_light_source obj_merge_light_sources pass_one@mkmap pass_three@mkmap finish_map@mkmap fixup_special@mkmaze walkfrom movebubbles unsetup_waterlevel@mkmaze extract_nobj discard_minvent wake_nearto restartcham angry_guards dev_name@mplayer charm_snakes@music doidtrap help_menu@pager check_here@pickup blocked_boulder@pray water_prayer@pray clearpriests inven_inuse getlev clear_id_mapping@restore restmonchn@restore bwrite savedamage@save savelevchn@save setpaid@shk shopper_financial_report delete_contents kops_gone@shk dopay finish_paybill contained_cost picked_container stolen_container@shk nameshk@shknam rnddoor@sp_lev mdrop_special_objs relobj obj_move_timers obj_stop_timers mon_is_local@timeout maybe_write_timer@timeout ini_inv@u_init steal_it@uhitm known_hitum@uhitm hidden_gold possibly_unwield tty_curs tty_print_glyph mon_has_amulet aggravate place_wsegs detect_wsegs count_wsegs bhitpile burn_floor_paper
+bytes 542260 in 2352 functions, 348684 instructions; 0 failed verification

@@ -79,7 +79,7 @@ whole set as before. On 2026-12-25 a fix for interrupt handlers, found by Jolyon
 project, joined it as commit 132 (far51); NetHack's code is unchanged by it. Since 2026-12-20 the C64's cartridge starts the game itself
 (`tools/bank/c64_boot.py`); the REU's half is still preloaded by VICE. How small the game
 could get is being measured, not yet changed: a panel of models (`docs/FOOTPRINT-PANEL.md`,
-2026-12-22), the byte and compression censuses (`docs/FOOTPRINT-CENSUS.md`, 2026-12-23) and a bytecode size model (`docs/BYTECODE-MODEL.md`, 2026-12-24: about 0.47 of near-native code, just short of the panel's build line).
+2026-12-22), the byte and compression censuses (`docs/FOOTPRINT-CENSUS.md`, 2026-12-23) a bytecode size model (`docs/BYTECODE-MODEL.md`, 2026-12-24: about 0.47 of near-native code, just short of the panel's build line) and a real encoder for it (`docs/BYTECODE-ENCODER.md`, 2026-12-26: 542,260 bytes, 0.357 of near-native, every function verified and run side by side with its IR; about 0.40 with Codex's highest estimate of the interpreter and tables).
 BotHack's games replayed on the C128 (TASKS T2.15) test longer play: its first,
 19,744 commands, matches the host to the game's end on fc93 (after two display faults, compat
 #119 and three 16-bit uses of the start time, ADR-0011, were fixed); fc93 also matches the

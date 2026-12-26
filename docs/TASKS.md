@@ -1266,6 +1266,17 @@ Add new tasks at the bottom of the right section.
           which carries the far translation inline). Codex reviewed it adversarially and
           hand-encoded two functions within 2% of the model. The undecided zone, close to the
           0.45 build line; the deciding experiment is a real host-side encoder with a verifier.
+        - [x] 2026-12-26 **The real bytecode encoder** (`docs/BYTECODE-ENCODER.md`,
+          `tools/bytecode/`, host only; Jolyon: "Happy to follow your recommendations"):
+          542,260 bytes for the whole game's 2,352 functions, 0.357 of near2 (0.304 of sq7h),
+          against the model's 0.466 and the 0.45 build line. Every function passes a
+          decoder-only verifier, and every function is run side by side with its IR
+          (0 failures in 12,397 passing runs; 2,176 of the 2,352 functions have one). Codex reviewed it adversarially: four fixes taken; the
+          interpreter and tables are 24-70 KB on its estimate, about 0.40 in all.
+        - [ ] The bytecode's next step, host only: an interpreter in 6502 for a handful of
+          real functions, timed in VICE against their native code, on one data layout
+          shared with the native build (`docs/BYTECODE-ENCODER.md`, "What a real build still
+          has to solve").
         - [x] 2026-12-24 **Compiler findings from the VIC-II demo lab** (Jolyon's new demo
           project, which builds with this pin): compat #129-#131 (r119-r121: a discarded
           volatile read dropped; `__hwinterrupt` saving the wrong index register; an indexed

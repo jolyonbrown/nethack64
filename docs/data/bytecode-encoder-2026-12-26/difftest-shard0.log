@@ -1,0 +1,23 @@
+2352 functions lowered; 0 failed
+  copies                         21481
+  copies coalesced               8118
+  narrowed loads                 3090
+  narrowed rmw                   560
+  normalise S                    1223
+  normalise Z                    747
+  normalise at def               5
+  odd width 14                   2
+  odd width 5                    2
+  odd width 6                    2
+  space char                     1529
+  space gep                      16728
+  space global                   23317
+  space near struct              1703
+  space prov                     7127
+  space tbaa                     333
+  space unknown                  1657
+80 native functions called; 0 signature conflicts
+difftest: {'inconclusive': 5337, 'inconclusive: step budget': 5136, 'retried': 112, 'functions': 1176, 'pass': 6199, 'functions with a pass': 1092, 'inconclusive: i1 load': 176, 'inconclusive: div0': 5, 'inconclusive: shift': 20}
+  0 functions failed
+  no conclusive run: 84: moveloop number_leashed m_unleash get_mleash check_leash stone_luck extcmd_via_menu contained@cmd wiz_map@cmd object_detect monster_detect set_mimic_blocking see_traps final_level@do losedogs migrate_to_level DROPPABLES@dogmove impact_drop sho_obj_return_to_u@dothrow insert_branch print_dungeon newuhs lesshungry save_engravings revive_nasty inv_weight reorder_invent@invent carrying have_lizard obj_here dounpaid@invent doprtool doprinuse do_light_sources obj_move_light_source snuff_light_source wiz_light_sources find_branch_room@mklev init_fill@mkmap pass_two@mkmap mv_bubble@mkmaze obj_ice_effects obj_sanity_check mcalcdistress movemon dmonsfree curr_mon_load relmon wake_nearby rescham kill_genocided_monsters pacify_guards awaken_soldiers put_monsters_to_sleep@music awaken_monsters@music calm_nymphs@music doset option_help forget_traps restobjchn@restore reset_oattached_mids@restore remove_damage@shk contained_gold bill_box_content@shk subfrombill dropped_container@shk add_damage rndcurse timer_sanity_check remove_timer@timeout obj_split_timers relink_timers t_at deltrap untrap vision_reset tty_end_menu invert_all@wintty initworm see_wsegs find_mac clear_bypasses unturn_dead destroy_item
+bytes 542260 in 2352 functions, 348684 instructions; 0 failed verification

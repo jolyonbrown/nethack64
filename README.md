@@ -16,7 +16,9 @@ at power-on, with a 4 MB REU that VICE loads with the game's other half.
 Loading that half on a real machine, and real hardware tests, are still ahead.
 How small the game could get is being measured, without changing it yet: a
 [panel of models](docs/FOOTPRINT-PANEL.md), a [census of where the bytes go](docs/FOOTPRINT-CENSUS.md) and a
-[model of how dense a NetHack bytecode could be](docs/BYTECODE-MODEL.md) (about 0.47 of the native code).
+[model of how dense a NetHack bytecode could be](docs/BYTECODE-MODEL.md) (about 0.47 of the native code),
+now a [real encoder](docs/BYTECODE-ENCODER.md) for the whole game: about 0.36, verified and
+tested against the IR it came from.
 
 ![Agent the Valkyrie on Dlvl 1 in x64sc, with her dog and gold nearby](docs/img/c64-dlvl1-2026-12-14.png)
 
