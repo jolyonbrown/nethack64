@@ -19,7 +19,10 @@ char s80_cx, s80_cy;
  *   first parameter (compat #117). Pointers go to the zero page pair $FB/$FC ($FD/$FE for a
  *   second one), which neither the KERNAL nor Oscar64's temporaries (to $8F, compat #72) use.
  * - Each block that uses X or Y saves and restores them, so that no caller depends on what
- *   the compiler believes of an __asm block's registers. */
+ *   the compiler believes of an __asm block's registers.
+ * - A label a JMP names must not be the name of anything global in the game: Oscar64 takes
+ *   the global (compat #134). draw()'s "jmp done" went to NetHack's done() through its bank
+ *   trampoline, in the game only (2026-12-26); its labels now start dl_. */
 static volatile unsigned s80_pa, s80_pb;	/* pointers, to $FB and $FD */
 static volatile char s80_n, s80_m, s80_f;	/* byte operands */
 static volatile char s80_c;
@@ -243,7 +246,7 @@ static void draw(char x, char y, char c, char attr)
 
 		ldx dn_a
 		cpx #16
-		bcs unusual
+		bcs dl_unusual
 		lda ($fd),y
 		and #15
 		ora dn_ink,x
@@ -254,71 +257,71 @@ static void draw(char x, char y, char c, char attr)
 		adc accu
 		tax
 		ldy dn_x
-normal: lda INVERSE,x
+dl_normal: lda INVERSE,x
 		and dn_bit,y
-		bne togglebit
-check:  lda dn_c
+		bne dl_togglebit
+dl_check:  lda dn_c
 		cmp ($fb),y
-		bne putbyte
-		jmp done
+		bne dl_putbyte
+		jmp dl_done
 
-unusual:
+dl_unusual:
 		txa
-		bmi tint
+		bmi dl_tint
 		cpx #KEEP_ATTR
-		beq other
+		beq dl_other
 		cpx #FLIP_ATTR
-		beq other
-tint:   and #15
+		beq dl_other
+dl_tint:   and #15
 		tax
 		lda ($fd),y
 		and #15
 		ora dn_ink,x
 		sta ($fd),y
-other:  clc
+dl_other:  clc
 		lda dn_group,y
 		adc accu
 		tax
 		ldy dn_x
 		lda dn_a
-		bmi reverse
+		bmi dl_reverse
 		cmp #KEEP_ATTR
-		beq flags
+		beq dl_flags
 		cmp #FLIP_ATTR
-		bne normal
+		bne dl_normal
 
 		/* Carry distinguishes KEEP (set) from FLIP (clear).
 		   ROR sets bit 7 of dn_a for a reversed result. */
 		clc
-flags:  lda INVERSE,x
+dl_flags:  lda INVERSE,x
 		and dn_bit,y
-		beq wasoff
-		bcc togglebit
+		beq dl_wasoff
+		bcc dl_togglebit
 		ror dn_a
-		bmi check
-wasoff: bcs check
+		bmi dl_check
+dl_wasoff: bcs dl_check
 		sec
 		ror dn_a
-		bmi setbit
-reverse:
+		bmi dl_setbit
+dl_reverse:
 		lda INVERSE,x
 		and dn_bit,y
-		bne check
-setbit: lda dn_bit,y
-togglebit:
+		bne dl_check
+dl_setbit: lda dn_bit,y
+dl_togglebit:
 		eor INVERSE,x
 		sta INVERSE,x
 		lda dn_c
 
-putbyte:
+dl_putbyte:
 		sta ($fb),y
 		tya
 		lsr
 		ldy #$f0
-		bcc even
+		bcc dl_even
 		ldy #$0f
 		clc
-even:   adc $fd
+dl_even:   adc $fd
 		asl
 		asl
 		asl
@@ -333,37 +336,37 @@ even:   adc $fd
 		sta $fc
 
 		lda dn_c
-		bmi question
+		bmi dl_question
 		cmp #32
-		beq space
-		bcc question
-printable:
+		beq dl_space
+		bcc dl_question
+dl_printable:
 		sty accu
 
 		/* Bits 6 and 5 select the font page before adding its base. */
 		ldx #>font4x8
 		asl
 		asl
-		bcc low
+		bcc dl_low
 		inx
 		asl
-		bcc addlow
+		bcc dl_addlow
 		inx
-		bcs adjust
-low:	asl
-adjust: clc
-addlow:
+		bcs dl_adjust
+dl_low:	asl
+dl_adjust: clc
+dl_addlow:
 		adc #<font4x8
 		sta $fd
-		bcc nocarry
+		bcc dl_nocarry
 		inx
-nocarry:
+dl_nocarry:
 		stx $fe
 		ldy #7
 		bit dn_a
-		bpl lines
+		bpl dl_lines
 
-negative:
+dl_negative:
 		lda ($fd),y
 		eor #$ff
 		eor ($fb),y
@@ -371,20 +374,20 @@ negative:
 		eor ($fb),y
 		sta ($fb),y
 		dey
-		bpl negative
-		bmi done
+		bpl dl_negative
+		bmi dl_done
 
-question:
+dl_question:
 		lda #63
-		bne printable
+		bne dl_printable
 
-space:  bit dn_a
-		bmi printable
+dl_space:  bit dn_a
+		bmi dl_printable
 		tya
 		ldy #7
 		eor #$ff
 		sta accu
-wipe:   lda ($fb),y
+dl_wipe:   lda ($fb),y
 		and accu
 		sta ($fb),y
 		dey
@@ -392,10 +395,10 @@ wipe:   lda ($fb),y
 		and accu
 		sta ($fb),y
 		dey
-		bpl wipe
-		bmi done
+		bpl dl_wipe
+		bmi dl_done
 
-lines:
+dl_lines:
 		lda ($fd),y
 		eor ($fb),y
 		and accu
@@ -420,9 +423,9 @@ lines:
 		eor ($fb),y
 		sta ($fb),y
 		dey
-		bpl lines
+		bpl dl_lines
 
-done:   lda accu + 1
+dl_done:   lda accu + 1
 		sta $01
 		plp
 		ldy accu + 3
