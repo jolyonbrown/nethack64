@@ -122,7 +122,11 @@ def main():
                 room[old] += size[f]
                 if need > 0:
                     # the coldest functions of t, by what moving them to the REU costs, each
-                    # to `old` if it has room, else to the REU bank with the most
+                    # to `old` if it has room, else to the REU bank with the most. Their costs
+                    # are counted with f already in t: costed with f still in the REU, a
+                    # partner of f looked cheap to evict, and the two then took turns
+                    # evicting each other move after move (rndmonst and uncommon, 2026-12-26)
+                    bank[f] = t
                     others = sorted(((cost_of(g, old) - cost_of(g, t), g) for g, b in bank.items()
                                      if b == t and g in size and g != f and size[g] > 0
                                      and not on_cartridge(plan, key[g])
@@ -138,6 +142,7 @@ def main():
                         evict.append((g, d))
                         got += size[g]
                         loss += cost_of(g, d) - cost_of(g, t)
+                    bank[f] = old
                     if got < need or loss >= gain:
                         continue
                 for g, d in evict:

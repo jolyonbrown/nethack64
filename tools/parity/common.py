@@ -152,7 +152,7 @@ def self_starting(crt):
     return False
 
 
-def boot_c64(build, reu_copy):
+def boot_c64(build, reu_copy, extra=()):
     """Start the cartridge: its own start if it has one (c64_boot.py), else the KERNAL
     with EasyFlash disabled, then the monitor loads and enters the resident PRG."""
     port = int(os.environ.get('VICE_PORT', vm.DEFAULT_PORT))
@@ -176,7 +176,7 @@ def boot_c64(build, reu_copy):
         start = ['-easyflashjumper', '-initbreak', 'ready', '-moncommands', mon]
     subprocess.run(VICE + ['launch', '--vice', 'x64sc', '--crt', crt,
                            '--reu', '4096', '--reuimage', reu_copy, '--headless', '--warp', '--',
-                           '+easyflashcrtwrite'] + start
+                           '+easyflashcrtwrite'] + start + list(extra)
                    + (['-reuimagerw'] if os.environ.get('REU_WRITE') else []),
                    cwd=ROOT, check=True)
     subprocess.run(VICE + ['wait-text', '--timeout', '280', 'Who are you'],
