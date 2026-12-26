@@ -1273,10 +1273,21 @@ Add new tasks at the bottom of the right section.
           decoder-only verifier, and every function is run side by side with its IR
           (0 failures in 12,397 passing runs; 2,176 of the 2,352 functions have one). Codex reviewed it adversarially: four fixes taken; the
           interpreter and tables are 24-70 KB on its estimate, about 0.40 in all.
-        - [ ] The bytecode's next step, host only: an interpreter in 6502 for a handful of
-          real functions, timed in VICE against their native code, on one data layout
-          shared with the native build (`docs/BYTECODE-ENCODER.md`, "What a real build still
-          has to solve").
+        - [x] 2026-12-26 **The bytecode interpreter in 6502, first timings**
+          (`docs/BYTECODE-VM6502.md`, `tools/bytecode/vm6502.py`, `vm6502_rt.s`,
+          `vmbench.py`; Jolyon: "Yes - this is very interesting!"): an interpreter generated
+          from the game's opcode map (15,181 bytes, 360 of 393 forms) runs 23 `hacklib.c`
+          functions in VICE, all 32 cases giving native's result. 16.2 times slower than
+          native (Oscar64's own `-bc` byte code: 9.7 times); 80.2 cycles a bytecode
+          instruction, about 40 of them dispatch, where native spends 5.0. Code size on the
+          bench: ours 0.55 of native, Oscar64 `-bc` 1.02. Codex reproduced it; its two
+          runtime bugs and five harness fixes taken, its four blockers for a real build
+          recorded. Found compat #133 (r123).
+        - [ ] The bytecode's next steps, host only: (a) a trace of what play runs (call
+          counts over a scripted game) to size a native/bytecode split; (b) a speed pass on
+          the interpreter, with `vmbench.py` as the yardstick; (c) one data layout shared
+          with the native build (`docs/BYTECODE-ENCODER.md`, "What a real build still has
+          to solve").
         - [x] 2026-12-24 **Compiler findings from the VIC-II demo lab** (Jolyon's new demo
           project, which builds with this pin): compat #129-#131 (r119-r121: a discarded
           volatile read dropped; `__hwinterrupt` saving the wrong index register; an indexed

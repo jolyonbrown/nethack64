@@ -1,0 +1,1081 @@
+{
+ "sizes": {
+  "interpreter": 15194,
+  "bytecode": 1014,
+  "data": 300,
+  "blob": 17474,
+  "forms implemented": 360,
+  "forms in the map": 393
+ },
+ "labels": {
+  "INPUTS": 49429,
+  "RESULTS": 49911,
+  "DONE": 50241
+ },
+ "cases": [
+  {
+   "k": 0,
+   "fn": "digit",
+   "args": [
+    [
+     "c",
+     "5"
+    ]
+   ]
+  },
+  {
+   "k": 1,
+   "fn": "letter",
+   "args": [
+    [
+     "c",
+     "#"
+    ]
+   ]
+  },
+  {
+   "k": 2,
+   "fn": "highc",
+   "args": [
+    [
+     "c",
+     "m"
+    ]
+   ]
+  },
+  {
+   "k": 3,
+   "fn": "lowc",
+   "args": [
+    [
+     "c",
+     "M"
+    ]
+   ]
+  },
+  {
+   "k": 4,
+   "fn": "lcase",
+   "args": [
+    [
+     "s",
+     "Hello World, THE QUICK Brown FOX"
+    ]
+   ]
+  },
+  {
+   "k": 5,
+   "fn": "upstart",
+   "args": [
+    [
+     "s",
+     "valkyrie"
+    ]
+   ]
+  },
+  {
+   "k": 6,
+   "fn": "mungspaces",
+   "args": [
+    [
+     "s",
+     "  a  long\tstring   with   spaces  "
+    ]
+   ]
+  },
+  {
+   "k": 7,
+   "fn": "eos",
+   "args": [
+    [
+     "s",
+     "the quick brown fox jumps over the lazy dog"
+    ]
+   ]
+  },
+  {
+   "k": 8,
+   "fn": "strkitten",
+   "args": [
+    [
+     "s",
+     "abc"
+    ],
+    [
+     "c",
+     "d"
+    ]
+   ]
+  },
+  {
+   "k": 9,
+   "fn": "xcrypt",
+   "args": [
+    [
+     "s",
+     "Hello, adventurer! Welcome to NetHack."
+    ],
+    [
+     "s",
+     "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    ]
+   ]
+  },
+  {
+   "k": 10,
+   "fn": "onlyspace",
+   "args": [
+    [
+     "s",
+     " \t   \t  x"
+    ]
+   ]
+  },
+  {
+   "k": 11,
+   "fn": "tabexpand",
+   "args": [
+    [
+     "s",
+     "a\tbc\tdef\tghij\tk"
+    ]
+   ]
+  },
+  {
+   "k": 12,
+   "fn": "visctrl",
+   "args": [
+    [
+     "c",
+     "\u0003"
+    ]
+   ]
+  },
+  {
+   "k": 13,
+   "fn": "ordin",
+   "args": [
+    [
+     "i",
+     23
+    ]
+   ]
+  },
+  {
+   "k": 14,
+   "fn": "sgn",
+   "args": [
+    [
+     "i",
+     -5
+    ]
+   ]
+  },
+  {
+   "k": 15,
+   "fn": "rounddiv",
+   "args": [
+    [
+     "l",
+     100000
+    ],
+    [
+     "i",
+     7
+    ]
+   ]
+  },
+  {
+   "k": 16,
+   "fn": "rounddiv",
+   "args": [
+    [
+     "l",
+     -100000
+    ],
+    [
+     "i",
+     7
+    ]
+   ]
+  },
+  {
+   "k": 17,
+   "fn": "rounddiv",
+   "args": [
+    [
+     "l",
+     21
+    ],
+    [
+     "i",
+     -6
+    ]
+   ]
+  },
+  {
+   "k": 18,
+   "fn": "rounddiv",
+   "args": [
+    [
+     "l",
+     20
+    ],
+    [
+     "i",
+     6
+    ]
+   ]
+  },
+  {
+   "k": 19,
+   "fn": "distmin",
+   "args": [
+    [
+     "i",
+     3
+    ],
+    [
+     "i",
+     4
+    ],
+    [
+     "i",
+     10
+    ],
+    [
+     "i",
+     20
+    ]
+   ]
+  },
+  {
+   "k": 20,
+   "fn": "dist2",
+   "args": [
+    [
+     "i",
+     3
+    ],
+    [
+     "i",
+     4
+    ],
+    [
+     "i",
+     10
+    ],
+    [
+     "i",
+     20
+    ]
+   ]
+  },
+  {
+   "k": 21,
+   "fn": "dist2",
+   "args": [
+    [
+     "i",
+     0
+    ],
+    [
+     "i",
+     0
+    ],
+    [
+     "i",
+     150
+    ],
+    [
+     "i",
+     5
+    ]
+   ]
+  },
+  {
+   "k": 22,
+   "fn": "online2",
+   "args": [
+    [
+     "i",
+     1
+    ],
+    [
+     "i",
+     1
+    ],
+    [
+     "i",
+     5
+    ],
+    [
+     "i",
+     5
+    ]
+   ]
+  },
+  {
+   "k": 23,
+   "fn": "pmatch",
+   "args": [
+    [
+     "s",
+     "*.c"
+    ],
+    [
+     "s",
+     "hacklib.c"
+    ]
+   ]
+  },
+  {
+   "k": 24,
+   "fn": "pmatch",
+   "args": [
+    [
+     "s",
+     "a*b*c?"
+    ],
+    [
+     "s",
+     "aXXbYYcZ"
+    ]
+   ]
+  },
+  {
+   "k": 25,
+   "fn": "pmatch",
+   "args": [
+    [
+     "s",
+     "*.c"
+    ],
+    [
+     "s",
+     "hacklib.h"
+    ]
+   ]
+  },
+  {
+   "k": 26,
+   "fn": "strncmpi",
+   "args": [
+    [
+     "s",
+     "Hello"
+    ],
+    [
+     "s",
+     "hELLo world"
+    ],
+    [
+     "i",
+     5
+    ]
+   ]
+  },
+  {
+   "k": 27,
+   "fn": "strncmpi",
+   "args": [
+    [
+     "s",
+     "Hello"
+    ],
+    [
+     "s",
+     "help"
+    ],
+    [
+     "i",
+     4
+    ]
+   ]
+  },
+  {
+   "k": 28,
+   "fn": "strstri",
+   "args": [
+    [
+     "s",
+     "The Gnomish Mines"
+    ],
+    [
+     "s",
+     "mines"
+    ]
+   ]
+  },
+  {
+   "k": 29,
+   "fn": "strstri",
+   "args": [
+    [
+     "s",
+     "The Gnomish Mines"
+    ],
+    [
+     "s",
+     "sokoban"
+    ]
+   ]
+  },
+  {
+   "k": 30,
+   "fn": "fuzzymatch",
+   "args": [
+    [
+     "s",
+     "long sword"
+    ],
+    [
+     "s",
+     "LongSword"
+    ],
+    [
+     "s",
+     " -"
+    ],
+    [
+     "c",
+     "\u0001"
+    ]
+   ]
+  },
+  {
+   "k": 31,
+   "fn": "fuzzymatch",
+   "args": [
+    [
+     "s",
+     "long sword"
+    ],
+    [
+     "s",
+     "LongSword"
+    ],
+    [
+     "s",
+     " -"
+    ],
+    [
+     "c",
+     "\u0000"
+    ]
+   ]
+  }
+ ],
+ "names": [
+  "lowc",
+  "strchr",
+  "eos",
+  "highc",
+  "panic",
+  "pmatch",
+  "strcpy",
+  "digit",
+  "dist2",
+  "distmin",
+  "fuzzymatch",
+  "lcase",
+  "letter",
+  "mungspaces",
+  "online2",
+  "onlyspace",
+  "ordin",
+  "rounddiv",
+  "sgn",
+  "strkitten",
+  "strncmpi",
+  "strstri",
+  "tabexpand",
+  "upstart",
+  "visctrl",
+  "xcrypt",
+  "__null"
+ ],
+ "results": [
+  {
+   "case": "digit",
+   "args": [
+    [
+     "c",
+     "5"
+    ]
+   ],
+   "native": 32,
+   "bytecode": 5,
+   "ok": 1,
+   "err": 0
+  },
+  {
+   "case": "letter",
+   "args": [
+    [
+     "c",
+     "#"
+    ]
+   ],
+   "native": 26,
+   "bytecode": 10,
+   "ok": 1,
+   "err": 0
+  },
+  {
+   "case": "highc",
+   "args": [
+    [
+     "c",
+     "m"
+    ]
+   ],
+   "native": 29,
+   "bytecode": 9,
+   "ok": 1,
+   "err": 0
+  },
+  {
+   "case": "lowc",
+   "args": [
+    [
+     "c",
+     "M"
+    ]
+   ],
+   "native": 29,
+   "bytecode": 9,
+   "ok": 1,
+   "err": 0
+  },
+  {
+   "case": "lcase",
+   "args": [
+    [
+     "s",
+     "Hello World, THE QUICK Brown FOX"
+    ]
+   ],
+   "native": 998,
+   "bytecode": 448,
+   "ok": 1,
+   "err": 0
+  },
+  {
+   "case": "upstart",
+   "args": [
+    [
+     "s",
+     "valkyrie"
+    ]
+   ],
+   "native": 42,
+   "bytecode": 18,
+   "ok": 1,
+   "err": 0
+  },
+  {
+   "case": "mungspaces",
+   "args": [
+    [
+     "s",
+     "  a  long\tstring   with   spaces  "
+    ]
+   ],
+   "native": 2115,
+   "bytecode": 858,
+   "ok": 1,
+   "err": 0
+  },
+  {
+   "case": "eos",
+   "args": [
+    [
+     "s",
+     "the quick brown fox jumps over the lazy dog"
+    ]
+   ],
+   "native": 612,
+   "bytecode": 352,
+   "ok": 1,
+   "err": 0
+  },
+  {
+   "case": "strkitten",
+   "args": [
+    [
+     "s",
+     "abc"
+    ],
+    [
+     "c",
+     "d"
+    ]
+   ],
+   "native": 130,
+   "bytecode": 41,
+   "ok": 1,
+   "err": 0
+  },
+  {
+   "case": "xcrypt",
+   "args": [
+    [
+     "s",
+     "Hello, adventurer! Welcome to NetHack."
+    ],
+    [
+     "s",
+     "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    ]
+   ],
+   "native": 3752,
+   "bytecode": 1153,
+   "ok": 1,
+   "err": 0
+  },
+  {
+   "case": "onlyspace",
+   "args": [
+    [
+     "s",
+     " \t   \t  x"
+    ]
+   ],
+   "native": 397,
+   "bytecode": 54,
+   "ok": 1,
+   "err": 0
+  },
+  {
+   "case": "tabexpand",
+   "args": [
+    [
+     "s",
+     "a\tbc\tdef\tghij\tk"
+    ]
+   ],
+   "native": 6432,
+   "bytecode": 593,
+   "ok": 1,
+   "err": 0
+  },
+  {
+   "case": "visctrl",
+   "args": [
+    [
+     "c",
+     "\u0003"
+    ]
+   ],
+   "native": 62,
+   "bytecode": 17,
+   "ok": 1,
+   "err": 0
+  },
+  {
+   "case": "ordin",
+   "args": [
+    [
+     "i",
+     23
+    ]
+   ],
+   "native": 695,
+   "bytecode": 32,
+   "ok": 1,
+   "err": 0
+  },
+  {
+   "case": "sgn",
+   "args": [
+    [
+     "i",
+     -5
+    ]
+   ],
+   "native": 44,
+   "bytecode": 8,
+   "ok": 1,
+   "err": 0
+  },
+  {
+   "case": "rounddiv",
+   "args": [
+    [
+     "l",
+     100000
+    ],
+    [
+     "i",
+     7
+    ]
+   ],
+   "native": 1568,
+   "bytecode": 44,
+   "ok": 1,
+   "err": 0
+  },
+  {
+   "case": "rounddiv",
+   "args": [
+    [
+     "l",
+     -100000
+    ],
+    [
+     "i",
+     7
+    ]
+   ],
+   "native": 2203,
+   "bytecode": 44,
+   "ok": 1,
+   "err": 0
+  },
+  {
+   "case": "rounddiv",
+   "args": [
+    [
+     "l",
+     21
+    ],
+    [
+     "i",
+     -6
+    ]
+   ],
+   "native": 1146,
+   "bytecode": 44,
+   "ok": 1,
+   "err": 0
+  },
+  {
+   "case": "rounddiv",
+   "args": [
+    [
+     "l",
+     20
+    ],
+    [
+     "i",
+     6
+    ]
+   ],
+   "native": 565,
+   "bytecode": 44,
+   "ok": 1,
+   "err": 0
+  },
+  {
+   "case": "distmin",
+   "args": [
+    [
+     "i",
+     3
+    ],
+    [
+     "i",
+     4
+    ],
+    [
+     "i",
+     10
+    ],
+    [
+     "i",
+     20
+    ]
+   ],
+   "native": 192,
+   "bytecode": 10,
+   "ok": 1,
+   "err": 0
+  },
+  {
+   "case": "dist2",
+   "args": [
+    [
+     "i",
+     3
+    ],
+    [
+     "i",
+     4
+    ],
+    [
+     "i",
+     10
+    ],
+    [
+     "i",
+     20
+    ]
+   ],
+   "native": 239,
+   "bytecode": 26,
+   "ok": 1,
+   "err": 0
+  },
+  {
+   "case": "dist2",
+   "args": [
+    [
+     "i",
+     0
+    ],
+    [
+     "i",
+     0
+    ],
+    [
+     "i",
+     150
+    ],
+    [
+     "i",
+     5
+    ]
+   ],
+   "native": 1403,
+   "bytecode": 25,
+   "ok": 1,
+   "err": 0
+  },
+  {
+   "case": "online2",
+   "args": [
+    [
+     "i",
+     1
+    ],
+    [
+     "i",
+     1
+    ],
+    [
+     "i",
+     5
+    ],
+    [
+     "i",
+     5
+    ]
+   ],
+   "native": 136,
+   "bytecode": 23,
+   "ok": 1,
+   "err": 0
+  },
+  {
+   "case": "pmatch",
+   "args": [
+    [
+     "s",
+     "*.c"
+    ],
+    [
+     "s",
+     "hacklib.c"
+    ]
+   ],
+   "native": 6387,
+   "bytecode": 471,
+   "ok": 1,
+   "err": 0
+  },
+  {
+   "case": "pmatch",
+   "args": [
+    [
+     "s",
+     "a*b*c?"
+    ],
+    [
+     "s",
+     "aXXbYYcZ"
+    ]
+   ],
+   "native": 4692,
+   "bytecode": 395,
+   "ok": 1,
+   "err": 0
+  },
+  {
+   "case": "pmatch",
+   "args": [
+    [
+     "s",
+     "*.c"
+    ],
+    [
+     "s",
+     "hacklib.h"
+    ]
+   ],
+   "native": 7841,
+   "bytecode": 563,
+   "ok": 1,
+   "err": 0
+  },
+  {
+   "case": "strncmpi",
+   "args": [
+    [
+     "s",
+     "Hello"
+    ],
+    [
+     "s",
+     "hELLo world"
+    ],
+    [
+     "i",
+     5
+    ]
+   ],
+   "native": 614,
+   "bytecode": 274,
+   "ok": 1,
+   "err": 0
+  },
+  {
+   "case": "strncmpi",
+   "args": [
+    [
+     "s",
+     "Hello"
+    ],
+    [
+     "s",
+     "help"
+    ],
+    [
+     "i",
+     4
+    ]
+   ],
+   "native": 498,
+   "bytecode": 223,
+   "ok": 1,
+   "err": 0
+  },
+  {
+   "case": "strstri",
+   "args": [
+    [
+     "s",
+     "The Gnomish Mines"
+    ],
+    [
+     "s",
+     "mines"
+    ]
+   ],
+   "native": 3995,
+   "bytecode": 2623,
+   "ok": 1,
+   "err": 0
+  },
+  {
+   "case": "strstri",
+   "args": [
+    [
+     "s",
+     "The Gnomish Mines"
+    ],
+    [
+     "s",
+     "sokoban"
+    ]
+   ],
+   "native": 1479,
+   "bytecode": 1328,
+   "ok": 1,
+   "err": 0
+  },
+  {
+   "case": "fuzzymatch",
+   "args": [
+    [
+     "s",
+     "long sword"
+    ],
+    [
+     "s",
+     "LongSword"
+    ],
+    [
+     "s",
+     " -"
+    ],
+    [
+     "c",
+     "\u0001"
+    ]
+   ],
+   "native": 3343,
+   "bytecode": 581,
+   "ok": 1,
+   "err": 0
+  },
+  {
+   "case": "fuzzymatch",
+   "args": [
+    [
+     "s",
+     "long sword"
+    ],
+    [
+     "s",
+     "LongSword"
+    ],
+    [
+     "s",
+     " -"
+    ],
+    [
+     "c",
+     "\u0000"
+    ]
+   ],
+   "native": 355,
+   "bytecode": 53,
+   "ok": 1,
+   "err": 0
+  },
+  {
+   "case": "__null",
+   "args": [],
+   "native": 20,
+   "bytecode": 535,
+   "ok": 1,
+   "err": 0
+  }
+ ],
+ "oscar_sizes": {
+  "digit": 15,
+  "letter": 26,
+  "highc": 11,
+  "lowc": 11,
+  "lcase": 39,
+  "upstart": 10,
+  "mungspaces": 126,
+  "eos": 30,
+  "strkitten": 22,
+  "xcrypt": 99,
+  "onlyspace": 43,
+  "tabexpand": 137,
+  "visctrl": 49,
+  "ordin": 126,
+  "sgn": 25,
+  "rounddiv": 190,
+  "distmin": 80,
+  "dist2": 162,
+  "online2": 61,
+  "pmatch": 194,
+  "strncmpi": 71,
+  "strstri": 220,
+  "fuzzymatch": 105
+ }
+}

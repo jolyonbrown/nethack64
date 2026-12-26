@@ -462,6 +462,22 @@ class OpMap:
     def to_json(self):
         return [f.to_json() for f in self.forms]
 
+    @classmethod
+    def from_json(cls, data):
+        """The map as to_json wrote it (a fixed operand of None is an encoded one)."""
+        forms = []
+        for x in data:
+            if x[0] == "+":
+                a = Form(x[1][0], [tuple(v) if isinstance(v, list) else v for v in x[1][1]], x[1][2])
+                b = Form(x[2][0], [tuple(v) if isinstance(v, list) else v for v in x[2][1]], x[2][2])
+                f = Super(a, b)
+                f.code = tuple(x[3])
+            else:
+                f = Form(x[0], [tuple(v) if isinstance(v, list) else v for v in x[1]], x[2])
+                f.code = tuple(x[3])
+            forms.append(f)
+        return cls(forms)
+
 
 # ---- switch tables ------------------------------------------------------------------------------
 #   sparse, byte keys:  n:u8, default:r16, n x (key:u8, target:r16)        (SWITCH, first byte 0)
