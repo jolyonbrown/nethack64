@@ -22,7 +22,7 @@ char s80_cx, s80_cy;
  *   the compiler believes of an __asm block's registers. */
 static volatile unsigned s80_pa, s80_pb;	/* pointers, to $FB and $FD */
 static volatile char s80_n, s80_m, s80_f;	/* byte operands */
-static volatile char s80_c, s80_attr, s80_bit, s80_flags, s80_mask;
+static volatile char s80_c;
 
 #define MATRIX  0xd000u
 #define TEXT    0xd400u
@@ -163,118 +163,270 @@ char s80_char_at(char x, char y)
 
 /* One cell: the character into the shadow, the attribute into the colour matrix and the
  * inverse flags (or kept, or the flag flipped), then the glyph into this column's half of
- * the bitmap's 8x8 cell, which the KERNAL being out lets us read */
+ * the bitmap's 8x8 cell, which the KERNAL being out lets us read.
+ *
+ * Written by gpt-6.3-astra in the draw() bake-off (docs/C64-PROFILE.md, 2026-12-26): 342
+ * cycles a call against the C version's 807 on a set shaped like the game's calls, the same
+ * bytes written on that set and on one of any input (tools/measure/drawbench). Most of the
+ * gain is skipping the glyph when the cell already shows it: 47% of the game's calls change
+ * nothing (a status line written again). That is exact because every writer keeps the
+ * bitmap equal to the glyph of the shadow's character with its inverse flag (s80_clear and
+ * the scroll fill and copy all three; the space glyph is blank), so the glyph is drawn only
+ * when the character or the flag changed. The colour is written first, on its own. Row
+ * tables replace the multiplications: a row is 10 bytes of flags, 40 of colour, 80 of text,
+ * and its bitmap is 8 groups of 8 columns to a page. The registers are kept in accu, which
+ * no caller expects kept across a call, and the pointers in $FB-$FE, as above. */
+static volatile char dn_x, dn_y, dn_c, dn_a;
+
+static const char dn_rows[25] = {
+	0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120,
+	130, 140, 150, 160, 170, 180, 190, 200, 210, 220, 230, 240
+};
+static const char dn_text[25] = {
+	0xd4, 0xd4, 0xd4, 0xd4, 0xd5, 0xd5, 0xd5, 0xd6, 0xd6, 0xd6, 0xd7, 0xd7, 0xd7,
+	0xd8, 0xd8, 0xd8, 0xd9, 0xd9, 0xd9, 0xd9, 0xda, 0xda, 0xda, 0xdb, 0xdb
+};
+static const char dn_mat[25] = {
+	0xd0, 0xd0, 0xd0, 0xd0, 0xd0, 0xd0, 0xd0, 0xd1, 0xd1, 0xd1, 0xd1, 0xd1, 0xd1,
+	0xd2, 0xd2, 0xd2, 0xd2, 0xd2, 0xd2, 0xd2, 0xd3, 0xd3, 0xd3, 0xd3, 0xd3
+};
+static const char dn_bit[80] = {
+	1, 2, 4, 8, 16, 32, 64, 128, 1, 2, 4, 8, 16, 32, 64, 128,
+	1, 2, 4, 8, 16, 32, 64, 128, 1, 2, 4, 8, 16, 32, 64, 128,
+	1, 2, 4, 8, 16, 32, 64, 128, 1, 2, 4, 8, 16, 32, 64, 128,
+	1, 2, 4, 8, 16, 32, 64, 128, 1, 2, 4, 8, 16, 32, 64, 128,
+	1, 2, 4, 8, 16, 32, 64, 128, 1, 2, 4, 8, 16, 32, 64, 128
+};
+static const char dn_ink[16] = {
+	0, 16, 32, 48, 64, 80, 96, 112, 128, 144, 160, 176, 192, 208, 224, 240
+};
+static const char dn_group[40] = {
+	0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4,
+	5, 5, 5, 5, 6, 6, 6, 6, 7, 7, 7, 7, 8, 8, 8, 8, 9, 9, 9, 9
+};
+
 static void draw(char x, char y, char c, char attr)
 {
-	if (x >= S80_COLS || y >= S80_ROWS)
-		return;
-	unsigned i = (unsigned)y * S80_COLS + x;
-	char glyph = (c < 32 || c > 127) ? '?' : c;
+	dn_x = x;
+	if (x >= 80) return;
+	dn_y = y;
+	if (y >= 25) return;
+	dn_c = c;
+	dn_a = attr;
+	__asm {
+		stx accu + 2
+		sty accu + 3
+		ldx dn_y
 
-	s80_c = c;
-	s80_attr = attr;
-	s80_bit = 1 << (x & 7);
-	s80_flags = i >> 3;
-	s80_mask = (x & 1) ? 0x0f : 0xf0;
-	s80_pa = TEXT + i;
-	s80_pb = MATRIX + (i >> 1);
-	__asm {
-		txa
-		pha
-		tya
-		pha
-		php
-		sei
-		lda $01
-		pha
-		lda #$34
-		sta $01
-		lda s80_pa
-		sta $fb
-		lda s80_pa + 1
-		sta $fc
-		lda s80_pb
-		sta $fd
-		lda s80_pb + 1
-		sta $fe
-		ldy #0
-		lda s80_c
-		sta ($fb),y
-		ldx s80_flags
-		lda s80_attr
-		cmp #KEEP_ATTR
-		beq render
-		cmp #FLIP_ATTR
-		beq flip
-		asl
-		asl
-		asl
-		asl
+		/* Row strides are 10, 40 and 80. Y supplies the column. */
+		lda dn_rows,x
 		sta accu
-		lda ($fd),y
-		and #$0f
-		ora accu
-		sta ($fd),y
-		lda INVERSE,x
-		ora s80_bit
-		bit s80_attr
-		bmi save
-		bpl toggle
-flip:	lda INVERSE,x
-toggle:	eor s80_bit
-save:	sta INVERSE,x
-render:	pla
-		sta $01
-		plp
-		pla
+		asl
+		asl
+		sta $fd
+		asl
+		sta $fb
+		lda dn_text,x
+		sta $fc
+		lda dn_mat,x
+		sta $fe
+		lda dn_x
+		lsr
 		tay
-		pla
-		tax
-	}
-	/* the font repeats each glyph in both nibbles; the mask keeps the cell's other column */
-	s80_pa = BITMAP + ((i & ~1u) << 2);
-	s80_pb = (unsigned)font4x8 + ((unsigned)(glyph - 32) << 3);
-	__asm {
-		txa
-		pha
-		tya
-		pha
+
 		php
 		sei
 		lda $01
-		pha
+		sta accu + 1
 		lda #$34
 		sta $01
-		ldx s80_flags
+
+		ldx dn_a
+		cpx #16
+		bcs unusual
+		lda ($fd),y
+		and #15
+		ora dn_ink,x
+		sta ($fd),y
+
+		/* CPX left carry clear. X becomes the eight-column group. */
+		lda dn_group,y
+		adc accu
+		tax
+		ldy dn_x
+normal: lda INVERSE,x
+		and dn_bit,y
+		bne togglebit
+check:  lda dn_c
+		cmp ($fb),y
+		bne putbyte
+		jmp done
+
+unusual:
+		txa
+		bmi tint
+		cpx #KEEP_ATTR
+		beq other
+		cpx #FLIP_ATTR
+		beq other
+tint:   and #15
+		tax
+		lda ($fd),y
+		and #15
+		ora dn_ink,x
+		sta ($fd),y
+other:  clc
+		lda dn_group,y
+		adc accu
+		tax
+		ldy dn_x
+		lda dn_a
+		bmi reverse
+		cmp #KEEP_ATTR
+		beq flags
+		cmp #FLIP_ATTR
+		bne normal
+
+		/* Carry distinguishes KEEP (set) from FLIP (clear).
+		   ROR sets bit 7 of dn_a for a reversed result. */
+		clc
+flags:  lda INVERSE,x
+		and dn_bit,y
+		beq wasoff
+		bcc togglebit
+		ror dn_a
+		bmi check
+wasoff: bcs check
+		sec
+		ror dn_a
+		bmi setbit
+reverse:
 		lda INVERSE,x
-		and s80_bit
-		beq plain
-		lda s80_mask
-plain:	sta accu
-		lda s80_pa
+		and dn_bit,y
+		bne check
+setbit: lda dn_bit,y
+togglebit:
+		eor INVERSE,x
+		sta INVERSE,x
+		lda dn_c
+
+putbyte:
+		sta ($fb),y
+		tya
+		lsr
+		ldy #$f0
+		bcc even
+		ldy #$0f
+		clc
+even:   adc $fd
+		asl
+		asl
+		asl
 		sta $fb
-		lda s80_pa + 1
+
+		/* Eight groups of eight columns per bitmap page. */
+		txa
+		lsr
+		lsr
+		lsr
+		ora #$e0
 		sta $fc
-		lda s80_pb
+
+		lda dn_c
+		bmi question
+		cmp #32
+		beq space
+		bcc question
+printable:
+		sty accu
+
+		/* Bits 6 and 5 select the font page before adding its base. */
+		ldx #>font4x8
+		asl
+		asl
+		bcc low
+		inx
+		asl
+		bcc addlow
+		inx
+		bcs adjust
+low:	asl
+adjust: clc
+addlow:
+		adc #<font4x8
 		sta $fd
-		lda s80_pb + 1
-		sta $fe
+		bcc nocarry
+		inx
+nocarry:
+		stx $fe
 		ldy #7
-line:	lda ($fd),y
+		bit dn_a
+		bpl lines
+
+negative:
+		lda ($fd),y
+		eor #$ff
 		eor ($fb),y
-		and s80_mask
+		and accu
 		eor ($fb),y
-		eor accu
 		sta ($fb),y
 		dey
-		bpl line
-		pla
+		bpl negative
+		bmi done
+
+question:
+		lda #63
+		bne printable
+
+space:  bit dn_a
+		bmi printable
+		tya
+		ldy #7
+		eor #$ff
+		sta accu
+wipe:   lda ($fb),y
+		and accu
+		sta ($fb),y
+		dey
+		lda ($fb),y
+		and accu
+		sta ($fb),y
+		dey
+		bpl wipe
+		bmi done
+
+lines:
+		lda ($fd),y
+		eor ($fb),y
+		and accu
+		eor ($fb),y
+		sta ($fb),y
+		dey
+		lda ($fd),y
+		eor ($fb),y
+		and accu
+		eor ($fb),y
+		sta ($fb),y
+		dey
+		lda ($fd),y
+		eor ($fb),y
+		and accu
+		eor ($fb),y
+		sta ($fb),y
+		dey
+		lda ($fd),y
+		eor ($fb),y
+		and accu
+		eor ($fb),y
+		sta ($fb),y
+		dey
+		bpl lines
+
+done:   lda accu + 1
 		sta $01
 		plp
-		pla
-		tay
-		pla
-		tax
+		ldy accu + 3
+		ldx accu + 2
 	}
 }
 

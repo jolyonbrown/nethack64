@@ -239,7 +239,8 @@ ticks:		dex
 
 /* Failure codes are visible as the VICE process exit status. */
 enum { T_PASS = 0, T_WALK = 2, T_BLOCK = 3, T_REU_DMA = 4, T_REU_RESTORE = 5, T_RNG = 6,
-       T_REU_PROBE = 7, T_PUTCA = 8, T_KEYS = 9, T_SPEED = 10, T_LAYOUT = 11 };
+       T_REU_PROBE = 7, T_PUTCA = 8, T_KEYS = 9, T_SPEED = 10, T_LAYOUT = 11,
+       T_DRAW = 12 };
 
 #ifndef __C128__
 /* Inspect the physical RAM independently of the screen driver (compat #116). */
@@ -341,6 +342,39 @@ static char autotest(void)
 			return T_PUTCA;
 #endif
 	}
+
+#ifndef __C128__
+	/* draw() skips the glyph when the cell already shows it (docs/C64-PROFILE.md): a call
+	   again changes nothing, but a change of the inverse flag alone, of the character alone,
+	   or of the colour alone must each still reach the screen. (79, 24) and (77, 24) are the
+	   low nibbles of the bitmap's $FF38-$FF3F and $FF30-$FF37; 'Z' has a blank bottom row. */
+	{
+		char old = s80_char_at(79, 24), old2 = s80_char_at(77, 24), r;
+
+		s80_putca(79, 24, 'Z', 7);
+		s80_putca(79, 24, 'Z', 7);
+		if (screen_byte(0xff3f) != 0 || screen_byte(0xd3e7) != 0x70)
+			return T_DRAW;
+		s80_putca(79, 24, 'Z', 7 | S80_REVERSE);
+		if (screen_byte(0xff3f) != 0x0f)
+			return T_DRAW;
+		s80_putca(79, 24, 'Z', 3 | S80_REVERSE);
+		if (screen_byte(0xff3f) != 0x0f || screen_byte(0xd3e7) != 0x30)
+			return T_DRAW;
+		s80_putca(79, 24, 'Z', 3);
+		if (screen_byte(0xff3f) != 0)
+			return T_DRAW;
+		/* the character alone: 'Y' over 'Z' as 'Y' over a blank cell */
+		s80_putca(79, 24, 'Y', 3);
+		s80_putca(77, 24, ' ', 3);
+		s80_putca(77, 24, 'Y', 3);
+		for (r = 0; r < 8; r++)
+			if ((screen_byte(0xff38 + r) ^ screen_byte(0xff30 + r)) & 0x0f)
+				return T_DRAW;
+		s80_putca(79, 24, old, 15);
+		s80_putca(77, 24, old2, 15);
+	}
+#endif
 
 	/* the keyboard buffer's PETSCII as the game sees it: the left arrow is '_' (travel),
 	   RUN/STOP ESC, CRSR-DOWN 'j', a shifted letter upper case (docs/TO-DECIDE.md); on the
