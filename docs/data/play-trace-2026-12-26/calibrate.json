@@ -1,0 +1,829 @@
+{
+ "cases": [
+  {
+   "case": "digit",
+   "args": [
+    [
+     "c",
+     "5"
+    ]
+   ],
+   "host_ir": 4,
+   "classes": {
+    "base": 4,
+    "mulk": 0,
+    "mul": 0,
+    "div": 0,
+    "call": 0
+   },
+   "c64_native": 12,
+   "c64_bytecode": 859,
+   "native_per_ir": 3.0,
+   "fitted": 18.214867984751056
+  },
+  {
+   "case": "letter",
+   "args": [
+    [
+     "c",
+     "#"
+    ]
+   ],
+   "host_ir": 8,
+   "classes": {
+    "base": 8,
+    "mulk": 0,
+    "mul": 0,
+    "div": 0,
+    "call": 0
+   },
+   "c64_native": 6,
+   "c64_bytecode": 1240,
+   "native_per_ir": 0.75,
+   "fitted": 36.42973596950211
+  },
+  {
+   "case": "highc",
+   "args": [
+    [
+     "c",
+     "m"
+    ]
+   ],
+   "host_ir": 7,
+   "classes": {
+    "base": 7,
+    "mulk": 0,
+    "mul": 0,
+    "div": 0,
+    "call": 0
+   },
+   "c64_native": 9,
+   "c64_bytecode": 1136,
+   "native_per_ir": 1.2857142857142858,
+   "fitted": 31.87601897331435
+  },
+  {
+   "case": "lowc",
+   "args": [
+    [
+     "c",
+     "M"
+    ]
+   ],
+   "host_ir": 7,
+   "classes": {
+    "base": 7,
+    "mulk": 0,
+    "mul": 0,
+    "div": 0,
+    "call": 0
+   },
+   "c64_native": 9,
+   "c64_bytecode": 1157,
+   "native_per_ir": 1.2857142857142858,
+   "fitted": 31.87601897331435
+  },
+  {
+   "case": "lcase",
+   "args": [
+    [
+     "s",
+     "Hello World, THE QUICK Brown FOX"
+    ]
+   ],
+   "host_ir": 273,
+   "classes": {
+    "base": 273,
+    "mulk": 0,
+    "mul": 0,
+    "div": 0,
+    "call": 0
+   },
+   "c64_native": 947,
+   "c64_bytecode": 33383,
+   "native_per_ir": 3.468864468864469,
+   "fitted": 1243.1647399592596
+  },
+  {
+   "case": "upstart",
+   "args": [
+    [
+     "s",
+     "valkyrie"
+    ]
+   ],
+   "host_ir": 17,
+   "classes": {
+    "base": 16,
+    "mulk": 0,
+    "mul": 0,
+    "div": 0,
+    "call": 1
+   },
+   "c64_native": 22,
+   "c64_bytecode": 2024,
+   "native_per_ir": 1.2941176470588236,
+   "fitted": 75.5250604225938
+  },
+  {
+   "case": "mungspaces",
+   "args": [
+    [
+     "s",
+     "  a  long\tstring   with   spaces  "
+    ]
+   ],
+   "host_ir": 507,
+   "classes": {
+    "base": 507,
+    "mulk": 0,
+    "mul": 0,
+    "div": 0,
+    "call": 0
+   },
+   "c64_native": 2095,
+   "c64_bytecode": 61848,
+   "native_per_ir": 4.132149901380671,
+   "fitted": 2308.7345170671965
+  },
+  {
+   "case": "eos",
+   "args": [
+    [
+     "s",
+     "the quick brown fox jumps over the lazy dog"
+    ]
+   ],
+   "host_ir": 136,
+   "classes": {
+    "base": 136,
+    "mulk": 0,
+    "mul": 0,
+    "div": 0,
+    "call": 0
+   },
+   "c64_native": 602,
+   "c64_bytecode": 25838,
+   "native_per_ir": 4.426470588235294,
+   "fitted": 619.3055114815359
+  },
+  {
+   "case": "strkitten",
+   "args": [
+    [
+     "s",
+     "abc"
+    ],
+    [
+     "c",
+     "d"
+    ]
+   ],
+   "host_ir": 29,
+   "classes": {
+    "base": 28,
+    "mulk": 0,
+    "mul": 0,
+    "div": 0,
+    "call": 1
+   },
+   "c64_native": 110,
+   "c64_bytecode": 3729,
+   "native_per_ir": 3.793103448275862,
+   "fitted": 130.16966437684698
+  },
+  {
+   "case": "xcrypt",
+   "args": [
+    [
+     "s",
+     "Hello, adventurer! Welcome to NetHack."
+    ],
+    [
+     "s",
+     "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    ]
+   ],
+   "host_ir": 507,
+   "classes": {
+    "base": 507,
+    "mulk": 0,
+    "mul": 0,
+    "div": 0,
+    "call": 0
+   },
+   "c64_native": 3732,
+   "c64_bytecode": 85213,
+   "native_per_ir": 7.3609467455621305,
+   "fitted": 2308.7345170671965
+  },
+  {
+   "case": "onlyspace",
+   "args": [
+    [
+     "s",
+     " \t   \t  x"
+    ]
+   ],
+   "host_ir": 54,
+   "classes": {
+    "base": 54,
+    "mulk": 0,
+    "mul": 0,
+    "div": 0,
+    "call": 0
+   },
+   "c64_native": 377,
+   "c64_bytecode": 7302,
+   "native_per_ir": 6.981481481481482,
+   "fitted": 245.90071779413924
+  },
+  {
+   "case": "tabexpand",
+   "args": [
+    [
+     "s",
+     "a\tbc\tdef\tghij\tk"
+    ]
+   ],
+   "host_ir": 313,
+   "classes": {
+    "base": 303,
+    "mulk": 0,
+    "mul": 0,
+    "div": 0,
+    "call": 10
+   },
+   "c64_native": 6433,
+   "c64_bytecode": 47554,
+   "native_per_ir": 20.552715654952078,
+   "fitted": 1406.432134680788
+  },
+  {
+   "case": "visctrl",
+   "args": [
+    [
+     "c",
+     "\u0003"
+    ]
+   ],
+   "host_ir": 10,
+   "classes": {
+    "base": 10,
+    "mulk": 0,
+    "mul": 0,
+    "div": 0,
+    "call": 0
+   },
+   "c64_native": 42,
+   "c64_bytecode": 1775,
+   "native_per_ir": 4.2,
+   "fitted": 45.53716996187764
+  },
+  {
+   "case": "ordin",
+   "args": [
+    [
+     "i",
+     23
+    ]
+   ],
+   "host_ir": 32,
+   "classes": {
+    "base": 29,
+    "mulk": 3,
+    "mul": 0,
+    "div": 0,
+    "call": 0
+   },
+   "c64_native": 675,
+   "c64_bytecode": 4734,
+   "native_per_ir": 21.09375,
+   "fitted": 674.9999999997038
+  },
+  {
+   "case": "sgn",
+   "args": [
+    [
+     "i",
+     -5
+    ]
+   ],
+   "host_ir": 6,
+   "classes": {
+    "base": 6,
+    "mulk": 0,
+    "mul": 0,
+    "div": 0,
+    "call": 0
+   },
+   "c64_native": 24,
+   "c64_bytecode": 1026,
+   "native_per_ir": 4.0,
+   "fitted": 27.322301977126585
+  },
+  {
+   "case": "rounddiv",
+   "args": [
+    [
+     "l",
+     100000
+    ],
+    [
+     "i",
+     7
+    ]
+   ],
+   "host_ir": 30,
+   "classes": {
+    "base": 28,
+    "mulk": 0,
+    "mul": 1,
+    "div": 1,
+    "call": 0
+   },
+   "c64_native": 1547,
+   "c64_bytecode": 11060,
+   "native_per_ir": 51.56666666666667,
+   "fitted": 1199.0129338358258
+  },
+  {
+   "case": "rounddiv",
+   "args": [
+    [
+     "l",
+     -100000
+    ],
+    [
+     "i",
+     7
+    ]
+   ],
+   "host_ir": 30,
+   "classes": {
+    "base": 28,
+    "mulk": 0,
+    "mul": 1,
+    "div": 1,
+    "call": 0
+   },
+   "c64_native": 2183,
+   "c64_bytecode": 11469,
+   "native_per_ir": 72.76666666666667,
+   "fitted": 1199.0129338358258
+  },
+  {
+   "case": "rounddiv",
+   "args": [
+    [
+     "l",
+     21
+    ],
+    [
+     "i",
+     -6
+    ]
+   ],
+   "host_ir": 30,
+   "classes": {
+    "base": 28,
+    "mulk": 0,
+    "mul": 1,
+    "div": 1,
+    "call": 0
+   },
+   "c64_native": 1125,
+   "c64_bytecode": 11134,
+   "native_per_ir": 37.5,
+   "fitted": 1199.0129338358258
+  },
+  {
+   "case": "rounddiv",
+   "args": [
+    [
+     "l",
+     20
+    ],
+    [
+     "i",
+     6
+    ]
+   ],
+   "host_ir": 30,
+   "classes": {
+    "base": 28,
+    "mulk": 0,
+    "mul": 1,
+    "div": 1,
+    "call": 0
+   },
+   "c64_native": 544,
+   "c64_bytecode": 10755,
+   "native_per_ir": 18.133333333333333,
+   "fitted": 1199.0129338358258
+  },
+  {
+   "case": "distmin",
+   "args": [
+    [
+     "i",
+     3
+    ],
+    [
+     "i",
+     4
+    ],
+    [
+     "i",
+     10
+    ],
+    [
+     "i",
+     20
+    ]
+   ],
+   "host_ir": 11,
+   "classes": {
+    "base": 11,
+    "mulk": 0,
+    "mul": 0,
+    "div": 0,
+    "call": 0
+   },
+   "c64_native": 172,
+   "c64_bytecode": 1470,
+   "native_per_ir": 15.636363636363637,
+   "fitted": 50.090886958065404
+  },
+  {
+   "case": "dist2",
+   "args": [
+    [
+     "i",
+     3
+    ],
+    [
+     "i",
+     4
+    ],
+    [
+     "i",
+     10
+    ],
+    [
+     "i",
+     20
+    ]
+   ],
+   "host_ir": 6,
+   "classes": {
+    "base": 4,
+    "mulk": 0,
+    "mul": 2,
+    "div": 0,
+    "call": 0
+   },
+   "c64_native": 219,
+   "c64_bytecode": 2853,
+   "native_per_ir": 36.5,
+   "fitted": 550.3426205556066
+  },
+  {
+   "case": "dist2",
+   "args": [
+    [
+     "i",
+     0
+    ],
+    [
+     "i",
+     0
+    ],
+    [
+     "i",
+     150
+    ],
+    [
+     "i",
+     5
+    ]
+   ],
+   "host_ir": 6,
+   "classes": {
+    "base": 4,
+    "mulk": 0,
+    "mul": 2,
+    "div": 0,
+    "call": 0
+   },
+   "c64_native": 1383,
+   "c64_bytecode": 4447,
+   "native_per_ir": 230.5,
+   "fitted": 550.3426205556066
+  },
+  {
+   "case": "online2",
+   "args": [
+    [
+     "i",
+     1
+    ],
+    [
+     "i",
+     1
+    ],
+    [
+     "i",
+     5
+    ],
+    [
+     "i",
+     5
+    ]
+   ],
+   "host_ir": 12,
+   "classes": {
+    "base": 12,
+    "mulk": 0,
+    "mul": 0,
+    "div": 0,
+    "call": 0
+   },
+   "c64_native": 117,
+   "c64_bytecode": 2297,
+   "native_per_ir": 9.75,
+   "fitted": 54.64460395425317
+  },
+  {
+   "case": "pmatch",
+   "args": [
+    [
+     "s",
+     "*.c"
+    ],
+    [
+     "s",
+     "hacklib.c"
+    ]
+   ],
+   "host_ir": 498,
+   "classes": {
+    "base": 483,
+    "mulk": 0,
+    "mul": 0,
+    "div": 0,
+    "call": 15
+   },
+   "c64_native": 6284,
+   "c64_bytecode": 40848,
+   "native_per_ir": 12.61847389558233,
+   "fitted": 2239.429136412534
+  },
+  {
+   "case": "pmatch",
+   "args": [
+    [
+     "s",
+     "a*b*c?"
+    ],
+    [
+     "s",
+     "aXXbYYcZ"
+    ]
+   ],
+   "host_ir": 366,
+   "classes": {
+    "base": 356,
+    "mulk": 0,
+    "mul": 0,
+    "div": 0,
+    "call": 10
+   },
+   "c64_native": 4610,
+   "c64_bytecode": 34090,
+   "native_per_ir": 12.595628415300547,
+   "fitted": 1647.7791354787396
+  },
+  {
+   "case": "pmatch",
+   "args": [
+    [
+     "s",
+     "*.c"
+    ],
+    [
+     "s",
+     "hacklib.h"
+    ]
+   ],
+   "host_ir": 614,
+   "classes": {
+    "base": 595,
+    "mulk": 0,
+    "mul": 0,
+    "div": 0,
+    "call": 19
+   },
+   "c64_native": 7719,
+   "c64_bytecode": 48754,
+   "native_per_ir": 12.571661237785015,
+   "fitted": 2760.1077939199213
+  },
+  {
+   "case": "strncmpi",
+   "args": [
+    [
+     "s",
+     "Hello"
+    ],
+    [
+     "s",
+     "hELLo world"
+    ],
+    [
+     "i",
+     5
+    ]
+   ],
+   "host_ir": 174,
+   "classes": {
+    "base": 164,
+    "mulk": 0,
+    "mul": 0,
+    "div": 0,
+    "call": 10
+   },
+   "c64_native": 594,
+   "c64_bytecode": 23043,
+   "native_per_ir": 3.413793103448276,
+   "fitted": 773.4654722106891
+  },
+  {
+   "case": "strncmpi",
+   "args": [
+    [
+     "s",
+     "Hello"
+    ],
+    [
+     "s",
+     "help"
+    ],
+    [
+     "i",
+     4
+    ]
+   ],
+   "host_ir": 144,
+   "classes": {
+    "base": 136,
+    "mulk": 0,
+    "mul": 0,
+    "div": 0,
+    "call": 8
+   },
+   "c64_native": 478,
+   "c64_bytecode": 18750,
+   "native_per_ir": 3.3194444444444446,
+   "fitted": 640.6302193502524
+  },
+  {
+   "case": "strstri",
+   "args": [
+    [
+     "s",
+     "The Gnomish Mines"
+    ],
+    [
+     "s",
+     "mines"
+    ]
+   ],
+   "host_ir": 934,
+   "classes": {
+    "base": 896,
+    "mulk": 0,
+    "mul": 0,
+    "div": 0,
+    "call": 38
+   },
+   "c64_native": 3973,
+   "c64_bytecode": 197090,
+   "native_per_ir": 4.2537473233404715,
+   "fitted": 4181.422790960641
+  },
+  {
+   "case": "strstri",
+   "args": [
+    [
+     "s",
+     "The Gnomish Mines"
+    ],
+    [
+     "s",
+     "sokoban"
+    ]
+   ],
+   "host_ir": 215,
+   "classes": {
+    "base": 215,
+    "mulk": 0,
+    "mul": 0,
+    "div": 0,
+    "call": 0
+   },
+   "c64_native": 1457,
+   "c64_bytecode": 93242,
+   "native_per_ir": 6.776744186046511,
+   "fitted": 979.0491541803692
+  },
+  {
+   "case": "fuzzymatch",
+   "args": [
+    [
+     "s",
+     "long sword"
+    ],
+    [
+     "s",
+     "LongSword"
+    ],
+    [
+     "s",
+     " -"
+    ],
+    [
+     "c",
+     "\u0001"
+    ]
+   ],
+   "host_ir": 961,
+   "classes": {
+    "base": 905,
+    "mulk": 0,
+    "mul": 0,
+    "div": 0,
+    "call": 56
+   },
+   "c64_native": 3322,
+   "c64_bytecode": 49202,
+   "native_per_ir": 3.45681581685744,
+   "fitted": 4270.3868366309425
+  },
+  {
+   "case": "fuzzymatch",
+   "args": [
+    [
+     "s",
+     "long sword"
+    ],
+    [
+     "s",
+     "LongSword"
+    ],
+    [
+     "s",
+     " -"
+    ],
+    [
+     "c",
+     "\u0000"
+    ]
+   ],
+   "host_ir": 100,
+   "classes": {
+    "base": 96,
+    "mulk": 0,
+    "mul": 0,
+    "div": 0,
+    "call": 4
+   },
+   "c64_native": 335,
+   "c64_bytecode": 4511,
+   "native_per_ir": 3.35,
+   "fitted": 447.81918556838366
+  }
+ ],
+ "summary": {
+  "host_ir": 6071,
+  "c64_native": 51157,
+  "c64_bytecode": 843833,
+  "native_per_ir": 8.426453632021083,
+  "bytecode_per_ir": 138.99407016965904,
+  "native_per_ir_median": 5.601607387140903,
+  "native_per_ir_min": 0.75,
+  "native_per_ir_max": 230.5,
+  "weights": {
+   "base": 4.553716996187764,
+   "mulk": 180.98073570341955,
+   "mul": 266.06387628542774,
+   "div": 805.4449816571406,
+   "call": 2.6655884835895733
+  },
+  "fit_ratio_median": 1.0750038034731961,
+  "fit_ratio_min": 0.21862772185306825,
+  "fit_ratio_max": 6.071622661583685,
+  "fit_total_ratio": 0.647922770466768
+ }
+}

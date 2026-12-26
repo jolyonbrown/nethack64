@@ -1,0 +1,9304 @@
+{
+ "weights": {
+  "base": 4.553716996187764,
+  "mulk": 180.98073570341955,
+  "mul": 266.06387628542774,
+  "div": 805.4449816571406,
+  "call": 2.6655884835895733
+ },
+ "bc_ratio": 16.2,
+ "cross": 360,
+ "bb_call": 200,
+ "train": [
+  "build/trace/n4.cg",
+  "build/trace/n5.cg",
+  "build/trace/n6.cg",
+  "build/trace/n9.cg",
+  "build/trace/n12.cg",
+  "build/trace/n14.cg",
+  "build/trace/s1.cg",
+  "build/trace/q1.cg",
+  "build/trace/r1.cg",
+  "build/trace/r2.cg"
+ ],
+ "order": [
+  [
+   "nethack",
+   "rnd.c",
+   "rn2"
+  ],
+  [
+   "nethack",
+   "dungeon.c",
+   "on_level"
+  ],
+  [
+   "nethack",
+   "hacklib.c",
+   "dist2"
+  ],
+  [
+   "nethack",
+   "dbridge.c",
+   "is_lava"
+  ],
+  [
+   "nethack",
+   "dbridge.c",
+   "is_pool"
+  ],
+  [
+   "nethack",
+   "cmd.c",
+   "isok"
+  ],
+  [
+   "nethack",
+   "hacklib.c",
+   "lowc"
+  ],
+  [
+   "nethack",
+   "wintty.c",
+   "g_putch"
+  ],
+  [
+   "nethack",
+   "topl.c",
+   "topl_putsym"
+  ],
+  [
+   "nethack",
+   "topl.c",
+   "putsyms"
+  ],
+  [
+   "nethack",
+   "rnd.c",
+   "rnd"
+  ],
+  [
+   "nethack",
+   "monmove.c",
+   "closed_door"
+  ],
+  [
+   "nethack",
+   "hacklib.c",
+   "strncmpi"
+  ],
+  [
+   "nethack",
+   "trap.c",
+   "t_at"
+  ],
+  [
+   "nethack",
+   "mondata.c",
+   "attacktype_fordmg"
+  ],
+  [
+   "nethack",
+   "mondata.c",
+   "attacktype"
+  ],
+  [
+   "nethack",
+   "hacklib.c",
+   "eos"
+  ],
+  [
+   "nethack",
+   "hack.c",
+   "may_dig"
+  ],
+  [
+   "nethack",
+   "dungeon.c",
+   "depth"
+  ],
+  [
+   "nethack",
+   "invent.c",
+   "sobj_at"
+  ],
+  [
+   "nethack",
+   "mondata.c",
+   "dmgtype_fromattack"
+  ],
+  [
+   "nethack",
+   "mondata.c",
+   "dmgtype"
+  ],
+  [
+   "nethack",
+   "mkmap.c",
+   "get_map"
+  ],
+  [
+   "nethack",
+   "mondata.c",
+   "sticks"
+  ],
+  [
+   "nethack",
+   "hack.c",
+   "inv_weight"
+  ],
+  [
+   "nethack",
+   "hack.c",
+   "bad_rock"
+  ],
+  [
+   "nethack",
+   "mon.c",
+   "mfndpos"
+  ],
+  [
+   "nethack",
+   "hacklib.c",
+   "online2"
+  ],
+  [
+   "nethack",
+   "mon.c",
+   "max_mon_load"
+  ],
+  [
+   "nethack",
+   "dogmove.c",
+   "can_reach_location"
+  ],
+  [
+   "nethack",
+   "display.c",
+   "flush_screen"
+  ],
+  [
+   "nethack",
+   "dungeon.c",
+   "In_hell"
+  ],
+  [
+   "nethack",
+   "mondata.c",
+   "monsndx"
+  ],
+  [
+   "nethack",
+   "hacklib.c",
+   "distmin"
+  ],
+  [
+   "nethack",
+   "track.c",
+   "gettrack"
+  ],
+  [
+   "nethack",
+   "hack.c",
+   "calc_capacity"
+  ],
+  [
+   "nethack",
+   "vault.c",
+   "vault_occupied"
+  ],
+  [
+   "nethack",
+   "mondata.c",
+   "passes_bars"
+  ],
+  [
+   "nethack",
+   "engrave.c",
+   "engr_at"
+  ],
+  [
+   "nethack",
+   "hack.c",
+   "near_capacity"
+  ],
+  [
+   "nethack",
+   "wintty.c",
+   "tty_curs"
+  ],
+  [
+   "nethack",
+   "wintty.c",
+   "end_glyphout"
+  ],
+  [
+   "nethack",
+   "weapon.c",
+   "oselect"
+  ],
+  [
+   "nethack",
+   "attrib.c",
+   "acurrstr"
+  ],
+  [
+   "nethack",
+   "mkmaze.c",
+   "iswall_or_stone"
+  ],
+  [
+   "nethack",
+   "dungeon.c",
+   "lev_proto"
+  ],
+  [
+   "nethack",
+   "display.c",
+   "check_pos"
+  ],
+  [
+   "nethack",
+   "attrib.c",
+   "acurr"
+  ],
+  [
+   "nethack",
+   "dbridge.c",
+   "is_ice"
+  ],
+  [
+   "nethack",
+   "hacklib.c",
+   "highc"
+  ],
+  [
+   "nethack",
+   "rnd.c",
+   "d"
+  ],
+  [
+   "nethack",
+   "wintty.c",
+   "tty_nhgetch"
+  ],
+  [
+   "nethack",
+   "wintty.c",
+   "tty_nh_poskey"
+  ],
+  [
+   "nethack",
+   "cmd.c",
+   "savech"
+  ],
+  [
+   "nethack",
+   "priest.c",
+   "temple_occupied"
+  ],
+  [
+   "nethack",
+   "mondata.c",
+   "ranged_attk"
+  ],
+  [
+   "nethack",
+   "topl.c",
+   "remember_topl"
+  ],
+  [
+   "nethack",
+   "cmd.c",
+   "movecmd"
+  ],
+  [
+   "nethack",
+   "mthrowu.c",
+   "lined_up"
+  ],
+  [
+   "nethack",
+   "mthrowu.c",
+   "linedup"
+  ],
+  [
+   "nethack",
+   "dungeon.c",
+   "set_lev_proto"
+  ],
+  [
+   "nethack",
+   "mkmaze.c",
+   "iswall"
+  ],
+  [
+   "nethack",
+   "steed.c",
+   "place_monster"
+  ],
+  [
+   "nethack",
+   "wintty.c",
+   "tty_cliparound"
+  ],
+  [
+   "nethack",
+   "mon.c",
+   "mcalcdistress"
+  ],
+  [
+   "nethack",
+   "dogmove.c",
+   "could_reach_item"
+  ],
+  [
+   "nethack",
+   "monmove.c",
+   "distfleeck"
+  ],
+  [
+   "nethack",
+   "hack.c",
+   "invocation_pos"
+  ],
+  [
+   "nethack",
+   "do_name.c",
+   "getpos"
+  ],
+  [
+   "nethack",
+   "display.c",
+   "back_to_glyph"
+  ],
+  [
+   "nethack",
+   "display.c",
+   "map_background"
+  ],
+  [
+   "nethack",
+   "mon.c",
+   "mcalcmove"
+  ],
+  [
+   "nethack",
+   "display.c",
+   "clear_glyph_buffer"
+  ],
+  [
+   "nethack",
+   "vision.c",
+   "vision_recalc"
+  ],
+  [
+   "nethack",
+   "monmove.c",
+   "m_move"
+  ],
+  [
+   "nethack",
+   "mondata.c",
+   "can_track"
+  ],
+  [
+   "nethack",
+   "mthrowu.c",
+   "m_carrying"
+  ],
+  [
+   "nethack",
+   "mon.c",
+   "curr_mon_load"
+  ],
+  [
+   "nethack",
+   "monmove.c",
+   "mon_regen"
+  ],
+  [
+   "nethack",
+   "display.c",
+   "show_glyph"
+  ],
+  [
+   "nethack",
+   "mon.c",
+   "monnear"
+  ],
+  [
+   "nethack",
+   "weapon.c",
+   "select_hwep"
+  ],
+  [
+   "nethack",
+   "mondata.c",
+   "hates_silver"
+  ],
+  [
+   "nethack",
+   "vision.c",
+   "does_block"
+  ],
+  [
+   "nethack",
+   "hack.c",
+   "weight_cap"
+  ],
+  [
+   "nethack",
+   "monmove.c",
+   "set_apparxy"
+  ],
+  [
+   "nethack",
+   "drawing.c",
+   "def_char_to_monclass"
+  ],
+  [
+   "nethack",
+   "wintty.c",
+   "tty_putsym"
+  ],
+  [
+   "nethack",
+   "display.c",
+   "newsym"
+  ],
+  [
+   "nethack",
+   "region.c",
+   "visible_region_at"
+  ],
+  [
+   "nethack",
+   "vision.c",
+   "vision_reset"
+  ],
+  [
+   "nethack",
+   "botl.c",
+   "bot"
+  ],
+  [
+   "nethack",
+   "cmd.c",
+   "rhack"
+  ],
+  [
+   "nethack",
+   "detect.c",
+   "dosearch"
+  ],
+  [
+   "nethack",
+   "getline.c",
+   "xwaitforspace"
+  ],
+  [
+   "nethack",
+   "mon.c",
+   "mm_aggression"
+  ],
+  [
+   "nethack",
+   "mkmaze.c",
+   "is_solid"
+  ],
+  [
+   "nethack",
+   "topl.c",
+   "redotoplin"
+  ],
+  [
+   "nethack",
+   "monmove.c",
+   "onscary"
+  ],
+  [
+   "nethack",
+   "vision.c",
+   "left_side"
+  ],
+  [
+   "nethack",
+   "vision.c",
+   "get_unused_cs"
+  ],
+  [
+   "nethack",
+   "mondata.c",
+   "little_to_big"
+  ],
+  [
+   "nethack",
+   "hack.c",
+   "test_move"
+  ],
+  [
+   "nethack",
+   "hack.c",
+   "findtravelpath"
+  ],
+  [
+   "nethack",
+   "monmove.c",
+   "itsstuck"
+  ],
+  [
+   "nethack",
+   "pline.c",
+   "pline"
+  ],
+  [
+   "nethack",
+   "dungeon.c",
+   "Is_special"
+  ],
+  [
+   "nethack",
+   "vision.c",
+   "clear_cs_rows"
+  ],
+  [
+   "nethack",
+   "hack.c",
+   "in_rooms"
+  ],
+  [
+   "nethack",
+   "attrib.c",
+   "exerper"
+  ],
+  [
+   "nethack",
+   "vision.c",
+   "right_side"
+  ],
+  [
+   "nethack",
+   "hacklib.c",
+   "getlt"
+  ],
+  [
+   "nethack",
+   "mon.c",
+   "minliquid"
+  ],
+  [
+   "nethack",
+   "mon.c",
+   "dmonsfree"
+  ],
+  [
+   "nethack",
+   "mhitu.c",
+   "getmattk"
+  ],
+  [
+   "nethack",
+   "objnam.c",
+   "nextobuf"
+  ],
+  [
+   "nethack",
+   "version.c",
+   "getversionstring"
+  ],
+  [
+   "nethack",
+   "worn.c",
+   "which_armor"
+  ],
+  [
+   "nethack",
+   "attrib.c",
+   "restore_attrib"
+  ],
+  [
+   "nethack",
+   "mail.c",
+   "ckmailstatus"
+  ],
+  [
+   "nethack",
+   "wintty.c",
+   "tty_putstr"
+  ],
+  [
+   "nethack",
+   "engrave.c",
+   "wipe_engr_at"
+  ],
+  [
+   "nethack",
+   "engrave.c",
+   "can_reach_floor"
+  ],
+  [
+   "nethack",
+   "engrave.c",
+   "u_wipe_engr"
+  ],
+  [
+   "nethack",
+   "mklev.c",
+   "mineralize"
+  ],
+  [
+   "nethack",
+   "dungeon.c",
+   "In_quest"
+  ],
+  [
+   "nethack",
+   "pline.c",
+   "vpline"
+  ],
+  [
+   "nethack",
+   "mklev.c",
+   "bydoor"
+  ],
+  [
+   "nethack",
+   "mklev.c",
+   "okdoor"
+  ],
+  [
+   "nethack",
+   "muse.c",
+   "find_offensive"
+  ],
+  [
+   "nethack",
+   "apply.c",
+   "reset_trapset"
+  ],
+  [
+   "nethack",
+   "cmd.c",
+   "reset_occupations"
+  ],
+  [
+   "nethack",
+   "lock.c",
+   "reset_pick"
+  ],
+  [
+   "nethack",
+   "topl.c",
+   "update_topl"
+  ],
+  [
+   "nethack",
+   "engrave.c",
+   "sengr_at"
+  ],
+  [
+   "nethack",
+   "priest.c",
+   "in_your_sanctuary"
+  ],
+  [
+   "nethack",
+   "cmd.c",
+   "readchar"
+  ],
+  [
+   "nethack",
+   "cmd.c",
+   "parse"
+  ],
+  [
+   "nethack",
+   "wintty.c",
+   "tty_clear_nhwindow"
+  ],
+  [
+   "nethack",
+   "display.c",
+   "row_refresh"
+  ],
+  [
+   "nethack",
+   "mkmap.c",
+   "pass_three"
+  ],
+  [
+   "nethack",
+   "botl.c",
+   "rank_of"
+  ],
+  [
+   "nethack",
+   "botl.c",
+   "rank"
+  ],
+  [
+   "nethack",
+   "hacklib.c",
+   "xcrypt"
+  ],
+  [
+   "nethack",
+   "hack.c",
+   "nomul"
+  ],
+  [
+   "nethack",
+   "mon.c",
+   "can_carry"
+  ],
+  [
+   "nethack",
+   "timeout.c",
+   "nh_timeout"
+  ],
+  [
+   "nethack",
+   "shk.c",
+   "inhishop"
+  ],
+  [
+   "nethack",
+   "were.c",
+   "were_change"
+  ],
+  [
+   "nethack",
+   "wintty.c",
+   "tty_mark_synch"
+  ],
+  [
+   "nethack",
+   "display.c",
+   "docrt"
+  ],
+  [
+   "nethack",
+   "display.c",
+   "set_wall"
+  ],
+  [
+   "nethack",
+   "eat.c",
+   "gethungry"
+  ],
+  [
+   "nethack",
+   "hack.c",
+   "lookaround"
+  ],
+  [
+   "nethack",
+   "topl.c",
+   "addtopl"
+  ],
+  [
+   "nethack",
+   "muse.c",
+   "find_misc"
+  ],
+  [
+   "nethack",
+   "version.c",
+   "doversion"
+  ],
+  [
+   "nethack",
+   "dungeon.c",
+   "Invocation_lev"
+  ],
+  [
+   "nethack",
+   "display.c",
+   "curs_on_u"
+  ],
+  [
+   "nethack",
+   "region.c",
+   "m_in_out_region"
+  ],
+  [
+   "nethack",
+   "monmove.c",
+   "dochugw"
+  ],
+  [
+   "nethack",
+   "wintty.c",
+   "tty_display_nhwindow"
+  ],
+  [
+   "nethack",
+   "sp_lev.c",
+   "dig_corridor"
+  ],
+  [
+   "nethack",
+   "weapon.c",
+   "select_rwep"
+  ],
+  [
+   "nethack",
+   "botl.c",
+   "xlev_to_rank"
+  ],
+  [
+   "nethack",
+   "monmove.c",
+   "can_ooze"
+  ],
+  [
+   "nethack",
+   "display.c",
+   "set_wall_state"
+  ],
+  [
+   "nethack",
+   "wintty.c",
+   "compress_str"
+  ],
+  [
+   "nethack",
+   "detect.c",
+   "dosearch0"
+  ],
+  [
+   "nethack",
+   "do_wear.c",
+   "find_ac"
+  ],
+  [
+   "nethack",
+   "botl.c",
+   "bot1"
+  ],
+  [
+   "nethack",
+   "wintty.c",
+   "tty_exit_nhwindows"
+  ],
+  [
+   "nethack",
+   "track.c",
+   "settrack"
+  ],
+  [
+   "nethack",
+   "sp_lev.c",
+   "check_room"
+  ],
+  [
+   "nethack",
+   "monmove.c",
+   "dochug"
+  ],
+  [
+   "nethack",
+   "quest.c",
+   "quest_stat_check"
+  ],
+  [
+   "nethack",
+   "mhitm.c",
+   "noattacks"
+  ],
+  [
+   "nethack",
+   "makemon.c",
+   "uncommon"
+  ],
+  [
+   "nethack",
+   "hack.c",
+   "move_update"
+  ],
+  [
+   "nethack",
+   "dungeon.c",
+   "find_level"
+  ],
+  [
+   "nethack",
+   "botl.c",
+   "describe_level"
+  ],
+  [
+   "nethack",
+   "dungeon.c",
+   "dunlev"
+  ],
+  [
+   "nethack",
+   "mkmap.c",
+   "pass_two"
+  ],
+  [
+   "nethack",
+   "rect.c",
+   "rnd_rect"
+  ],
+  [
+   "nethack",
+   "muse.c",
+   "searches_for_item"
+  ],
+  [
+   "nethack",
+   "options.c",
+   "nmcpy"
+  ],
+  [
+   "nethack",
+   "timeout.c",
+   "run_timers"
+  ],
+  [
+   "nethack",
+   "timeout.c",
+   "do_storms"
+  ],
+  [
+   "nethack",
+   "mkmaze.c",
+   "bound_digging"
+  ],
+  [
+   "nethack",
+   "dungeon.c",
+   "ledger_no"
+  ],
+  [
+   "nethack",
+   "invent.c",
+   "g_at"
+  ],
+  [
+   "nethack",
+   "dungeon.c",
+   "assign_level"
+  ],
+  [
+   "nethack",
+   "weapon.c",
+   "can_advance"
+  ],
+  [
+   "nethack",
+   "u_init.c",
+   "knows_class"
+  ],
+  [
+   "nethack",
+   "hack.c",
+   "may_passwall"
+  ],
+  [
+   "nethack",
+   "cmd.c",
+   "timed_occupation"
+  ],
+  [
+   "nethack",
+   "vision.c",
+   "view_from"
+  ],
+  [
+   "nethack",
+   "save.c",
+   "bufon"
+  ],
+  [
+   "nethack",
+   "mkmap.c",
+   "pass_one"
+  ],
+  [
+   "nethack",
+   "save.c",
+   "bwrite"
+  ],
+  [
+   "nethack",
+   "display.c",
+   "set_corn"
+  ],
+  [
+   "nethack",
+   "do_wear.c",
+   "reset_remarm"
+  ],
+  [
+   "nethack",
+   "makemon.c",
+   "rndmonst"
+  ],
+  [
+   "nethack",
+   "hack.c",
+   "monster_nearby"
+  ],
+  [
+   "nethack",
+   "dungeon.c",
+   "level_difficulty"
+  ],
+  [
+   "nethack",
+   "pickup.c",
+   "encumber_msg"
+  ],
+  [
+   "nethack",
+   "dogmove.c",
+   "wantdoor"
+  ],
+  [
+   "nethack",
+   "topl.c",
+   "more"
+  ],
+  [
+   "nethack",
+   "o_init.c",
+   "shuffle"
+  ],
+  [
+   "nethack",
+   "dogmove.c",
+   "cursed_object_at"
+  ],
+  [
+   "nethack",
+   "mkmaze.c",
+   "okay"
+  ],
+  [
+   "nethack",
+   "cmd.c",
+   "pushch"
+  ],
+  [
+   "nethack",
+   "dungeon.c",
+   "maxledgerno"
+  ],
+  [
+   "nethack",
+   "light.c",
+   "any_light_source"
+  ],
+  [
+   "nethack",
+   "mon.c",
+   "movemon"
+  ],
+  [
+   "nethack",
+   "mkmap.c",
+   "wallify_map"
+  ],
+  [
+   "nethack",
+   "mkmaze.c",
+   "move"
+  ],
+  [
+   "nethack",
+   "wintty.c",
+   "tty_print_glyph"
+  ],
+  [
+   "nethack",
+   "quest.c",
+   "quest_talk"
+  ],
+  [
+   "nethack",
+   "botl.c",
+   "bot2"
+  ],
+  [
+   "nethack",
+   "mapglyph.c",
+   "mapglyph"
+  ],
+  [
+   "nethack",
+   "sp_lev.c",
+   "set_wall_property"
+  ],
+  [
+   "nethack",
+   "eat.c",
+   "newuhs"
+  ],
+  [
+   "nethack",
+   "eat.c",
+   "is_fainted"
+  ],
+  [
+   "nethack",
+   "attrib.c",
+   "exerchk"
+  ],
+  [
+   "nethack",
+   "polyself.c",
+   "poly_gender"
+  ],
+  [
+   "nethack",
+   "spell.c",
+   "age_spells"
+  ],
+  [
+   "nethack",
+   "allmain.c",
+   "moveloop"
+  ],
+  [
+   "nethack",
+   "wintty.c",
+   "tty_get_nh_event"
+  ],
+  [
+   "nethack",
+   "dig.c",
+   "holetime"
+  ],
+  [
+   "nethack",
+   "mondata.c",
+   "breakarm"
+  ],
+  [
+   "nethack",
+   "mklev.c",
+   "clear_level_structures"
+  ],
+  [
+   "nethack",
+   "makemon.c",
+   "align_shift"
+  ],
+  [
+   "nethack",
+   "mondata.c",
+   "sliparm"
+  ],
+  [
+   "nethack",
+   "attrib.c",
+   "exercise"
+  ],
+  [
+   "nethack",
+   "mhitu.c",
+   "could_seduce"
+  ],
+  [
+   "nethack",
+   "mondata.c",
+   "gender"
+  ],
+  [
+   "nethack",
+   "mklev.c",
+   "add_door"
+  ],
+  [
+   "nethack",
+   "drawing.c",
+   "def_char_to_objclass"
+  ],
+  [
+   "nethack",
+   "o_init.c",
+   "discover_object"
+  ],
+  [
+   "nethack",
+   "display.c",
+   "wall_angle"
+  ],
+  [
+   "nethack",
+   "muse.c",
+   "find_defensive"
+  ],
+  [
+   "nethack",
+   "pline.c",
+   "You"
+  ],
+  [
+   "nethack",
+   "questpgr.c",
+   "convert_line"
+  ],
+  [
+   "nethack",
+   "mhitu.c",
+   "mattacku"
+  ],
+  [
+   "nethack",
+   "do_name.c",
+   "Monnam"
+  ],
+  [
+   "nethack",
+   "do_name.c",
+   "mon_nam"
+  ],
+  [
+   "nethack",
+   "region.c",
+   "run_regions"
+  ],
+  [
+   "nethack",
+   "dungeon.c",
+   "add_level"
+  ],
+  [
+   "nethack",
+   "apply.c",
+   "check_leash"
+  ],
+  [
+   "nethack",
+   "mkmaze.c",
+   "extend_spine"
+  ],
+  [
+   "nethack",
+   "mklev.c",
+   "topologize"
+  ],
+  [
+   "nethack",
+   "hack.c",
+   "domove"
+  ],
+  [
+   "nethack",
+   "hack.c",
+   "spoteffects"
+  ],
+  [
+   "nethack",
+   "mkmap.c",
+   "init_fill"
+  ],
+  [
+   "nethack",
+   "teleport.c",
+   "goodpos"
+  ],
+  [
+   "nethack",
+   "shk.c",
+   "shk_move"
+  ],
+  [
+   "nethack",
+   "u_init.c",
+   "knows_object"
+  ],
+  [
+   "nethack",
+   "do_name.c",
+   "x_monnam"
+  ],
+  [
+   "nethack",
+   "hack.c",
+   "in_town"
+  ],
+  [
+   "nethack",
+   "artifact.c",
+   "touch_artifact"
+  ],
+  [
+   "nethack",
+   "hacklib.c",
+   "strstri"
+  ],
+  [
+   "nethack",
+   "sounds.c",
+   "dosounds"
+  ],
+  [
+   "nethack",
+   "mondata.c",
+   "name_to_mon"
+  ],
+  [
+   "nethack",
+   "mkmaze.c",
+   "wallification"
+  ],
+  [
+   "nethack",
+   "dungeon.c",
+   "init_level"
+  ],
+  [
+   "nethack",
+   "alloc.c",
+   "alloc"
+  ],
+  [
+   "nethack",
+   "o_init.c",
+   "init_objects"
+  ],
+  [
+   "nethack",
+   "light.c",
+   "do_light_sources"
+  ],
+  [
+   "nethack",
+   "zap.c",
+   "get_mon_location"
+  ],
+  [
+   "nethack",
+   "mhitu.c",
+   "hitmsg"
+  ],
+  [
+   "nethack",
+   "mhitu.c",
+   "magic_negation"
+  ],
+  [
+   "nethack",
+   "mkobj.c",
+   "weight"
+  ],
+  [
+   "nethack",
+   "o_init.c",
+   "setgemprobs"
+  ],
+  [
+   "nethack",
+   "dungeon.c",
+   "dunlevs_in_dungeon"
+  ],
+  [
+   "nethack",
+   "mkobj.c",
+   "place_object"
+  ],
+  [
+   "nethack",
+   "invent.c",
+   "obj_to_let"
+  ],
+  [
+   "nethack",
+   "sp_lev.c",
+   "create_room"
+  ],
+  [
+   "nethack",
+   "mhitu.c",
+   "mdamageu"
+  ],
+  [
+   "nethack",
+   "trap.c",
+   "mintrap"
+  ],
+  [
+   "nethack",
+   "o_init.c",
+   "savenames"
+  ],
+  [
+   "nethack",
+   "allmain.c",
+   "stop_occupation"
+  ],
+  [
+   "nethack",
+   "cmd.c",
+   "dotravel"
+  ],
+  [
+   "nethack",
+   "dungeon.c",
+   "pick_level"
+  ],
+  [
+   "nethack",
+   "shk.c",
+   "remove_damage"
+  ],
+  [
+   "nethack",
+   "files.c",
+   "delete_levelfile"
+  ],
+  [
+   "nethack",
+   "files.c",
+   "clearlocks"
+  ],
+  [
+   "nethack",
+   "mkobj.c",
+   "mkobj"
+  ],
+  [
+   "nethack",
+   "invent.c",
+   "assigninvlet"
+  ],
+  [
+   "nethack",
+   "files.c",
+   "uncompress"
+  ],
+  [
+   "nethack",
+   "cmd.c",
+   "set_occupation"
+  ],
+  [
+   "nethack",
+   "do.c",
+   "obj_no_longer_held"
+  ],
+  [
+   "nethack",
+   "display.c",
+   "map_object"
+  ],
+  [
+   "nethack",
+   "mklev.c",
+   "do_room_or_subroom"
+  ],
+  [
+   "nethack",
+   "mklev.c",
+   "finddpos"
+  ],
+  [
+   "nethack",
+   "invent.c",
+   "reorder_invent"
+  ],
+  [
+   "nethack",
+   "mklev.c",
+   "join"
+  ],
+  [
+   "nethack",
+   "mklev.c",
+   "occupied"
+  ],
+  [
+   "nethack",
+   "dungeon.c",
+   "Is_botlevel"
+  ],
+  [
+   "nethack",
+   "region.c",
+   "in_out_region"
+  ],
+  [
+   "nethack",
+   "hacklib.c",
+   "sgn"
+  ],
+  [
+   "nethack",
+   "wintty.c",
+   "process_text_window"
+  ],
+  [
+   "nethack",
+   "hack.c",
+   "invocation_message"
+  ],
+  [
+   "nethack",
+   "weapon.c",
+   "dbon"
+  ],
+  [
+   "nethack",
+   "pickup.c",
+   "pickup"
+  ],
+  [
+   "nethack",
+   "weapon.c",
+   "add_weapon_skill"
+  ],
+  [
+   "nethack",
+   "pline.c",
+   "You_cant"
+  ],
+  [
+   "nethack",
+   "save.c",
+   "saveobjchn"
+  ],
+  [
+   "nethack",
+   "makemon.c",
+   "set_malign"
+  ],
+  [
+   "nethack",
+   "makemon.c",
+   "propagate"
+  ],
+  [
+   "nethack",
+   "makemon.c",
+   "mbirth_limit"
+  ],
+  [
+   "nethack",
+   "mklev.c",
+   "dosdoor"
+  ],
+  [
+   "nethack",
+   "mklev.c",
+   "dodoor"
+  ],
+  [
+   "nethack",
+   "makemon.c",
+   "adj_lev"
+  ],
+  [
+   "nethack",
+   "hack.c",
+   "check_special_room"
+  ],
+  [
+   "nethack",
+   "display.c",
+   "magic_map_background"
+  ],
+  [
+   "nethack",
+   "engrave.c",
+   "surface"
+  ],
+  [
+   "nethack",
+   "wizard.c",
+   "aggravate"
+  ],
+  [
+   "nethack",
+   "sp_lev.c",
+   "is_ok_location"
+  ],
+  [
+   "nethack",
+   "pline.c",
+   "You_buf"
+  ],
+  [
+   "nethack",
+   "detect.c",
+   "show_map_spot"
+  ],
+  [
+   "nethack",
+   "hacklib.c",
+   "midnight"
+  ],
+  [
+   "nethack",
+   "mkmaze.c",
+   "walkfrom"
+  ],
+  [
+   "nethack",
+   "dungeon.c",
+   "Is_branchlev"
+  ],
+  [
+   "nethack",
+   "mondata.c",
+   "set_mon_data"
+  ],
+  [
+   "nethack",
+   "priest.c",
+   "move_special"
+  ],
+  [
+   "nethack",
+   "weapon.c",
+   "abon"
+  ],
+  [
+   "nethack",
+   "weapon.c",
+   "hitval"
+  ],
+  [
+   "nethack",
+   "o_init.c",
+   "shuffle_all"
+  ],
+  [
+   "nethack",
+   "drawing.c",
+   "assign_graphics"
+  ],
+  [
+   "nethack",
+   "trap.c",
+   "isclearpath"
+  ],
+  [
+   "nethack",
+   "artifact.c",
+   "confers_luck"
+  ],
+  [
+   "nethack",
+   "invent.c",
+   "addinv_core2"
+  ],
+  [
+   "nethack",
+   "weapon.c",
+   "dmgval"
+  ],
+  [
+   "nethack",
+   "vault.c",
+   "invault"
+  ],
+  [
+   "nethack",
+   "monmove.c",
+   "disturb"
+  ],
+  [
+   "nethack",
+   "end.c",
+   "savelife"
+  ],
+  [
+   "nethack",
+   "hacklib.c",
+   "night"
+  ],
+  [
+   "nethack",
+   "role.c",
+   "ok_race"
+  ],
+  [
+   "nethack",
+   "pickup.c",
+   "add_valid_menu_class"
+  ],
+  [
+   "nethack",
+   "weapon.c",
+   "weapon_type"
+  ],
+  [
+   "nethack",
+   "weapon.c",
+   "uwep_skill_type"
+  ],
+  [
+   "nethack",
+   "wintty.c",
+   "tty_end_menu"
+  ],
+  [
+   "nethack",
+   "engrave.c",
+   "read_engr_at"
+  ],
+  [
+   "nethack",
+   "dungeon.c",
+   "dname_to_dnum"
+  ],
+  [
+   "nethack",
+   "mhitu.c",
+   "mswings"
+  ],
+  [
+   "nethack",
+   "role.c",
+   "ok_align"
+  ],
+  [
+   "nethack",
+   "display.c",
+   "unmap_object"
+  ],
+  [
+   "nethack",
+   "monmove.c",
+   "accessible"
+  ],
+  [
+   "nethack",
+   "mklev.c",
+   "add_room"
+  ],
+  [
+   "nethack",
+   "objnam.c",
+   "obj_is_pname"
+  ],
+  [
+   "nethack",
+   "mhitu.c",
+   "hitmu"
+  ],
+  [
+   "nethack",
+   "mhitu.c",
+   "passiveum"
+  ],
+  [
+   "nethack",
+   "display.c",
+   "map_invisible"
+  ],
+  [
+   "nethack",
+   "topl.c",
+   "tty_yn_function"
+  ],
+  [
+   "nethack",
+   "dungeon.c",
+   "In_mines"
+  ],
+  [
+   "nethack",
+   "zap.c",
+   "obj_resists"
+  ],
+  [
+   "nethack",
+   "makemon.c",
+   "mkclass"
+  ],
+  [
+   "nethack",
+   "mkroom.c",
+   "save_rooms"
+  ],
+  [
+   "nethack",
+   "mkroom.c",
+   "somey"
+  ],
+  [
+   "nethack",
+   "worm.c",
+   "save_worm"
+  ],
+  [
+   "nethack",
+   "uhitm.c",
+   "find_roll_to_hit"
+  ],
+  [
+   "nethack",
+   "uhitm.c",
+   "check_caitiff"
+  ],
+  [
+   "nethack",
+   "mkroom.c",
+   "somex"
+  ],
+  [
+   "nethack",
+   "cmd.c",
+   "yn_function"
+  ],
+  [
+   "nethack",
+   "questpgr.c",
+   "is_quest_artifact"
+  ],
+  [
+   "nethack",
+   "objnam.c",
+   "Japanese_item_name"
+  ],
+  [
+   "nethack",
+   "objnam.c",
+   "singular"
+  ],
+  [
+   "nethack",
+   "light.c",
+   "obj_is_burning"
+  ],
+  [
+   "nethack",
+   "light.c",
+   "obj_sheds_light"
+  ],
+  [
+   "nethack",
+   "mkobj.c",
+   "dealloc_obj"
+  ],
+  [
+   "nethack",
+   "dungeon.c",
+   "level_range"
+  ],
+  [
+   "nethack",
+   "weapon.c",
+   "use_skill"
+  ],
+  [
+   "nethack",
+   "mon.c",
+   "can_be_hatched"
+  ],
+  [
+   "nethack",
+   "dungeon.c",
+   "parent_dnum"
+  ],
+  [
+   "nethack",
+   "wintty.c",
+   "tty_add_menu"
+  ],
+  [
+   "nethack",
+   "mkobj.c",
+   "mksobj"
+  ],
+  [
+   "nethack",
+   "mkobj.c",
+   "rndmonnum"
+  ],
+  [
+   "nethack",
+   "rect.c",
+   "get_rect"
+  ],
+  [
+   "nethack",
+   "rect.c",
+   "add_rect"
+  ],
+  [
+   "nethack",
+   "weapon.c",
+   "skill_init"
+  ],
+  [
+   "nethack",
+   "eat.c",
+   "reset_eat"
+  ],
+  [
+   "nethack",
+   "save.c",
+   "savelevchn"
+  ],
+  [
+   "nethack",
+   "uhitm.c",
+   "hitum"
+  ],
+  [
+   "nethack",
+   "exper.c",
+   "experience"
+  ],
+  [
+   "nethack",
+   "dogmove.c",
+   "dog_goal"
+  ],
+  [
+   "nethack",
+   "mkmap.c",
+   "init_map"
+  ],
+  [
+   "nethack",
+   "objnam.c",
+   "an"
+  ],
+  [
+   "nethack",
+   "hack.c",
+   "inv_cnt"
+  ],
+  [
+   "nethack",
+   "mkmap.c",
+   "flood_fill_rm"
+  ],
+  [
+   "nethack",
+   "getline.c",
+   "ext_cmd_getlin_hook"
+  ],
+  [
+   "nethack",
+   "dungeon.c",
+   "place_level"
+  ],
+  [
+   "nethack",
+   "dungeon.c",
+   "possible_places"
+  ],
+  [
+   "nethack",
+   "objnam.c",
+   "xname"
+  ],
+  [
+   "nethack",
+   "mkobj.c",
+   "blessorcurse"
+  ],
+  [
+   "nethack",
+   "mon.c",
+   "kill_eggs"
+  ],
+  [
+   "nethack",
+   "dog.c",
+   "dogfood"
+  ],
+  [
+   "nethack",
+   "wintty.c",
+   "docorner"
+  ],
+  [
+   "nethack",
+   "hack.c",
+   "unmul"
+  ],
+  [
+   "nethack",
+   "dungeon.c",
+   "induced_align"
+  ],
+  [
+   "nethack",
+   "mklev.c",
+   "do_comp"
+  ],
+  [
+   "nethack",
+   "dungeon.c",
+   "In_V_tower"
+  ],
+  [
+   "nethack",
+   "weapon.c",
+   "mon_wield_item"
+  ],
+  [
+   "nethack",
+   "mon.c",
+   "pm_to_cham"
+  ],
+  [
+   "nethack",
+   "makemon.c",
+   "makemon"
+  ],
+  [
+   "nethack",
+   "save.c",
+   "bclose"
+  ],
+  [
+   "nethack",
+   "display.c",
+   "display_monster"
+  ],
+  [
+   "nethack",
+   "hack.c",
+   "check_capacity"
+  ],
+  [
+   "nethack",
+   "hacklib.c",
+   "s_suffix"
+  ],
+  [
+   "nethack",
+   "mklev.c",
+   "makerooms"
+  ],
+  [
+   "nethack",
+   "mkobj.c",
+   "extract_nobj"
+  ],
+  [
+   "nethack",
+   "priest.c",
+   "histemple_at"
+  ],
+  [
+   "nethack",
+   "mhitu.c",
+   "urustm"
+  ],
+  [
+   "nethack",
+   "invent.c",
+   "stackobj"
+  ],
+  [
+   "nethack",
+   "role.c",
+   "ok_role"
+  ],
+  [
+   "nethack",
+   "role.c",
+   "pick_role"
+  ],
+  [
+   "nethack",
+   "display.c",
+   "see_monsters"
+  ],
+  [
+   "nethack",
+   "files.c",
+   "set_levelfile_name"
+  ],
+  [
+   "nethack",
+   "wintty.c",
+   "process_menu_window"
+  ],
+  [
+   "nethack",
+   "vision.c",
+   "clear_path"
+  ],
+  [
+   "nethack",
+   "weapon.c",
+   "slots_required"
+  ],
+  [
+   "nethack",
+   "sp_lev.c",
+   "light_region"
+  ],
+  [
+   "nethack",
+   "eat.c",
+   "unfaint"
+  ],
+  [
+   "nethack",
+   "eat.c",
+   "Hear_again"
+  ],
+  [
+   "nethack",
+   "rect.c",
+   "get_rect_ind"
+  ],
+  [
+   "nethack",
+   "rect.c",
+   "remove_rect"
+  ],
+  [
+   "nethack",
+   "worn.c",
+   "m_dowear_type"
+  ],
+  [
+   "nethack",
+   "worn.c",
+   "m_dowear"
+  ],
+  [
+   "nethack",
+   "display.c",
+   "set_twall"
+  ],
+  [
+   "nethack",
+   "mondata.c",
+   "pronoun_gender"
+  ],
+  [
+   "nethack",
+   "rnd.c",
+   "rnz"
+  ],
+  [
+   "nethack",
+   "do.c",
+   "dodown"
+  ],
+  [
+   "nethack",
+   "dungeon.c",
+   "find_branch"
+  ],
+  [
+   "nethack",
+   "worn.c",
+   "find_mac"
+  ],
+  [
+   "nethack",
+   "dig.c",
+   "mdig_tunnel"
+  ],
+  [
+   "nethack",
+   "mkroom.c",
+   "save_room"
+  ],
+  [
+   "nethack",
+   "shknam.c",
+   "get_shop_item"
+  ],
+  [
+   "nethack",
+   "wintty.c",
+   "reverse"
+  ],
+  [
+   "nethack",
+   "mon.c",
+   "mlifesaver"
+  ],
+  [
+   "nethack",
+   "mon.c",
+   "mpickstuff"
+  ],
+  [
+   "nethack",
+   "rnd.c",
+   "rne"
+  ],
+  [
+   "nethack",
+   "mkroom.c",
+   "inside_room"
+  ],
+  [
+   "nethack",
+   "rip.c",
+   "center"
+  ],
+  [
+   "nethack",
+   "mklev.c",
+   "place_niche"
+  ],
+  [
+   "nethack",
+   "mkobj.c",
+   "mkobj_at"
+  ],
+  [
+   "nethack",
+   "dungeon.c",
+   "On_W_tower_level"
+  ],
+  [
+   "nethack",
+   "shk.c",
+   "block_door"
+  ],
+  [
+   "nethack",
+   "mkroom.c",
+   "search_special"
+  ],
+  [
+   "nethack",
+   "weapon.c",
+   "weapon_dam_bonus"
+  ],
+  [
+   "nethack",
+   "mkobj.c",
+   "mksobj_at"
+  ],
+  [
+   "nethack",
+   "rect.c",
+   "intersect"
+  ],
+  [
+   "nethack",
+   "sp_lev.c",
+   "get_location"
+  ],
+  [
+   "nethack",
+   "mon.c",
+   "wakeup"
+  ],
+  [
+   "nethack",
+   "rect.c",
+   "split_rects"
+  ],
+  [
+   "nethack",
+   "makemon.c",
+   "peace_minded"
+  ],
+  [
+   "nethack",
+   "dungeon.c",
+   "insert_branch"
+  ],
+  [
+   "nethack",
+   "dungeon.c",
+   "add_branch"
+  ],
+  [
+   "nethack",
+   "mklev.c",
+   "mkstairs"
+  ],
+  [
+   "nethack",
+   "attrib.c",
+   "stone_luck"
+  ],
+  [
+   "nethack",
+   "end.c",
+   "done_in_by"
+  ],
+  [
+   "nethack",
+   "role.c",
+   "validgend"
+  ],
+  [
+   "nethack",
+   "mon.c",
+   "wake_nearto"
+  ],
+  [
+   "nethack",
+   "save.c",
+   "savemonchn"
+  ],
+  [
+   "nethack",
+   "hack.c",
+   "max_capacity"
+  ],
+  [
+   "nethack",
+   "mkobj.c",
+   "add_to_minv"
+  ],
+  [
+   "nethack",
+   "bones.c",
+   "no_bones_level"
+  ],
+  [
+   "nethack",
+   "dungeon.c",
+   "deepest_lev_reached"
+  ],
+  [
+   "nethack",
+   "hacklib.c",
+   "digit"
+  ],
+  [
+   "nethack",
+   "monmove.c",
+   "watch_on_duty"
+  ],
+  [
+   "nethack",
+   "mklev.c",
+   "makecorridors"
+  ],
+  [
+   "nethack",
+   "mkmaze.c",
+   "bad_location"
+  ],
+  [
+   "nethack",
+   "zap.c",
+   "exclam"
+  ],
+  [
+   "nethack",
+   "detect.c",
+   "do_mapping"
+  ],
+  [
+   "nethack",
+   "mkroom.c",
+   "has_dnstairs"
+  ],
+  [
+   "nethack",
+   "options.c",
+   "nh_getenv"
+  ],
+  [
+   "nethack",
+   "mkobj.c",
+   "remove_object"
+  ],
+  [
+   "nethack",
+   "wintty.c",
+   "free_window_info"
+  ],
+  [
+   "nethack",
+   "attrib.c",
+   "init_attr"
+  ],
+  [
+   "nethack",
+   "dbridge.c",
+   "is_db_wall"
+  ],
+  [
+   "nethack",
+   "uhitm.c",
+   "known_hitum"
+  ],
+  [
+   "nethack",
+   "uhitm.c",
+   "hmon"
+  ],
+  [
+   "nethack",
+   "mkmap.c",
+   "finish_map"
+  ],
+  [
+   "nethack",
+   "wintty.c",
+   "copy_of"
+  ],
+  [
+   "nethack",
+   "mkobj.c",
+   "mkgold"
+  ],
+  [
+   "nethack",
+   "dungeon.c",
+   "Can_dig_down"
+  ],
+  [
+   "nethack",
+   "weapon.c",
+   "weapon_hit_bonus"
+  ],
+  [
+   "nethack",
+   "invent.c",
+   "addinv"
+  ],
+  [
+   "nethack",
+   "wintty.c",
+   "tty_update_inventory"
+  ],
+  [
+   "nethack",
+   "invent.c",
+   "merged"
+  ],
+  [
+   "nethack",
+   "mkroom.c",
+   "somexy"
+  ],
+  [
+   "nethack",
+   "dogmove.c",
+   "dog_move"
+  ],
+  [
+   "nethack",
+   "artifact.c",
+   "hack_artifacts"
+  ],
+  [
+   "nethack",
+   "mkroom.c",
+   "has_upstairs"
+  ],
+  [
+   "nethack",
+   "dungeon.c",
+   "parent_dlevel"
+  ],
+  [
+   "nethack",
+   "mon.c",
+   "m_detach"
+  ],
+  [
+   "nethack",
+   "mcastu.c",
+   "is_undirected_spell"
+  ],
+  [
+   "nethack",
+   "objnam.c",
+   "the_unique_obj"
+  ],
+  [
+   "nethack",
+   "dog.c",
+   "update_mlstmv"
+  ],
+  [
+   "nethack",
+   "eat.c",
+   "maybe_finished_meal"
+  ],
+  [
+   "nethack",
+   "dungeon.c",
+   "init_dungeons"
+  ],
+  [
+   "nethack",
+   "dungeon.c",
+   "Fread"
+  ],
+  [
+   "nethack",
+   "track.c",
+   "initrack"
+  ],
+  [
+   "nethack",
+   "vault.c",
+   "findgd"
+  ],
+  [
+   "nethack",
+   "role.c",
+   "promptsep"
+  ],
+  [
+   "nethack",
+   "pickup.c",
+   "check_here"
+  ],
+  [
+   "nethack",
+   "dogmove.c",
+   "DROPPABLES"
+  ],
+  [
+   "nethack",
+   "extralev.c",
+   "corr"
+  ],
+  [
+   "nethack",
+   "mklev.c",
+   "makelevel"
+  ],
+  [
+   "nethack",
+   "o_init.c",
+   "oinit"
+  ],
+  [
+   "nethack",
+   "mklev.c",
+   "makeniche"
+  ],
+  [
+   "nethack",
+   "shknam.c",
+   "mkshobj_at"
+  ],
+  [
+   "nethack",
+   "display.c",
+   "set_seenv"
+  ],
+  [
+   "nethack",
+   "wintty.c",
+   "tty_create_nhwindow"
+  ],
+  [
+   "nethack",
+   "shk.c",
+   "block_entry"
+  ],
+  [
+   "nethack",
+   "mkobj.c",
+   "add_to_container"
+  ],
+  [
+   "nethack",
+   "invent.c",
+   "putting_on"
+  ],
+  [
+   "nethack",
+   "mkroom.c",
+   "mkshop"
+  ],
+  [
+   "nethack",
+   "makemon.c",
+   "mongets"
+  ],
+  [
+   "nethack",
+   "hacklib.c",
+   "phase_of_the_moon"
+  ],
+  [
+   "nethack",
+   "shk.c",
+   "next_shkp"
+  ],
+  [
+   "nethack",
+   "uhitm.c",
+   "attack"
+  ],
+  [
+   "nethack",
+   "wintty.c",
+   "tty_destroy_nhwindow"
+  ],
+  [
+   "nethack",
+   "teleport.c",
+   "enexto_core"
+  ],
+  [
+   "nethack",
+   "role.c",
+   "ok_gend"
+  ],
+  [
+   "nethack",
+   "sp_lev.c",
+   "load_maze"
+  ],
+  [
+   "nethack",
+   "shk.c",
+   "shop_keeper"
+  ],
+  [
+   "nethack",
+   "dog.c",
+   "pet_type"
+  ],
+  [
+   "nethack",
+   "save.c",
+   "savetrapchn"
+  ],
+  [
+   "nethack",
+   "mkobj.c",
+   "add_to_buried"
+  ],
+  [
+   "nethack",
+   "attrib.c",
+   "adjalign"
+  ],
+  [
+   "nethack",
+   "files.c",
+   "create_levelfile"
+  ],
+  [
+   "nethack",
+   "shk.c",
+   "tended_shop"
+  ],
+  [
+   "nethack",
+   "questpgr.c",
+   "deliver_by_window"
+  ],
+  [
+   "nethack",
+   "display.c",
+   "cls"
+  ],
+  [
+   "nethack",
+   "engrave.c",
+   "wipeout_text"
+  ],
+  [
+   "nethack",
+   "mkobj.c",
+   "extract_nexthere"
+  ],
+  [
+   "nethack",
+   "mkmap.c",
+   "join_map"
+  ],
+  [
+   "nethack",
+   "rnd.c",
+   "rnl"
+  ],
+  [
+   "nethack",
+   "dungeon.c",
+   "correct_branch_type"
+  ],
+  [
+   "nethack",
+   "files.c",
+   "set_bonesfile_name"
+  ],
+  [
+   "nethack",
+   "wintty.c",
+   "dmore"
+  ],
+  [
+   "nethack",
+   "mon.c",
+   "mondead"
+  ],
+  [
+   "nethack",
+   "wintty.c",
+   "tty_select_menu"
+  ],
+  [
+   "nethack",
+   "objnam.c",
+   "cxname"
+  ],
+  [
+   "nethack",
+   "mthrowu.c",
+   "thrwmu"
+  ],
+  [
+   "nethack",
+   "mon.c",
+   "kill_genocided_monsters"
+  ],
+  [
+   "nethack",
+   "shk.c",
+   "costly_spot"
+  ],
+  [
+   "nethack",
+   "role.c",
+   "validalign"
+  ],
+  [
+   "nethack",
+   "display.c",
+   "tmp_at"
+  ],
+  [
+   "nethack",
+   "teleport.c",
+   "enexto"
+  ],
+  [
+   "nethack",
+   "makemon.c",
+   "m_initgrp"
+  ],
+  [
+   "nethack",
+   "vault.c",
+   "gd_sound"
+  ],
+  [
+   "nethack",
+   "allmain.c",
+   "newgame"
+  ],
+  [
+   "nethack",
+   "vision.c",
+   "vision_init"
+  ],
+  [
+   "nethack",
+   "mcastu.c",
+   "choose_magic_spell"
+  ],
+  [
+   "nethack",
+   "priest.c",
+   "pri_move"
+  ],
+  [
+   "nethack",
+   "role.c",
+   "pick_race"
+  ],
+  [
+   "nethack",
+   "artifact.c",
+   "artifact_light"
+  ],
+  [
+   "nethack",
+   "pline.c",
+   "You_hear"
+  ],
+  [
+   "nethack",
+   "hacklib.c",
+   "yyyymmdd"
+  ],
+  [
+   "nethack",
+   "uhitm.c",
+   "missum"
+  ],
+  [
+   "nethack",
+   "steed.c",
+   "can_saddle"
+  ],
+  [
+   "nethack",
+   "invent.c",
+   "mergable"
+  ],
+  [
+   "nethack",
+   "pline.c",
+   "align_str"
+  ],
+  [
+   "nethack",
+   "monst.c",
+   "monst_init"
+  ],
+  [
+   "nethack",
+   "objects.c",
+   "objects_init"
+  ],
+  [
+   "nethack",
+   "wintty.c",
+   "tty_dismiss_nhwindow"
+  ],
+  [
+   "nethack",
+   "mkmaze.c",
+   "mazexy"
+  ],
+  [
+   "nethack",
+   "apply.c",
+   "number_leashed"
+  ],
+  [
+   "nethack",
+   "mklev.c",
+   "make_niches"
+  ],
+  [
+   "nethack",
+   "files.c",
+   "unlock_file"
+  ],
+  [
+   "nethack",
+   "role.c",
+   "validrace"
+  ],
+  [
+   "nethack",
+   "sp_lev.c",
+   "maze1xy"
+  ],
+  [
+   "nethack",
+   "pickup.c",
+   "autopick"
+  ],
+  [
+   "nethack",
+   "mon.c",
+   "unstuck"
+  ],
+  [
+   "nethack",
+   "trap.c",
+   "fill_pit"
+  ],
+  [
+   "nethack",
+   "botl.c",
+   "max_rank_sz"
+  ],
+  [
+   "nethack",
+   "timeout.c",
+   "maybe_write_timer"
+  ],
+  [
+   "nethack",
+   "timeout.c",
+   "save_timers"
+  ],
+  [
+   "nethack",
+   "do.c",
+   "save_currentstate"
+  ],
+  [
+   "nethack",
+   "timeout.c",
+   "timer_is_local"
+  ],
+  [
+   "nethack",
+   "timeout.c",
+   "obj_is_local"
+  ],
+  [
+   "nethack",
+   "invent.c",
+   "carry_obj_effects"
+  ],
+  [
+   "nethack",
+   "steal.c",
+   "mpickobj"
+  ],
+  [
+   "nethack",
+   "role.c",
+   "root_plselection_prompt"
+  ],
+  [
+   "nethack",
+   "role.c",
+   "validrole"
+  ],
+  [
+   "nethack",
+   "role.c",
+   "role_gendercount"
+  ],
+  [
+   "nethack",
+   "pline.c",
+   "Your"
+  ],
+  [
+   "nethack",
+   "role.c",
+   "pick_align"
+  ],
+  [
+   "nethack",
+   "decl.c",
+   "decl_init"
+  ],
+  [
+   "nethack",
+   "monstr.c",
+   "monstr_init"
+  ],
+  [
+   "nethack",
+   "shk.c",
+   "clear_unpaid"
+  ],
+  [
+   "nethack",
+   "options.c",
+   "initoptions"
+  ],
+  [
+   "nethack",
+   "drawing.c",
+   "switch_graphics"
+  ],
+  [
+   "nethack",
+   "mklev.c",
+   "find_branch_room"
+  ],
+  [
+   "nethack",
+   "hacklib.c",
+   "lcase"
+  ],
+  [
+   "nethack",
+   "save.c",
+   "bufoff"
+  ],
+  [
+   "nethack",
+   "save.c",
+   "bflush"
+  ],
+  [
+   "nethack",
+   "attrib.c",
+   "postadjabil"
+  ],
+  [
+   "nethack",
+   "bones.c",
+   "savebones"
+  ],
+  [
+   "nethack",
+   "mon.c",
+   "poisoned"
+  ],
+  [
+   "nethack",
+   "invent.c",
+   "addinv_core1"
+  ],
+  [
+   "nethack",
+   "mklev.c",
+   "mkfount"
+  ],
+  [
+   "nethack",
+   "quest.c",
+   "onquest"
+  ],
+  [
+   "nethack",
+   "light.c",
+   "maybe_write_ls"
+  ],
+  [
+   "nethack",
+   "mon.c",
+   "restrap"
+  ],
+  [
+   "nethack",
+   "version.c",
+   "store_version"
+  ],
+  [
+   "nethack",
+   "uhitm.c",
+   "passive"
+  ],
+  [
+   "nethack",
+   "dungeon.c",
+   "save_dungeon"
+  ],
+  [
+   "nethack",
+   "display.c",
+   "feel_location"
+  ],
+  [
+   "nethack",
+   "role.c",
+   "build_plselection_prompt"
+  ],
+  [
+   "nethack",
+   "rip.c",
+   "genl_outrip"
+  ],
+  [
+   "nethack",
+   "wintty.c",
+   "tty_raw_print"
+  ],
+  [
+   "nethack",
+   "objnam.c",
+   "The"
+  ],
+  [
+   "nethack",
+   "options.c",
+   "map_menu_cmd"
+  ],
+  [
+   "nethack",
+   "hacklib.c",
+   "setrandom"
+  ],
+  [
+   "nethack",
+   "dungeon.c",
+   "u_on_upstairs"
+  ],
+  [
+   "nethack",
+   "makemon.c",
+   "m_initinv"
+  ],
+  [
+   "nethack",
+   "end.c",
+   "done"
+  ],
+  [
+   "nethack",
+   "invent.c",
+   "carrying"
+  ],
+  [
+   "nethack",
+   "invent.c",
+   "taking_off"
+  ],
+  [
+   "nethack",
+   "invent.c",
+   "prinv"
+  ],
+  [
+   "nethack",
+   "mkobj.c",
+   "mkbox_cnts"
+  ],
+  [
+   "nethack",
+   "save.c",
+   "savelev"
+  ],
+  [
+   "nethack",
+   "light.c",
+   "save_light_sources"
+  ],
+  [
+   "nethack",
+   "end.c",
+   "should_query_disclose_option"
+  ],
+  [
+   "nethack",
+   "vault.c",
+   "hidden_gold"
+  ],
+  [
+   "nethack",
+   "dogmove.c",
+   "dog_invent"
+  ],
+  [
+   "nethack",
+   "hacklib.c",
+   "onlyspace"
+  ],
+  [
+   "nethack",
+   "exper.c",
+   "more_experienced"
+  ],
+  [
+   "nethack",
+   "spell.c",
+   "book_disappears"
+  ],
+  [
+   "nethack",
+   "files.c",
+   "compress"
+  ],
+  [
+   "nethack",
+   "wintty.c",
+   "set_item_state"
+  ],
+  [
+   "nethack",
+   "priest.c",
+   "clearpriests"
+  ],
+  [
+   "nethack",
+   "wintty.c",
+   "erase_menu_or_text"
+  ],
+  [
+   "nethack",
+   "worn.c",
+   "setworn"
+  ],
+  [
+   "nethack",
+   "files.c",
+   "open_bonesfile"
+  ],
+  [
+   "nethack",
+   "questpgr.c",
+   "load_qtlist"
+  ],
+  [
+   "nethack",
+   "mondata.c",
+   "big_to_little"
+  ],
+  [
+   "nethack",
+   "do.c",
+   "currentlevel_rewrite"
+  ],
+  [
+   "nethack",
+   "makemon.c",
+   "is_home_elemental"
+  ],
+  [
+   "nethack",
+   "pickup.c",
+   "pick_obj"
+  ],
+  [
+   "nethack",
+   "mcastu.c",
+   "spell_would_be_useless"
+  ],
+  [
+   "nethack",
+   "trap.c",
+   "mkroll_launch"
+  ],
+  [
+   "nethack",
+   "attrib.c",
+   "newhp"
+  ],
+  [
+   "nethack",
+   "mkobj.c",
+   "obj_extract_self"
+  ],
+  [
+   "nethack",
+   "trap.c",
+   "maketrap"
+  ],
+  [
+   "nethack",
+   "mondata.c",
+   "resists_drli"
+  ],
+  [
+   "nethack",
+   "polyself.c",
+   "set_uasmon"
+  ],
+  [
+   "nethack",
+   "role.c",
+   "race_alignmentcount"
+  ],
+  [
+   "nethack",
+   "uhitm.c",
+   "hmon_hitmon_b"
+  ],
+  [
+   "nethack",
+   "mon.c",
+   "killed"
+  ],
+  [
+   "nethack",
+   "dungeon.c",
+   "Can_fall_thru"
+  ],
+  [
+   "nethack",
+   "files.c",
+   "lock_file"
+  ],
+  [
+   "nethack",
+   "sp_lev.c",
+   "create_monster"
+  ],
+  [
+   "nethack",
+   "objnam.c",
+   "killer_xname"
+  ],
+  [
+   "nethack",
+   "sp_lev.c",
+   "fill_room"
+  ],
+  [
+   "nethack",
+   "mthrowu.c",
+   "drop_throw"
+  ],
+  [
+   "nethack",
+   "mklev.c",
+   "mktrap"
+  ],
+  [
+   "nethack",
+   "cmd.c",
+   "add_debug_extended_commands"
+  ],
+  [
+   "nethack",
+   "eat.c",
+   "food_disappears"
+  ],
+  [
+   "nethack",
+   "objnam.c",
+   "strprepend"
+  ],
+  [
+   "nethack",
+   "hacklib.c",
+   "getyear"
+  ],
+  [
+   "nethack",
+   "mkobj.c",
+   "is_flammable"
+  ],
+  [
+   "nethack",
+   "mkroom.c",
+   "isbig"
+  ],
+  [
+   "nethack",
+   "engrave.c",
+   "save_engravings"
+  ],
+  [
+   "nethack",
+   "files.c",
+   "open_levelfile"
+  ],
+  [
+   "nethack",
+   "save.c",
+   "savedamage"
+  ],
+  [
+   "nethack",
+   "mhitu.c",
+   "mpoisons_subj"
+  ],
+  [
+   "nethack",
+   "save.c",
+   "savefruitchn"
+  ],
+  [
+   "nethack",
+   "objnam.c",
+   "add_erosion_words"
+  ],
+  [
+   "nethack",
+   "artifact.c",
+   "exist_artifact"
+  ],
+  [
+   "nethack",
+   "steal.c",
+   "relobj"
+  ],
+  [
+   "nethack",
+   "mthrowu.c",
+   "m_throw"
+  ],
+  [
+   "nethack",
+   "mkobj.c",
+   "bless"
+  ],
+  [
+   "nethack",
+   "mkobj.c",
+   "curse"
+  ],
+  [
+   "nethack",
+   "save.c",
+   "savegamestate"
+  ],
+  [
+   "nethack",
+   "dungeon.c",
+   "dungeon_branch"
+  ],
+  [
+   "nethack",
+   "shk.c",
+   "obfree"
+  ],
+  [
+   "nethack",
+   "shk.c",
+   "onbill"
+  ],
+  [
+   "nethack",
+   "display.c",
+   "shieldeff"
+  ],
+  [
+   "nethack",
+   "mon.c",
+   "xkilled"
+  ],
+  [
+   "nethack",
+   "exper.c",
+   "newexplevel"
+  ],
+  [
+   "nethack",
+   "attrib.c",
+   "change_luck"
+  ],
+  [
+   "nethack",
+   "exper.c",
+   "newuexp"
+  ],
+  [
+   "nethack",
+   "allmain.c",
+   "display_gamewindows"
+  ],
+  [
+   "nethack",
+   "uhitm.c",
+   "hmon_hitmon"
+  ],
+  [
+   "nethack",
+   "display.c",
+   "map_trap"
+  ],
+  [
+   "nethack",
+   "shknam.c",
+   "stock_room"
+  ],
+  [
+   "nethack",
+   "invent.c",
+   "delobj"
+  ],
+  [
+   "nethack",
+   "dungeon.c",
+   "u_on_newpos"
+  ],
+  [
+   "nethack",
+   "shk.c",
+   "is_fshk"
+  ],
+  [
+   "nethack",
+   "mklev.c",
+   "mklev"
+  ],
+  [
+   "nethack",
+   "pray.c",
+   "align_gname"
+  ],
+  [
+   "nethack",
+   "mthrowu.c",
+   "breamu"
+  ],
+  [
+   "nethack",
+   "trap.c",
+   "unconscious"
+  ],
+  [
+   "nethack",
+   "invent.c",
+   "xprname"
+  ],
+  [
+   "nethack",
+   "mkroom.c",
+   "mkroom"
+  ],
+  [
+   "nethack",
+   "shk.c",
+   "inside_shop"
+  ],
+  [
+   "nethack",
+   "files.c",
+   "fopen_config_file"
+  ],
+  [
+   "nethack",
+   "topten.c",
+   "observable_depth"
+  ],
+  [
+   "nethack",
+   "region.c",
+   "clear_regions"
+  ],
+  [
+   "nethack",
+   "mkmaze.c",
+   "makemaz"
+  ],
+  [
+   "nethack",
+   "mondata.c",
+   "num_horns"
+  ],
+  [
+   "nethack",
+   "role.c",
+   "plnamesuffix"
+  ],
+  [
+   "nethack",
+   "mon.c",
+   "undead_to_corpse"
+  ],
+  [
+   "nethack",
+   "apply.c",
+   "next_to_u"
+  ],
+  [
+   "nethack",
+   "wintty.c",
+   "tty_suspend_nhwindows"
+  ],
+  [
+   "nethack",
+   "artifact.c",
+   "save_artifacts"
+  ],
+  [
+   "nethack",
+   "bones.c",
+   "can_make_bones"
+  ],
+  [
+   "nethack",
+   "hack.c",
+   "losehp"
+  ],
+  [
+   "nethack",
+   "detect.c",
+   "cvt_sdoor_to_door"
+  ],
+  [
+   "nethack",
+   "dog.c",
+   "initedog"
+  ],
+  [
+   "nethack",
+   "apply.c",
+   "um_dist"
+  ],
+  [
+   "nethack",
+   "timeout.c",
+   "insert_timer"
+  ],
+  [
+   "nethack",
+   "timeout.c",
+   "start_timer"
+  ],
+  [
+   "nethack",
+   "mkobj.c",
+   "start_corpse_timeout"
+  ],
+  [
+   "nethack",
+   "objnam.c",
+   "vtense"
+  ],
+  [
+   "nethack",
+   "save.c",
+   "savestateinlock"
+  ],
+  [
+   "nethack",
+   "files.c",
+   "save_savefile_name"
+  ],
+  [
+   "nethack",
+   "trap.c",
+   "water_damage"
+  ],
+  [
+   "nethack",
+   "objnam.c",
+   "the"
+  ],
+  [
+   "nethack",
+   "wintty.c",
+   "tty_player_selection"
+  ],
+  [
+   "nethack",
+   "wintty.c",
+   "tty_start_menu"
+  ],
+  [
+   "nethack",
+   "invent.c",
+   "o_on"
+  ],
+  [
+   "nethack",
+   "pline.c",
+   "You_feel"
+  ],
+  [
+   "nethack",
+   "artifact.c",
+   "init_artifacts"
+  ],
+  [
+   "nethack",
+   "mon.c",
+   "setmangry"
+  ],
+  [
+   "nethack",
+   "dokick.c",
+   "down_gate"
+  ],
+  [
+   "nethack",
+   "mkobj.c",
+   "mkcorpstat"
+  ],
+  [
+   "nethack",
+   "mklev.c",
+   "place_branch"
+  ],
+  [
+   "nethack",
+   "mon.c",
+   "corpse_chance"
+  ],
+  [
+   "nethack",
+   "rumors.c",
+   "save_oracles"
+  ],
+  [
+   "nethack",
+   "wintty.c",
+   "tty_init_nhwindows"
+  ],
+  [
+   "nethack",
+   "objnam.c",
+   "doname"
+  ],
+  [
+   "nethack",
+   "engrave.c",
+   "del_engr_at"
+  ],
+  [
+   "nethack",
+   "questpgr.c",
+   "msg_in"
+  ],
+  [
+   "nethack",
+   "potion.c",
+   "set_itimeout"
+  ],
+  [
+   "nethack",
+   "attrib.c",
+   "adjabil"
+  ],
+  [
+   "nethack",
+   "options.c",
+   "add_menu_cmd_alias"
+  ],
+  [
+   "nethack",
+   "role.c",
+   "role_init"
+  ],
+  [
+   "nethack",
+   "uhitm.c",
+   "attack_checks"
+  ],
+  [
+   "nethack",
+   "mcastu.c",
+   "buzzmu"
+  ],
+  [
+   "nethack",
+   "hacklib.c",
+   "friday_13th"
+  ],
+  [
+   "nethack",
+   "zap.c",
+   "zap_over_floor"
+  ],
+  [
+   "nethack",
+   "cmd.c",
+   "getdir"
+  ],
+  [
+   "nethack",
+   "cmd.c",
+   "get_adjacent_loc"
+  ],
+  [
+   "nethack",
+   "bones.c",
+   "resetobjs"
+  ],
+  [
+   "nethack",
+   "wield.c",
+   "setuswapwep"
+  ],
+  [
+   "nethack",
+   "rect.c",
+   "init_rect"
+  ],
+  [
+   "nethack",
+   "u_init.c",
+   "ini_inv"
+  ],
+  [
+   "nethack",
+   "worn.c",
+   "update_mon_intrinsics"
+  ],
+  [
+   "nethack",
+   "invent.c",
+   "freeinv"
+  ],
+  [
+   "nethack",
+   "getline.c",
+   "tty_get_ext_cmd"
+  ],
+  [
+   "nethack",
+   "mkroom.c",
+   "morguemon"
+  ],
+  [
+   "nethack",
+   "do.c",
+   "goto_level"
+  ],
+  [
+   "nethack",
+   "dungeon.c",
+   "at_dgn_entrance"
+  ],
+  [
+   "nethack",
+   "dungeon.c",
+   "next_level"
+  ],
+  [
+   "nethack",
+   "makemon.c",
+   "reset_rndmonst"
+  ],
+  [
+   "nethack",
+   "mon.c",
+   "relmon"
+  ],
+  [
+   "nethack",
+   "files.c",
+   "set_savefile_name"
+  ],
+  [
+   "nethack",
+   "mkmaze.c",
+   "put_lregion_here"
+  ],
+  [
+   "nethack",
+   "muse.c",
+   "rnd_defensive_item"
+  ],
+  [
+   "nethack",
+   "pickup.c",
+   "pickup_object"
+  ],
+  [
+   "nethack",
+   "pickup.c",
+   "lift_object"
+  ],
+  [
+   "nethack",
+   "sp_lev.c",
+   "load_one_monster"
+  ],
+  [
+   "nethack",
+   "mondata.c",
+   "levl_follower"
+  ],
+  [
+   "nethack",
+   "worm.c",
+   "worm_known"
+  ],
+  [
+   "nethack",
+   "shknam.c",
+   "nameshk"
+  ],
+  [
+   "nethack",
+   "files.c",
+   "compress_bonesfile"
+  ],
+  [
+   "nethack",
+   "shk.c",
+   "cheapest_item"
+  ],
+  [
+   "nethack",
+   "artifact.c",
+   "arti_reflects"
+  ],
+  [
+   "nethack",
+   "mhitu.c",
+   "missmu"
+  ],
+  [
+   "nethack",
+   "restore.c",
+   "inven_inuse"
+  ],
+  [
+   "nethack",
+   "vision.c",
+   "dig_point"
+  ],
+  [
+   "nethack",
+   "artifact.c",
+   "artifact_exists"
+  ],
+  [
+   "nethack",
+   "hacklib.c",
+   "ordin"
+  ],
+  [
+   "nethack",
+   "invent.c",
+   "compactify"
+  ],
+  [
+   "nethack",
+   "questpgr.c",
+   "Fread"
+  ],
+  [
+   "nethack",
+   "files.c",
+   "fqname"
+  ],
+  [
+   "nethack",
+   "topten.c",
+   "writeentry"
+  ],
+  [
+   "nethack",
+   "files.c",
+   "open_savefile"
+  ],
+  [
+   "nethack",
+   "sp_lev.c",
+   "create_object"
+  ],
+  [
+   "nethack",
+   "getline.c",
+   "hooked_tty_getlin"
+  ],
+  [
+   "nethack",
+   "cmd.c",
+   "pgetchar"
+  ],
+  [
+   "nethack",
+   "cmd.c",
+   "popch"
+  ],
+  [
+   "nethack",
+   "sp_lev.c",
+   "load_one_object"
+  ],
+  [
+   "nethack",
+   "shk.c",
+   "contained_gold"
+  ],
+  [
+   "nethack",
+   "exper.c",
+   "pluslvl"
+  ],
+  [
+   "nethack",
+   "exper.c",
+   "enermod"
+  ],
+  [
+   "nethack",
+   "timeout.c",
+   "write_timer"
+  ],
+  [
+   "nethack",
+   "objnam.c",
+   "makeplural"
+  ],
+  [
+   "nethack",
+   "hacklib.c",
+   "letter"
+  ],
+  [
+   "nethack",
+   "mon.c",
+   "lifesaved_monster"
+  ],
+  [
+   "nethack",
+   "potion.c",
+   "itimeout"
+  ],
+  [
+   "nethack",
+   "shk.c",
+   "after_shk_move"
+  ],
+  [
+   "nethack",
+   "do_wear.c",
+   "set_wear"
+  ],
+  [
+   "nethack",
+   "questpgr.c",
+   "com_pager"
+  ],
+  [
+   "nethack",
+   "dog.c",
+   "losedogs"
+  ],
+  [
+   "nethack",
+   "topten.c",
+   "free_ttlist"
+  ],
+  [
+   "nethack",
+   "dog.c",
+   "keepdogs"
+  ],
+  [
+   "nethack",
+   "dungeon.c",
+   "In_W_tower"
+  ],
+  [
+   "nethack",
+   "worn.c",
+   "clear_bypasses"
+  ],
+  [
+   "nethack",
+   "wizard.c",
+   "mon_has_amulet"
+  ],
+  [
+   "nethack",
+   "questpgr.c",
+   "convert_arg"
+  ],
+  [
+   "nethack",
+   "makemon.c",
+   "m_initweap"
+  ],
+  [
+   "nethack",
+   "timeout.c",
+   "obj_stop_timers"
+  ],
+  [
+   "nethack",
+   "engrave.c",
+   "make_grave"
+  ],
+  [
+   "nethack",
+   "shk.c",
+   "paybill"
+  ],
+  [
+   "nethack",
+   "mthrowu.c",
+   "thitu"
+  ],
+  [
+   "nethack",
+   "objnam.c",
+   "mshot_xname"
+  ],
+  [
+   "nethack",
+   "apply.c",
+   "snuff_lit"
+  ],
+  [
+   "nethack",
+   "objnam.c",
+   "rnd_class"
+  ],
+  [
+   "nethack",
+   "mkobj.c",
+   "obj_timer_checks"
+  ],
+  [
+   "nethack",
+   "vision.c",
+   "rogue_vision"
+  ],
+  [
+   "nethack",
+   "questpgr.c",
+   "construct_qtlist"
+  ],
+  [
+   "nethack",
+   "zap.c",
+   "zap_hit"
+  ],
+  [
+   "nethack",
+   "sp_lev.c",
+   "create_trap"
+  ],
+  [
+   "nethack",
+   "options.c",
+   "fruitadd"
+  ],
+  [
+   "nethack",
+   "mcastu.c",
+   "castmu"
+  ],
+  [
+   "nethack",
+   "allmain.c",
+   "welcome"
+  ],
+  [
+   "nethack",
+   "wintty.c",
+   "tty_wait_synch"
+  ],
+  [
+   "nethack",
+   "u_init.c",
+   "u_init"
+  ],
+  [
+   "nethack",
+   "eat.c",
+   "init_uhunger"
+  ],
+  [
+   "nethack",
+   "attrib.c",
+   "adjattrib"
+  ],
+  [
+   "nethack",
+   "mondata.c",
+   "can_blnd"
+  ],
+  [
+   "nethack",
+   "dog.c",
+   "makedog"
+  ],
+  [
+   "nethack",
+   "vision.c",
+   "do_clear_area"
+  ],
+  [
+   "nethack",
+   "bones.c",
+   "getbones"
+  ],
+  [
+   "nethack",
+   "mon.c",
+   "mon_animal_list"
+  ],
+  [
+   "nethack",
+   "pray.c",
+   "align_gtitle"
+  ],
+  [
+   "nethack",
+   "hacklib.c",
+   "mungspaces"
+  ],
+  [
+   "nethack",
+   "worm.c",
+   "toss_wsegs"
+  ],
+  [
+   "nethack",
+   "mkmaze.c",
+   "place_lregion"
+  ],
+  [
+   "nethack",
+   "invent.c",
+   "freeinv_core"
+  ],
+  [
+   "nethack",
+   "files.c",
+   "check_recordfile"
+  ],
+  [
+   "nethack",
+   "zap.c",
+   "destroy_item"
+  ],
+  [
+   "nethack",
+   "mon.c",
+   "newcham"
+  ],
+  [
+   "nethack",
+   "mkmaze.c",
+   "save_waterlevel"
+  ],
+  [
+   "nethack",
+   "dogmove.c",
+   "dog_hunger"
+  ],
+  [
+   "nethack",
+   "apply.c",
+   "unleash_all"
+  ],
+  [
+   "nethack",
+   "makemon.c",
+   "m_initthrow"
+  ],
+  [
+   "nethack",
+   "engrave.c",
+   "make_engr_at"
+  ],
+  [
+   "nethack",
+   "teleport.c",
+   "rloc_to"
+  ],
+  [
+   "nethack",
+   "mklev.c",
+   "sort_rooms"
+  ],
+  [
+   "nethack",
+   "shk.c",
+   "sellobj_state"
+  ],
+  [
+   "nethack",
+   "steal.c",
+   "mdrop_obj"
+  ],
+  [
+   "nethack",
+   "dig.c",
+   "unearth_objs"
+  ],
+  [
+   "nethack",
+   "exper.c",
+   "losexp"
+  ],
+  [
+   "nethack",
+   "mkroom.c",
+   "fill_zoo"
+  ],
+  [
+   "nethack",
+   "role.c",
+   "str2align"
+  ],
+  [
+   "nethack",
+   "end.c",
+   "disclose"
+  ],
+  [
+   "nethack",
+   "role.c",
+   "Hello"
+  ],
+  [
+   "nethack",
+   "lock.c",
+   "doopen"
+  ],
+  [
+   "nethack",
+   "role.c",
+   "str2gend"
+  ],
+  [
+   "nethack",
+   "files.c",
+   "restore_saved_game"
+  ],
+  [
+   "nethack",
+   "files.c",
+   "fopen_datafile"
+  ],
+  [
+   "nethack",
+   "topten.c",
+   "topten"
+  ],
+  [
+   "nethack",
+   "topten.c",
+   "topten_print"
+  ],
+  [
+   "nethack",
+   "dog.c",
+   "abuse_dog"
+  ],
+  [
+   "nethack",
+   "do_name.c",
+   "rndghostname"
+  ],
+  [
+   "nethack",
+   "mklev.c",
+   "mkaltar"
+  ],
+  [
+   "nethack",
+   "display.c",
+   "zapdir_to_glyph"
+  ],
+  [
+   "nethack",
+   "wield.c",
+   "setuwep"
+  ],
+  [
+   "nethack",
+   "dungeon.c",
+   "get_level"
+  ],
+  [
+   "nethack",
+   "do.c",
+   "flooreffects"
+  ],
+  [
+   "nethack",
+   "questpgr.c",
+   "unload_qtlist"
+  ],
+  [
+   "nethack",
+   "sounds.c",
+   "yelp"
+  ],
+  [
+   "nethack",
+   "wizard.c",
+   "strategy"
+  ],
+  [
+   "nethack",
+   "end.c",
+   "terminate"
+  ],
+  [
+   "nethack",
+   "zap.c",
+   "buzz"
+  ],
+  [
+   "nethack",
+   "pline.c",
+   "free_youbuf"
+  ],
+  [
+   "nethack",
+   "save.c",
+   "freedynamicdata"
+  ],
+  [
+   "nethack",
+   "invent.c",
+   "free_invbuf"
+  ],
+  [
+   "nethack",
+   "mcastu.c",
+   "choose_clerical_spell"
+  ],
+  [
+   "nethack",
+   "teleport.c",
+   "tele"
+  ],
+  [
+   "nethack",
+   "zap.c",
+   "zhitm"
+  ],
+  [
+   "nethack",
+   "muse.c",
+   "rnd_misc_item"
+  ],
+  [
+   "nethack",
+   "shk.c",
+   "u_left_shop"
+  ],
+  [
+   "nethack",
+   "worm.c",
+   "wormhitu"
+  ],
+  [
+   "nethack",
+   "display.c",
+   "swallow_to_glyph"
+  ],
+  [
+   "nethack",
+   "vision.c",
+   "fill_point"
+  ],
+  [
+   "nethack",
+   "windows.c",
+   "choose_windows"
+  ],
+  [
+   "nethack",
+   "wintty.c",
+   "win_tty_init"
+  ],
+  [
+   "nethack",
+   "mkobj.c",
+   "splitobj"
+  ],
+  [
+   "nethack",
+   "drawing.c",
+   "assign_rogue_graphics"
+  ],
+  [
+   "nethack",
+   "monmove.c",
+   "monflee"
+  ],
+  [
+   "nethack",
+   "version.c",
+   "check_version"
+  ],
+  [
+   "nethack",
+   "dig.c",
+   "rot_organic"
+  ],
+  [
+   "nethack",
+   "dig.c",
+   "rot_corpse"
+  ],
+  [
+   "nethack",
+   "explode.c",
+   "explode"
+  ],
+  [
+   "nethack",
+   "uhitm.c",
+   "passive_obj"
+  ],
+  [
+   "nethack",
+   "makemon.c",
+   "set_mimic_sym"
+  ],
+  [
+   "nethack",
+   "pline.c",
+   "pline_The"
+  ],
+  [
+   "nethack",
+   "shk.c",
+   "setpaid"
+  ],
+  [
+   "nethack",
+   "worm.c",
+   "worm_move"
+  ],
+  [
+   "nethack",
+   "muse.c",
+   "mon_reflects"
+  ],
+  [
+   "nethack",
+   "role.c",
+   "str2race"
+  ],
+  [
+   "nethack",
+   "topten.c",
+   "readentry"
+  ],
+  [
+   "nethack",
+   "dothrow.c",
+   "omon_adj"
+  ],
+  [
+   "nethack",
+   "mklev.c",
+   "mk_knox_portal"
+  ],
+  [
+   "nethack",
+   "getline.c",
+   "tty_getlin"
+  ],
+  [
+   "nethack",
+   "mhitm.c",
+   "attk_protection"
+  ],
+  [
+   "nethack",
+   "mon.c",
+   "make_corpse"
+  ],
+  [
+   "nethack",
+   "artifact.c",
+   "defends"
+  ],
+  [
+   "nethack",
+   "pickup.c",
+   "carry_count"
+  ],
+  [
+   "nethack",
+   "dungeon.c",
+   "print_branch"
+  ],
+  [
+   "nethack",
+   "objnam.c",
+   "otense"
+  ],
+  [
+   "nethack",
+   "hacklib.c",
+   "visctrl"
+  ],
+  [
+   "nethack",
+   "wizard.c",
+   "target_on"
+  ],
+  [
+   "nethack",
+   "worm.c",
+   "shrink_worm"
+  ],
+  [
+   "nethack",
+   "cmd.c",
+   "doextcmd"
+  ],
+  [
+   "nethack",
+   "mklev.c",
+   "makevtele"
+  ],
+  [
+   "nethack",
+   "dokick.c",
+   "obj_delivery"
+  ],
+  [
+   "nethack",
+   "mkroom.c",
+   "courtmon"
+  ],
+  [
+   "nethack",
+   "questpgr.c",
+   "qt_montype"
+  ],
+  [
+   "nethack",
+   "mkroom.c",
+   "squadmon"
+  ],
+  [
+   "nethack",
+   "region.c",
+   "save_regions"
+  ],
+  [
+   "nethack",
+   "cmd.c",
+   "wiz_level_tele"
+  ],
+  [
+   "nethack",
+   "dungeon.c",
+   "u_on_sstairs"
+  ],
+  [
+   "nethack",
+   "dungeon.c",
+   "ledger_to_dlev"
+  ],
+  [
+   "nethack",
+   "zap.c",
+   "hit"
+  ],
+  [
+   "nethack",
+   "vision.c",
+   "block_point"
+  ],
+  [
+   "nethack",
+   "invent.c",
+   "getobj"
+  ],
+  [
+   "nethack",
+   "role.c",
+   "str2role"
+  ],
+  [
+   "nethack",
+   "mondata.c",
+   "poly_when_stoned"
+  ],
+  [
+   "nethack",
+   "mon.c",
+   "dead_species"
+  ],
+  [
+   "nethack",
+   "monmove.c",
+   "m_arrival"
+  ],
+  [
+   "nethack",
+   "objnam.c",
+   "corpse_xname"
+  ],
+  [
+   "nethack",
+   "do.c",
+   "schedule_goto"
+  ],
+  [
+   "nethack",
+   "trap.c",
+   "seetrap"
+  ],
+  [
+   "nethack",
+   "do.c",
+   "deferred_goto"
+  ],
+  [
+   "nethack",
+   "region.c",
+   "update_player_regions"
+  ],
+  [
+   "nethack",
+   "teleport.c",
+   "teleds"
+  ],
+  [
+   "nethack",
+   "potion.c",
+   "make_blinded"
+  ],
+  [
+   "nethack",
+   "muse.c",
+   "rnd_offensive_item"
+  ],
+  [
+   "nethack",
+   "dungeon.c",
+   "ledger_to_dnum"
+  ],
+  [
+   "nethack",
+   "mon.c",
+   "mnexto"
+  ],
+  [
+   "nethack",
+   "cmd.c",
+   "confdir"
+  ],
+  [
+   "nethack",
+   "wintty.c",
+   "tty_display_file"
+  ],
+  [
+   "nethack",
+   "trap.c",
+   "thitm"
+  ],
+  [
+   "nethack",
+   "zap.c",
+   "zhitu"
+  ],
+  [
+   "nethack",
+   "display.c",
+   "set_crosswall"
+  ],
+  [
+   "nethack",
+   "vision.c",
+   "unblock_point"
+  ],
+  [
+   "nethack",
+   "bones.c",
+   "drop_upon_death.specialized.2"
+  ],
+  [
+   "nethack",
+   "attrib.c",
+   "losestr"
+  ],
+  [
+   "nethack",
+   "worn.c",
+   "extra_pref"
+  ],
+  [
+   "nethack",
+   "role.c",
+   "rigid_role_checks"
+  ],
+  [
+   "nethack",
+   "teleport.c",
+   "teleok"
+  ],
+  [
+   "nethack",
+   "teleport.c",
+   "safe_teleds"
+  ],
+  [
+   "nethack",
+   "dungeon.c",
+   "print_dungeon"
+  ],
+  [
+   "nethack",
+   "mondata.c",
+   "max_passive_dmg"
+  ],
+  [
+   "nethack",
+   "mkobj.c",
+   "mk_tt_object"
+  ],
+  [
+   "nethack",
+   "topten.c",
+   "tt_oname"
+  ],
+  [
+   "nethack",
+   "objnam.c",
+   "distant_name"
+  ],
+  [
+   "nethack",
+   "hack.c",
+   "maybe_wail"
+  ],
+  [
+   "nethack",
+   "shk.c",
+   "shkname"
+  ],
+  [
+   "nethack",
+   "mon.c",
+   "select_newcham_form"
+  ],
+  [
+   "nethack",
+   "mon.c",
+   "pick_animal"
+  ],
+  [
+   "nethack",
+   "files.c",
+   "read_config_file"
+  ],
+  [
+   "nethack",
+   "mon.c",
+   "m_respond"
+  ],
+  [
+   "nethack",
+   "trap.c",
+   "rust_dmg"
+  ],
+  [
+   "nethack",
+   "dungeon.c",
+   "lev_by_name"
+  ],
+  [
+   "nethack",
+   "shk.c",
+   "costly_gold"
+  ],
+  [
+   "nethack",
+   "sounds.c",
+   "mon_in_room"
+  ],
+  [
+   "nethack",
+   "zap.c",
+   "destroy_mitem"
+  ],
+  [
+   "nethack",
+   "weapon.c",
+   "setmnotwielded"
+  ],
+  [
+   "nethack",
+   "do_name.c",
+   "christen_monst"
+  ],
+  [
+   "nethack",
+   "trap.c",
+   "drown"
+  ],
+  [
+   "nethack",
+   "pray.c",
+   "dopray"
+  ],
+  [
+   "nethack",
+   "pray.c",
+   "can_pray"
+  ],
+  [
+   "nethack",
+   "worm.c",
+   "worm_nomove"
+  ],
+  [
+   "nethack",
+   "trap.c",
+   "burnarmor"
+  ],
+  [
+   "nethack",
+   "shknam.c",
+   "saleable"
+  ],
+  [
+   "nethack",
+   "mon.c",
+   "replmon"
+  ],
+  [
+   "nethack",
+   "shknam.c",
+   "shkinit"
+  ],
+  [
+   "nethack",
+   "dig.c",
+   "is_digging"
+  ],
+  [
+   "nethack",
+   "mkmap.c",
+   "remove_room"
+  ],
+  [
+   "nethack",
+   "dungeon.c",
+   "br_string"
+  ],
+  [
+   "nethack",
+   "teleport.c",
+   "level_tele"
+  ],
+  [
+   "nethack",
+   "dungeon.c",
+   "find_hell"
+  ],
+  [
+   "nethack",
+   "sp_lev.c",
+   "get_room_loc"
+  ],
+  [
+   "nethack",
+   "sp_lev.c",
+   "load_common_data"
+  ],
+  [
+   "nethack",
+   "pray.c",
+   "prayer_done"
+  ],
+  [
+   "nethack",
+   "dog.c",
+   "migrate_to_level"
+  ],
+  [
+   "nethack",
+   "timeout.c",
+   "attach_egg_hatch_timeout"
+  ],
+  [
+   "nethack",
+   "shk.c",
+   "unpaid_cost"
+  ],
+  [
+   "nethack",
+   "mhitu.c",
+   "gulpmu"
+  ],
+  [
+   "nethack",
+   "worm.c",
+   "get_wormno"
+  ],
+  [
+   "nethack",
+   "mkobj.c",
+   "replace_object"
+  ],
+  [
+   "nethack",
+   "vault.c",
+   "paygd"
+  ],
+  [
+   "nethack",
+   "worn.c",
+   "mon_break_armor"
+  ],
+  [
+   "nethack",
+   "mklev.c",
+   "pos_to_room"
+  ],
+  [
+   "nethack",
+   "do_name.c",
+   "realloc_obj"
+  ],
+  [
+   "nethack",
+   "eat.c",
+   "food_substitution"
+  ],
+  [
+   "nethack",
+   "timeout.c",
+   "obj_move_timers"
+  ],
+  [
+   "nethack",
+   "wizard.c",
+   "pick_nasty"
+  ],
+  [
+   "nethack",
+   "shk.c",
+   "find_oid"
+  ],
+  [
+   "nethack",
+   "shk.c",
+   "bp_to_obj"
+  ],
+  [
+   "nethack",
+   "mon.c",
+   "mondied"
+  ],
+  [
+   "nethack",
+   "sp_lev.c",
+   "create_feature"
+  ],
+  [
+   "nethack",
+   "invent.c",
+   "currency"
+  ],
+  [
+   "nethack",
+   "teleport.c",
+   "tele_trap"
+  ],
+  [
+   "nethack",
+   "timeout.c",
+   "remove_timer"
+  ],
+  [
+   "nethack",
+   "mhitu.c",
+   "diseasemu"
+  ],
+  [
+   "nethack",
+   "mhitu.c",
+   "hitmu_b"
+  ],
+  [
+   "nethack",
+   "invent.c",
+   "dfeature_at"
+  ],
+  [
+   "nethack",
+   "dbridge.c",
+   "is_drawbridge_wall"
+  ],
+  [
+   "nethack",
+   "sp_lev.c",
+   "load_special"
+  ],
+  [
+   "nethack",
+   "shk.c",
+   "get_cost"
+  ],
+  [
+   "nethack",
+   "mkroom.c",
+   "pick_room"
+  ],
+  [
+   "nethack",
+   "teleport.c",
+   "rloc_pos_ok"
+  ],
+  [
+   "nethack",
+   "weapon.c",
+   "possibly_unwield"
+  ],
+  [
+   "nethack",
+   "role.c",
+   "pick_gend"
+  ],
+  [
+   "nethack",
+   "were.c",
+   "were_summon"
+  ],
+  [
+   "nethack",
+   "timeout.c",
+   "stop_timer"
+  ],
+  [
+   "nethack",
+   "mon.c",
+   "monkilled"
+  ],
+  [
+   "nethack",
+   "trap.c",
+   "mselftouch"
+  ],
+  [
+   "nethack",
+   "display.c",
+   "swallowed"
+  ],
+  [
+   "nethack",
+   "sp_lev.c",
+   "sp_lev_shuffle.specialized.1"
+  ],
+  [
+   "nethack",
+   "trap.c",
+   "launch_obj"
+  ],
+  [
+   "nethack",
+   "worm.c",
+   "random_dir"
+  ],
+  [
+   "nethack",
+   "do.c",
+   "dodrop"
+  ],
+  [
+   "nethack",
+   "files.c",
+   "set_bonestemp_name"
+  ],
+  [
+   "nethack",
+   "pline.c",
+   "There"
+  ],
+  [
+   "nethack",
+   "files.c",
+   "create_bonesfile"
+  ],
+  [
+   "nethack",
+   "mthrowu.c",
+   "ohitmon"
+  ],
+  [
+   "nethack",
+   "sp_lev.c",
+   "rndtrap"
+  ],
+  [
+   "nethack",
+   "region.c",
+   "update_monster_region"
+  ],
+  [
+   "nethack",
+   "teleport.c",
+   "random_teleport_level"
+  ],
+  [
+   "nethack",
+   "mkmaze.c",
+   "fixup_special"
+  ],
+  [
+   "nethack",
+   "files.c",
+   "commit_bonesfile"
+  ],
+  [
+   "nethack",
+   "were.c",
+   "new_were"
+  ],
+  [
+   "nethack",
+   "sp_lev.c",
+   "get_free_room_loc"
+  ],
+  [
+   "nethack",
+   "teleport.c",
+   "rloc"
+  ],
+  [
+   "nethack",
+   "polyself.c",
+   "polyman"
+  ],
+  [
+   "nethack",
+   "light.c",
+   "new_light_source"
+  ],
+  [
+   "nethack",
+   "polyself.c",
+   "skinback"
+  ],
+  [
+   "nethack",
+   "mhitm.c",
+   "mattackm"
+  ],
+  [
+   "nethack",
+   "timeout.c",
+   "burn_away_slime"
+  ],
+  [
+   "nethack",
+   "mkmaze.c",
+   "maze0xy"
+  ],
+  [
+   "nethack",
+   "mklev.c",
+   "add_subroom"
+  ],
+  [
+   "nethack",
+   "extralev.c",
+   "miniwalk"
+  ],
+  [
+   "nethack",
+   "mklev.c",
+   "mkgrave"
+  ],
+  [
+   "nethack",
+   "do.c",
+   "dropx"
+  ],
+  [
+   "nethack",
+   "mhitm.c",
+   "noises"
+  ],
+  [
+   "nethack",
+   "shk.c",
+   "delete_contents"
+  ],
+  [
+   "nethack",
+   "pline.c",
+   "Norep"
+  ],
+  [
+   "nethack",
+   "were.c",
+   "counter_were"
+  ],
+  [
+   "nethack",
+   "polyself.c",
+   "rehumanize"
+  ],
+  [
+   "nethack",
+   "pray.c",
+   "angrygods"
+  ],
+  [
+   "nethack",
+   "mhitu.c",
+   "gazemu"
+  ],
+  [
+   "nethack",
+   "mklev.c",
+   "mksink"
+  ],
+  [
+   "nethack",
+   "potion.c",
+   "make_sick"
+  ],
+  [
+   "nethack",
+   "light.c",
+   "write_ls"
+  ],
+  [
+   "nethack",
+   "mondata.c",
+   "resists_magm"
+  ],
+  [
+   "nethack",
+   "artifact.c",
+   "mk_artifact"
+  ],
+  [
+   "nethack",
+   "trap.c",
+   "emergency_disrobe"
+  ],
+  [
+   "nethack",
+   "mkobj.c",
+   "container_weight"
+  ],
+  [
+   "nethack",
+   "shk.c",
+   "add_one_tobill"
+  ],
+  [
+   "nethack",
+   "shk.c",
+   "getprice"
+  ],
+  [
+   "nethack",
+   "weapon.c",
+   "lose_weapon_skill"
+  ],
+  [
+   "nethack",
+   "role.c",
+   "Goodbye"
+  ],
+  [
+   "nethack",
+   "extralev.c",
+   "roguecorr"
+  ],
+  [
+   "nethack",
+   "extralev.c",
+   "makeroguerooms"
+  ],
+  [
+   "nethack",
+   "mondata.c",
+   "resists_blnd"
+  ],
+  [
+   "nethack",
+   "sp_lev.c",
+   "sp_lev_shuffle"
+  ],
+  [
+   "nethack",
+   "dog.c",
+   "mon_arrive"
+  ],
+  [
+   "nethack",
+   "worm.c",
+   "place_worm_tail_randomly"
+  ],
+  [
+   "nethack",
+   "worn.c",
+   "mon_adjust_speed"
+  ],
+  [
+   "nethack",
+   "zap.c",
+   "burn_floor_paper"
+  ],
+  [
+   "nethack",
+   "sp_lev.c",
+   "build_room"
+  ],
+  [
+   "nethack",
+   "sp_lev.c",
+   "create_door"
+  ],
+  [
+   "nethack",
+   "worn.c",
+   "setnotworn"
+  ],
+  [
+   "nethack",
+   "polyself.c",
+   "polymon"
+  ],
+  [
+   "nethack",
+   "mkobj.c",
+   "obj_attach_mid"
+  ],
+  [
+   "nethack",
+   "do.c",
+   "boulder_hits_pool"
+  ],
+  [
+   "nethack",
+   "steal.c",
+   "steal"
+  ],
+  [
+   "nethack",
+   "extralev.c",
+   "roguejoin"
+  ],
+  [
+   "nethack",
+   "mcastu.c",
+   "cursetxt"
+  ],
+  [
+   "nethack",
+   "pray.c",
+   "blocked_boulder"
+  ],
+  [
+   "nethack",
+   "worm.c",
+   "count_wsegs"
+  ],
+  [
+   "nethack",
+   "quest.c",
+   "leader_speaks"
+  ],
+  [
+   "nethack",
+   "mon.c",
+   "mongone"
+  ],
+  [
+   "nethack",
+   "mkobj.c",
+   "mk_named_object"
+  ],
+  [
+   "nethack",
+   "questpgr.c",
+   "deliver_by_pline"
+  ],
+  [
+   "nethack",
+   "questpgr.c",
+   "qt_pager"
+  ],
+  [
+   "nethack",
+   "mhitu.c",
+   "expels"
+  ],
+  [
+   "nethack",
+   "mthrowu.c",
+   "m_useup"
+  ],
+  [
+   "nethack",
+   "mkobj.c",
+   "discard_minvent"
+  ],
+  [
+   "nethack",
+   "cmd.c",
+   "wiz_map"
+  ],
+  [
+   "nethack",
+   "do_name.c",
+   "oname"
+  ],
+  [
+   "nethack",
+   "artifact.c",
+   "artiname"
+  ],
+  [
+   "nethack",
+   "zap.c",
+   "miss"
+  ],
+  [
+   "nethack",
+   "questpgr.c",
+   "homebase"
+  ],
+  [
+   "nethack",
+   "teleport.c",
+   "tele_jump_ok"
+  ],
+  [
+   "nethack",
+   "objnam.c",
+   "simple_typename"
+  ],
+  [
+   "nethack",
+   "pray.c",
+   "in_trouble"
+  ],
+  [
+   "nethack",
+   "display.c",
+   "glyph_at"
+  ],
+  [
+   "nethack",
+   "mkobj.c",
+   "peek_at_iced_corpse_age"
+  ],
+  [
+   "nethack",
+   "questpgr.c",
+   "quest_info"
+  ],
+  [
+   "nethack",
+   "muse.c",
+   "mzapmsg"
+  ],
+  [
+   "nethack",
+   "steal.c",
+   "mdrop_special_objs"
+  ],
+  [
+   "nethack",
+   "mkroom.c",
+   "mkzoo"
+  ],
+  [
+   "nethack",
+   "polyself.c",
+   "mbodypart"
+  ],
+  [
+   "nethack",
+   "polyself.c",
+   "body_part"
+  ],
+  [
+   "nethack",
+   "were.c",
+   "you_were"
+  ],
+  [
+   "nethack",
+   "invent.c",
+   "useupall"
+  ],
+  [
+   "nethack",
+   "questpgr.c",
+   "neminame"
+  ],
+  [
+   "nethack",
+   "rumors.c",
+   "getrumor"
+  ],
+  [
+   "nethack",
+   "polyself.c",
+   "ugolemeffects"
+  ],
+  [
+   "nethack",
+   "teleport.c",
+   "mlevel_tele_trap"
+  ],
+  [
+   "nethack",
+   "sp_lev.c",
+   "free_rooms"
+  ],
+  [
+   "nethack",
+   "trap.c",
+   "instapetrify"
+  ],
+  [
+   "nethack",
+   "timeout.c",
+   "stoned_dialogue"
+  ],
+  [
+   "nethack",
+   "hack.c",
+   "movobj"
+  ],
+  [
+   "nethack",
+   "quest.c",
+   "chat_with_leader"
+  ],
+  [
+   "nethack",
+   "sp_lev.c",
+   "create_subroom"
+  ],
+  [
+   "nethack",
+   "sp_lev.c",
+   "load_rooms"
+  ],
+  [
+   "nethack",
+   "quest.c",
+   "is_pure"
+  ],
+  [
+   "nethack",
+   "pray.c",
+   "gods_upset"
+  ],
+  [
+   "nethack",
+   "priest.c",
+   "priestini"
+  ],
+  [
+   "nethack",
+   "priest.c",
+   "p_coaligned"
+  ],
+  [
+   "nethack",
+   "hack.c",
+   "revive_nasty"
+  ],
+  [
+   "nethack",
+   "mkmap.c",
+   "remove_rooms"
+  ],
+  [
+   "nethack",
+   "polyself.c",
+   "drop_weapon"
+  ],
+  [
+   "nethack",
+   "mthrowu.c",
+   "spitmu"
+  ],
+  [
+   "nethack",
+   "trap.c",
+   "selftouch"
+  ],
+  [
+   "nethack",
+   "engrave.c",
+   "ceiling"
+  ],
+  [
+   "nethack",
+   "shk.c",
+   "addtobill"
+  ],
+  [
+   "nethack",
+   "lock.c",
+   "picking_lock"
+  ],
+  [
+   "nethack",
+   "wield.c",
+   "setuqwep"
+  ],
+  [
+   "nethack",
+   "wizard.c",
+   "tactics"
+  ],
+  [
+   "nethack",
+   "worn.c",
+   "racial_exception"
+  ],
+  [
+   "nethack",
+   "mondata.c",
+   "raceptr"
+  ],
+  [
+   "nethack",
+   "questpgr.c",
+   "intermed"
+  ],
+  [
+   "nethack",
+   "shk.c",
+   "inherits"
+  ],
+  [
+   "nethack",
+   "potion.c",
+   "bottlename"
+  ],
+  [
+   "nethack",
+   "trap.c",
+   "blow_up_landmine"
+  ],
+  [
+   "nethack",
+   "weapon.c",
+   "give_may_advance_msg"
+  ],
+  [
+   "nethack",
+   "quest.c",
+   "not_capable"
+  ],
+  [
+   "nethack",
+   "shk.c",
+   "dopay"
+  ],
+  [
+   "nethack",
+   "worm.c",
+   "create_worm_tail"
+  ],
+  [
+   "nethack",
+   "mkmaze.c",
+   "mkportal"
+  ],
+  [
+   "nethack",
+   "potion.c",
+   "itimeout_incr"
+  ],
+  [
+   "nethack",
+   "hack.c",
+   "moverock"
+  ],
+  [
+   "nethack",
+   "worn.c",
+   "mon_set_minvis"
+  ],
+  [
+   "nethack",
+   "teleport.c",
+   "teleport_pet"
+  ],
+  [
+   "nethack",
+   "mkobj.c",
+   "bcsign"
+  ],
+  [
+   "nethack",
+   "mkobj.c",
+   "is_rottable"
+  ],
+  [
+   "nethack",
+   "shk.c",
+   "dopayobj"
+  ],
+  [
+   "nethack",
+   "cmd.c",
+   "wiz_level_change"
+  ],
+  [
+   "nethack",
+   "do.c",
+   "dropy"
+  ],
+  [
+   "nethack",
+   "steal.c",
+   "equipname"
+  ],
+  [
+   "nethack",
+   "hack.c",
+   "dopickup"
+  ],
+  [
+   "nethack",
+   "worm.c",
+   "initworm"
+  ],
+  [
+   "nethack",
+   "sp_lev.c",
+   "create_stairs"
+  ],
+  [
+   "nethack",
+   "u_init.c",
+   "restricted_spell_discipline"
+  ],
+  [
+   "nethack",
+   "engrave.c",
+   "random_engraving"
+  ],
+  [
+   "nethack",
+   "sp_lev.c",
+   "create_altar"
+  ],
+  [
+   "nethack",
+   "dbridge.c",
+   "create_drawbridge"
+  ],
+  [
+   "nethack",
+   "muse.c",
+   "precheck"
+  ],
+  [
+   "nethack",
+   "polyself.c",
+   "break_armor"
+  ],
+  [
+   "nethack",
+   "quest.c",
+   "ok_to_quest"
+  ],
+  [
+   "nethack",
+   "invent.c",
+   "look_here"
+  ],
+  [
+   "nethack",
+   "invent.c",
+   "useup"
+  ],
+  [
+   "nethack",
+   "teleport.c",
+   "tele_restrict"
+  ],
+  [
+   "nethack",
+   "mon.c",
+   "mpickgold"
+  ],
+  [
+   "nethack",
+   "pickup.c",
+   "safe_qbuf"
+  ],
+  [
+   "nethack",
+   "trap.c",
+   "dotrap"
+  ],
+  [
+   "nethack",
+   "trap.c",
+   "drain_en"
+  ],
+  [
+   "nethack",
+   "quest.c",
+   "on_start"
+  ],
+  [
+   "nethack",
+   "mon.c",
+   "meatmetal"
+  ],
+  [
+   "nethack",
+   "makemon.c",
+   "golemhp"
+  ],
+  [
+   "nethack",
+   "do_name.c",
+   "a_monnam"
+  ],
+  [
+   "nethack",
+   "muse.c",
+   "mquaffmsg"
+  ],
+  [
+   "nethack",
+   "light.c",
+   "del_light_source"
+  ],
+  [
+   "nethack",
+   "objnam.c",
+   "Tobjnam"
+  ],
+  [
+   "nethack",
+   "do_name.c",
+   "Amonnam"
+  ],
+  [
+   "nethack",
+   "sp_lev.c",
+   "fix_stair_rooms"
+  ],
+  [
+   "nethack",
+   "mkroom.c",
+   "shrine_pos"
+  ],
+  [
+   "nethack",
+   "mkroom.c",
+   "mktemple"
+  ],
+  [
+   "nethack",
+   "files.c",
+   "fopen_wizkit_file"
+  ],
+  [
+   "nethack",
+   "muse.c",
+   "mreadmsg"
+  ],
+  [
+   "nethack",
+   "invent.c",
+   "will_feel_cockatrice"
+  ],
+  [
+   "nethack",
+   "objnam.c",
+   "aobjnam"
+  ],
+  [
+   "nethack",
+   "mkobj.c",
+   "save_mtraits"
+  ],
+  [
+   "nethack",
+   "mkmap.c",
+   "mkmap"
+  ],
+  [
+   "nethack",
+   "objnam.c",
+   "yname"
+  ],
+  [
+   "nethack",
+   "eat.c",
+   "morehungry"
+  ],
+  [
+   "nethack",
+   "teleport.c",
+   "dotele"
+  ],
+  [
+   "nethack",
+   "worm.c",
+   "wormgone"
+  ],
+  [
+   "nethack",
+   "teleport.c",
+   "mtele_trap"
+  ],
+  [
+   "nethack",
+   "extralev.c",
+   "makerogueghost"
+  ],
+  [
+   "nethack",
+   "pray.c",
+   "worst_cursed_item"
+  ],
+  [
+   "nethack",
+   "wield.c",
+   "welded"
+  ],
+  [
+   "nethack",
+   "objnam.c",
+   "obj_typename"
+  ],
+  [
+   "nethack",
+   "do_name.c",
+   "y_monnam"
+  ],
+  [
+   "nethack",
+   "dokick.c",
+   "ship_object"
+  ],
+  [
+   "nethack",
+   "muse.c",
+   "use_offensive"
+  ],
+  [
+   "nethack",
+   "shk.c",
+   "set_cost"
+  ],
+  [
+   "nethack",
+   "do.c",
+   "drop"
+  ],
+  [
+   "nethack",
+   "do.c",
+   "canletgo"
+  ],
+  [
+   "nethack",
+   "engrave.c",
+   "freehand"
+  ],
+  [
+   "nethack",
+   "pline.c",
+   "verbalize"
+  ],
+  [
+   "nethack",
+   "rumors.c",
+   "init_rumors"
+  ],
+  [
+   "nethack",
+   "trap.c",
+   "dofiretrap"
+  ],
+  [
+   "nethack",
+   "potion.c",
+   "make_confused"
+  ],
+  [
+   "nethack",
+   "mcastu.c",
+   "cast_wizard_spell"
+  ],
+  [
+   "nethack",
+   "trap.c",
+   "deltrap"
+  ],
+  [
+   "nethack",
+   "mhitm.c",
+   "passivemm"
+  ],
+  [
+   "nethack",
+   "shk.c",
+   "sub_one_frombill"
+  ],
+  [
+   "nethack",
+   "do_name.c",
+   "roguename"
+  ],
+  [
+   "nethack",
+   "shk.c",
+   "sellobj"
+  ],
+  [
+   "nethack",
+   "shk.c",
+   "shk_owns"
+  ],
+  [
+   "nethack",
+   "files.c",
+   "read_wizkit"
+  ],
+  [
+   "nethack",
+   "minion.c",
+   "ndemon"
+  ],
+  [
+   "nethack",
+   "muse.c",
+   "use_defensive"
+  ],
+  [
+   "nethack",
+   "worn.c",
+   "m_lose_armor"
+  ],
+  [
+   "nethack",
+   "wield.c",
+   "erode_obj"
+  ],
+  [
+   "nethack",
+   "invent.c",
+   "feel_cockatrice"
+  ],
+  [
+   "nethack",
+   "sounds.c",
+   "growl"
+  ],
+  [
+   "nethack",
+   "sounds.c",
+   "growl_sound"
+  ],
+  [
+   "nethack",
+   "questpgr.c",
+   "ldrname"
+  ],
+  [
+   "nethack",
+   "mhitm.c",
+   "missmm"
+  ],
+  [
+   "nethack",
+   "muse.c",
+   "use_misc"
+  ],
+  [
+   "nethack",
+   "makemon.c",
+   "grow_up"
+  ],
+  [
+   "nethack",
+   "mhitu.c",
+   "explmu"
+  ],
+  [
+   "nethack",
+   "shk.c",
+   "repair_damage"
+  ],
+  [
+   "nethack",
+   "zap.c",
+   "get_obj_location"
+  ],
+  [
+   "nethack",
+   "shk.c",
+   "shk_names_obj"
+  ],
+  [
+   "nethack",
+   "sp_lev.c",
+   "create_engraving"
+  ],
+  [
+   "nethack",
+   "worm.c",
+   "see_wsegs"
+  ],
+  [
+   "nethack",
+   "sp_lev.c",
+   "load_one_engraving"
+  ],
+  [
+   "nethack",
+   "shk.c",
+   "shk_your"
+  ],
+  [
+   "nethack",
+   "shk.c",
+   "mon_owns"
+  ],
+  [
+   "nethack",
+   "do_name.c",
+   "docall"
+  ],
+  [
+   "nethack",
+   "sp_lev.c",
+   "create_corridor"
+  ],
+  [
+   "nethack",
+   "explode.c",
+   "scatter"
+  ],
+  [
+   "nethack",
+   "mondata.c",
+   "locomotion"
+  ],
+  [
+   "nethack",
+   "do_wear.c",
+   "stuck_ring"
+  ],
+  [
+   "nethack",
+   "potion.c",
+   "make_stunned"
+  ],
+  [
+   "nethack",
+   "shk.c",
+   "pay"
+  ],
+  [
+   "nethack",
+   "potion.c",
+   "potionbreathe"
+  ],
+  [
+   "nethack",
+   "mkobj.c",
+   "unbless"
+  ],
+  [
+   "nethack",
+   "pray.c",
+   "pleased"
+  ],
+  [
+   "nethack",
+   "shk.c",
+   "rouse_shk"
+  ],
+  [
+   "nethack",
+   "wield.c",
+   "untwoweapon"
+  ],
+  [
+   "nethack",
+   "mhitm.c",
+   "hitmm"
+  ],
+  [
+   "nethack",
+   "mhitm.c",
+   "mon_nam_too"
+  ],
+  [
+   "nethack",
+   "spell.c",
+   "spell_skilltype"
+  ],
+  [
+   "nethack",
+   "mkobj.c",
+   "uncurse"
+  ],
+  [
+   "nethack",
+   "shk.c",
+   "add_damage"
+  ],
+  [
+   "nethack",
+   "engrave.c",
+   "del_engr"
+  ],
+  [
+   "nethack",
+   "spell.c",
+   "initialspell"
+  ],
+  [
+   "nethack",
+   "objnam.c",
+   "Doname2"
+  ],
+  [
+   "nethack",
+   "dog.c",
+   "mon_catchup_elapsed_time"
+  ],
+  [
+   "nethack",
+   "mhitm.c",
+   "mdamagem"
+  ],
+  [
+   "nethack",
+   "shk.c",
+   "check_credit"
+  ],
+  [
+   "nethack",
+   "shk.c",
+   "add_to_billobjs"
+  ],
+  [
+   "nethack",
+   "shk.c",
+   "u_entered_shop"
+  ],
+  [
+   "nethack",
+   "mon.c",
+   "seemimic"
+  ],
+  [
+   "nethack",
+   "potion.c",
+   "potionhit"
+  ],
+  [
+   "nethack",
+   "objnam.c",
+   "cloak_simple_name"
+  ],
+  [
+   "nethack",
+   "shk.c",
+   "subfrombill"
+  ],
+  [
+   "nethack",
+   "timeout.c",
+   "hatch_egg"
+  ],
+  [
+   "nethack",
+   "wield.c",
+   "uwepgone"
+  ],
+  [
+   "nethack",
+   "shk.c",
+   "contained_cost"
+  ],
+  [
+   "nethack",
+   "dogmove.c",
+   "dog_eat"
+  ],
+  [
+   "nethack",
+   "pray.c",
+   "fix_worst_trouble"
+  ],
+  [
+   "nethack",
+   "mhitu.c",
+   "u_slip_free"
+  ],
+  [
+   "nethack",
+   "shk.c",
+   "pacify_shk"
+  ],
+  [
+   "nethack",
+   "dogmove.c",
+   "dog_nutrition"
+  ],
+  [
+   "nethack",
+   "do_wear.c",
+   "Cloak_off"
+  ],
+  [
+   "nethack",
+   "do_wear.c",
+   "Cloak_on"
+  ],
+  [
+   "nethack",
+   "trap.c",
+   "steedintrap"
+  ]
+ ],
+ "games": [
+  {
+   "label": "train",
+   "all_native": 10.000000000000025,
+   "all_bytecode": 165.61232632657894,
+   "platform": 0.20045752297782693,
+   "rows": [
+    {
+     "budget": 0,
+     "functions": 0,
+     "native_bytes": 0,
+     "cycles": 165.61232632657894,
+     "slowdown": 16.561232632657852
+    },
+    {
+     "budget": 4096,
+     "functions": 57,
+     "native_bytes": 8132,
+     "cycles": 83.64036011943143,
+     "slowdown": 8.364036011943123
+    },
+    {
+     "budget": 8192,
+     "functions": 73,
+     "native_bytes": 12487,
+     "cycles": 75.5519818268574,
+     "slowdown": 7.5551981826857215
+    },
+    {
+     "budget": 16384,
+     "functions": 88,
+     "native_bytes": 28556,
+     "cycles": 53.030985637987065,
+     "slowdown": 5.303098563798693
+    },
+    {
+     "budget": 24576,
+     "functions": 108,
+     "native_bytes": 44120,
+     "cycles": 40.386827109930906,
+     "slowdown": 4.03868271099308
+    },
+    {
+     "budget": 32768,
+     "functions": 129,
+     "native_bytes": 56677,
+     "cycles": 32.460988105176085,
+     "slowdown": 3.2460988105176005
+    },
+    {
+     "budget": 49152,
+     "functions": 169,
+     "native_bytes": 82171,
+     "cycles": 24.05374578783214,
+     "slowdown": 2.4053745787832077
+    },
+    {
+     "budget": 65536,
+     "functions": 214,
+     "native_bytes": 103571,
+     "cycles": 19.210381441876162,
+     "slowdown": 1.9210381441876114
+    },
+    {
+     "budget": 98304,
+     "functions": 253,
+     "native_bytes": 151682,
+     "cycles": 13.95842854348893,
+     "slowdown": 1.3958428543488894
+    },
+    {
+     "budget": 131072,
+     "functions": 342,
+     "native_bytes": 205596,
+     "cycles": 11.441998943938685,
+     "slowdown": 1.1441998943938656
+    },
+    {
+     "budget": 196608,
+     "functions": 524,
+     "native_bytes": 304202,
+     "cycles": 10.350710512226302,
+     "slowdown": 1.0350710512226275
+    }
+   ]
+  },
+  {
+   "label": "n4.cg",
+   "all_native": 95380338.01569362,
+   "all_bytecode": 1550088897.2422678,
+   "platform": 3408122.2771030823,
+   "rows": [
+    {
+     "budget": 0,
+     "functions": 0,
+     "native_bytes": 0,
+     "cycles": 1550088897.2422678,
+     "slowdown": 16.2516607666794
+    },
+    {
+     "budget": 4096,
+     "functions": 57,
+     "native_bytes": 8132,
+     "cycles": 968369649.9033599,
+     "slowdown": 10.152717740883105
+    },
+    {
+     "budget": 8192,
+     "functions": 73,
+     "native_bytes": 12487,
+     "cycles": 633626477.4990418,
+     "slowdown": 6.643156133445308
+    },
+    {
+     "budget": 16384,
+     "functions": 88,
+     "native_bytes": 28556,
+     "cycles": 558655459.6041943,
+     "slowdown": 5.857134407641485
+    },
+    {
+     "budget": 24576,
+     "functions": 108,
+     "native_bytes": 44120,
+     "cycles": 317730832.3928885,
+     "slowdown": 3.3311984314902503
+    },
+    {
+     "budget": 32768,
+     "functions": 129,
+     "native_bytes": 56677,
+     "cycles": 273291608.0771674,
+     "slowdown": 2.8652824446082454
+    },
+    {
+     "budget": 49152,
+     "functions": 169,
+     "native_bytes": 82171,
+     "cycles": 193025189.2513879,
+     "slowdown": 2.0237419290716714
+    },
+    {
+     "budget": 65536,
+     "functions": 214,
+     "native_bytes": 103571,
+     "cycles": 164514588.49053913,
+     "slowdown": 1.7248270651281437
+    },
+    {
+     "budget": 98304,
+     "functions": 253,
+     "native_bytes": 151682,
+     "cycles": 126343954.59368336,
+     "slowdown": 1.3246331185458273
+    },
+    {
+     "budget": 131072,
+     "functions": 342,
+     "native_bytes": 205596,
+     "cycles": 107213122.76508857,
+     "slowdown": 1.1240589517249144
+    },
+    {
+     "budget": 196608,
+     "functions": 524,
+     "native_bytes": 304202,
+     "cycles": 98090907.5261988,
+     "slowdown": 1.0284185353805224
+    }
+   ],
+   "host_ir_game": 16610078,
+   "classes": {
+    "base": 15762316,
+    "mulk": 76962,
+    "mul": 6964,
+    "div": 7207,
+    "call": 756629
+   },
+   "libc_ir": 29705755,
+   "libc_top": [
+    [
+     "tputs",
+     12005837,
+     8067
+    ],
+    [
+     "putchar",
+     9315052,
+     194062
+    ],
+    [
+     "tgoto",
+     6185111,
+     2905
+    ],
+    [
+     "fflush",
+     619788,
+     4867
+    ],
+    [
+     "sprintf",
+     341180,
+     413
+    ],
+    [
+     "vsprintf",
+     234874,
+     653
+    ],
+    [
+     "__memset_avx2_unaligned_erms",
+     150861,
+     2829
+    ],
+    [
+     "getchar",
+     146604,
+     1681
+    ],
+    [
+     "__strchr_avx2",
+     109650,
+     5221
+    ],
+    [
+     "fwrite",
+     91133,
+     560
+    ],
+    [
+     "getpwuid",
+     76591,
+     1
+    ],
+    [
+     "__strlen_avx2",
+     69433,
+     3561
+    ],
+    [
+     "__strncpy_avx2",
+     64280,
+     1188
+    ],
+    [
+     "tgetent",
+     57934,
+     1
+    ],
+    [
+     "__strcpy_avx2",
+     45489,
+     1602
+    ]
+   ],
+   "calls": 419869,
+   "preload_calls": {
+    "time": 6,
+    "srand48": 1,
+    "lrand48": 5527
+   }
+  },
+  {
+   "label": "n5.cg",
+   "all_native": 171109784.93170953,
+   "all_bytecode": 2847233705.3222346,
+   "platform": 2695837.53759585,
+   "rows": [
+    {
+     "budget": 0,
+     "functions": 0,
+     "native_bytes": 0,
+     "cycles": 2847233705.3222346,
+     "slowdown": 16.63980646377748
+    },
+    {
+     "budget": 4096,
+     "functions": 57,
+     "native_bytes": 8132,
+     "cycles": 1557706455.8897362,
+     "slowdown": 9.103549843811807
+    },
+    {
+     "budget": 8192,
+     "functions": 73,
+     "native_bytes": 12487,
+     "cycles": 1463958592.1720107,
+     "slowdown": 8.555668471889444
+    },
+    {
+     "budget": 16384,
+     "functions": 88,
+     "native_bytes": 28556,
+     "cycles": 1041338544.9692613,
+     "slowdown": 6.085791910643
+    },
+    {
+     "budget": 24576,
+     "functions": 108,
+     "native_bytes": 44120,
+     "cycles": 806863830.2719294,
+     "slowdown": 4.715474515931111
+    },
+    {
+     "budget": 32768,
+     "functions": 129,
+     "native_bytes": 56677,
+     "cycles": 657261250.011156,
+     "slowdown": 3.841166945966714
+    },
+    {
+     "budget": 49152,
+     "functions": 169,
+     "native_bytes": 82171,
+     "cycles": 459458618.17566544,
+     "slowdown": 2.6851685796872276
+    },
+    {
+     "budget": 65536,
+     "functions": 214,
+     "native_bytes": 103571,
+     "cycles": 359017734.4421948,
+     "slowdown": 2.098171852565182
+    },
+    {
+     "budget": 98304,
+     "functions": 253,
+     "native_bytes": 151682,
+     "cycles": 245469642.01628414,
+     "slowdown": 1.43457396147305
+    },
+    {
+     "budget": 131072,
+     "functions": 342,
+     "native_bytes": 205596,
+     "cycles": 190566484.33716223,
+     "slowdown": 1.1137088648274436
+    },
+    {
+     "budget": 196608,
+     "functions": 524,
+     "native_bytes": 304202,
+     "cycles": 176897879.63402987,
+     "slowdown": 1.0338267896522129
+    }
+   ],
+   "host_ir_game": 25242902,
+   "classes": {
+    "base": 24009558,
+    "mulk": 144165,
+    "mul": 60515,
+    "div": 20981,
+    "call": 1007683
+   },
+   "libc_ir": 24111204,
+   "libc_top": [
+    [
+     "tputs",
+     9330687,
+     5851
+    ],
+    [
+     "putchar",
+     7523020,
+     156728
+    ],
+    [
+     "tgoto",
+     4718623,
+     2205
+    ],
+    [
+     "sprintf",
+     482686,
+     577
+    ],
+    [
+     "fflush",
+     429894,
+     3686
+    ],
+    [
+     "__memset_avx2_unaligned_erms",
+     357986,
+     10596
+    ],
+    [
+     "vsprintf",
+     254495,
+     703
+    ],
+    [
+     "fwrite",
+     235461,
+     1462
+    ],
+    [
+     "getchar",
+     152374,
+     1426
+    ],
+    [
+     "__strchr_avx2",
+     111474,
+     5307
+    ],
+    [
+     "getpwuid",
+     76591,
+     1
+    ],
+    [
+     "__strcpy_avx2",
+     64826,
+     2328
+    ],
+    [
+     "tgetent",
+     57934,
+     1
+    ],
+    [
+     "malloc",
+     54463,
+     362
+    ],
+    [
+     "__strncpy_avx2",
+     51178,
+     907
+    ]
+   ],
+   "calls": 689453,
+   "preload_calls": {
+    "time": 6,
+    "srand48": 1,
+    "lrand48": 17178
+   }
+  },
+  {
+   "label": "n6.cg",
+   "all_native": 137849876.24353054,
+   "all_bytecode": 2286248766.1029973,
+   "platform": 2455017.7001444283,
+   "rows": [
+    {
+     "budget": 0,
+     "functions": 0,
+     "native_bytes": 0,
+     "cycles": 2286248766.1029973,
+     "slowdown": 16.58506215895347
+    },
+    {
+     "budget": 4096,
+     "functions": 57,
+     "native_bytes": 8132,
+     "cycles": 1336843979.411456,
+     "slowdown": 9.697825024157
+    },
+    {
+     "budget": 8192,
+     "functions": 73,
+     "native_bytes": 12487,
+     "cycles": 1265542723.0340335,
+     "slowdown": 9.180586573746938
+    },
+    {
+     "budget": 16384,
+     "functions": 88,
+     "native_bytes": 28556,
+     "cycles": 864050026.168045,
+     "slowdown": 6.268050793470306
+    },
+    {
+     "budget": 24576,
+     "functions": 108,
+     "native_bytes": 44120,
+     "cycles": 637124522.4879444,
+     "slowdown": 4.621872284907803
+    },
+    {
+     "budget": 32768,
+     "functions": 129,
+     "native_bytes": 56677,
+     "cycles": 504440106.693958,
+     "slowdown": 3.6593439213742633
+    },
+    {
+     "budget": 49152,
+     "functions": 169,
+     "native_bytes": 82171,
+     "cycles": 351810870.7319612,
+     "slowdown": 2.552130479322589
+    },
+    {
+     "budget": 65536,
+     "functions": 214,
+     "native_bytes": 103571,
+     "cycles": 284513815.986874,
+     "slowdown": 2.0639395822470066
+    },
+    {
+     "budget": 98304,
+     "functions": 253,
+     "native_bytes": 151682,
+     "cycles": 189700548.65744862,
+     "slowdown": 1.3761386939681892
+    },
+    {
+     "budget": 131072,
+     "functions": 342,
+     "native_bytes": 205596,
+     "cycles": 151634993.37977228,
+     "slowdown": 1.1000009395140005
+    },
+    {
+     "budget": 196608,
+     "functions": 524,
+     "native_bytes": 304202,
+     "cycles": 141576340.05945927,
+     "slowdown": 1.027032768671808
+    }
+   ],
+   "host_ir_game": 20979995,
+   "classes": {
+    "base": 19987427,
+    "mulk": 120423,
+    "mul": 39185,
+    "div": 15437,
+    "call": 817523
+   },
+   "libc_ir": 21532118,
+   "libc_top": [
+    [
+     "tputs",
+     8427719,
+     5163
+    ],
+    [
+     "putchar",
+     6661516,
+     138780
+    ],
+    [
+     "tgoto",
+     4343819,
+     2039
+    ],
+    [
+     "sprintf",
+     514325,
+     617
+    ],
+    [
+     "fflush",
+     350868,
+     3012
+    ],
+    [
+     "__memset_avx2_unaligned_erms",
+     269117,
+     9485
+    ],
+    [
+     "vsprintf",
+     219895,
+     600
+    ],
+    [
+     "getchar",
+     125351,
+     1185
+    ],
+    [
+     "fwrite",
+     83528,
+     511
+    ],
+    [
+     "__strchr_avx2",
+     79157,
+     3766
+    ],
+    [
+     "getpwuid",
+     76591,
+     1
+    ],
+    [
+     "__strcpy_avx2",
+     63752,
+     2297
+    ],
+    [
+     "tgetent",
+     57934,
+     1
+    ],
+    [
+     "__strncpy_avx2",
+     43327,
+     777
+    ],
+    [
+     "__strlen_avx2",
+     42741,
+     1837
+    ]
+   ],
+   "calls": 550305,
+   "preload_calls": {
+    "time": 6,
+    "srand48": 1,
+    "lrand48": 10745
+   }
+  },
+  {
+   "label": "n9.cg",
+   "all_native": 87145104.00987972,
+   "all_bytecode": 1443969711.8629339,
+   "platform": 1607840.335336722,
+   "rows": [
+    {
+     "budget": 0,
+     "functions": 0,
+     "native_bytes": 0,
+     "cycles": 1443969711.8629339,
+     "slowdown": 16.56971700555007
+    },
+    {
+     "budget": 4096,
+     "functions": 57,
+     "native_bytes": 8132,
+     "cycles": 874896599.5493575,
+     "slowdown": 10.039538187368159
+    },
+    {
+     "budget": 8192,
+     "functions": 73,
+     "native_bytes": 12487,
+     "cycles": 823516665.0090692,
+     "slowdown": 9.449947583007146
+    },
+    {
+     "budget": 16384,
+     "functions": 88,
+     "native_bytes": 28556,
+     "cycles": 575979596.5070233,
+     "slowdown": 6.609431511398781
+    },
+    {
+     "budget": 24576,
+     "functions": 108,
+     "native_bytes": 44120,
+     "cycles": 408625332.00725436,
+     "slowdown": 4.689022253745065
+    },
+    {
+     "budget": 32768,
+     "functions": 129,
+     "native_bytes": 56677,
+     "cycles": 339925032.83171326,
+     "slowdown": 3.9006784912801944
+    },
+    {
+     "budget": 49152,
+     "functions": 169,
+     "native_bytes": 82171,
+     "cycles": 234434018.3851755,
+     "slowdown": 2.6901570782289443
+    },
+    {
+     "budget": 65536,
+     "functions": 214,
+     "native_bytes": 103571,
+     "cycles": 188504733.7845641,
+     "slowdown": 2.1631133031087226
+    },
+    {
+     "budget": 98304,
+     "functions": 253,
+     "native_bytes": 151682,
+     "cycles": 127514063.0694127,
+     "slowdown": 1.4632384058541752
+    },
+    {
+     "budget": 131072,
+     "functions": 342,
+     "native_bytes": 205596,
+     "cycles": 99839187.05328128,
+     "slowdown": 1.145666049603457
+    },
+    {
+     "budget": 196608,
+     "functions": 524,
+     "native_bytes": 304202,
+     "cycles": 90747125.823253,
+     "slowdown": 1.0413336108126616
+    }
+   ],
+   "host_ir_game": 13468873,
+   "classes": {
+    "base": 12834907,
+    "mulk": 74315,
+    "mul": 20551,
+    "div": 10394,
+    "call": 528706
+   },
+   "libc_ir": 14004446,
+   "libc_top": [
+    [
+     "tputs",
+     5513664,
+     3258
+    ],
+    [
+     "putchar",
+     4402108,
+     91709
+    ],
+    [
+     "tgoto",
+     2646045,
+     1238
+    ],
+    [
+     "sprintf",
+     232890,
+     289
+    ],
+    [
+     "fflush",
+     230358,
+     1972
+    ],
+    [
+     "__memset_avx2_unaligned_erms",
+     218174,
+     7284
+    ],
+    [
+     "vsprintf",
+     144116,
+     390
+    ],
+    [
+     "fwrite",
+     86141,
+     537
+    ],
+    [
+     "getchar",
+     81929,
+     768
+    ],
+    [
+     "getpwuid",
+     76591,
+     1
+    ],
+    [
+     "tgetent",
+     57934,
+     1
+    ],
+    [
+     "__strchr_avx2",
+     51399,
+     2445
+    ],
+    [
+     "__strcpy_avx2",
+     43872,
+     1596
+    ],
+    [
+     "malloc",
+     41283,
+     273
+    ],
+    [
+     "tgetstr",
+     29881,
+     24
+    ]
+   ],
+   "calls": 348284,
+   "preload_calls": {
+    "lrand48": 8107,
+    "time": 6,
+    "srand48": 1
+   }
+  },
+  {
+   "label": "n12.cg",
+   "all_native": 152953011.32339233,
+   "all_bytecode": 2545104657.147526,
+   "platform": 2417303.045489106,
+   "rows": [
+    {
+     "budget": 0,
+     "functions": 0,
+     "native_bytes": 0,
+     "cycles": 2545104657.147526,
+     "slowdown": 16.639781297056963
+    },
+    {
+     "budget": 4096,
+     "functions": 57,
+     "native_bytes": 8132,
+     "cycles": 1313318117.2024994,
+     "slowdown": 8.586415565403406
+    },
+    {
+     "budget": 8192,
+     "functions": 73,
+     "native_bytes": 12487,
+     "cycles": 1231594846.0088701,
+     "slowdown": 8.052112445206317
+    },
+    {
+     "budget": 16384,
+     "functions": 88,
+     "native_bytes": 28556,
+     "cycles": 781126657.2538972,
+     "slowdown": 5.106971418838834
+    },
+    {
+     "budget": 24576,
+     "functions": 108,
+     "native_bytes": 44120,
+     "cycles": 623609327.8746961,
+     "slowdown": 4.0771301099537265
+    },
+    {
+     "budget": 32768,
+     "functions": 129,
+     "native_bytes": 56677,
+     "cycles": 534663641.9211413,
+     "slowdown": 3.4956071625859577
+    },
+    {
+     "budget": 49152,
+     "functions": 169,
+     "native_bytes": 82171,
+     "cycles": 379802553.5057417,
+     "slowdown": 2.4831322392385973
+    },
+    {
+     "budget": 65536,
+     "functions": 214,
+     "native_bytes": 103571,
+     "cycles": 295605151.69968855,
+     "slowdown": 1.932653362899036
+    },
+    {
+     "budget": 98304,
+     "functions": 253,
+     "native_bytes": 151682,
+     "cycles": 201778191.95603415,
+     "slowdown": 1.3192168641218154
+    },
+    {
+     "budget": 131072,
+     "functions": 342,
+     "native_bytes": 205596,
+     "cycles": 165629764.70925182,
+     "slowdown": 1.0828800510442826
+    },
+    {
+     "budget": 196608,
+     "functions": 524,
+     "native_bytes": 304202,
+     "cycles": 156213505.12544262,
+     "slowdown": 1.0213169637775654
+    }
+   ],
+   "host_ir_game": 22853954,
+   "classes": {
+    "base": 21769791,
+    "mulk": 132028,
+    "mul": 59533,
+    "div": 14582,
+    "call": 878020
+   },
+   "libc_ir": 21383819,
+   "libc_top": [
+    [
+     "tputs",
+     8368029,
+     5377
+    ],
+    [
+     "putchar",
+     6774028,
+     141124
+    ],
+    [
+     "tgoto",
+     4224319,
+     1973
+    ],
+    [
+     "sprintf",
+     514154,
+     621
+    ],
+    [
+     "fflush",
+     387318,
+     3357
+    ],
+    [
+     "vsprintf",
+     257773,
+     694
+    ],
+    [
+     "__memset_avx2_unaligned_erms",
+     144999,
+     4619
+    ],
+    [
+     "getchar",
+     143190,
+     1338
+    ],
+    [
+     "__strchr_avx2",
+     87865,
+     4182
+    ],
+    [
+     "getpwuid",
+     76591,
+     1
+    ],
+    [
+     "__strcpy_avx2",
+     61120,
+     2173
+    ],
+    [
+     "tgetent",
+     57961,
+     1
+    ],
+    [
+     "__strncpy_avx2",
+     48350,
+     859
+    ],
+    [
+     "__strlen_avx2",
+     46291,
+     1952
+    ],
+    [
+     "malloc",
+     38596,
+     257
+    ]
+   ],
+   "calls": 616662,
+   "preload_calls": {
+    "lrand48": 8686,
+    "time": 6,
+    "srand48": 1
+   }
+  },
+  {
+   "label": "n14.cg",
+   "all_native": 424905755.936464,
+   "all_bytecode": 7138751387.519064,
+   "platform": 2366698.595503666,
+   "rows": [
+    {
+     "budget": 0,
+     "functions": 0,
+     "native_bytes": 0,
+     "cycles": 7138751387.519064,
+     "slowdown": 16.80078767534163
+    },
+    {
+     "budget": 4096,
+     "functions": 57,
+     "native_bytes": 8132,
+     "cycles": 3675292672.8289623,
+     "slowdown": 8.649665535193474
+    },
+    {
+     "budget": 8192,
+     "functions": 73,
+     "native_bytes": 12487,
+     "cycles": 3379651705.188458,
+     "slowdown": 7.953885439230943
+    },
+    {
+     "budget": 16384,
+     "functions": 88,
+     "native_bytes": 28556,
+     "cycles": 1992197643.6980128,
+     "slowdown": 4.6885635599530575
+    },
+    {
+     "budget": 24576,
+     "functions": 108,
+     "native_bytes": 44120,
+     "cycles": 1539401809.2120264,
+     "slowdown": 3.622925290384187
+    },
+    {
+     "budget": 32768,
+     "functions": 129,
+     "native_bytes": 56677,
+     "cycles": 1257502321.258121,
+     "slowdown": 2.9594852592351204
+    },
+    {
+     "budget": 49152,
+     "functions": 169,
+     "native_bytes": 82171,
+     "cycles": 978375211.8048612,
+     "slowdown": 2.302569918471891
+    },
+    {
+     "budget": 65536,
+     "functions": 214,
+     "native_bytes": 103571,
+     "cycles": 724907510.1602027,
+     "slowdown": 1.7060430460927856
+    },
+    {
+     "budget": 98304,
+     "functions": 253,
+     "native_bytes": 151682,
+     "cycles": 535476538.2679873,
+     "slowdown": 1.2602242515821718
+    },
+    {
+     "budget": 131072,
+     "functions": 342,
+     "native_bytes": 205596,
+     "cycles": 437810926.5280173,
+     "slowdown": 1.0303718422526689
+    },
+    {
+     "budget": 196608,
+     "functions": 524,
+     "native_bytes": 304202,
+     "cycles": 427643582.828676,
+     "slowdown": 1.0064433744517722
+    }
+   ],
+   "host_ir_game": 59977165,
+   "classes": {
+    "base": 57471514,
+    "mulk": 443573,
+    "mul": 198643,
+    "div": 31266,
+    "call": 1832169
+   },
+   "libc_ir": 20356784,
+   "libc_top": [
+    [
+     "tputs",
+     8084182,
+     4812
+    ],
+    [
+     "putchar",
+     6399868,
+     133329
+    ],
+    [
+     "tgoto",
+     3885891,
+     1819
+    ],
+    [
+     "sprintf",
+     351353,
+     422
+    ],
+    [
+     "fflush",
+     334560,
+     2853
+    ],
+    [
+     "__memset_avx2_unaligned_erms",
+     331589,
+     12137
+    ],
+    [
+     "vsprintf",
+     187614,
+     524
+    ],
+    [
+     "__strchr_avx2",
+     118335,
+     5632
+    ],
+    [
+     "getchar",
+     116822,
+     1071
+    ],
+    [
+     "fwrite",
+     89765,
+     557
+    ],
+    [
+     "__strcpy_avx2",
+     76676,
+     2810
+    ],
+    [
+     "getpwuid",
+     76591,
+     1
+    ],
+    [
+     "tgetent",
+     57961,
+     1
+    ],
+    [
+     "malloc",
+     44288,
+     282
+    ],
+    [
+     "__strncpy_avx2",
+     39215,
+     695
+    ]
+   ],
+   "calls": 1551527,
+   "preload_calls": {
+    "time": 6,
+    "lrand48": 18115,
+    "srand48": 1
+   }
+  },
+  {
+   "label": "s1.cg",
+   "all_native": 4854950381.025651,
+   "all_bytecode": 81823359199.40195,
+   "platform": 6444935.079846307,
+   "rows": [
+    {
+     "budget": 0,
+     "functions": 0,
+     "native_bytes": 0,
+     "cycles": 81823359199.40195,
+     "slowdown": 16.853593297098957
+    },
+    {
+     "budget": 4096,
+     "functions": 57,
+     "native_bytes": 8132,
+     "cycles": 14502460736.729338,
+     "slowdown": 2.9871491155519423
+    },
+    {
+     "budget": 8192,
+     "functions": 73,
+     "native_bytes": 12487,
+     "cycles": 12606542685.589918,
+     "slowdown": 2.5966367719965606
+    },
+    {
+     "budget": 16384,
+     "functions": 88,
+     "native_bytes": 28556,
+     "cycles": 10756314673.81344,
+     "slowdown": 2.2155354493120636
+    },
+    {
+     "budget": 24576,
+     "functions": 108,
+     "native_bytes": 44120,
+     "cycles": 8659446559.904865,
+     "slowdown": 1.783632350548448
+    },
+    {
+     "budget": 32768,
+     "functions": 129,
+     "native_bytes": 56677,
+     "cycles": 7286413953.979622,
+     "slowdown": 1.5008215083838412
+    },
+    {
+     "budget": 49152,
+     "functions": 169,
+     "native_bytes": 82171,
+     "cycles": 6602554349.877627,
+     "slowdown": 1.3599633017223092
+    },
+    {
+     "budget": 65536,
+     "functions": 214,
+     "native_bytes": 103571,
+     "cycles": 5954219753.792525,
+     "slowdown": 1.2264223702600734
+    },
+    {
+     "budget": 98304,
+     "functions": 253,
+     "native_bytes": 151682,
+     "cycles": 5562638503.632706,
+     "slowdown": 1.145766293590327
+    },
+    {
+     "budget": 131072,
+     "functions": 342,
+     "native_bytes": 205596,
+     "cycles": 5278358529.089636,
+     "slowdown": 1.0872116324234269
+    },
+    {
+     "budget": 196608,
+     "functions": 524,
+     "native_bytes": 304202,
+     "cycles": 4924777963.609815,
+     "slowdown": 1.0143827592671322
+    }
+   ],
+   "host_ir_game": 373284337,
+   "classes": {
+    "base": 342563709,
+    "mulk": 3981331,
+    "mul": 9207564,
+    "div": 97082,
+    "call": 17434651
+   },
+   "libc_ir": 59821259,
+   "libc_top": [
+    [
+     "tputs",
+     22757157,
+     14895
+    ],
+    [
+     "putchar",
+     17464348,
+     363839
+    ],
+    [
+     "tgoto",
+     13023019,
+     6111
+    ],
+    [
+     "sprintf",
+     2487058,
+     3131
+    ],
+    [
+     "fflush",
+     1056360,
+     7794
+    ],
+    [
+     "vsprintf",
+     860281,
+     2135
+    ],
+    [
+     "__strchr_avx2",
+     458089,
+     21775
+    ],
+    [
+     "getchar",
+     252666,
+     3134
+    ],
+    [
+     "__strcmp_avx2",
+     218343,
+     8149
+    ],
+    [
+     "__memset_avx2_unaligned_erms",
+     190415,
+     4980
+    ],
+    [
+     "__strncpy_avx2",
+     149251,
+     2878
+    ],
+    [
+     "__strlen_avx2",
+     147181,
+     7449
+    ],
+    [
+     "localtime",
+     128976,
+     164
+    ],
+    [
+     "fwrite",
+     123033,
+     707
+    ],
+    [
+     "__strcpy_avx2",
+     102760,
+     3811
+    ]
+   ],
+   "calls": 16614885,
+   "preload_calls": {
+    "getlogin": 1,
+    "getpwnam": 1,
+    "time": 166,
+    "srand48": 1,
+    "getpwuid": 1,
+    "lrand48": 81462
+   }
+  },
+  {
+   "label": "q1.cg",
+   "all_native": 1223629180.8937964,
+   "all_bytecode": 19958590423.79622,
+   "platform": 49035185.966006614,
+   "rows": [
+    {
+     "budget": 0,
+     "functions": 0,
+     "native_bytes": 0,
+     "cycles": 19958590423.79622,
+     "slowdown": 16.310979449850585
+    },
+    {
+     "budget": 4096,
+     "functions": 57,
+     "native_bytes": 8132,
+     "cycles": 9442202462.755138,
+     "slowdown": 7.716555481177809
+    },
+    {
+     "budget": 8192,
+     "functions": 73,
+     "native_bytes": 12487,
+     "cycles": 9009005252.429363,
+     "slowdown": 7.36252893695193
+    },
+    {
+     "budget": 16384,
+     "functions": 88,
+     "native_bytes": 28556,
+     "cycles": 6537710463.972189,
+     "slowdown": 5.3428853823155285
+    },
+    {
+     "budget": 24576,
+     "functions": 108,
+     "native_bytes": 44120,
+     "cycles": 5973068395.137159,
+     "slowdown": 4.881436703539669
+    },
+    {
+     "budget": 32768,
+     "functions": 129,
+     "native_bytes": 56677,
+     "cycles": 4492586700.323774,
+     "slowdown": 3.6715262846560894
+    },
+    {
+     "budget": 49152,
+     "functions": 169,
+     "native_bytes": 82171,
+     "cycles": 3383500169.4382753,
+     "slowdown": 2.765135240536522
+    },
+    {
+     "budget": 65536,
+     "functions": 214,
+     "native_bytes": 103571,
+     "cycles": 2740946005.2168803,
+     "slowdown": 2.240013598903194
+    },
+    {
+     "budget": 98304,
+     "functions": 253,
+     "native_bytes": 151682,
+     "cycles": 1981354334.3854465,
+     "slowdown": 1.6192441021537032
+    },
+    {
+     "budget": 131072,
+     "functions": 342,
+     "native_bytes": 205596,
+     "cycles": 1584010851.6196437,
+     "slowdown": 1.294518695984847
+    },
+    {
+     "budget": 196608,
+     "functions": 524,
+     "native_bytes": 304202,
+     "cycles": 1279945604.6368299,
+     "slowdown": 1.0460240934282863
+    }
+   ],
+   "host_ir_game": 207152089,
+   "classes": {
+    "base": 195122806,
+    "mulk": 676422,
+    "mul": 370359,
+    "div": 105710,
+    "call": 10876792
+   },
+   "libc_ir": 503452996,
+   "libc_top": [
+    [
+     "tputs",
+     170753859,
+     91915
+    ],
+    [
+     "putchar",
+     123886780,
+     2580973
+    ],
+    [
+     "tgoto",
+     123807375,
+     58165
+    ],
+    [
+     "sprintf",
+     63766256,
+     73819
+    ],
+    [
+     "vsprintf",
+     7916107,
+     14917
+    ],
+    [
+     "fflush",
+     5444652,
+     37254
+    ],
+    [
+     "__strlen_avx2",
+     2061407,
+     110964
+    ],
+    [
+     "__strncpy_avx2",
+     1283464,
+     27522
+    ],
+    [
+     "__strcat_avx2",
+     1174214,
+     35118
+    ],
+    [
+     "__strcpy_avx2",
+     806074,
+     32289
+    ],
+    [
+     "__strchr_avx2",
+     772205,
+     36600
+    ],
+    [
+     "getchar",
+     672911,
+     17522
+    ],
+    [
+     "fwrite",
+     223592,
+     1424
+    ],
+    [
+     "__strcmp_avx2",
+     202126,
+     9994
+    ],
+    [
+     "__strncmp_avx2",
+     183096,
+     7188
+    ]
+   ],
+   "calls": 6443761,
+   "preload_calls": {
+    "getlogin": 1,
+    "getpwnam": 1,
+    "time": 4,
+    "srand48": 1,
+    "getpwuid": 1,
+    "lrand48": 83196
+   }
+  },
+  {
+   "label": "r1.cg",
+   "all_native": 4571051697.695174,
+   "all_bytecode": 75323032031.02774,
+   "platform": 117770038.92330153,
+   "rows": [
+    {
+     "budget": 0,
+     "functions": 0,
+     "native_bytes": 0,
+     "cycles": 75323032031.02774,
+     "slowdown": 16.47827174411685
+    },
+    {
+     "budget": 4096,
+     "functions": 57,
+     "native_bytes": 8132,
+     "cycles": 35050350331.78281,
+     "slowdown": 7.667896285105673
+    },
+    {
+     "budget": 8192,
+     "functions": 73,
+     "native_bytes": 12487,
+     "cycles": 33142905436.950768,
+     "slowdown": 7.250608312669524
+    },
+    {
+     "budget": 16384,
+     "functions": 88,
+     "native_bytes": 28556,
+     "cycles": 22279889262.06849,
+     "slowdown": 4.8741276046609805
+    },
+    {
+     "budget": 24576,
+     "functions": 108,
+     "native_bytes": 44120,
+     "cycles": 19206848666.806835,
+     "slowdown": 4.201844550673394
+    },
+    {
+     "budget": 32768,
+     "functions": 129,
+     "native_bytes": 56677,
+     "cycles": 14612829446.158808,
+     "slowdown": 3.1968199907970676
+    },
+    {
+     "budget": 49152,
+     "functions": 169,
+     "native_bytes": 82171,
+     "cycles": 11441190056.789028,
+     "slowdown": 2.5029666723213677
+    },
+    {
+     "budget": 65536,
+     "functions": 214,
+     "native_bytes": 103571,
+     "cycles": 8861798573.893776,
+     "slowdown": 1.9386782648645369
+    },
+    {
+     "budget": 98304,
+     "functions": 253,
+     "native_bytes": 151682,
+     "cycles": 6448760697.846101,
+     "slowdown": 1.4107827091734073
+    },
+    {
+     "budget": 131072,
+     "functions": 342,
+     "native_bytes": 205596,
+     "cycles": 5461606252.885947,
+     "slowdown": 1.1948248705303006
+    },
+    {
+     "budget": 196608,
+     "functions": 524,
+     "native_bytes": 304202,
+     "cycles": 4757686215.818878,
+     "slowdown": 1.0408296668834023
+    }
+   ],
+   "host_ir_game": 681621122,
+   "classes": {
+    "base": 645170013,
+    "mulk": 3927519,
+    "mul": 1854580,
+    "div": 432419,
+    "call": 30236591
+   },
+   "libc_ir": 1167695724,
+   "libc_top": [
+    [
+     "tputs",
+     405096730,
+     207768
+    ],
+    [
+     "tgoto",
+     285968961,
+     134012
+    ],
+    [
+     "putchar",
+     284687788,
+     5930994
+    ],
+    [
+     "sprintf",
+     149161829,
+     181838
+    ],
+    [
+     "vsprintf",
+     12828010,
+     28614
+    ],
+    [
+     "fflush",
+     11376084,
+     76826
+    ],
+    [
+     "__strlen_avx2",
+     3257976,
+     157172
+    ],
+    [
+     "__strncpy_avx2",
+     2661027,
+     57286
+    ],
+    [
+     "__strcat_avx2",
+     2035761,
+     60564
+    ],
+    [
+     "localtime",
+     1930509,
+     2551
+    ],
+    [
+     "__strchr_avx2",
+     1699118,
+     80125
+    ],
+    [
+     "__strcpy_avx2",
+     1638862,
+     64132
+    ],
+    [
+     "__memset_avx2_unaligned_erms",
+     1527472,
+     58695
+    ],
+    [
+     "getchar",
+     1302168,
+     33246
+    ],
+    [
+     "fwrite",
+     961566,
+     6157
+    ]
+   ],
+   "calls": 20203797,
+   "preload_calls": {
+    "getlogin": 1,
+    "getpwnam": 1,
+    "time": 2553,
+    "lrand48": 311775,
+    "srand48": 1,
+    "getpwuid": 1
+   }
+  },
+  {
+   "label": "r2.cg",
+   "all_native": 2151339547.4276814,
+   "all_bytecode": 35459812219.99107,
+   "platform": 52001187.39061284,
+   "rows": [
+    {
+     "budget": 0,
+     "functions": 0,
+     "native_bytes": 0,
+     "cycles": 35459812219.99107,
+     "slowdown": 16.482666468149922
+    },
+    {
+     "budget": 4096,
+     "functions": 57,
+     "native_bytes": 8132,
+     "cycles": 19446060015.288883,
+     "slowdown": 9.039047340779002
+    },
+    {
+     "budget": 8192,
+     "functions": 73,
+     "native_bytes": 12487,
+     "cycles": 18301125321.82078,
+     "slowdown": 8.506851158713237
+    },
+    {
+     "budget": 16384,
+     "functions": 88,
+     "native_bytes": 28556,
+     "cycles": 12870375073.381048,
+     "slowdown": 5.982493599752734
+    },
+    {
+     "budget": 24576,
+     "functions": 108,
+     "native_bytes": 44120,
+     "cycles": 9599902280.247223,
+     "slowdown": 4.462290618756883
+    },
+    {
+     "budget": 32768,
+     "functions": 129,
+     "native_bytes": 56677,
+     "cycles": 7250565224.9044,
+     "slowdown": 3.370256096288367
+    },
+    {
+     "budget": 49152,
+     "functions": 169,
+     "native_bytes": 82171,
+     "cycles": 5784479499.647189,
+     "slowdown": 2.6887803492310587
+    },
+    {
+     "budget": 65536,
+     "functions": 214,
+     "native_bytes": 103571,
+     "cycles": 4553351018.562614,
+     "slowdown": 2.1165189958075077
+    },
+    {
+     "budget": 98304,
+     "functions": 253,
+     "native_bytes": 151682,
+     "cycles": 3452061258.895806,
+     "slowdown": 1.6046101430261783
+    },
+    {
+     "budget": 131072,
+     "functions": 342,
+     "native_bytes": 205596,
+     "cycles": 2729527209.2088504,
+     "slowdown": 1.2687570460332482
+    },
+    {
+     "budget": 196608,
+     "functions": 524,
+     "native_bytes": 304202,
+     "cycles": 2347330775.0972066,
+     "slowdown": 1.0911019499008738
+    }
+   ],
+   "host_ir_game": 333553373,
+   "classes": {
+    "base": 316809598,
+    "mulk": 1831477,
+    "mul": 643664,
+    "div": 209181,
+    "call": 14059453
+   },
+   "libc_ir": 510032415,
+   "libc_top": [
+    [
+     "tputs",
+     179806940,
+     101940
+    ],
+    [
+     "putchar",
+     128557756,
+     2678285
+    ],
+    [
+     "tgoto",
+     118817417,
+     55720
+    ],
+    [
+     "sprintf",
+     53142516,
+     66873
+    ],
+    [
+     "fflush",
+     7728552,
+     54439
+    ],
+    [
+     "vsprintf",
+     5362732,
+     13675
+    ],
+    [
+     "__memset_avx2_unaligned_erms",
+     3140467,
+     100664
+    ],
+    [
+     "fwrite",
+     2917074,
+     18724
+    ],
+    [
+     "localtime",
+     1768176,
+     2336
+    ],
+    [
+     "__strlen_avx2",
+     1488211,
+     80066
+    ],
+    [
+     "__strchr_avx2",
+     1359795,
+     64238
+    ],
+    [
+     "__strncpy_avx2",
+     1281672,
+     26929
+    ],
+    [
+     "getchar",
+     1111291,
+     24947
+    ],
+    [
+     "__strcpy_avx2",
+     990018,
+     38456
+    ],
+    [
+     "__strcat_avx2",
+     651481,
+     19533
+    ]
+   ],
+   "calls": 9112819,
+   "preload_calls": {
+    "getlogin": 1,
+    "getpwnam": 1,
+    "time": 2338,
+    "srand48": 1,
+    "getpwuid": 1,
+    "lrand48": 144936
+   }
+  },
+  {
+   "label": "b1.cg",
+   "all_native": 3134544890.381158,
+   "all_bytecode": 51550143331.43472,
+   "platform": 99156608.73290199,
+   "rows": [
+    {
+     "budget": 0,
+     "functions": 0,
+     "native_bytes": 0,
+     "cycles": 51550143331.43472,
+     "slowdown": 16.445814347602553
+    },
+    {
+     "budget": 4096,
+     "functions": 57,
+     "native_bytes": 8132,
+     "cycles": 27399986197.041958,
+     "slowdown": 8.741296473731516
+    },
+    {
+     "budget": 8192,
+     "functions": 73,
+     "native_bytes": 12487,
+     "cycles": 25979687073.101868,
+     "slowdown": 8.288184722708744
+    },
+    {
+     "budget": 16384,
+     "functions": 88,
+     "native_bytes": 28556,
+     "cycles": 19142855044.35334,
+     "slowdown": 6.107060423060519
+    },
+    {
+     "budget": 24576,
+     "functions": 108,
+     "native_bytes": 44120,
+     "cycles": 13800247292.628647,
+     "slowdown": 4.402631889234341
+    },
+    {
+     "budget": 32768,
+     "functions": 129,
+     "native_bytes": 56677,
+     "cycles": 9547654195.498917,
+     "slowdown": 3.045945912211176
+    },
+    {
+     "budget": 49152,
+     "functions": 169,
+     "native_bytes": 82171,
+     "cycles": 7615066175.932116,
+     "slowdown": 2.4294008994097163
+    },
+    {
+     "budget": 65536,
+     "functions": 214,
+     "native_bytes": 103571,
+     "cycles": 5986837080.252569,
+     "slowdown": 1.9099541686654788
+    },
+    {
+     "budget": 98304,
+     "functions": 253,
+     "native_bytes": 151682,
+     "cycles": 4671386926.794535,
+     "slowdown": 1.4902919212066215
+    },
+    {
+     "budget": 131072,
+     "functions": 342,
+     "native_bytes": 205596,
+     "cycles": 4101993366.3489485,
+     "slowdown": 1.308640810644173
+    },
+    {
+     "budget": 196608,
+     "functions": 524,
+     "native_bytes": 304202,
+     "cycles": 3619849134.0204144,
+     "slowdown": 1.1548244675418395
+    }
+   ],
+   "host_ir_game": 482843974,
+   "classes": {
+    "base": 455285603,
+    "mulk": 3132955,
+    "mul": 1153976,
+    "div": 156002,
+    "call": 23115438
+   },
+   "libc_ir": 995780231,
+   "libc_top": [
+    [
+     "tputs",
+     342014811,
+     217547
+    ],
+    [
+     "putchar",
+     210452716,
+     4384430
+    ],
+    [
+     "tgoto",
+     208739433,
+     97944
+    ],
+    [
+     "sprintf",
+     196767227,
+     241045
+    ],
+    [
+     "fflush",
+     12751068,
+     101542
+    ],
+    [
+     "__strlen_avx2",
+     4861417,
+     283232
+    ],
+    [
+     "getchar",
+     4593808,
+     46063
+    ],
+    [
+     "vsprintf",
+     3777201,
+     9230
+    ],
+    [
+     "__strncpy_avx2",
+     2773004,
+     61911
+    ],
+    [
+     "__memset_avx2_unaligned_erms",
+     1747412,
+     69338
+    ],
+    [
+     "__strchr_avx2",
+     1704483,
+     81151
+    ],
+    [
+     "__strcpy_avx2",
+     1280156,
+     52361
+    ],
+    [
+     "__strcat_avx2",
+     915331,
+     25404
+    ],
+    [
+     "__strcmp_avx2",
+     718940,
+     34716
+    ],
+    [
+     "fwrite",
+     650705,
+     4084
+    ]
+   ],
+   "calls": 15319099,
+   "preload_calls": {
+    "lrand48": 94459,
+    "time": 590,
+    "srand48": 1
+   }
+  }
+ ],
+ "loo": [
+  {
+   "label": "n4.cg (chosen on the others)",
+   "all_native": 95380338.01569362,
+   "all_bytecode": 1550088897.2422678,
+   "platform": 3408122.2771030823,
+   "rows": [
+    {
+     "budget": 0,
+     "functions": 0,
+     "native_bytes": 0,
+     "cycles": 1550088897.2422678,
+     "slowdown": 16.2516607666794
+    },
+    {
+     "budget": 4096,
+     "functions": 56,
+     "native_bytes": 8122,
+     "cycles": 988634643.3554186,
+     "slowdown": 10.365182845050846
+    },
+    {
+     "budget": 8192,
+     "functions": 71,
+     "native_bytes": 10773,
+     "cycles": 947323460.928736,
+     "slowdown": 9.932062316374534
+    },
+    {
+     "budget": 16384,
+     "functions": 87,
+     "native_bytes": 26939,
+     "cycles": 870928862.7969992,
+     "slowdown": 9.131115289753943
+    },
+    {
+     "budget": 24576,
+     "functions": 110,
+     "native_bytes": 44401,
+     "cycles": 771191174.6658437,
+     "slowdown": 8.085431344759483
+    },
+    {
+     "budget": 32768,
+     "functions": 138,
+     "native_bytes": 54747,
+     "cycles": 732826601.6501435,
+     "slowdown": 7.683204074298481
+    },
+    {
+     "budget": 49152,
+     "functions": 164,
+     "native_bytes": 74529,
+     "cycles": 534888647.3192928,
+     "slowdown": 5.607955040286014
+    },
+    {
+     "budget": 65536,
+     "functions": 210,
+     "native_bytes": 101337,
+     "cycles": 484015162.6568967,
+     "slowdown": 5.0745800730676605
+    },
+    {
+     "budget": 98304,
+     "functions": 256,
+     "native_bytes": 145369,
+     "cycles": 446429858.5424626,
+     "slowdown": 4.680522923592577
+    },
+    {
+     "budget": 131072,
+     "functions": 340,
+     "native_bytes": 205688,
+     "cycles": 108708386.98340476,
+     "slowdown": 1.1397358118558794
+    },
+    {
+     "budget": 196608,
+     "functions": 515,
+     "native_bytes": 308100,
+     "cycles": 100978548.28578904,
+     "slowdown": 1.0586935461391875
+    }
+   ]
+  },
+  {
+   "label": "n5.cg (chosen on the others)",
+   "all_native": 171109784.93170953,
+   "all_bytecode": 2847233705.3222346,
+   "platform": 2695837.53759585,
+   "rows": [
+    {
+     "budget": 0,
+     "functions": 0,
+     "native_bytes": 0,
+     "cycles": 2847233705.3222346,
+     "slowdown": 16.63980646377748
+    },
+    {
+     "budget": 4096,
+     "functions": 58,
+     "native_bytes": 8206,
+     "cycles": 1557706455.8897362,
+     "slowdown": 9.103549843811807
+    },
+    {
+     "budget": 8192,
+     "functions": 72,
+     "native_bytes": 12390,
+     "cycles": 1466331225.9001596,
+     "slowdown": 8.569534620626033
+    },
+    {
+     "budget": 16384,
+     "functions": 89,
+     "native_bytes": 28571,
+     "cycles": 1041334543.7536013,
+     "slowdown": 6.085768526733882
+    },
+    {
+     "budget": 24576,
+     "functions": 108,
+     "native_bytes": 44078,
+     "cycles": 807328175.3354793,
+     "slowdown": 4.718188241880419
+    },
+    {
+     "budget": 32768,
+     "functions": 129,
+     "native_bytes": 57486,
+     "cycles": 668399947.6969887,
+     "slowdown": 3.906263735669759
+    },
+    {
+     "budget": 49152,
+     "functions": 173,
+     "native_bytes": 79453,
+     "cycles": 495246186.65085065,
+     "slowdown": 2.8943183281336307
+    },
+    {
+     "budget": 65536,
+     "functions": 217,
+     "native_bytes": 105525,
+     "cycles": 358441600.3755287,
+     "slowdown": 2.094804809196528
+    },
+    {
+     "budget": 98304,
+     "functions": 258,
+     "native_bytes": 146704,
+     "cycles": 265976421.28593543,
+     "slowdown": 1.5544197042389334
+    },
+    {
+     "budget": 131072,
+     "functions": 342,
+     "native_bytes": 203013,
+     "cycles": 193386470.53986087,
+     "slowdown": 1.130189431405352
+    },
+    {
+     "budget": 196608,
+     "functions": 519,
+     "native_bytes": 307271,
+     "cycles": 177889424.75385347,
+     "slowdown": 1.0396215787709027
+    }
+   ]
+  },
+  {
+   "label": "n6.cg (chosen on the others)",
+   "all_native": 137849876.24353054,
+   "all_bytecode": 2286248766.1029973,
+   "platform": 2455017.7001444283,
+   "rows": [
+    {
+     "budget": 0,
+     "functions": 0,
+     "native_bytes": 0,
+     "cycles": 2286248766.1029973,
+     "slowdown": 16.58506215895347
+    },
+    {
+     "budget": 4096,
+     "functions": 58,
+     "native_bytes": 8206,
+     "cycles": 1336843979.411456,
+     "slowdown": 9.697825024157
+    },
+    {
+     "budget": 8192,
+     "functions": 74,
+     "native_bytes": 12568,
+     "cycles": 1264962805.7602594,
+     "slowdown": 9.176379698198138
+    },
+    {
+     "budget": 16384,
+     "functions": 90,
+     "native_bytes": 29050,
+     "cycles": 858156941.8250425,
+     "slowdown": 6.2253007779926595
+    },
+    {
+     "budget": 24576,
+     "functions": 107,
+     "native_bytes": 43871,
+     "cycles": 642064664.6871896,
+     "slowdown": 4.657709402313101
+    },
+    {
+     "budget": 32768,
+     "functions": 128,
+     "native_bytes": 57651,
+     "cycles": 509076581.2942627,
+     "slowdown": 3.692978152515057
+    },
+    {
+     "budget": 49152,
+     "functions": 172,
+     "native_bytes": 80257,
+     "cycles": 371231544.9084457,
+     "slowdown": 2.693013262141888
+    },
+    {
+     "budget": 65536,
+     "functions": 218,
+     "native_bytes": 105555,
+     "cycles": 283769559.8749357,
+     "slowdown": 2.0585405486590225
+    },
+    {
+     "budget": 98304,
+     "functions": 260,
+     "native_bytes": 149190,
+     "cycles": 207332497.9316586,
+     "slowdown": 1.5040455862679019
+    },
+    {
+     "budget": 131072,
+     "functions": 340,
+     "native_bytes": 202659,
+     "cycles": 154125143.92188337,
+     "slowdown": 1.1180651598816118
+    },
+    {
+     "budget": 196608,
+     "functions": 516,
+     "native_bytes": 306427,
+     "cycles": 141912928.8515741,
+     "slowdown": 1.029474474107366
+    }
+   ]
+  },
+  {
+   "label": "n9.cg (chosen on the others)",
+   "all_native": 87145104.00987972,
+   "all_bytecode": 1443969711.8629339,
+   "platform": 1607840.335336722,
+   "rows": [
+    {
+     "budget": 0,
+     "functions": 0,
+     "native_bytes": 0,
+     "cycles": 1443969711.8629339,
+     "slowdown": 16.56971700555007
+    },
+    {
+     "budget": 4096,
+     "functions": 58,
+     "native_bytes": 8206,
+     "cycles": 874896599.5493575,
+     "slowdown": 10.039538187368159
+    },
+    {
+     "budget": 8192,
+     "functions": 72,
+     "native_bytes": 12390,
+     "cycles": 824940245.2459587,
+     "slowdown": 9.46628332846369
+    },
+    {
+     "budget": 16384,
+     "functions": 89,
+     "native_bytes": 28571,
+     "cycles": 575977490.1319566,
+     "slowdown": 6.609407340504838
+    },
+    {
+     "budget": 24576,
+     "functions": 109,
+     "native_bytes": 43961,
+     "cycles": 444037005.5740022,
+     "slowdown": 5.095375243612783
+    },
+    {
+     "budget": 32768,
+     "functions": 129,
+     "native_bytes": 56982,
+     "cycles": 347072442.9248482,
+     "slowdown": 3.982695836653087
+    },
+    {
+     "budget": 49152,
+     "functions": 171,
+     "native_bytes": 79526,
+     "cycles": 254895521.6827709,
+     "slowdown": 2.9249551604628663
+    },
+    {
+     "budget": 65536,
+     "functions": 216,
+     "native_bytes": 105097,
+     "cycles": 189288083.65509474,
+     "slowdown": 2.172102332147483
+    },
+    {
+     "budget": 98304,
+     "functions": 261,
+     "native_bytes": 150107,
+     "cycles": 140081229.08356315,
+     "slowdown": 1.607448068082884
+    },
+    {
+     "budget": 131072,
+     "functions": 339,
+     "native_bytes": 205921,
+     "cycles": 99996021.54398125,
+     "slowdown": 1.1474657432578725
+    },
+    {
+     "budget": 196608,
+     "functions": 516,
+     "native_bytes": 306663,
+     "cycles": 91498353.72962663,
+     "slowdown": 1.0499540366519429
+    }
+   ]
+  },
+  {
+   "label": "n12.cg (chosen on the others)",
+   "all_native": 152953011.32339233,
+   "all_bytecode": 2545104657.147526,
+   "platform": 2417303.045489106,
+   "rows": [
+    {
+     "budget": 0,
+     "functions": 0,
+     "native_bytes": 0,
+     "cycles": 2545104657.147526,
+     "slowdown": 16.639781297056963
+    },
+    {
+     "budget": 4096,
+     "functions": 58,
+     "native_bytes": 8206,
+     "cycles": 1313318117.2024994,
+     "slowdown": 8.586415565403406
+    },
+    {
+     "budget": 8192,
+     "functions": 73,
+     "native_bytes": 12487,
+     "cycles": 1231594846.0088701,
+     "slowdown": 8.052112445206317
+    },
+    {
+     "budget": 16384,
+     "functions": 90,
+     "native_bytes": 29172,
+     "cycles": 777706636.3926255,
+     "slowdown": 5.0846114742278665
+    },
+    {
+     "budget": 24576,
+     "functions": 107,
+     "native_bytes": 43887,
+     "cycles": 628517690.4864659,
+     "slowdown": 4.10922076687706
+    },
+    {
+     "budget": 32768,
+     "functions": 129,
+     "native_bytes": 56677,
+     "cycles": 534663641.9211413,
+     "slowdown": 3.4956071625859577
+    },
+    {
+     "budget": 49152,
+     "functions": 177,
+     "native_bytes": 82456,
+     "cycles": 394886188.4843829,
+     "slowdown": 2.5817483753194326
+    },
+    {
+     "budget": 65536,
+     "functions": 218,
+     "native_bytes": 105555,
+     "cycles": 294883948.9461595,
+     "slowdown": 1.9279381713033361
+    },
+    {
+     "budget": 98304,
+     "functions": 258,
+     "native_bytes": 147125,
+     "cycles": 217725520.24485466,
+     "slowdown": 1.4234797887340198
+    },
+    {
+     "budget": 131072,
+     "functions": 339,
+     "native_bytes": 205517,
+     "cycles": 165732682.48006,
+     "slowdown": 1.0835529228623508
+    },
+    {
+     "budget": 196608,
+     "functions": 519,
+     "native_bytes": 308776,
+     "cycles": 156415899.03190288,
+     "slowdown": 1.0226402061557904
+    }
+   ]
+  },
+  {
+   "label": "n14.cg (chosen on the others)",
+   "all_native": 424905755.936464,
+   "all_bytecode": 7138751387.519064,
+   "platform": 2366698.595503666,
+   "rows": [
+    {
+     "budget": 0,
+     "functions": 0,
+     "native_bytes": 0,
+     "cycles": 7138751387.519064,
+     "slowdown": 16.80078767534163
+    },
+    {
+     "budget": 4096,
+     "functions": 59,
+     "native_bytes": 8216,
+     "cycles": 3714188191.2991033,
+     "slowdown": 8.741204701059603
+    },
+    {
+     "budget": 8192,
+     "functions": 73,
+     "native_bytes": 12487,
+     "cycles": 3379651705.188458,
+     "slowdown": 7.953885439230943
+    },
+    {
+     "budget": 16384,
+     "functions": 90,
+     "native_bytes": 28529,
+     "cycles": 2052550401.269199,
+     "slowdown": 4.830601545383904
+    },
+    {
+     "budget": 24576,
+     "functions": 107,
+     "native_bytes": 44913,
+     "cycles": 1539019292.5835662,
+     "slowdown": 3.6220250516297905
+    },
+    {
+     "budget": 32768,
+     "functions": 133,
+     "native_bytes": 57426,
+     "cycles": 1257707070.718457,
+     "slowdown": 2.9599671295262975
+    },
+    {
+     "budget": 49152,
+     "functions": 169,
+     "native_bytes": 79631,
+     "cycles": 993647694.2411088,
+     "slowdown": 2.338513141699329
+    },
+    {
+     "budget": 65536,
+     "functions": 218,
+     "native_bytes": 105555,
+     "cycles": 724485085.1846765,
+     "slowdown": 1.7050488845178375
+    },
+    {
+     "budget": 98304,
+     "functions": 255,
+     "native_bytes": 144245,
+     "cycles": 560443417.3526499,
+     "slowdown": 1.3189828791974585
+    },
+    {
+     "budget": 131072,
+     "functions": 342,
+     "native_bytes": 205596,
+     "cycles": 437810926.5280173,
+     "slowdown": 1.0303718422526689
+    },
+    {
+     "budget": 196608,
+     "functions": 519,
+     "native_bytes": 302646,
+     "cycles": 427781226.2642295,
+     "slowdown": 1.0067673131926116
+    }
+   ]
+  },
+  {
+   "label": "s1.cg (chosen on the others)",
+   "all_native": 4854950381.025651,
+   "all_bytecode": 81823359199.40195,
+   "platform": 6444935.079846307,
+   "rows": [
+    {
+     "budget": 0,
+     "functions": 0,
+     "native_bytes": 0,
+     "cycles": 81823359199.40195,
+     "slowdown": 16.853593297098957
+    },
+    {
+     "budget": 4096,
+     "functions": 60,
+     "native_bytes": 8178,
+     "cycles": 29595222752.660786,
+     "slowdown": 6.095885731052216
+    },
+    {
+     "budget": 8192,
+     "functions": 71,
+     "native_bytes": 15374,
+     "cycles": 29149790500.651245,
+     "slowdown": 6.004137676581793
+    },
+    {
+     "budget": 16384,
+     "functions": 86,
+     "native_bytes": 28393,
+     "cycles": 27333507450.73704,
+     "slowdown": 5.630028178570714
+    },
+    {
+     "budget": 24576,
+     "functions": 105,
+     "native_bytes": 43962,
+     "cycles": 25330532081.095222,
+     "slowdown": 5.217464668659276
+    },
+    {
+     "budget": 32768,
+     "functions": 129,
+     "native_bytes": 57374,
+     "cycles": 23939432134.99523,
+     "slowdown": 4.930932400165502
+    },
+    {
+     "budget": 49152,
+     "functions": 166,
+     "native_bytes": 81961,
+     "cycles": 23245373477.568718,
+     "slowdown": 4.787973440144187
+    },
+    {
+     "budget": 65536,
+     "functions": 212,
+     "native_bytes": 103254,
+     "cycles": 19881497262.103535,
+     "slowdown": 4.095097931341451
+    },
+    {
+     "budget": 98304,
+     "functions": 250,
+     "native_bytes": 151079,
+     "cycles": 19489916011.943718,
+     "slowdown": 4.014441854671706
+    },
+    {
+     "budget": 131072,
+     "functions": 337,
+     "native_bytes": 204839,
+     "cycles": 19285877780.626297,
+     "slowdown": 3.972415012932014
+    },
+    {
+     "budget": 196608,
+     "functions": 529,
+     "native_bytes": 308197,
+     "cycles": 19033119649.55471,
+     "slowdown": 3.920353073831786
+    }
+   ]
+  },
+  {
+   "label": "q1.cg (chosen on the others)",
+   "all_native": 1223629180.8937964,
+   "all_bytecode": 19958590423.79622,
+   "platform": 49035185.966006614,
+   "rows": [
+    {
+     "budget": 0,
+     "functions": 0,
+     "native_bytes": 0,
+     "cycles": 19958590423.79622,
+     "slowdown": 16.310979449850585
+    },
+    {
+     "budget": 4096,
+     "functions": 57,
+     "native_bytes": 8072,
+     "cycles": 10717063396.491213,
+     "slowdown": 8.758424172806148
+    },
+    {
+     "budget": 8192,
+     "functions": 71,
+     "native_bytes": 15738,
+     "cycles": 10123905905.028814,
+     "slowdown": 8.273671520021969
+    },
+    {
+     "budget": 16384,
+     "functions": 86,
+     "native_bytes": 28381,
+     "cycles": 7370113072.330321,
+     "slowdown": 6.023158966302882
+    },
+    {
+     "budget": 24576,
+     "functions": 102,
+     "native_bytes": 43202,
+     "cycles": 6750250390.963525,
+     "slowdown": 5.516581736006675
+    },
+    {
+     "budget": 32768,
+     "functions": 132,
+     "native_bytes": 54256,
+     "cycles": 6324004291.303452,
+     "slowdown": 5.168235924779189
+    },
+    {
+     "budget": 49152,
+     "functions": 169,
+     "native_bytes": 82889,
+     "cycles": 3512538883.52567,
+     "slowdown": 2.870590975086052
+    },
+    {
+     "budget": 65536,
+     "functions": 213,
+     "native_bytes": 103314,
+     "cycles": 2776755168.1243696,
+     "slowdown": 2.269278316896706
+    },
+    {
+     "budget": 98304,
+     "functions": 251,
+     "native_bytes": 152727,
+     "cycles": 2309570007.032985,
+     "slowdown": 1.8874754240054707
+    },
+    {
+     "budget": 131072,
+     "functions": 346,
+     "native_bytes": 205532,
+     "cycles": 1706599696.4306254,
+     "slowdown": 1.3947033325766591
+    },
+    {
+     "budget": 196608,
+     "functions": 546,
+     "native_bytes": 306774,
+     "cycles": 1301988451.0285387,
+     "slowdown": 1.0640384124196065
+    }
+   ]
+  },
+  {
+   "label": "r1.cg (chosen on the others)",
+   "all_native": 4571051697.695174,
+   "all_bytecode": 75323032031.02774,
+   "platform": 117770038.92330153,
+   "rows": [
+    {
+     "budget": 0,
+     "functions": 0,
+     "native_bytes": 0,
+     "cycles": 75323032031.02774,
+     "slowdown": 16.47827174411685
+    },
+    {
+     "budget": 4096,
+     "functions": 57,
+     "native_bytes": 8142,
+     "cycles": 35549157026.263214,
+     "slowdown": 7.7770192457433565
+    },
+    {
+     "budget": 8192,
+     "functions": 73,
+     "native_bytes": 12487,
+     "cycles": 33142905436.950768,
+     "slowdown": 7.250608312669524
+    },
+    {
+     "budget": 16384,
+     "functions": 88,
+     "native_bytes": 28888,
+     "cycles": 22720589646.027214,
+     "slowdown": 4.97053876189662
+    },
+    {
+     "budget": 24576,
+     "functions": 105,
+     "native_bytes": 44030,
+     "cycles": 19664559737.246105,
+     "slowdown": 4.301977102372614
+    },
+    {
+     "budget": 32768,
+     "functions": 133,
+     "native_bytes": 55865,
+     "cycles": 16945031319.055872,
+     "slowdown": 3.70703121288257
+    },
+    {
+     "budget": 49152,
+     "functions": 169,
+     "native_bytes": 82615,
+     "cycles": 12223128083.360678,
+     "slowdown": 2.6740297182645847
+    },
+    {
+     "budget": 65536,
+     "functions": 214,
+     "native_bytes": 104368,
+     "cycles": 9364862301.367382,
+     "slowdown": 2.0487325282471325
+    },
+    {
+     "budget": 98304,
+     "functions": 254,
+     "native_bytes": 153029,
+     "cycles": 7268275560.555555,
+     "slowdown": 1.5900663657381913
+    },
+    {
+     "budget": 131072,
+     "functions": 338,
+     "native_bytes": 205062,
+     "cycles": 5495516535.2100525,
+     "slowdown": 1.2022433563770487
+    },
+    {
+     "budget": 196608,
+     "functions": 530,
+     "native_bytes": 309182,
+     "cycles": 4799165309.538988,
+     "slowdown": 1.0499039667302021
+    }
+   ]
+  },
+  {
+   "label": "r2.cg (chosen on the others)",
+   "all_native": 2151339547.4276814,
+   "all_bytecode": 35459812219.99107,
+   "platform": 52001187.39061284,
+   "rows": [
+    {
+     "budget": 0,
+     "functions": 0,
+     "native_bytes": 0,
+     "cycles": 35459812219.99107,
+     "slowdown": 16.482666468149922
+    },
+    {
+     "budget": 4096,
+     "functions": 57,
+     "native_bytes": 8152,
+     "cycles": 19879538178.915077,
+     "slowdown": 9.240539552524234
+    },
+    {
+     "budget": 8192,
+     "functions": 70,
+     "native_bytes": 12242,
+     "cycles": 18745488310.82028,
+     "slowdown": 8.71340292760105
+    },
+    {
+     "budget": 16384,
+     "functions": 87,
+     "native_bytes": 28596,
+     "cycles": 12983736913.861914,
+     "slowdown": 6.0351872066807575
+    },
+    {
+     "budget": 24576,
+     "functions": 106,
+     "native_bytes": 44576,
+     "cycles": 9630419202.343475,
+     "slowdown": 4.476475698063747
+    },
+    {
+     "budget": 32768,
+     "functions": 128,
+     "native_bytes": 56627,
+     "cycles": 7315812066.748185,
+     "slowdown": 3.4005845685752267
+    },
+    {
+     "budget": 49152,
+     "functions": 168,
+     "native_bytes": 82892,
+     "cycles": 5818717111.242879,
+     "slowdown": 2.7046949042517325
+    },
+    {
+     "budget": 65536,
+     "functions": 214,
+     "native_bytes": 104415,
+     "cycles": 4673161970.218338,
+     "slowdown": 2.1722103216137847
+    },
+    {
+     "budget": 98304,
+     "functions": 245,
+     "native_bytes": 152170,
+     "cycles": 3663126640.258449,
+     "slowdown": 1.7027189616062164
+    },
+    {
+     "budget": 131072,
+     "functions": 333,
+     "native_bytes": 205574,
+     "cycles": 3080591047.942681,
+     "slowdown": 1.4319408814968744
+    },
+    {
+     "budget": 196608,
+     "functions": 534,
+     "native_bytes": 308636,
+     "cycles": 2598154668.208783,
+     "slowdown": 1.2076915851406862
+    }
+   ]
+  }
+ ]
+}

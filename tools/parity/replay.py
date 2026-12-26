@@ -72,11 +72,22 @@ def idle_c64(v, lo, hi, deadline):
     return False
 
 
-def keys_c64(keys, lo, hi, limit=600):
+JIFFIES = []      # --clock: the jiffies each keys_c64 call's keys took
+
+
+def jiffy(v):
+    b = v.mem_get(0xa0, 3)
+    return b[0] << 16 | b[1] << 8 | b[2]
+
+
+def keys_c64(keys, lo, hi, limit=600, clock=False):
     v = vm.Vice(int(os.environ.get('VICE_PORT', vm.DEFAULT_PORT)))
     # Sampling the PC usually finds the KERNAL, outside this seven-byte loop.
     _, cp = v.cmd(vm.CMD_CHECKPOINT_SET, struct.pack('<HHBBBB', lo, lo, 1, 1, 4, 0))
     try:
+        # the emulator is stopped from the checkpoint command until idle_c64 resumes it, and
+        # again from each stop at the key wait, so the clock sees only the game's work
+        t0 = jiffy(v) if clock else 0
         data = vm.ascii_to_petscii(keys)
         deadline = time.monotonic() + limit
         for i in range(0, len(data), 10):
@@ -87,6 +98,8 @@ def keys_c64(keys, lo, hi, limit=600):
             v.mem_set(0xc6, [len(chunk)])
             if not idle_c64(v, lo, hi, deadline):
                 return False
+        if clock:
+            JIFFIES.append((jiffy(v) - t0) % 0x4F1A01)  # the KERNAL clears it at 24 hours
         return True
     except TimeoutError:
         return False
@@ -128,6 +141,11 @@ def main():
     ap.add_argument('--heap', action='store_true',
                     help="a -dNH_HEAPWATCH build: print the near heap's low-water marks (the "
                          "least free, the least largest free block) every 250 commands and at the end")
+    ap.add_argument('--clock', metavar='OUT.json',  # the C64 only
+                    help="the C64's jiffy clock ($A0-$A2, the KERNAL's 60 Hz IRQ) read after each "
+                         "command, written as jiffies per command: the emulator is stopped at each "
+                         "key wait, so the clock counts only the game's own work "
+                         "(docs/PLAY-TRACE.md)")
     a = ap.parse_args()
     d = json.load(open(a.log))
     table = json.load(open(a.symbols)) if a.symbols else None
@@ -148,9 +166,9 @@ def main():
     def show_screens(entry, raw):
         print('--- host ---\n%s\n--- C64 ---\n%s' % (entry['screen'], raw))
 
-    def type_keys(keys, limit=600):
+    def type_keys(keys, limit=600, clock=False):
         if c64:
-            return keys_c64(keys, lo, hi, limit)
+            return keys_c64(keys, lo, hi, limit, clock)
         vice('keys', keys)
         return idle(lo, hi, limit)
 
@@ -186,9 +204,16 @@ def main():
     else:
         vice('keys', name)
     t0 = time.time()
+    jiffies = JIFFIES
+
     def done(rc):
         if a.heap:
             print(heap(), flush=True)
+        if a.clock:
+            json.dump({'log': a.log, 'build': a.build, 'hz': 60, 'jiffies': jiffies},
+                      open(a.clock, 'w'))
+            print('%d commands, %d jiffies (%.1f s at 60 Hz)' % (len(jiffies), sum(jiffies),
+                                                                 sum(jiffies) / 60.0))
         return rc
 
     for i, e in enumerate(log):
@@ -200,7 +225,7 @@ def main():
                 print('--- after %r: generator state %s' % (x, state()))
                 print('\n'.join(norm(screen())))
             return done(0)
-        if not type_keys(e.get('c128_keys', e['keys'])):
+        if not type_keys(e.get('c128_keys', e['keys']), clock=bool(a.clock)):
             print('command %d (keys %r): the %s did not come back to a key wait%s' % (
                 i, e['keys'], machine, ' (the host game ended here)' if e.get('eof') else ''))
             if c64:

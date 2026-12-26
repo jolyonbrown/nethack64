@@ -1283,11 +1283,30 @@ Add new tasks at the bottom of the right section.
           bench: ours 0.55 of native, Oscar64 `-bc` 1.02. Codex reproduced it; its two
           runtime bugs and five harness fixes taken, its four blockers for a real build
           recorded. Found compat #133 (r123).
-        - [ ] The bytecode's next steps, host only: (a) a trace of what play runs (call
-          counts over a scripted game) to size a native/bytecode split; (b) a speed pass on
-          the interpreter, with `vmbench.py` as the yardstick; (c) one data layout shared
-          with the native build (`docs/BYTECODE-ENCODER.md`, "What a real build still has
-          to solve").
+        - [x] 2026-12-26 **The play trace** (`docs/PLAY-TRACE.md`, `tools/measure/trace/`
+          `play_trace.py`, `calibrate.py`, `split.py`, `tools/host-build.sh --clang-cg`,
+          `replay.py --clock`; Jolyon: "Happy to follow your recommendation"): eleven
+          recorded games replayed under callgrind on a no-inline clang build, the generator
+          matching the log at every command; host instructions turned into C64 cycles by a
+          fit on the bench's 32 cases. On that model, about 150 KB native with the rest as
+          bytecode is 1.4 times all-native over ten games; most held-out games stay under 2
+          (b1, BotHack's 19,744 commands, 1.49), but s1 (a pet's path-finding hot nowhere
+          else) is 4 and n4 has a sharp cutoff at `getpos`. The C64 replays of n5, s1 and q1,
+          clocked with the jiffy clock: 1,107 s, 10,350 s and 8,911 s; the model's game code
+          is 14-16% of that in n5 and q1, the rest not yet measured. Codex reviewed it: the
+          first draft's multiply win withdrawn (`dist2` already has a square table on the C64),
+          the calibration's limits and the residual stated, three tool bugs fixed.
+        - [ ] The bytecode's next steps: (b) a speed pass on the interpreter, with
+          `vmbench.py` as the yardstick; (c) one data layout shared with the native build
+          (`docs/BYTECODE-ENCODER.md`, "What a real build still has to solve"); (d) a
+          footprint check of a hybrid (the 150 KB set's bytes beside the stream, against the
+          build line).
+        - [ ] **The C64's time by function** (Jolyon, 2026-12-26: "start with the multiply,
+          then the platform timing then whatever you think"; the multiply turned out to be
+          done already): a profile of sq7h in VICE over a replayed game, the runtime, far
+          data, bank calls, REU loads and the screen included, to say where the 84% the play
+          trace's model does not explain goes; then hand-written assembly where it pays,
+          each candidate timed in VICE and checked by the replays.
         - [x] 2026-12-24 **Compiler findings from the VIC-II demo lab** (Jolyon's new demo
           project, which builds with this pin): compat #129-#131 (r119-r121: a discarded
           volatile read dropped; `__hwinterrupt` saving the wrong index register; an indexed
@@ -1295,7 +1314,9 @@ Add new tasks at the bottom of the right section.
           reaches NetHack. 2026-12-25: the `__hwinterrupt` fix joined the pin as commit 132
           (Jolyon: "Yes please"; ADR-0007), far51 is the far series on it: autotest 1,821
           emulations clean, corpus changes only the two interrupt programs, repros 73 of
-          122, our programs byte-identical, `make test` 6/6.
+          122, our programs byte-identical, `make test` 6/6. 2026-12-26: its F3b, the lost
+          read with one index, is r124 under compat #131 (upstream main 767a772 fixes both
+          forms, the demo lab's check); repros 73 of 124.
         - [x] The game's end on the C64: it printed "reset the C128" and ran the C128's
           reset (`sta $ff00`), which on the C64 hangs in the KERNAL with BASIC's cold start
           running into the EasyFlash's ROMH. A C64 sequence (`$01` = `$37`, `$de02` = `$04`,

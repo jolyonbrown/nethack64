@@ -20,7 +20,8 @@ How small the game could get is being measured, without changing it yet: a
 now a [real encoder](docs/BYTECODE-ENCODER.md) for the whole game: about 0.36, verified and
 tested against the IR it came from. Its [6502 interpreter](docs/BYTECODE-VM6502.md) runs real
 NetHack functions in VICE, 16 times slower than native so far: small, but only for code
-that play seldom runs.
+that play seldom runs. A [trace of recorded games](docs/PLAY-TRACE.md) says how much would
+have to stay native: on its model, about 150 KB keeps most games within 1.5 to 2 times.
 
 ![Agent the Valkyrie on Dlvl 1 in x64sc, with her dog and gold nearby](docs/img/c64-dlvl1-2026-12-14.png)
 

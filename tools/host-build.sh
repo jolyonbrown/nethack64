@@ -40,6 +40,11 @@
 #                                        $NH_CALLS_OUT (gcc -finstrument-functions, no inlining,
 #                                        tools/measure/trace/nh_calls.c), installed to
 #                                        build/host-calls-install, for tools/measure/trace/window.py
+#   tools/host-build.sh --clang-cg       --clang's build without inlining or sibling calls,
+#                                        installed to build/host-cg-install: plays the same game
+#                                        as --clang for the same keys, under valgrind's callgrind,
+#                                        with each C call seen as the C64's would be
+#                                        (tools/trace/play_trace.py)
 #
 # Needs: gcc, make, ncurses headers, bison/yacc, flex/lex.
 set -euo pipefail
@@ -59,6 +64,8 @@ elif [ "${1:-}" = "--trace" ]; then
   H=build/host-trace; INSTALL=host-trace-install; TRACE=1
 elif [ "${1:-}" = "--clang" ]; then
   H=build/host-clang; INSTALL=host-clang-install; CLANG=1
+elif [ "${1:-}" = "--clang-cg" ]; then
+  H=build/host-cg; INSTALL=host-cg-install; CLANG=1; CG=1
 elif [ "${1:-}" = "--calls" ]; then
   # the C64's screen layer as --video, every call and return recorded: the bank window's
   # loads are simulated from the calls (tools/measure/trace/window.py)
@@ -103,6 +110,10 @@ if [ -n "${CLANG:-}" ]; then
   # signal(SIGWINCH, winch))
   sed -i "1i CC = clang" src/Makefile
   sed -i "s|^CFLAGS = -O -g |CFLAGS = -O -g -Wno-incompatible-function-pointer-types |" src/Makefile
+  if [ -n "${CG:-}" ]; then
+    # no inlining and no sibling calls, so callgrind sees each C call as the C64 makes it
+    sed -i "s|^CFLAGS = -O -g |CFLAGS = -O -g -fno-inline -fno-optimize-sibling-calls |" src/Makefile
+  fi
 fi
 if [ -n "${CALLS:-}" ]; then
   # no inlining and no sibling calls, so that each C call is seen as the C64's would be;
