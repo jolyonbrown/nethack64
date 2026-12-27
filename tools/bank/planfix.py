@@ -9,8 +9,9 @@ which functions share its bank (a call within a bank is direct, one to another b
 through a trampoline), so a plan built from one build's sizes can overflow a few banks in
 the next.  Re-planning regroups everything and shifts the sizes again.  This keeps the plan
 and, for each bank whose objects the build left unplaced (tools/bank/build_c64.py reports
-them), moves the functions with the fewest calls inside their bank (from the host game's
-profile, tools/profile_play.py) to the bank with the least room that takes each (best fit), until the bank has its
+them), moves the functions with the fewest calls (from the host game's profile, tools/profile_play.py,
+by default the one warmplan.py recorded in the plan) to the bank with the least room that takes
+each (best fit; a cartridge bank for one the profile sees run, if one has room), until the bank has its
 overflow plus --slack bytes to spare (less in a bank whose biggest function leaves less).  Sizes come from tools/measure/wholesizes.py
 --with-literals on the same build.
 A function the plan's "cartridge" list names (or its file) moves only to another
@@ -32,7 +33,7 @@ import json
 import re
 import sys
 
-from profarcs import load_arcs
+from profarcs import load_arcs, summary
 
 BANK = 16384
 # the HAL's files stay in their bank: their public functions switch the I/O in (src/hal/io128.h)
@@ -57,7 +58,8 @@ def main():
     ap.add_argument("--plan", required=True)
     ap.add_argument("--map", required=True)
     ap.add_argument("--graph", required=True)
-    ap.add_argument("--profile", default="build/profile-arcs.json")
+    ap.add_argument("--profile", help="the play profile; default the one warmplan.py recorded "
+                    "in the plan, else build/profile-arcs.json")
     ap.add_argument("--out", required=True)
     ap.add_argument("--slack", type=int, default=256)
     ap.add_argument("--oversized", action="store_true")
@@ -83,16 +85,25 @@ def main():
             if n > 0:
                 (left if m.group(1) is None else placed)[int(m.group(6))] += n
 
+    # the profile warmplan planned with: sq10's planfix rounds read the older 6,000-key one
+    # (build/profile-arcs.json), where find_ac is cold, and moved it to an REU bank, which cost
+    # 18,000 copies in the 11 games' profile (2.7 a key)
+    profile = a.profile or plan.get("profile") or "build/profile-arcs.json"
     arcs = collections.Counter()
     try:
-        for u, cs in load_arcs(a.profile, size).items():   # inlined and renamed: profarcs.py
+        rep = {}
+        for u, cs in load_arcs(profile, size, rep).items():   # inlined and renamed: profarcs.py
             for v, n in cs.items():
                 arcs[(u, v)] += n
-    except OSError:
-        pass
+        print("profile %s: %s" % (profile, summary(rep)))
+    except OSError as e:
+        print("no profile (%s): every function reads as cold" % e)
     bank_of = {k.split(":", 1)[1]: b for k, b in plan["banks"].items()}
-    inside = collections.Counter()
+    inside, heat = collections.Counter(), collections.Counter()
     for (u, v), n in arcs.items():
+        if u != v:
+            heat[u] += n
+            heat[v] += n
         if u in bank_of and bank_of.get(v) == bank_of[u]:
             inside[u] += n
             inside[v] += n
@@ -197,7 +208,10 @@ def main():
         need = left[b] + slack[b]
         members = [k for k, bk in plan["banks"].items() if bk == b and size.get(k.split(":", 1)[1])
                    and k.split(":", 1)[0] not in PINNED_FILES]
-        members.sort(key=lambda k: (inside[k.split(":", 1)[1]], size[k.split(":", 1)[1]]))
+        # the coldest first: the calls into and out of a function, not only those inside its
+        # bank (find_ac's callers are all in other banks, so it read as the coldest of bank 1)
+        members.sort(key=lambda k: (heat[k.split(":", 1)[1]], inside[k.split(":", 1)[1]],
+                                    size[k.split(":", 1)[1]]))
         for k in members:
             if need <= 0:
                 break
@@ -209,6 +223,8 @@ def main():
                     and (t < 64 or not on_cartridge(plan, k))]
             if not fits:
                 continue
+            if heat[name] and any(t < 64 for t in fits):
+                fits = [t for t in fits if t < 64]   # a function the profile sees run stays off the REU
             to = min(fits, key=lambda t: free[t] - cost(name, t)[0])
             c, new = cost(name, to)
             plan["banks"][k] = to

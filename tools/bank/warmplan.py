@@ -29,7 +29,7 @@ import collections
 import json
 import re
 
-from profarcs import load_arcs
+from profarcs import load_arcs, summary
 
 BANK = 16384
 # never moved, as planfix.py's PINNED_FILES: the HAL's files stay in their bank (their public
@@ -84,12 +84,15 @@ def main():
     keys = prof.get("keys") or 1
     calls = collections.defaultdict(collections.Counter)   # f -> partner -> calls either way
     arcs = []
-    for caller, d in load_arcs(a.profile, funcs).items():   # inlined and renamed: profarcs.py
+    rep = {}
+    for caller, d in load_arcs(a.profile, funcs, rep).items():   # inlined and renamed: profarcs.py
         for callee, n in d.items():
             if caller != callee:
                 arcs.append((caller, callee, n))
                 calls[caller][callee] += n
                 calls[callee][caller] += n
+
+    print(summary(rep))
 
     def copies(c, f, bc, bf):
         """REU copies of n calls from c (in bank bc) to f (in bf); None is resident."""
@@ -185,6 +188,7 @@ def main():
             break
     for name, b in bank.items():
         plan["banks"][key[name]] = b
+    plan["profile"] = a.profile   # planfix.py's default, so its repairs weigh the same calls
     json.dump(plan, open(a.out, "w"), indent=1, sort_keys=True)
     after = total()
     for f, old, t, w, gain, ev in moved[:40]:
