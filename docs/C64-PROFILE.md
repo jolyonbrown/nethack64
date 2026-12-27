@@ -133,8 +133,22 @@ calls a key. From sq9 with
 move) it makes 108 moves, `dist2` to `can_reach_location`'s bank 3 first, then `mfndpos`,
 `distmin`, `online2`, ...; those calls fall to 377 a key (68% fewer) and the REU copies from
 15,457 to 10,526. Two `planfix.py` rounds then moved 41 functions out of the banks the links
-overflowed (`docs/data/bankplan-2026-12-27-c64sq10.json`, build **sq10**). *sq10's replays
-and timing: pending.*
+overflowed (`docs/data/bankplan-2026-12-27-c64sq10.json`, build **sq10**).
+
+sq10 replays all 11 games as the host, and every one takes less of the C64's time than on
+sq9: s1 13.2% less (515,073 jiffies, not 593,682; 17.1% less than sq7h), n14 3.7%, the rest
+0.6-2.4%, the set 3.3% (5,044,761 jiffies, not 5,215,962).
+
+| Game | sq7h | sq8 | sq9 | sq10 | sq10 against sq7h |
+|---|---:|---:|---:|---:|---:|
+| n5 | 66,442 | 61,690 | 61,506 | 60,403 | -9.1% |
+| q1 | 534,630 | 564,056 | 463,948 | 458,534 | -14.2% |
+| s1 | 621,017 | 594,801 | 593,682 | 515,073 | -17.1% |
+| r1 | | 2,277,879 | 1,471,274 | 1,436,051 | |
+| r2 | | 947,787 | 843,160 | 830,208 | |
+| r3 | | 1,483,078 | 1,480,312 | 1,449,324 | |
+
+(jiffies, 60 a second, over each game's logged commands; sq7h was clocked on n5, q1 and s1 only.)
 
 ## `draw`: a bake-off in assembly
 

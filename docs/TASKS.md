@@ -1336,7 +1336,8 @@ Add new tasks at the bottom of the right section.
           (`warmplan.py --cart-call 0.01 --window 400`): 108 moves from sq9, `dist2` into
           `can_reach_location`'s bank first; such calls 1,184 -> 377 a key in the profile, REU
           copies 15,457 -> 10,526 (build sq10, two `planfix.py` rounds).
-        - [ ] **sq10's replays and timing**, against sq9's (`build/trace/clock-sq9-*.json`).
+        - [x] 2026-12-27 **sq10's replays and timing**: all 11 games as the host, every one
+          faster than on sq9: s1 13.2% (17.1% against sq7h), the set 3.3%.
         - [ ] **levl in tiles of 8 by 4 squares** (`docs/C64-PROFILE.md`): a scripted rewrite
           of the 784 `levl[x][y]` uses to a macro, and the objects and monsters grids; about
           6% of the time on n5.
