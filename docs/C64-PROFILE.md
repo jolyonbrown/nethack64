@@ -112,7 +112,9 @@ cartridge bank 17 first, then `move`, `clear_cs_rows`, `inside_room`, ...) and t
 copies fall from 253,719 to 15,457 (`docs/data/bankplan-2026-12-27-c64sq9.json`, build
 **sq9**). The Mines level that took sq8 106,094 jiffies takes sq9 6,043 (sq7h 11,139), and
 q1 as a whole 463,948: 13.2% less than sq7h, 17.7% less than sq8; its other commands take
-what they took on sq8. s1 takes 593,682, 4.4% less than sq7h, as sq8.
+what they took on sq8. s1 takes 593,682, 4.4% less than sq7h, as sq8. sq9 replays all 11
+games as the host; against sq8, r1 takes 35.4% less (1,471,274 jiffies, not 2,277,879) and r2
+11.0% less, the other eight 0.1-0.4% less.
 
 ## Calls between cartridge banks
 

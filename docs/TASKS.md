@@ -1330,7 +1330,8 @@ Add new tasks at the bottom of the right section.
           link lacks (inlined or renamed `__xN`); both planners now fold them onto the link's
           names. Re-planned: 28 moves, the profile's copies 253,719 -> 15,457 (build sq9).
         - [x] 2026-12-27 **sq9's timing**: the Mines level 6,043 jiffies (sq8 106,094, sq7h
-          11,139); q1 13.2% faster than sq7h, s1 4.4%.
+          11,139); q1 13.2% faster than sq7h, s1 4.4%; all 11 games as the host, and
+          against sq8 r1 35.4% faster, q1 17.7%, r2 11.0%.
         - [x] 2026-12-27 **The planner costs calls between cartridge banks**
           (`warmplan.py --cart-call 0.01 --window 400`): 108 moves from sq9, `dist2` into
           `can_reach_location`'s bank first; such calls 1,184 -> 377 a key in the profile, REU

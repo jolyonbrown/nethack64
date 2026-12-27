@@ -133,3 +133,14 @@ code where it is), then 1 MB. The no-REU destination worth aiming at is the **C1
 cartridge**, using its bank 1; the C64 without an REU needs both the bytecode and the flash
 log, and still meets the live state's 25-40 KB. Each of these is Jolyon's to choose; each
 change to the game's behaviour or rules would need its ADR first.
+
+## Outside ideas, kept for later
+
+- **FTLC** (rysana-os/ftlc, released 2026-12-25; looked at 2026-12-27, not installed): a fast
+  C23/C++23 compiler for x86-64, arm64 and WebAssembly only, so no use as a compiler here. Its
+  makers claim binaries 1.74 times smaller than GCC's at `-O3` (unconfirmed; most of that is
+  likely its small runtime and less code growth than `-O3`'s, neither of which we have to
+  lose). The trick worth keeping is its `--facts` report: for every function its size before
+  and after optimisation, the calls it inlined, and why each call left was not inlined. An
+  Oscar64 report like that would have shown at once that `pass_one`-`pass_three` live inside
+  `mkmap` (docs/C64-PROFILE.md); `tools/bank/profarcs.py` now infers it from the link instead.
