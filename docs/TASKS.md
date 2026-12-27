@@ -1301,12 +1301,44 @@ Add new tasks at the bottom of the right section.
           (`docs/BYTECODE-ENCODER.md`, "What a real build still has to solve"); (d) a
           footprint check of a hybrid (the 150 KB set's bytes beside the stream, against the
           build line).
-        - [ ] **The C64's time by function** (Jolyon, 2026-12-26: "start with the multiply,
-          then the platform timing then whatever you think"; the multiply turned out to be
-          done already): a profile of sq7h in VICE over a replayed game, the runtime, far
-          data, bank calls, REU loads and the screen included, to say where the 84% the play
-          trace's model does not explain goes; then hand-written assembly where it pays,
-          each candidate timed in VICE and checked by the replays.
+        - [x] 2026-12-26 **The C64's time by function** (`docs/C64-PROFILE.md`,
+          `tools/measure/c64prof.py`, `farsim.py`; Jolyon, 2026-12-26: "start with the
+          multiply, then the platform timing then whatever you think"; the multiply turned out
+          to be done already): sq7h sampled once a frame in VICE over n5, q1 and s1. Far data
+          takes 29-35% of the time, NetHack's code 27-39%, the screen 3-14%, bank calls 6-17%,
+          REU code-bank copies 2-5% (a quarter of q1's first 51 commands). The far misses come
+          from the layout: levl is stored by column and read by row, so tripling the cache
+          leaves 64% of them, and tiles of 8 by 4 squares would cut 30% with the same RAM.
+        - [x] 2026-12-26 **A bank plan from the play trace** (`tools/measure/trace/arcs.py`,
+          `docs/data/bankplan-2026-12-26-c64sq8.json`, build sq8): the old plan's profile never
+          built a Mines level, so the wall functions sat in REU banks; `warmplan.py` fixed (two
+          functions evicted each other in turn) and re-run on the 11 games, the profile's REU
+          copies fall 89%. sq8 = this plan + the new `draw`; replaying the comparison set.
+        - [x] 2026-12-26 **`draw()` in assembly, from a bake-off** (Claude, gpt-6.3-astra,
+          Gemini 4 Carbon and Neon; `tools/measure/drawbench/`): Astra's second-round entry,
+          342 cycles a call against the C version's 807, the same bytes written on 8,000
+          calls; most of the gain is skipping cells that already show what is drawn (47% of
+          the game's calls). Self-test case 12. Its first game build crashed: `jmp done` went
+          to NetHack's `done()` (compat #134, r125); its labels now start `dl_`.
+        - [x] 2026-12-27 **sq8's measured gain**: all 11 games replay as on the host; n5 7%
+          and s1 4% faster than sq7h, q1 5.5% slower, all from one command (a new Mines level:
+          106,094 jiffies, not 11,139); without it q1 is 12.5% faster.
+        - [x] 2026-12-27 **The planner saw inlined functions as resident**
+          (`tools/bank/profarcs.py`): Oscar64 inlines `pass_one`-`pass_three` into `mkmap`, so
+          their 108,000 calls a profile key to `get_map` cost nothing in the plan, and sq8 put
+          the two in different REU banks. 30% of the profile's call weight named functions the
+          link lacks (inlined or renamed `__xN`); both planners now fold them onto the link's
+          names. Re-planned: 28 moves, the profile's copies 253,719 -> 15,457 (build sq9).
+        - [x] 2026-12-27 **sq9's timing**: the Mines level 6,043 jiffies (sq8 106,094, sq7h
+          11,139); q1 13.2% faster than sq7h, s1 4.4%.
+        - [x] 2026-12-27 **The planner costs calls between cartridge banks**
+          (`warmplan.py --cart-call 0.01 --window 400`): 108 moves from sq9, `dist2` into
+          `can_reach_location`'s bank first; such calls 1,184 -> 377 a key in the profile, REU
+          copies 15,457 -> 10,526 (build sq10, two `planfix.py` rounds).
+        - [ ] **sq10's replays and timing**, against sq9's (`build/trace/clock-sq9-*.json`).
+        - [ ] **levl in tiles of 8 by 4 squares** (`docs/C64-PROFILE.md`): a scripted rewrite
+          of the 784 `levl[x][y]` uses to a macro, and the objects and monsters grids; about
+          6% of the time on n5.
         - [x] 2026-12-24 **Compiler findings from the VIC-II demo lab** (Jolyon's new demo
           project, which builds with this pin): compat #129-#131 (r119-r121: a discarded
           volatile read dropped; `__hwinterrupt` saving the wrong index register; an indexed

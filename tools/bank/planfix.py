@@ -32,6 +32,8 @@ import json
 import re
 import sys
 
+from profarcs import load_arcs
+
 BANK = 16384
 # the HAL's files stay in their bank: their public functions switch the I/O in (src/hal/io128.h)
 # and then call static helpers (vdc_rd, vdc_wr, ...) that expect it in, but a call to another
@@ -83,7 +85,7 @@ def main():
 
     arcs = collections.Counter()
     try:
-        for u, cs in json.load(open(a.profile))["arcs"].items():
+        for u, cs in load_arcs(a.profile, size).items():   # inlined and renamed: profarcs.py
             for v, n in cs.items():
                 arcs[(u, v)] += n
     except OSError:

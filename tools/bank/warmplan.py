@@ -2,7 +2,7 @@
 """warmplan.py - keep the host game's hot calls off the REU banks (ADR-0008).
 
 usage: tools/bank/warmplan.py --plan P --map M --graph G [--profile PROF] --out P2
-                              [--min-calls 60] [--slack 256] [--moves 400]
+                              [--min-calls 60] [--slack 256] [--moves 400] [--cart-call 0.01] [--window 20]
 
 A bank of 64 and above lives in the REU: the bank call routine copies its 16 KB into the
 window when a call enters it, and again when a call from it returns there, about 16 ms
@@ -16,11 +16,20 @@ come from wholesizes.py's graph (G), bank fill from the build's map (M); planfix
 what the next build overflows.
 A function the plan's "cartridge" list names (or its file) is never moved out to the REU,
 and the HAL's files (PINNED_FILES) are not moved at all.
+
+The profile comes in the link's names (profarcs.py: inlined functions' calls are their
+callers', renamed statics their copies').  --cart-call N also costs a call between two
+cartridge banks, at N copies (0.01: about 160 cycles of nh_bankcall and nh_map against a
+copy's 16,450), and lets cartridge functions move too: s1's pet searches spent 17% of the
+C64's time in bank calls (docs/C64-PROFILE.md).  --window is how many of the costliest
+functions each move tries; at 20 the 0.01 run stopped after 10 moves, at 400 it made 108.
 """
 import argparse
 import collections
 import json
 import re
+
+from profarcs import load_arcs
 
 BANK = 16384
 # never moved, as planfix.py's PINNED_FILES: the HAL's files stay in their bank (their public
@@ -50,6 +59,12 @@ def main():
     ap.add_argument("--min-calls", type=int, default=60)
     ap.add_argument("--slack", type=int, default=256)
     ap.add_argument("--moves", type=int, default=400)
+    ap.add_argument("--cart-call", type=float, default=0.0,
+                    help="a call between two cartridge banks, in REU copies (about 0.01: 160 "
+                         "cycles of nh_bankcall and nh_map, against 16,450 for a copy); 0 "
+                         "leaves cartridge functions where they are")
+    ap.add_argument("--window", type=int, default=20,
+                    help="how many of the costliest functions to try each move")
     ap.add_argument("--add-banks", default="",
                     help="comma-separated empty REU banks the evicted functions may go to")
     a = ap.parse_args()
@@ -69,7 +84,7 @@ def main():
     keys = prof.get("keys") or 1
     calls = collections.defaultdict(collections.Counter)   # f -> partner -> calls either way
     arcs = []
-    for caller, d in prof["arcs"].items():
+    for caller, d in load_arcs(a.profile, funcs).items():   # inlined and renamed: profarcs.py
         for callee, n in d.items():
             if caller != callee:
                 arcs.append((caller, callee, n))
@@ -79,8 +94,16 @@ def main():
     def copies(c, f, bc, bf):
         """REU copies of n calls from c (in bank bc) to f (in bf); None is resident."""
         if bc is None or bf is None or bc == bf:
-            return (bf is not None and bf >= 64 and bc is None) * 0
-        return (bf >= 64) + (bc >= 64)
+            return 0
+        return (bf >= 64) + (bc >= 64) or a.cart_call
+
+    def reu_copies():
+        return sum(n * ((bank[c] >= 64) + (bank[f] >= 64)) for c, f, n in arcs
+                   if bank.get(c) is not None and bank.get(f) is not None and bank[c] != bank[f])
+
+    def cart_calls():
+        return sum(n for c, f, n in arcs if bank.get(c) is not None and bank.get(f) is not None
+                   and bank[c] != bank[f] and bank[c] < 64 and bank[f] < 64)
 
     def total():
         return sum(n * copies(c, f, bank.get(c), bank.get(f)) for c, f, n in arcs
@@ -92,17 +115,18 @@ def main():
 
     reu = sorted(set(b for b in bank.values() if b >= 64 and b not in fixed) |
                  set(int(x) for x in a.add_banks.split(",") if x))
-    before = total()
+    before, before_r, before_c = total(), reu_copies(), cart_calls()
     moved = []
     for _ in range(a.moves):
-        # the function in an REU bank whose calls cost the most copies
-        cand = [(cost_of(g, bank[g]), g) for g in calls if bank.get(g, 0) >= 64 and g in size
+        # the function in an REU bank (or with --cart-call any bank) whose calls cost most
+        low = 1 if a.cart_call else 64
+        cand = [(cost_of(g, bank[g]), g) for g in calls if bank.get(g, 0) >= low and g in size
                 and bank[g] not in fixed and key[g].split(":", 1)[0] not in PINNED_FILES]
         if not cand:
             break
         cand.sort(reverse=True)
         done = False
-        for w, f in cand[:20]:
+        for w, f in cand[:a.window]:
             if w < a.min_calls:
                 break
             old = bank[f]
@@ -110,7 +134,7 @@ def main():
             partner = collections.Counter()
             for p, n in calls[f].items():
                 pb = bank.get(p)
-                if pb is not None and pb < 64 and pb not in fixed:
+                if pb is not None and pb < 64 and pb not in fixed and pb != bank[f]:
                     partner[pb] += n
             for t, _ in partner.most_common(3):
                 gain = w - cost_of(f, t)
@@ -166,10 +190,13 @@ def main():
     for f, old, t, w, gain, ev in moved[:40]:
         print("  %-24s %3d -> %2d  saves %7d copies%s" % (f, old, t, gain,
               ("; out: " + ", ".join(g for g, _ in ev[:4]) + (" ..." if len(ev) > 4 else "")) if ev else ""))
+    after_r, after_c = reu_copies(), cart_calls()
     print("warmplan: %d moves; REU copies in the profile %d -> %d (%.0f -> %.0f a key, "
-          "about %.2f -> %.2f s a key at 16 ms)" % (len(moved), before, after, before / keys,
-                                                     after / keys, before / keys * 0.0164,
-                                                     after / keys * 0.0164))
+          "about %.2f -> %.2f s a key at 16 ms); calls between cartridge banks %d -> %d "
+          "(%.0f -> %.0f a key); cost %d -> %d" % (
+              len(moved), before_r, after_r, before_r / keys, after_r / keys,
+              before_r / keys * 0.0164, after_r / keys * 0.0164,
+              before_c, after_c, before_c / keys, after_c / keys, before, after))
 
 
 if __name__ == "__main__":
