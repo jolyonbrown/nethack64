@@ -1338,9 +1338,21 @@ Add new tasks at the bottom of the right section.
           copies 15,457 -> 10,526 (build sq10, two `planfix.py` rounds).
         - [x] 2026-12-27 **sq10's replays and timing**: all 11 games as the host, every one
           faster than on sq9: s1 13.2% (17.1% against sq7h), the set 3.3%.
-        - [ ] **levl in tiles of 8 by 4 squares** (`docs/C64-PROFILE.md`): a scripted rewrite
-          of the 784 `levl[x][y]` uses to a macro, and the objects and monsters grids; about
-          6% of the time on n5.
+        - [x] 2026-12-28 **b1 on sq10**: all 19,744 commands as the host, to the end of the
+          game; 1,126,866 jiffies.
+        - [x] 2026-12-28 **The planners say what they fold** (`profarcs.py`'s report, and
+          `profarcs.py PROFILE GRAPH`): it showed sq10's planfix had read the old 6,000-key
+          profile and put `find_ac` in an REU bank (18,000 copies in the 11-game profile). A
+          plan now records its profile, planfix reads it and ranks by all of a function's
+          calls (build sq11, 21 moves: all 11 games as the host, 0.3-0.9% faster than sq10).
+        - [x] 2026-12-28 **levl in groups of 8 columns** (`tools/levl_groups.py`, 831 uses to
+          `levl[x][NH_LY(y)]`, the pointer walks by hand; `farsim.py`'s `gW` layouts found
+          groups of 8 beat tiles of 8 by 4 and need no change to the objects' and monsters'
+          grids). The host build with `-DNH_LEVL_GROUPS` replays the set as its logs
+          (`tools/parity/host_replay.py`, new). Build sq12: all 11 games as the host, 1.2-5.8%
+          faster than sq10, n4 22.3% (travel); n5's far faults 25% fewer than sq11.
+        - [ ] **The C128 with the grouped level** (fc102: fc101's plan, regenerated; the C128
+          also builds with `C64` defined): link on the desktop, replay the C128 set.
         - [x] 2026-12-24 **Compiler findings from the VIC-II demo lab** (Jolyon's new demo
           project, which builds with this pin): compat #129-#131 (r119-r121: a discarded
           volatile read dropped; `__hwinterrupt` saving the wrong index register; an indexed

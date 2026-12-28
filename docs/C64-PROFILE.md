@@ -66,12 +66,20 @@ locations, objects and monsters) relaid:
 | Tiles of 16 by 2 | 33,691 | 17,418 | 12,637 |
 | Tiles of 4 by 8 | 26,398 | 19,791 | 16,394 |
 
-Tiles of 8 by 4 cut the faults by 30% with the same RAM, and halve the level's own. Done
-for real, that is a scripted rewrite of the 784 uses of `levl[x][y]` to a `LEVL(x,y)` macro
-(and the objects and monsters grids), with care at display.c's two `lev++` column walks.
-That is about 6% of the time; not started. What faults after that is mostly vision's own
-arrays in `farglob` (`could_see` 2,178, `viz_clear` 673, `left_ptrs` and `right_ptrs` about
-300 each) and the glyph buffer (818).
+Tiles of 8 by 4 cut the faults by 30% with the same RAM, and halve the level's own. What
+faults after that is mostly vision's own arrays in `farglob` (`could_see` 2,178, `viz_clear`
+673, `left_ptrs` and `right_ptrs` about 300 each) and the glyph buffer (818).
+
+**Done for the level as groups of 8 columns** (build sq12, below): one row of the group after
+another, so a row of the map touches a tenth of the level's pages and a column walk still
+steps by a constant. `farsim.py`'s `gW` layouts: on the same 60 commands, groups of 8 make
+22,103 faults at 8 frames (groups of 4 24,565, of 16 29,345; the level alone grouped 22,318),
+and need no change to the objects' and monsters' grids. `tools/levl_groups.py` rewrites the
+831 uses of `levl[x][y]` to `levl[x][NH_LY(y)]` (`NH_LY(y)` is `y * 8` on the C64, `y` on the
+host); the dozen pointer walks over `levl` were changed by hand to `NH_LYSTEP` and
+`NH_LNEXTX`. `-DNH_LEVL_GROUPS` gives the host build the same layout, and
+`tools/parity/host_replay.py` replayed the comparison set on it: every game matches its log,
+generator and screens, to the end.
 
 ## REU code banks: the plan had never seen the Mines, then missed inlining
 
@@ -149,6 +157,48 @@ sq9: s1 13.2% less (515,073 jiffies, not 593,682; 17.1% less than sq7h), n14 3.7
 | r3 | | 1,483,078 | 1,480,312 | 1,449,324 | |
 
 (jiffies, 60 a second, over each game's logged commands; sq7h was clocked on n5, q1 and s1 only.)
+
+b1, BotHack's long game, replays on sq10 as on the host: all 19,744 commands, screens and
+generator to the end of the game, in 1,126,866 jiffies (5.2 hours of the C64's time).
+
+## What the planners were reading; the level grouped
+
+`profarcs.py` folds the profile's names into the link's (functions renamed, or inlined into
+their callers), and now says what it did: against sq10's link, 40 renamed and 153 inlined
+functions folded, 29.1% of the calls. Run alone, `profarcs.py PROFILE GRAPH --top N` lists
+them. That report showed sq10's last `planfix.py` round had read the old profile of 6,000
+keys, not the 11 games warmplan used: it had moved `find_ac` to REU bank 150, which in the
+11-game profile costs 18,000 copies (2.7 a key). A plan now records its profile and planfix
+reads it; planfix ranks a bank's members by all their calls, not only those inside the bank,
+and keeps a function the profile sees run on the cartridge.
+
+**sq11**: warmplan from sq10's plan with the 11-game profile (21 moves, `find_ac` back to
+bank 58 first): REU copies in the profile 28,764 to 10,159, calls between cartridge banks 381
+to 340 a key (`docs/data/bankplan-2026-12-27-c64sq11.json`). **sq12**: sq11 with the level
+in groups of 8 columns, and a planfix round for the two banks its link overflowed
+(`docs/data/bankplan-2026-12-27-c64sq12.json`). Both replay the comparison set as the host.
+
+| Game | sq10 | sq11 | sq12 | sq12 against sq10 |
+|---|---:|---:|---:|---:|
+| n4 | 54,988 | 54,835 | 42,715 | -22.3% |
+| n5 | 60,403 | 60,127 | 58,144 | -3.7% |
+| n6 | 48,462 | 48,189 | 46,333 | -4.4% |
+| n9 | 33,371 | 33,246 | 31,719 | -5.0% |
+| n12 | 47,371 | 47,141 | 45,991 | -2.9% |
+| n14 | 110,976 | 110,693 | 107,775 | -2.9% |
+| q1 | 458,534 | 454,379 | 453,232 | -1.2% |
+| s1 | 515,073 | 513,381 | 485,288 | -5.8% |
+| r1 | 1,436,051 | 1,427,095 | 1,416,592 | -1.4% |
+| r2 | 830,208 | 825,112 | 800,896 | -3.5% |
+| r3 | 1,449,324 | 1,439,917 | R3SQ12 | R3PC |
+
+sq11 takes 0.3-0.9% less than sq10 on every game. n4 gains most from the grouping because
+most of its commands are `_>` (travel to the stairs), whose path search sweeps the level: a
+typical one falls from 149 jiffies to 95. On n5's first 60 commands (`c64prof.py faults`)
+sq12 makes 26,370 far faults against sq11's 35,143 (25% fewer; the level's own space 17,717
+to 10,318, 42% fewer), and takes 10,436 jiffies against 10,909. The 8,773 faults saved, at
+about 926 cycles each, are 494 jiffies: the time saved is the faults saved. The earlier
+estimate of 6% had overrated their share of the time; here they are about 18% of it.
 
 ## `draw`: a bake-off in assembly
 
