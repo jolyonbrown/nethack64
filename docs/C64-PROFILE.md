@@ -178,19 +178,19 @@ to 340 a key (`docs/data/bankplan-2026-12-27-c64sq11.json`). **sq12**: sq11 with
 in groups of 8 columns, and a planfix round for the two banks its link overflowed
 (`docs/data/bankplan-2026-12-27-c64sq12.json`). Both replay the comparison set as the host.
 
-| Game | sq10 | sq11 | sq12 | sq12 against sq10 |
-|---|---:|---:|---:|---:|
-| n4 | 54,988 | 54,835 | 42,715 | -22.3% |
-| n5 | 60,403 | 60,127 | 58,144 | -3.7% |
-| n6 | 48,462 | 48,189 | 46,333 | -4.4% |
-| n9 | 33,371 | 33,246 | 31,719 | -5.0% |
-| n12 | 47,371 | 47,141 | 45,991 | -2.9% |
-| n14 | 110,976 | 110,693 | 107,775 | -2.9% |
-| q1 | 458,534 | 454,379 | 453,232 | -1.2% |
-| s1 | 515,073 | 513,381 | 485,288 | -5.8% |
-| r1 | 1,436,051 | 1,427,095 | 1,416,592 | -1.4% |
-| r2 | 830,208 | 825,112 | 800,896 | -3.5% |
-| r3 | 1,449,324 | 1,439,917 | 1,426,291 | -1.6% |
+| Game | sq10 | sq11 | sq12 | sq13 | sq13 against sq10 |
+|---|---:|---:|---:|---:|---:|
+| n4 | 54,988 | 54,835 | 42,715 | 42,378 | -22.9% |
+| n5 | 60,403 | 60,127 | 58,144 | 56,761 | -6.0% |
+| n6 | 48,462 | 48,189 | 46,333 | 45,259 | -6.6% |
+| n9 | 33,371 | 33,246 | 31,719 | 30,949 | -7.3% |
+| n12 | 47,371 | 47,141 | 45,991 | 44,867 | -5.3% |
+| n14 | 110,976 | 110,693 | 107,775 | 104,037 | -6.3% |
+| q1 | 458,534 | 454,379 | 453,232 | 448,444 | -2.2% |
+| s1 | 515,073 | 513,381 | 485,288 | 474,157 | -7.9% |
+| r1 | 1,436,051 | 1,427,095 | 1,416,592 | 1,392,294 | -3.0% |
+| r2 | 830,208 | 825,112 | 800,896 | 786,249 | -5.3% |
+| r3 | 1,449,324 | 1,439,917 | 1,426,291 | 1,388,178 | -4.2% |
 
 sq11 takes 0.3-0.9% less than sq10 on every game. n4 gains most from the grouping because
 most of its commands are `_>` (travel to the stairs), whose path search sweeps the level: a
@@ -209,7 +209,13 @@ the most of the rest. `tools/levtail.py` rewrites the 198 uses of those five fie
 `NH_LT.<field>`, which is `level` on the host and, with the far level (`NH_LEVTAIL_SPLIT`,
 rm.h), a near struct of its own, `nh_levtail` (13 bytes of the 140 free below `nh_tlb`). The
 host build with `-DNH_LEVL_GROUPS -DNH_LEVTAIL_SPLIT` replays the comparison set as its logs
-and passes `host_smoke.py`. Build sq13 is sq12 with it, generated and waiting for a link.
+and passes `host_smoke.py`. Build sq13 is sq12 with it (`nh_levtail` named in the plan's
+`far_default.near`: otherwise, as a global no list names, it goes to the far default,
+`farmisc`; `docs/data/bankplan-2026-12-28-c64sq13.json`). It replays the comparison set as
+the host and takes 0.8-3.5% less than sq12 on every game (the table's sq13 column). On n5's
+first 60 commands it makes 23,735 faults (sq12 26,370), 67 of them on that page (1,172), and
+takes 10,261 jiffies (10,436): more saved than the page's own faults, because the frame it
+held now serves other pages.
 
 What still faults is vision's arrays in `farglob` (`could_see` 2,894 on the 60 commands,
 `viz_clear` 752, `left_ptrs` and `right_ptrs` 810 together) and the glyph buffer (1,087),
