@@ -170,7 +170,7 @@ wildmiss(struct monst_s *mtmp, struct attack_s *mattk) /* monster attacked your 
 		case 1: pline("%s attacks a spot beside you.", Monnam(mtmp));
 		    break;
 		case 2: pline("%s strikes at %s!", Monnam(mtmp),
-				levl[mtmp->mux][mtmp->muy].typ == WATER
+				levl[mtmp->mux][NH_LY(mtmp->muy)].typ == WATER
 				    ? "empty water" : "thin air");
 		    break;
 		default:pline("%s %s wildly!", Monnam(mtmp), swings);
@@ -963,8 +963,8 @@ hitmu_b(struct monst_s *mtmp, struct attack_s *mattk, struct nh_hitmu_v *v, bool
 			if (is_pool(mtmp->mx,mtmp->my) && !Swimming
 			    && !Amphibious) {
 			    boolean moat =
-				(levl[mtmp->mx][mtmp->my].typ != POOL) &&
-				(levl[mtmp->mx][mtmp->my].typ != WATER) &&
+				(levl[mtmp->mx][NH_LY(mtmp->my)].typ != POOL) &&
+				(levl[mtmp->mx][NH_LY(mtmp->my)].typ != WATER) &&
 				!Is_medusa_level(&u.uz) &&
 				!Is_waterlevel(&u.uz);
 
@@ -1851,7 +1851,7 @@ explmu(struct monst_s *mtmp, struct attack_s *mattk, boolean ufound) /* monster 
     if (!ufound)
 	pline("%s explodes at a spot in %s!",
 	    canseemon(mtmp) ? Monnam(mtmp) : "It",
-	    levl[mtmp->mux][mtmp->muy].typ == WATER
+	    levl[mtmp->mux][NH_LY(mtmp->muy)].typ == WATER
 		? "empty water" : "thin air");
     else {
 	register int tmp = d((int)mattk->damn, (int)mattk->damd);

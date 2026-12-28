@@ -72,9 +72,9 @@ pick_move:
 	for(i=0; i<cnt; i++) {
 		nx = poss[i].x;
 		ny = poss[i].y;
-		if(levl[nx][ny].typ == ROOM ||
+		if(levl[nx][NH_LY(ny)].typ == ROOM ||
 			(mtmp->ispriest &&
-			    levl[nx][ny].typ == ALTAR) ||
+			    levl[nx][NH_LY(ny)].typ == ALTAR) ||
 			(mtmp->isshk &&
 			    (!in_his_shop || ESHK(mtmp)->following))) {
 		    if(avoid && (info[i] & NOTONL))
@@ -197,7 +197,7 @@ priestini(d_level *lvl, struct mkroom_s *sroom, int sx, int sy, boolean sanctum)
 			 sx + 1, sy, NO_MM_FLAGS);
 	if (priest) {
 		EPRI(priest)->shroom = (sroom - rooms) + ROOMOFFSET;
-		EPRI(priest)->shralign = Amask2align(levl[sx][sy].altarmask);
+		EPRI(priest)->shralign = Amask2align(levl[sx][NH_LY(sy)].altarmask);
 		EPRI(priest)->shrpos.x = sx;
 		EPRI(priest)->shrpos.y = sy;
 		NH_ASSIGN_LEVEL_F(EPRI(priest)->shrlevel, lvl);
@@ -292,7 +292,7 @@ has_shrine(struct monst_s *pri)
 
 	if(!pri)
 		return(FALSE);
-	lev = &levl[EPRI(pri)->shrpos.x][EPRI(pri)->shrpos.y];
+	lev = &levl[EPRI(pri)->shrpos.x][NH_LY(EPRI(pri)->shrpos.y)];
 	if (!IS_ALTAR(lev->typ) || !(lev->altarmask & AM_SHRINE))
 		return(FALSE);
 	return((boolean)(EPRI(pri)->shralign == Amask2align(lev->altarmask & ~AM_SHRINE)));
@@ -603,7 +603,7 @@ ghod_hitsu(struct monst_s *priest) /* when attacking "priest" in his temple */
 	troom = &rooms[roomno - ROOMOFFSET];
 
 	if((u.ux == x && u.uy == y) || !linedup(u.ux, u.uy, x, y)) {
-	    if(IS_DOOR(levl[u.ux][u.uy].typ)) {
+	    if(IS_DOOR(levl[u.ux][NH_LY(u.uy)].typ)) {
 
 		if(u.ux == troom->lx - 1) {
 		    x = troom->hx;
@@ -663,7 +663,7 @@ angry_priest(void)
 	     *	a fresh corpse nearby, the priest ought to have an
 	     *	opportunity to try converting it back; maybe someday...)
 	     */
-	    lev = &levl[EPRI(priest)->shrpos.x][EPRI(priest)->shrpos.y];
+	    lev = &levl[EPRI(priest)->shrpos.x][NH_LY(EPRI(priest)->shrpos.y)];
 	    if (!IS_ALTAR(lev->typ) ||
 		((aligntyp)Amask2align(lev->altarmask & AM_MASK) !=
 			EPRI(priest)->shralign)) {

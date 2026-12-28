@@ -370,8 +370,8 @@ inside_shop(xchar x, xchar y)
 {
 	register char rno;
 
-	rno = levl[x][y].roomno;
-	if ((rno < ROOMOFFSET) || levl[x][y].edge || !IS_SHOP(rno-ROOMOFFSET))
+	rno = levl[x][NH_LY(y)].roomno;
+	if ((rno < ROOMOFFSET) || levl[x][NH_LY(y)].edge || !IS_SHOP(rno-ROOMOFFSET))
 	    return(NO_ROOM);
 	else
 	    return(rno);
@@ -391,7 +391,7 @@ u_left_shop(char *leavestring, boolean newlev)
 	 * THEN (there's nothing to do, so just return)
 	 */
 	if(!*leavestring &&
-	   (!levl[u.ux][u.uy].edge || levl[u.ux0][u.uy0].edge))
+	   (!levl[u.ux][NH_LY(u.uy)].edge || levl[u.ux0][NH_LY(u.uy0)].edge))
 	    return;
 
 	shkp = shop_keeper(*u.ushops0);
@@ -416,7 +416,7 @@ u_left_shop(char *leavestring, boolean newlev)
 
 	if (rob_shop(shkp)) {
 #ifdef KOPS
-	    call_kops(shkp, (!newlev && levl[u.ux0][u.uy0].edge));
+	    call_kops(shkp, (!newlev && levl[u.ux0][NH_LY(u.uy0)].edge));
 #else
 	    (void) angry_guards(FALSE);
 #endif
@@ -1714,7 +1714,7 @@ set_repo_loc(struct eshk_s *eshkp)
 	/* if you're not in this shk's shop room, or if you're in its doorway
 	    or entry spot, then your gear gets dumped all the way inside */
 	if (*u.ushops != eshkp->shoproom ||
-		IS_DOOR(levl[u.ux][u.uy].typ) ||
+		IS_DOOR(levl[u.ux][NH_LY(u.uy)].typ) ||
 		(u.ux == eshkp->shk.x && u.uy == eshkp->shk.y)) {
 	    /* shk.x,shk.y is the position immediately in
 	     * front of the door -- move in one more space
@@ -2857,7 +2857,7 @@ add_damage(xchar x, xchar y, long cost)
 	struct damage_s *tmp_dam;
 	char *shops;
 
-	if (IS_DOOR(levl[x][y].typ)) {
+	if (IS_DOOR(levl[x][NH_LY(y)].typ)) {
 	    struct monst_s *mtmp;
 
 	    /* Don't schedule for repair unless it's a real shop entrance */
@@ -2877,12 +2877,12 @@ add_damage(xchar x, xchar y, long cost)
 	tmp_dam->place.x = x;
 	tmp_dam->place.y = y;
 	tmp_dam->cost = cost;
-	tmp_dam->typ = levl[x][y].typ;
+	tmp_dam->typ = levl[x][NH_LY(y)].typ;
 	tmp_dam->next = level.damagelist;
 	level.damagelist = tmp_dam;
 	/* If player saw damage, display as a wall forever */
 	if (cansee(x, y))
-	    levl[x][y].seenv = SVALL;
+	    levl[x][NH_LY(y)].seenv = SVALL;
 }
 
 #endif /*OVLB*/
@@ -2939,9 +2939,9 @@ remove_damage(struct monst_s *shkp, boolean croaked)
 	    if (disposition > 1) {
 		did_repair = TRUE;
 		if (cansee(x, y)) {
-		    if (IS_WALL(levl[x][y].typ))
+		    if (IS_WALL(levl[x][NH_LY(y)].typ))
 			saw_walls++;
-		    else if (IS_DOOR(levl[x][y].typ))
+		    else if (IS_DOOR(levl[x][NH_LY(y)].typ))
 			saw_door = TRUE;
 		    else if (disposition == 3)		/* untrapped */
 			saw_untrap = TRUE;
@@ -3029,10 +3029,10 @@ repair_damage(struct monst_s *shkp, struct damage_s *tmp_dam, boolean catchup)
 	    }
 	    deltrap(ttmp);
 	    if(IS_DOOR(tmp_dam->typ)) {
-		levl[x][y].doormask = D_CLOSED; /* arbitrary */
+		levl[x][NH_LY(y)].doormask = D_CLOSED; /* arbitrary */
 		block_point(x, y);
 	    } else if (IS_WALL(tmp_dam->typ)) {
-		levl[x][y].typ = tmp_dam->typ;
+		levl[x][NH_LY(y)].typ = tmp_dam->typ;
 		block_point(x, y);
 	    }
 	    newsym(x, y);
@@ -3042,11 +3042,11 @@ repair_damage(struct monst_s *shkp, struct damage_s *tmp_dam, boolean catchup)
 	    /* No messages, because player already filled trap door */
 	    return(1);
 	}
-	if ((tmp_dam->typ == levl[x][y].typ) &&
-	    (!IS_DOOR(tmp_dam->typ) || (levl[x][y].doormask > D_BROKEN)))
+	if ((tmp_dam->typ == levl[x][NH_LY(y)].typ) &&
+	    (!IS_DOOR(tmp_dam->typ) || (levl[x][NH_LY(y)].doormask > D_BROKEN)))
 	    /* No messages if player already replaced shop door */
 	    return(1);
-	levl[x][y].typ = tmp_dam->typ;
+	levl[x][NH_LY(y)].typ = tmp_dam->typ;
 	(void) memset((genericptr_t)litter, 0, sizeof(litter));
 	if ((otmp = level.objects[x][y]) != 0) {
 	    /* Scatter objects haphazardly into the shop */
@@ -3056,7 +3056,7 @@ repair_damage(struct monst_s *shkp, struct damage_s *tmp_dam, boolean catchup)
 #define horiz(i) ((i%3)-1)
 #define vert(i)  ((i/3)-1)
 	    for (i = 0; i < 9; i++) {
-		if ((i == 4) || (!ZAP_POS(levl[x+horiz(i)][y+vert(i)].typ)))
+		if ((i == 4) || (!ZAP_POS(levl[x+horiz(i)][NH_LY(y+vert(i))].typ)))
 		    continue;
 		litter[i] = OPEN;
 		if (inside_shop(x+horiz(i),
@@ -3091,7 +3091,7 @@ repair_damage(struct monst_s *shkp, struct damage_s *tmp_dam, boolean catchup)
 
 	block_point(x, y);
 	if(IS_DOOR(tmp_dam->typ)) {
-	    levl[x][y].doormask = D_CLOSED; /* arbitrary */
+	    levl[x][NH_LY(y)].doormask = D_CLOSED; /* arbitrary */
 	    newsym(x, y);
 	} else {
 	    /* don't set doormask  - it is (hopefully) the same as it was */
@@ -3099,7 +3099,7 @@ repair_damage(struct monst_s *shkp, struct damage_s *tmp_dam, boolean catchup)
 
 	    if (IS_WALL(tmp_dam->typ) && cansee(x, y)) {
 	    /* Player sees actual repair process, so they KNOW it's a wall */
-		levl[x][y].seenv = SVALL;
+		levl[x][NH_LY(y)].seenv = SVALL;
 		newsym(x, y);
 	    }
 	    /* Mark this wall as "repaired".  There currently is no code */
@@ -3880,7 +3880,7 @@ block_door(xchar x, xchar y)
 	register struct monst_s *shkp;
 
 	if(roomno < 0 || !IS_SHOP(roomno)) return(FALSE);
-	if(!IS_DOOR(levl[x][y].typ)) return(FALSE);
+	if(!IS_DOOR(levl[x][NH_LY(y)].typ)) return(FALSE);
 	if(roomno != *u.ushops) return(FALSE);
 
 	if(!(shkp = shop_keeper((char)roomno)) || !inhishop(shkp))
@@ -3911,8 +3911,8 @@ block_entry(xchar x, xchar y)
 	register int roomno;
 	register struct monst_s *shkp;
 
-	if(!(IS_DOOR(levl[u.ux][u.uy].typ) &&
-		levl[u.ux][u.uy].doormask == D_BROKEN)) return(FALSE);
+	if(!(IS_DOOR(levl[u.ux][NH_LY(u.uy)].typ) &&
+		levl[u.ux][NH_LY(u.uy)].doormask == D_BROKEN)) return(FALSE);
 
 	roomno = *in_rooms(x, y, SHOPBASE);
 	if(roomno < 0 || !IS_SHOP(roomno)) return(FALSE);

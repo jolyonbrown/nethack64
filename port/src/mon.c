@@ -382,7 +382,7 @@ minliquid(struct monst_s *mtmp)
 	     !is_flyer(mtmp->data) && !is_floater(mtmp->data);
     inlava = is_lava(mtmp->mx,mtmp->my) &&
 	     !is_flyer(mtmp->data) && !is_floater(mtmp->data);
-    infountain = IS_FOUNTAIN(levl[mtmp->mx][mtmp->my].typ);
+    infountain = IS_FOUNTAIN(levl[mtmp->mx][NH_LY(mtmp->my)].typ);
 
 #ifdef STEED
 	/* Flying and levitation keeps our steed out of the liquid */
@@ -997,7 +997,7 @@ mfndpos(struct monst_s *mon, coord *poss, long *info, long flag)
 
 	x = mon->mx;
 	y = mon->my;
-	nowtyp = levl[x][y].typ;
+	nowtyp = levl[x][NH_LY(y)].typ;
 
 	nodiag = (mdat == &mons[PM_GRID_BUG]);
 	wantpool = mdat->mlet == S_EEL;
@@ -1039,24 +1039,24 @@ nexttry:	/* eels prefer the water, but if there is no water nearby,
 	for(nx = max(1,x-1); nx <= maxx; nx++)
 	  for(ny = max(0,y-1); ny <= maxy; ny++) {
 	    if(nx == x && ny == y) continue;
-	    if(IS_ROCK(ntyp = levl[nx][ny].typ) &&
+	    if(IS_ROCK(ntyp = levl[nx][NH_LY(ny)].typ) &&
 	       !((flag & ALLOW_WALL) && may_passwall(nx,ny)) &&
 	       !((IS_TREE(ntyp) ? treeok : rockok) && may_dig(nx,ny))) continue;
 	    /* KMH -- Added iron bars */
 	    if (ntyp == IRONBARS && !(flag & ALLOW_BARS)) continue;
 	    if(IS_DOOR(ntyp) && !amorphous(mdat) &&
-	       ((levl[nx][ny].doormask & D_CLOSED && !(flag & OPENDOOR)) ||
-		(levl[nx][ny].doormask & D_LOCKED && !(flag & UNLOCKDOOR))) &&
+	       ((levl[nx][NH_LY(ny)].doormask & D_CLOSED && !(flag & OPENDOOR)) ||
+		(levl[nx][NH_LY(ny)].doormask & D_LOCKED && !(flag & UNLOCKDOOR))) &&
 	       !thrudoor) continue;
 	    if(nx != x && ny != y && (nodiag ||
 #ifdef REINCARNATION
 	       ((IS_DOOR(nowtyp) &&
-		 ((levl[x][y].doormask & ~D_BROKEN) || Is_rogue_level(&u.uz))) ||
+		 ((levl[x][NH_LY(y)].doormask & ~D_BROKEN) || Is_rogue_level(&u.uz))) ||
 		(IS_DOOR(ntyp) &&
-		 ((levl[nx][ny].doormask & ~D_BROKEN) || Is_rogue_level(&u.uz))))
+		 ((levl[nx][NH_LY(ny)].doormask & ~D_BROKEN) || Is_rogue_level(&u.uz))))
 #else
-	       ((IS_DOOR(nowtyp) && (levl[x][y].doormask & ~D_BROKEN)) ||
-		(IS_DOOR(ntyp) && (levl[nx][ny].doormask & ~D_BROKEN)))
+	       ((IS_DOOR(nowtyp) && (levl[x][NH_LY(y)].doormask & ~D_BROKEN)) ||
+		(IS_DOOR(ntyp) && (levl[nx][NH_LY(ny)].doormask & ~D_BROKEN)))
 #endif
 	       ))
 		continue;
@@ -1483,7 +1483,7 @@ mondead(struct monst_s *mtmp)
 #endif
 	if(mtmp->iswiz) wizdead();
 	if(mtmp->data->msound == MS_NEMESIS) nemdead();
-	if(glyph_is_invisible(levl[mtmp->mx][mtmp->my].glyph))
+	if(glyph_is_invisible(levl[mtmp->mx][NH_LY(mtmp->my)].glyph))
 	    unmap_object(mtmp->mx, mtmp->my);
 	m_detach(mtmp, mptr);
 }
@@ -1663,7 +1663,7 @@ monstone(struct monst_s *mdef)
 
 	stackobj(otmp);
 	/* mondead() already does this, but we must do it before the newsym */
-	if(glyph_is_invisible(levl[x][y].glyph))
+	if(glyph_is_invisible(levl[x][NH_LY(y)].glyph))
 	    unmap_object(x, y);
 	if (cansee(x, y)) newsym(x,y);
 	/* We don't currently trap the hero in the statue in this case but we could */
@@ -2175,7 +2175,7 @@ seemimic(struct monst_s *mtmp)
 	if (((old_ap_type == M_AP_FURNITURE &&
 	      (old_app == S_hcdoor || old_app == S_vcdoor)) ||
 	     (old_ap_type == M_AP_OBJECT && old_app == BOULDER)) &&
-	    !does_block(mtmp->mx, mtmp->my, &levl[mtmp->mx][mtmp->my]))
+	    !does_block(mtmp->mx, mtmp->my, &levl[mtmp->mx][NH_LY(mtmp->my)]))
 	    unblock_point(mtmp->mx, mtmp->my);
 
 	newsym(mtmp->mx,mtmp->my);
@@ -2258,7 +2258,7 @@ restrap(struct monst_s *mtmp)
 		set_mimic_sym(mtmp);
 		return(TRUE);
 	} else
-	    if(levl[mtmp->mx][mtmp->my].typ == ROOM)  {
+	    if(levl[mtmp->mx][NH_LY(mtmp->my)].typ == ROOM)  {
 		mtmp->mundetected = 1;
 		return(TRUE);
 	    }

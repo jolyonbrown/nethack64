@@ -426,7 +426,7 @@ landing_spot(coord *spot, int reason, int forceit)
 	    for (y = u.uy-1; y <= u.uy+1; y++) {
 		if (!isok(x, y) || (x == u.ux && y == u.uy)) continue;
 
-		if (ACCESSIBLE(levl[x][y].typ) &&
+		if (ACCESSIBLE(levl[x][NH_LY(y)].typ) &&
 			    !MON_AT(x,y) && !closed_door(x,y)) {
 		    distance = distu(x,y);
 		    if (min_distance < 0 || distance < min_distance ||

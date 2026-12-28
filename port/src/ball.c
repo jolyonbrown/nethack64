@@ -116,7 +116,7 @@ placebc(void)
 
     place_object(uchain, u.ux, u.uy);
 
-    u.bglyph = u.cglyph = levl[u.ux][u.uy].glyph;   /* pick up glyph */
+    u.bglyph = u.cglyph = levl[u.ux][NH_LY(u.uy)].glyph;   /* pick up glyph */
 
     newsym(u.ux,u.uy);
 }
@@ -129,13 +129,13 @@ unplacebc(void)
     if (!carried(uball)) {
 	obj_extract_self(uball);
 	if (Blind && (u.bc_felt & BC_BALL))		/* drop glyph */
-	    levl[uball->ox][uball->oy].glyph = u.bglyph;
+	    levl[uball->ox][NH_LY(uball->oy)].glyph = u.bglyph;
 
 	newsym(uball->ox,uball->oy);
     }
     obj_extract_self(uchain);
     if (Blind && (u.bc_felt & BC_CHAIN))		/* drop glyph */
-	levl[uchain->ox][uchain->oy].glyph = u.cglyph;
+	levl[uchain->ox][NH_LY(uchain->oy)].glyph = u.cglyph;
 
     newsym(uchain->ox,uchain->oy);
     u.bc_felt = 0;					/* feel nothing */
@@ -178,7 +178,7 @@ set_bc(int already_blind)
     u.bc_felt = ball_on_floor ? BC_BALL|BC_CHAIN : BC_CHAIN;	/* felt */
 
     if (already_blind || u.uswallow) {
-	u.cglyph = u.bglyph = levl[u.ux][u.uy].glyph;
+	u.cglyph = u.bglyph = levl[u.ux][NH_LY(u.uy)].glyph;
 	return;
     }
 
@@ -191,14 +191,14 @@ set_bc(int already_blind)
     if (ball_on_floor) remove_object(uball);
 
     newsym(uchain->ox, uchain->oy);
-    u.cglyph = levl[uchain->ox][uchain->oy].glyph;
+    u.cglyph = levl[uchain->ox][NH_LY(uchain->oy)].glyph;
 
     if (u.bc_order == BCPOS_DIFFER) {		/* different locations */
 	place_object(uchain, uchain->ox, uchain->oy);
 	newsym(uchain->ox, uchain->oy);
 	if (ball_on_floor) {
 	    newsym(uball->ox, uball->oy);		/* see under ball */
-	    u.bglyph = levl[uball->ox][uball->oy].glyph;
+	    u.bglyph = levl[uball->ox][NH_LY(uball->oy)].glyph;
 	    place_object(uball,  uball->ox, uball->oy);
 	    newsym(uball->ox, uball->oy);		/* restore ball */
 	}
@@ -252,26 +252,26 @@ move_bc(int before,
 		 *  Both ball and chain moved.  If felt, drop glyph.
 		 */
 		if (u.bc_felt & BC_BALL)
-		    levl[uball->ox][uball->oy].glyph = u.bglyph;
+		    levl[uball->ox][NH_LY(uball->oy)].glyph = u.bglyph;
 		if (u.bc_felt & BC_CHAIN)
-		    levl[uchain->ox][uchain->oy].glyph = u.cglyph;
+		    levl[uchain->ox][NH_LY(uchain->oy)].glyph = u.cglyph;
 		u.bc_felt = 0;
 
 		/* Pick up glyph at new location. */
-		u.bglyph = levl[ballx][bally].glyph;
-		u.cglyph = levl[chainx][chainy].glyph;
+		u.bglyph = levl[ballx][NH_LY(bally)].glyph;
+		u.cglyph = levl[chainx][NH_LY(chainy)].glyph;
 
 		movobj(uball,ballx,bally);
 		movobj(uchain,chainx,chainy);
 	    } else if (control & BC_BALL) {
 		if (u.bc_felt & BC_BALL) {
 		    if (u.bc_order == BCPOS_DIFFER) {	/* ball by itself */
-			levl[uball->ox][uball->oy].glyph = u.bglyph;
+			levl[uball->ox][NH_LY(uball->oy)].glyph = u.bglyph;
 		    } else if (u.bc_order == BCPOS_BALL) {
 			if (u.bc_felt & BC_CHAIN) {   /* know chain is there */
 			    map_object(uchain, 0);
 			} else {
-			    levl[uball->ox][uball->oy].glyph = u.bglyph;
+			    levl[uball->ox][NH_LY(uball->oy)].glyph = u.bglyph;
 			}
 		    }
 		    u.bc_felt &= ~BC_BALL;	/* no longer feel the ball */
@@ -279,25 +279,25 @@ move_bc(int before,
 
 		/* Pick up glyph at new position. */
 		u.bglyph = (ballx != chainx || bally != chainy) ?
-					levl[ballx][bally].glyph : u.cglyph;
+					levl[ballx][NH_LY(bally)].glyph : u.cglyph;
 
 		movobj(uball,ballx,bally);
 	    } else if (control & BC_CHAIN) {
 		if (u.bc_felt & BC_CHAIN) {
 		    if (u.bc_order == BCPOS_DIFFER) {
-			levl[uchain->ox][uchain->oy].glyph = u.cglyph;
+			levl[uchain->ox][NH_LY(uchain->oy)].glyph = u.cglyph;
 		    } else if (u.bc_order == BCPOS_CHAIN) {
 			if (u.bc_felt & BC_BALL) {
 			    map_object(uball, 0);
 			} else {
-			    levl[uchain->ox][uchain->oy].glyph = u.cglyph;
+			    levl[uchain->ox][NH_LY(uchain->oy)].glyph = u.cglyph;
 			}
 		    }
 		    u.bc_felt &= ~BC_CHAIN;
 		}
 		/* Pick up glyph at new position. */
 		u.cglyph = (ballx != chainx || bally != chainy) ?
-					levl[chainx][chainy].glyph : u.bglyph;
+					levl[chainx][NH_LY(chainy)].glyph : u.bglyph;
 
 		movobj(uchain,chainx,chainy);
 	    }
@@ -401,8 +401,8 @@ drag_ball(xchar x,
 #define CHAIN_IN_MIDDLE(chx, chy) \
 (distmin(x, y, chx, chy) <= 1 && distmin(chx, chy, uball->ox, uball->oy) <= 1)
 #define IS_CHAIN_ROCK(x,y) \
-(IS_ROCK(levl[x][y].typ) || (IS_DOOR(levl[x][y].typ) && \
-      (levl[x][y].doormask & (D_CLOSED|D_LOCKED))))
+(IS_ROCK(levl[x][NH_LY(y)].typ) || (IS_DOOR(levl[x][NH_LY(y)].typ) && \
+      (levl[x][NH_LY(y)].doormask & (D_CLOSED|D_LOCKED))))
 /* Don't ever move the chain into solid rock.  If we have to, then instead
  * undo the move_bc() and jump to the drag ball code.  Note that this also
  * means the "cannot carry and drag" message will not appear, since unless we
@@ -568,9 +568,9 @@ drag:
 
 	if ((is_pool(uchain->ox, uchain->oy) &&
 			/* water not mere continuation of previous water */
-			(levl[uchain->ox][uchain->oy].typ == POOL ||
+			(levl[uchain->ox][NH_LY(uchain->oy)].typ == POOL ||
 			 !is_pool(uball->ox, uball->oy) ||
-			 levl[uball->ox][uball->oy].typ == POOL))
+			 levl[uball->ox][NH_LY(uball->oy)].typ == POOL))
 	    || ((t = t_at(uchain->ox, uchain->oy)) &&
 			(t->ttyp == PIT ||
 			 t->ttyp == SPIKED_PIT ||
@@ -650,7 +650,7 @@ drop_ball(xchar x, xchar y)
     if (Blind) {
 	u.bc_order = bc_order();			/* get the order */
 							/* pick up glyph */
-	u.bglyph = (u.bc_order) ? u.cglyph : levl[x][y].glyph;
+	u.bglyph = (u.bc_order) ? u.cglyph : levl[x][NH_LY(y)].glyph;
     }
 
     if (x != u.ux || y != u.uy) {
@@ -709,10 +709,10 @@ drop_ball(xchar x, xchar y)
 	if (Blind) {
 	    /* drop glyph under the chain */
 	    if (u.bc_felt & BC_CHAIN)
-		levl[uchain->ox][uchain->oy].glyph = u.cglyph;
+		levl[uchain->ox][NH_LY(uchain->oy)].glyph = u.cglyph;
 	    u.bc_felt  = 0;		/* feel nothing */
 	    /* pick up new glyph */
-	    u.cglyph = (u.bc_order) ? u.bglyph : levl[u.ux][u.uy].glyph;
+	    u.cglyph = (u.bc_order) ? u.bglyph : levl[u.ux][NH_LY(u.uy)].glyph;
 	}
 	movobj(uchain,u.ux,u.uy);	/* has a newsym */
 	if (Blind) {

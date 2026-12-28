@@ -453,7 +453,7 @@ domonability(void)
 	else if (is_hider(youmonst.data)) return dohide();
 	else if (is_mind_flayer(youmonst.data)) return domindblast();
 	else if (u.umonnum == PM_GREMLIN) {
-	    if(IS_FOUNTAIN(levl[u.ux][u.uy].typ)) {
+	    if(IS_FOUNTAIN(levl[u.ux][NH_LY(u.uy)].typ)) {
 		if (split_mon(&youmonst, (struct monst_s *)0))
 		    dryup(u.ux, u.uy, TRUE);
 	    } else There("is no fountain here.");
@@ -664,7 +664,7 @@ wiz_show_seenv(void)
 		if (x == u.ux && y == u.uy) {
 		    row[curx] = row[curx+1] = '@';
 		} else {
-		    v = levl[x][y].seenv & 0xff;
+		    v = levl[x][NH_LY(y)].seenv & 0xff;
 		    if (v == 0)
 			row[curx] = row[curx+1] = ' ';
 		    else
@@ -732,7 +732,7 @@ wiz_show_wmodes(void)
 	win = create_nhwindow(NHW_TEXT);
 	for (y = 0; y < ROWNO; y++) {
 	    for (x = 0; x < COLNO; x++) {
-		lev = &levl[x][y];
+		lev = &levl[x][NH_LY(y)];
 		if (x == u.ux && y == u.uy)
 		    row[x] = '@';
 		else if (IS_WALL(lev->typ) || lev->typ == SDOOR)
@@ -2213,10 +2213,10 @@ click_to_cmd(int x, int y, int mod)
 
         if(x == 0 && y == 0) {
             /* here */
-            if(IS_FOUNTAIN(levl[u.ux][u.uy].typ) || IS_SINK(levl[u.ux][u.uy].typ)) {
+            if(IS_FOUNTAIN(levl[u.ux][NH_LY(u.uy)].typ) || IS_SINK(levl[u.ux][NH_LY(u.uy)].typ)) {
                 cmd[0]=mod == CLICK_1 ? 'q' : M('d');
                 return cmd;
-            } else if(IS_THRONE(levl[u.ux][u.uy].typ)) {
+            } else if(IS_THRONE(levl[u.ux][NH_LY(u.uy)].typ)) {
                 cmd[0]=M('s');
                 return cmd;
             } else if((u.ux == xupstair && u.uy == yupstair)
@@ -2242,18 +2242,18 @@ click_to_cmd(int x, int y, int mod)
 	if (!m_at(u.ux+x, u.uy+y) && !test_move(u.ux, u.uy, x, y, TEST_MOVE)) {
             cmd[1] = (iflags.num_pad ? ndir[dir] : sdir[dir]);
             cmd[2] = 0;
-            if (IS_DOOR(levl[u.ux+x][u.uy+y].typ)) {
+            if (IS_DOOR(levl[u.ux+x][NH_LY(u.uy+y)].typ)) {
                 /* slight assistance to the player: choose kick/open for them */
-                if (levl[u.ux+x][u.uy+y].doormask & D_LOCKED) {
+                if (levl[u.ux+x][NH_LY(u.uy+y)].doormask & D_LOCKED) {
                     cmd[0] = C('d');
                     return cmd;
                 }
-                if (levl[u.ux+x][u.uy+y].doormask & D_CLOSED) {
+                if (levl[u.ux+x][NH_LY(u.uy+y)].doormask & D_CLOSED) {
                     cmd[0] = 'o';
                     return cmd;
                 }
             }
-            if (levl[u.ux+x][u.uy+y].typ <= SCORR) {
+            if (levl[u.ux+x][NH_LY(u.uy+y)].typ <= SCORR) {
                 cmd[0] = 's';
                 cmd[1] = 0;
                 return cmd;

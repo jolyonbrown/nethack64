@@ -507,9 +507,9 @@ forget_map(int howmuch)
 	for(zx = 0; zx < COLNO; zx++) for(zy = 0; zy < ROWNO; zy++)
 	    if (howmuch & ALL_MAP || rn2(7)) {
 		/* Zonk all memory of this location. */
-		levl[zx][zy].seenv = 0;
-		levl[zx][zy].waslit = 0;
-		levl[zx][zy].glyph = cmap_to_glyph(S_stone);
+		levl[zx][NH_LY(zy)].seenv = 0;
+		levl[zx][NH_LY(zy)].waslit = 0;
+		levl[zx][NH_LY(zy)].glyph = cmap_to_glyph(S_stone);
 	    }
 }
 
@@ -654,8 +654,8 @@ scr_earth(struct obj_s *sobj, boolean confused)
 
 	    	    	/* Is this a suitable spot? */
 	    	    	if (isok(x, y) && !closed_door(x, y) &&
-	    	    			!IS_ROCK(levl[x][y].typ) &&
-	    	    			!IS_AIR(levl[x][y].typ) &&
+	    	    			!IS_ROCK(levl[x][NH_LY(y)].typ) &&
+	    	    			!IS_AIR(levl[x][NH_LY(y)].typ) &&
 					(x != u.ux || y != u.uy)) {
 			    register struct obj_s *otmp2;
 			    register struct monst_s *mtmp;
@@ -1189,8 +1189,8 @@ seffects(struct obj_s *sobj)
 
 		    for (x = 1; x < COLNO; x++)
 		    	for (y = 0; y < ROWNO; y++)
-		    	    if (levl[x][y].typ == SDOOR)
-		    	    	cvt_sdoor_to_door(&levl[x][y]);
+		    	    if (levl[x][NH_LY(y)].typ == SDOOR)
+		    	    	cvt_sdoor_to_door(&levl[x][NH_LY(y)]);
 		    /* do_mapping() already reveals secret passages */
 		}
 		known = TRUE;
@@ -1311,9 +1311,9 @@ STATIC_PTR void
 set_lit(int x, int y, genericptr_t val)
 {
 	if (val)
-	    levl[x][y].lit = 1;
+	    levl[x][NH_LY(y)].lit = 1;
 	else {
-	    levl[x][y].lit = 0;
+	    levl[x][NH_LY(y)].lit = 0;
 	    snuff_light_source(x, y);
 	}
 }
@@ -1378,7 +1378,7 @@ do_it:
 	if (Is_rogue_level(&u.uz)) {
 	    /* Can't use do_clear_area because MAX_RADIUS is too small */
 	    /* rogue lighting must light the entire room */
-	    int rnum = levl[u.ux][u.uy].roomno - ROOMOFFSET;
+	    int rnum = levl[u.ux][NH_LY(u.uy)].roomno - ROOMOFFSET;
 	    int rx, ry;
 	    if(rnum >= 0) {
 		for(rx = rooms[rnum].lx-1; rx <= rooms[rnum].hx+1; rx++)

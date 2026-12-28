@@ -46,6 +46,39 @@ an ADR.
 
 ## Decided
 
+### Pin addition: backport upstream's volatile fixes (compat #131, #136, #137)?
+
+Asked 2026-12-27. The VIC-II demo lab found three ways Oscar64 mishandles `volatile`: indexed
+reads lost (#131, r121 and r124), two writes swapped (#136, r127) and an initialised volatile
+read as a constant (#137, r128). The pin and the release both have them; upstream main fixes
+them in two small commits, 75837e1 (#131 and #136; one file, 28 lines added and 16 removed)
+and ea7248b (#137; 7 added and 4 removed). The lab found the commits by building each one
+and the one before it. On a scratch copy of the pin both apply, except for one hunk each
+that only renames a debug label, and the lab's repros and its 38 timed demo units come out
+right.
+- NetHack: none of the three found. The HAL writes its registers in `__asm`, and every game
+  in the comparison set plays on the C64 as on the host.
+- Not yet done: Oscar64's autotest on the patched copy, and our own tests and replays.
+
+Options: (a) add both as pin commits 133-134, after the autotest, `make test`, the repros and
+the replays; (b) leave the pin as it is, keep the workarounds, and take the fixes when the pin
+moves to a newer upstream.
+Recommendation: (b), for now. They fix nothing NetHack hits, and the second touches how every
+volatile access is scheduled, so it would need the full set of replays. The demo lab doesn't
+need it either.
+
+### Compat #135 (F14): workaround, or move the pin to a newer upstream?
+
+Asked 2026-12-27. At -O2 and -Os, a char index stepped by a constant in a loop doesn't wrap
+at 256 (r126). It is fixed upstream in bb28015 plus 9f534c1, about 900 lines that use
+things the pin lacks, so there's no small backport: the lab's attempt left 15 hunks
+rejected. NetHack: none found (it needs a char index meant to wrap past 255).
+Options: (a) the workaround (read before stepping, or index with `(char)(w + K)`) until
+the port is done, then move to upstream as part of the upstreaming work that was held for
+the end; (b) rebase the pin onto a newer upstream main now.
+Recommendation: (a). Moving the pin means rebasing 132 commits and replaying everything, for a bug
+NetHack doesn't hit.
+
 ### Pin addition: the `__hwinterrupt` register fix (compat #130), for the demo lab
 
 **Decided 2026-12-25: (a).** Jolyon: "Yes please - I assume you are collaborating with the

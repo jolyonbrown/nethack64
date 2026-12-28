@@ -25,7 +25,7 @@ static int FDECL(mon_in_room, (struct monst_s *,int));
 static int
 mon_in_room(struct monst_s *mon, int rmtyp)
 {
-    int rno = levl[mon->mx][mon->my].roomno;
+    int rno = levl[mon->mx][NH_LY(mon->my)].roomno;
 
     return rooms[rno - ROOMOFFSET].rtype == rmtyp;
 }

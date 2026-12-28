@@ -334,11 +334,11 @@ dofire(void)
 void
 hitfloor(struct obj_s *obj)
 {
-	if (IS_SOFT(levl[u.ux][u.uy].typ) || u.uinwater) {
+	if (IS_SOFT(levl[u.ux][NH_LY(u.uy)].typ) || u.uinwater) {
 		dropy(obj);
 		return;
 	}
-	if (IS_ALTAR(levl[u.ux][u.uy].typ))
+	if (IS_ALTAR(levl[u.ux][NH_LY(u.uy)].typ))
 		doaltarobj(obj);
 	else
 		pline("%s hit%s the %s.", Doname2(obj),
@@ -458,20 +458,20 @@ hurtle_step(genericptr_t arg, int x, int y)
     }
 
     if (!Passes_walls || !(may_pass = may_passwall(x, y))) {
-	if (IS_ROCK(levl[x][y].typ) || closed_door(x,y)) {
+	if (IS_ROCK(levl[x][NH_LY(y)].typ) || closed_door(x,y)) {
 	    const char *s;
 
 	    pline("Ouch!");
-	    if (IS_TREE(levl[x][y].typ))
+	    if (IS_TREE(levl[x][NH_LY(y)].typ))
 		s = "bumping into a tree";
-	    else if (IS_ROCK(levl[x][y].typ))
+	    else if (IS_ROCK(levl[x][NH_LY(y)].typ))
 		s = "bumping into a wall";
 	    else
 		s = "bumping into a door";
 	    losehp(rnd(2+*range), s, KILLED_BY);
 	    return FALSE;
 	}
-	if (levl[x][y].typ == IRONBARS) {
+	if (levl[x][NH_LY(y)].typ == IRONBARS) {
 	    You("crash into some iron bars.  Ouch!");
 	    losehp(rnd(2+*range), "crashing into iron bars", KILLED_BY);
 	    return FALSE;
@@ -1040,7 +1040,7 @@ throwit(struct obj_s *obj, long wep_mask, boolean twoweap)
 		    return;
 		}
 
-		if (!IS_SOFT(levl[bhitpos.x][bhitpos.y].typ) &&
+		if (!IS_SOFT(levl[bhitpos.x][NH_LY(bhitpos.y)].typ) &&
 			breaktest(obj)) {
 		    tmp_at(DISP_FLASH, obj_to_glyph(obj));
 		    tmp_at(bhitpos.x, bhitpos.y);
@@ -1079,7 +1079,7 @@ throwit(struct obj_s *obj, long wep_mask, boolean twoweap)
 		    newsym(bhitpos.x,bhitpos.y);
 		if (obj_sheds_light(obj))
 		    vision_full_recalc = 1;
-		if (!IS_SOFT(levl[bhitpos.x][bhitpos.y].typ))
+		if (!IS_SOFT(levl[bhitpos.x][NH_LY(bhitpos.y)].typ))
 		    container_impact_dmg(obj);
 	}
 }
@@ -1708,7 +1708,7 @@ throw_gold(struct obj_s *obj)
 		/* see if the gold has a place to move into */
 		odx = u.ux + u.dx;
 		ody = u.uy + u.dy;
-		if(!ZAP_POS(levl[odx][ody].typ) || closed_door(odx, ody)) {
+		if(!ZAP_POS(levl[odx][NH_LY(ody)].typ) || closed_door(odx, ody)) {
 			bhitpos.x = u.ux;
 			bhitpos.y = u.uy;
 		} else {

@@ -2045,7 +2045,7 @@ dotypeinv(void)
 const char *
 dfeature_at(int x, int y, char *buf)
 {
-	struct rm_s *lev = &levl[x][y];
+	struct rm_s *lev = &levl[x][NH_LY(y)];
 	int ltyp = lev->typ, cmap = -1;
 	const char *dfeature = 0;
 	static char altbuf[BUFSZ];

@@ -89,7 +89,7 @@ finddpos(coord *cc, xchar xl, xchar yl, xchar xh, xchar yh)
 			goto gotit;
 
 	for(x = xl; x <= xh; x++) for(y = yl; y <= yh; y++)
-		if(IS_DOOR(levl[x][y].typ) || levl[x][y].typ == SDOOR)
+		if(IS_DOOR(levl[x][NH_LY(y)].typ) || levl[x][NH_LY(y)].typ == SDOOR)
 			goto gotit;
 	/* cannot find something reasonable -- strange */
 	x = xl;
@@ -148,9 +148,9 @@ do_room_or_subroom(struct mkroom_s *croom,
 
 	if(lit) {
 		for(x = lowx-1; x <= hix+1; x++) {
-			lev = &levl[x][max(lowy-1,0)];
-			for(y = lowy-1; y <= hiy+1; y++)
-				lev++->lit = 1;
+			lev = &levl[x][NH_LY(max(lowy-1,0))];
+			for(y = lowy-1; y <= hiy+1; y++, lev += NH_LYSTEP)
+				lev->lit = 1;
 		}
 		croom->rlit = 1;
 	} else
@@ -174,24 +174,24 @@ do_room_or_subroom(struct mkroom_s *croom,
 	if (!special) {
 	    for(x = lowx-1; x <= hix+1; x++)
 		for(y = lowy-1; y <= hiy+1; y += (hiy-lowy+2)) {
-		    levl[x][y].typ = HWALL;
-		    levl[x][y].horizontal = 1;	/* For open/secret doors. */
+		    levl[x][NH_LY(y)].typ = HWALL;
+		    levl[x][NH_LY(y)].horizontal = 1;	/* For open/secret doors. */
 		}
 	    for(x = lowx-1; x <= hix+1; x += (hix-lowx+2))
 		for(y = lowy; y <= hiy; y++) {
-		    levl[x][y].typ = VWALL;
-		    levl[x][y].horizontal = 0;	/* For open/secret doors. */
+		    levl[x][NH_LY(y)].typ = VWALL;
+		    levl[x][NH_LY(y)].horizontal = 0;	/* For open/secret doors. */
 		}
 	    for(x = lowx; x <= hix; x++) {
-		lev = &levl[x][lowy];
-		for(y = lowy; y <= hiy; y++)
-		    lev++->typ = ROOM;
+		lev = &levl[x][NH_LY(lowy)];
+		for(y = lowy; y <= hiy; y++, lev += NH_LYSTEP)
+		    lev->typ = ROOM;
 	    }
 	    if (is_room) {
-		levl[lowx-1][lowy-1].typ = TLCORNER;
-		levl[hix+1][lowy-1].typ = TRCORNER;
-		levl[lowx-1][hiy+1].typ = BLCORNER;
-		levl[hix+1][hiy+1].typ = BRCORNER;
+		levl[lowx-1][NH_LY(lowy-1)].typ = TLCORNER;
+		levl[hix+1][NH_LY(lowy-1)].typ = TRCORNER;
+		levl[lowx-1][NH_LY(hiy+1)].typ = BLCORNER;
+		levl[hix+1][NH_LY(hiy+1)].typ = BRCORNER;
 	    } else {	/* a subroom */
 		wallification(lowx-1, lowy-1, hix+1, hiy+1);
 	    }
@@ -309,7 +309,7 @@ join(int a, int b, boolean nxcor)
 	yy = cc.y;
 	tx = tt.x - dx;
 	ty = tt.y - dy;
-	if(nxcor && levl[xx+dx][yy+dy].typ)
+	if(nxcor && levl[xx+dx][NH_LY(yy+dy)].typ)
 		return;
 	if (okdoor(xx,yy) || !nxcor)
 	    dodoor(xx,yy,croom);
@@ -385,31 +385,31 @@ dosdoor(xchar x, xchar y, struct mkroom_s *aroom, int type)
 {
 	boolean shdoor = ((*in_rooms(x, y, SHOPBASE))? TRUE : FALSE);
 
-	if(!IS_WALL(levl[x][y].typ)) /* avoid SDOORs on already made doors */
+	if(!IS_WALL(levl[x][NH_LY(y)].typ)) /* avoid SDOORs on already made doors */
 		type = DOOR;
-	levl[x][y].typ = type;
+	levl[x][NH_LY(y)].typ = type;
 	if(type == DOOR) {
 	    if(!rn2(3)) {      /* is it a locked door, closed, or a doorway? */
 		if(!rn2(5))
-		    levl[x][y].doormask = D_ISOPEN;
+		    levl[x][NH_LY(y)].doormask = D_ISOPEN;
 		else if(!rn2(6))
-		    levl[x][y].doormask = D_LOCKED;
+		    levl[x][NH_LY(y)].doormask = D_LOCKED;
 		else
-		    levl[x][y].doormask = D_CLOSED;
+		    levl[x][NH_LY(y)].doormask = D_CLOSED;
 
-		if (levl[x][y].doormask != D_ISOPEN && !shdoor &&
+		if (levl[x][NH_LY(y)].doormask != D_ISOPEN && !shdoor &&
 		    level_difficulty() >= 5 && !rn2(25))
-		    levl[x][y].doormask |= D_TRAPPED;
+		    levl[x][NH_LY(y)].doormask |= D_TRAPPED;
 	    } else
 #ifdef STUPID
 		if (shdoor)
-			levl[x][y].doormask = D_ISOPEN;
+			levl[x][NH_LY(y)].doormask = D_ISOPEN;
 		else
-			levl[x][y].doormask = D_NODOOR;
+			levl[x][NH_LY(y)].doormask = D_NODOOR;
 #else
-		levl[x][y].doormask = (shdoor ? D_ISOPEN : D_NODOOR);
+		levl[x][NH_LY(y)].doormask = (shdoor ? D_ISOPEN : D_NODOOR);
 #endif
-	    if(levl[x][y].doormask & D_TRAPPED) {
+	    if(levl[x][NH_LY(y)].doormask & D_TRAPPED) {
 		struct monst_s *mtmp;
 
 		if (level_difficulty() >= 9 && !rn2(5) &&
@@ -417,7 +417,7 @@ dosdoor(xchar x, xchar y, struct mkroom_s *aroom, int type)
 		     (mvitals[PM_LARGE_MIMIC].mvflags & G_GONE) &&
 		     (mvitals[PM_GIANT_MIMIC].mvflags & G_GONE))) {
 		    /* make a mimic instead */
-		    levl[x][y].doormask = D_NODOOR;
+		    levl[x][NH_LY(y)].doormask = D_NODOOR;
 		    mtmp = makemon(mkclass(S_MIMIC,0), x, y, NO_MM_FLAGS);
 		    if (mtmp)
 			set_mimic_sym(mtmp);
@@ -425,11 +425,11 @@ dosdoor(xchar x, xchar y, struct mkroom_s *aroom, int type)
 	    }
 	    /* newsym(x,y); */
 	} else { /* SDOOR */
-		if(shdoor || !rn2(5))	levl[x][y].doormask = D_LOCKED;
-		else			levl[x][y].doormask = D_CLOSED;
+		if(shdoor || !rn2(5))	levl[x][NH_LY(y)].doormask = D_LOCKED;
+		else			levl[x][NH_LY(y)].doormask = D_CLOSED;
 
 		if(!shdoor && level_difficulty() >= 4 && !rn2(20))
-		    levl[x][y].doormask |= D_TRAPPED;
+		    levl[x][NH_LY(y)].doormask |= D_TRAPPED;
 	}
 
 	add_door(x,y,aroom);
@@ -449,9 +449,9 @@ place_niche(struct mkroom_s *aroom, int *dy, int *xx, int *yy)
 	}
 	*xx = dd.x;
 	*yy = dd.y;
-	return((boolean)((isok(*xx,*yy+*dy) && levl[*xx][*yy+*dy].typ == STONE)
-	    && (isok(*xx,*yy-*dy) && !IS_POOL(levl[*xx][*yy-*dy].typ)
-				  && !IS_FURNITURE(levl[*xx][*yy-*dy].typ))));
+	return((boolean)((isok(*xx,*yy+*dy) && levl[*xx][NH_LY(*yy+*dy)].typ == STONE)
+	    && (isok(*xx,*yy-*dy) && !IS_POOL(levl[*xx][NH_LY(*yy-*dy)].typ)
+				  && !IS_FURNITURE(levl[*xx][NH_LY(*yy-*dy)].typ))));
 }
 
 /* there should be one of these per trap, in the same order as trap.h */
@@ -481,7 +481,7 @@ makeniche(int trap_type)
 	    if(aroom->doorct == 1 && rn2(5)) continue;
 	    if(!place_niche(aroom,&dy,&xx,&yy)) continue;
 
-	    rm = &levl[xx][yy+dy];
+	    rm = &levl[xx][NH_LY(yy+dy)];
 	    if(trap_type || !rn2(4)) {
 
 		rm->typ = SCORR;
@@ -554,9 +554,10 @@ clear_level_structures(void)
 	register struct rm_s *lev;
 
 	for(x=0; x<COLNO; x++) {
-	    lev = &levl[x][0];
+	    lev = &levl[x][NH_LY(0)];
 	    for(y=0; y<ROWNO; y++) {
-		*lev++ = zerorm;
+		*lev = zerorm;
+		lev += NH_LYSTEP;
 #ifdef MICROPORT_BUG
 		level.objects[x][y] = (struct obj_s *)0;
 		level.monsters[x][y] = (struct monst_s *)0;
@@ -824,9 +825,9 @@ skip0:
 		    if (mesg) {
 			do {
 			    x = somex(croom);  y = somey(croom);
-			} while(levl[x][y].typ != ROOM && !rn2(40));
-			if (!(IS_POOL(levl[x][y].typ) ||
-			      IS_FURNITURE(levl[x][y].typ)))
+			} while(levl[x][NH_LY(y)].typ != ROOM && !rn2(40));
+			if (!(IS_POOL(levl[x][NH_LY(y)].typ) ||
+			      IS_FURNITURE(levl[x][NH_LY(y)].typ)))
 			    make_engr_at(x, y, mesg, 0L, MARK);
 		    }
 		}
@@ -865,8 +866,8 @@ mineralize(void)
 	if (In_endgame(&u.uz)) return;
 	for (x = 2; x < (COLNO - 2); x++)
 	    for (y = 1; y < (ROWNO - 1); y++)
-		if ((levl[x][y].typ == POOL && !rn2(10)) ||
-			(levl[x][y].typ == MOAT && !rn2(30)))
+		if ((levl[x][NH_LY(y)].typ == POOL && !rn2(10)) ||
+			(levl[x][NH_LY(y)].typ == MOAT && !rn2(30)))
 		    (void) mksobj_at(KELP_FROND, x, y, TRUE, FALSE);
 
 	/* determine if it is even allowed;
@@ -900,15 +901,15 @@ mineralize(void)
 	 */
 	for (x = 2; x < (COLNO - 2); x++)
 	  for (y = 1; y < (ROWNO - 1); y++)
-	    if (levl[x][y+1].typ != STONE) {	 /* <x,y> spot not eligible */
+	    if (levl[x][NH_LY(y+1)].typ != STONE) {	 /* <x,y> spot not eligible */
 		y += 2;		/* next two spots aren't eligible either */
-	    } else if (levl[x][y].typ != STONE) { /* this spot not eligible */
+	    } else if (levl[x][NH_LY(y)].typ != STONE) { /* this spot not eligible */
 		y += 1;		/* next spot isn't eligible either */
-	    } else if (!(levl[x][y].wall_info & W_NONDIGGABLE) &&
-		  levl[x][y-1].typ   == STONE &&
-		  levl[x+1][y-1].typ == STONE && levl[x-1][y-1].typ == STONE &&
-		  levl[x+1][y].typ   == STONE && levl[x-1][y].typ   == STONE &&
-		  levl[x+1][y+1].typ == STONE && levl[x-1][y+1].typ == STONE) {
+	    } else if (!(levl[x][NH_LY(y)].wall_info & W_NONDIGGABLE) &&
+		  levl[x][NH_LY(y-1)].typ   == STONE &&
+		  levl[x+1][NH_LY(y-1)].typ == STONE && levl[x-1][NH_LY(y-1)].typ == STONE &&
+		  levl[x+1][NH_LY(y)].typ   == STONE && levl[x-1][NH_LY(y)].typ   == STONE &&
+		  levl[x+1][NH_LY(y+1)].typ == STONE && levl[x-1][NH_LY(y+1)].typ == STONE) {
 		if (rn2(1000) < goldprob) {
 		    if ((otmp = mksobj(GOLD_PIECE, FALSE, FALSE)) != 0) {
 			otmp->ox = x,  otmp->oy = y;
@@ -977,7 +978,7 @@ topologize(struct mkroom_s *croom)
 
 	/* skip the room if already done; i.e. a shop handled out of order */
 	/* also skip if this is non-rectangular (it _must_ be done already) */
-	if ((int) levl[lowx][lowy].roomno == roomno || croom->irregular)
+	if ((int) levl[lowx][NH_LY(lowy)].roomno == roomno || croom->irregular)
 	    return;
 #ifdef SPECIALIZATION
  #ifdef REINCARNATION
@@ -992,27 +993,27 @@ topologize(struct mkroom_s *croom)
 		for(y = lowy; y <= hiy; y++)
 #ifdef SPECIALIZATION
 		    if (rtype == OROOM)
-			levl[x][y].roomno = NO_ROOM;
+			levl[x][NH_LY(y)].roomno = NO_ROOM;
 		    else
 #endif
-			levl[x][y].roomno = roomno;
+			levl[x][NH_LY(y)].roomno = roomno;
 	    /* top and bottom edges */
 	    for(x = lowx-1; x <= hix+1; x++)
 		for(y = lowy-1; y <= hiy+1; y += (hiy-lowy+2)) {
-		    levl[x][y].edge = 1;
-		    if (levl[x][y].roomno)
-			levl[x][y].roomno = SHARED;
+		    levl[x][NH_LY(y)].edge = 1;
+		    if (levl[x][NH_LY(y)].roomno)
+			levl[x][NH_LY(y)].roomno = SHARED;
 		    else
-			levl[x][y].roomno = roomno;
+			levl[x][NH_LY(y)].roomno = roomno;
 		}
 	    /* sides */
 	    for(x = lowx-1; x <= hix+1; x += (hix-lowx+2))
 		for(y = lowy; y <= hiy; y++) {
-		    levl[x][y].edge = 1;
-		    if (levl[x][y].roomno)
-			levl[x][y].roomno = SHARED;
+		    levl[x][NH_LY(y)].edge = 1;
+		    if (levl[x][NH_LY(y)].roomno)
+			levl[x][NH_LY(y)].roomno = SHARED;
 		    else
-			levl[x][y].roomno = roomno;
+			levl[x][NH_LY(y)].roomno = roomno;
 		}
 	}
 	/* subrooms */
@@ -1048,7 +1049,7 @@ find_branch_room(coord *mp)
 	    if (!somexy(croom, mp))
 		impossible("Can't place branch!");
 	} while(occupied(mp->x, mp->y) ||
-	    (levl[mp->x][mp->y].typ != CORR && levl[mp->x][mp->y].typ != ROOM));
+	    (levl[mp->x][NH_LY(mp->y)].typ != CORR && levl[mp->x][NH_LY(mp->y)].typ != ROOM));
     }
     return croom;
 }
@@ -1115,8 +1116,8 @@ place_branch(branch *br, xchar x, xchar y)
 	    assign_level(&sstairs.tolev, dest);
 	    sstairs_room = br_room;
 
-	    levl[x][y].ladder = sstairs.up ? LA_UP : LA_DOWN;
-	    levl[x][y].typ = STAIRS;
+	    levl[x][NH_LY(y)].ladder = sstairs.up ? LA_UP : LA_DOWN;
+	    levl[x][NH_LY(y)].typ = STAIRS;
 	}
 	/*
 	 * Set made_branch to TRUE even if we didn't make a stairwell (i.e.
@@ -1133,19 +1134,19 @@ bydoor(xchar x, xchar y)
 	register int typ;
 
 	if (isok(x+1, y)) {
-		typ = levl[x+1][y].typ;
+		typ = levl[x+1][NH_LY(y)].typ;
 		if (IS_DOOR(typ) || typ == SDOOR) return TRUE;
 	}
 	if (isok(x-1, y)) {
-		typ = levl[x-1][y].typ;
+		typ = levl[x-1][NH_LY(y)].typ;
 		if (IS_DOOR(typ) || typ == SDOOR) return TRUE;
 	}
 	if (isok(x, y+1)) {
-		typ = levl[x][y+1].typ;
+		typ = levl[x][NH_LY(y+1)].typ;
 		if (IS_DOOR(typ) || typ == SDOOR) return TRUE;
 	}
 	if (isok(x, y-1)) {
-		typ = levl[x][y-1].typ;
+		typ = levl[x][NH_LY(y-1)].typ;
 		if (IS_DOOR(typ) || typ == SDOOR) return TRUE;
 	}
 	return FALSE;
@@ -1157,7 +1158,7 @@ okdoor(xchar x, xchar y)
 {
 	register boolean near_door = bydoor(x, y);
 
-	return((levl[x][y].typ == HWALL || levl[x][y].typ == VWALL) &&
+	return((levl[x][NH_LY(y)].typ == HWALL || levl[x][NH_LY(y)].typ == VWALL) &&
 			doorindex < DOORMAX && !near_door);
 }
 
@@ -1176,7 +1177,7 @@ boolean
 occupied(xchar x, xchar y)
 {
 	return((boolean)(t_at(x, y)
-		|| IS_FURNITURE(levl[x][y].typ)
+		|| IS_FURNITURE(levl[x][NH_LY(y)].typ)
 		|| is_lava(x,y)
 		|| is_pool(x,y)
 		|| invocation_pos(x,y)
@@ -1299,8 +1300,8 @@ mkstairs(xchar x, xchar y, char up, struct mkroom_s *croom)
 		dnstairs_room = croom;
 	}
 
-	levl[x][y].typ = STAIRS;
-	levl[x][y].ladder = up ? LA_UP : LA_DOWN;
+	levl[x][NH_LY(y)].typ = STAIRS;
+	levl[x][NH_LY(y)].ladder = up ? LA_UP : LA_DOWN;
 }
 
 STATIC_OVL
@@ -1320,9 +1321,9 @@ mkfount(int mazeflag, struct mkroom_s *croom)
 	} while(occupied(m.x, m.y) || bydoor(m.x, m.y));
 
 	/* Put a fountain at m.x, m.y */
-	levl[m.x][m.y].typ = FOUNTAIN;
+	levl[m.x][NH_LY(m.y)].typ = FOUNTAIN;
 	/* Is it a "blessed" fountain? (affects drinking from fountain) */
-	if(!rn2(7)) levl[m.x][m.y].blessedftn = 1;
+	if(!rn2(7)) levl[m.x][NH_LY(m.y)].blessedftn = 1;
 
 	level.flags.nfountains++;
 }
@@ -1341,7 +1342,7 @@ mksink(struct mkroom_s *croom)
 	} while(occupied(m.x, m.y) || bydoor(m.x, m.y));
 
 	/* Put a sink at m.x, m.y */
-	levl[m.x][m.y].typ = SINK;
+	levl[m.x][NH_LY(m.y)].typ = SINK;
 
 	level.flags.nsinks++;
 }
@@ -1364,11 +1365,11 @@ mkaltar(struct mkroom_s *croom)
 	} while (occupied(m.x, m.y) || bydoor(m.x, m.y));
 
 	/* Put an altar at m.x, m.y */
-	levl[m.x][m.y].typ = ALTAR;
+	levl[m.x][NH_LY(m.y)].typ = ALTAR;
 
 	/* -1 - A_CHAOTIC, 0 - A_NEUTRAL, 1 - A_LAWFUL */
 	al = rn2((int)A_LAWFUL+2) - 1;
-	levl[m.x][m.y].altarmask = Align2amask( al );
+	levl[m.x][NH_LY(m.y)].altarmask = Align2amask( al );
 }
 
 static void
@@ -1470,7 +1471,7 @@ mkinvpos(xchar x, xchar y, int dist)
     struct trap_s *ttmp;
     struct obj_s *otmp;
     boolean make_rocks;
-    register struct rm_s *lev = &levl[x][y];
+    register struct rm_s *lev = &levl[x][NH_LY(y)];
 
     /* clip at existing map borders if necessary */
     if (!within_bounded_area(x, y, x_maze_min + 1, y_maze_min + 1,

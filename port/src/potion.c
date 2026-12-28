@@ -315,7 +315,7 @@ dodrink(void)
 		return 0;
 	}
 	/* Is there a fountain to drink from here? */
-	if (IS_FOUNTAIN(levl[u.ux][u.uy].typ) && !Levitation) {
+	if (IS_FOUNTAIN(levl[u.ux][NH_LY(u.uy)].typ) && !Levitation) {
 		if(yn("Drink from the fountain?") == 'y') {
 			drinkfountain();
 			return 1;
@@ -323,7 +323,7 @@ dodrink(void)
 	}
 #ifdef SINKS
 	/* Or a kitchen sink? */
-	if (IS_SINK(levl[u.ux][u.uy].typ)) {
+	if (IS_SINK(levl[u.ux][NH_LY(u.uy)].typ)) {
 		if (yn("Drink from the sink?") == 'y') {
 			drinksink();
 			return 1;
@@ -611,7 +611,7 @@ peffects(struct obj_s *otmp)
 		    incr_itimeout(&HDetect_monsters, i);
 		    for (x = 1; x < COLNO; x++) {
 			for (y = 0; y < ROWNO; y++) {
-			    if (levl[x][y].glyph == GLYPH_INVISIBLE) {
+			    if (levl[x][NH_LY(y)].glyph == GLYPH_INVISIBLE) {
 				unmap_object(x, y);
 				newsym(x,y);
 			    }
@@ -1506,7 +1506,7 @@ dodip(void)
 	if(!(obj = getobj(allowall, "dip")))
 		return(0);
 
-	here = levl[u.ux][u.uy].typ;
+	here = levl[u.ux][NH_LY(u.uy)].typ;
 	/* Is there a fountain to dip into here? */
 	if (IS_FOUNTAIN(here)) {
 		if(yn("Dip it into the fountain?") == 'y') {

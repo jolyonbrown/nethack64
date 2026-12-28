@@ -31,7 +31,7 @@ iswall(int x, int y)
     register int type;
 
     if (!isok(x,y)) return FALSE;
-    type = levl[x][y].typ;
+    type = levl[x][NH_LY(y)].typ;
     return (IS_WALL(type) || IS_DOOR(type) ||
 	    type == SDOOR || type == IRONBARS);
 }
@@ -44,7 +44,7 @@ iswall_or_stone(int x, int y)
     /* out of bounds = stone */
     if (!isok(x,y)) return TRUE;
 
-    type = levl[x][y].typ;
+    type = levl[x][NH_LY(y)].typ;
     return (type == STONE || IS_WALL(type) || IS_DOOR(type) ||
 	    type == SDOOR || type == IRONBARS);
 }
@@ -53,7 +53,7 @@ iswall_or_stone(int x, int y)
 STATIC_OVL boolean
 is_solid(int x, int y)
 {
-    return (!isok(x,y) || IS_STWALL(levl[x][y].typ));
+    return (!isok(x,y) || IS_STWALL(levl[x][NH_LY(y)].typ));
 }
 
 
@@ -139,7 +139,7 @@ wallification(int x1, int y1, int x2, int y2)
 	/* Step 1: change walls surrounded by rock to rock. */
 	for(x = x1; x <= x2; x++)
 	    for(y = y1; y <= y2; y++) {
-		lev = &levl[x][y];
+		lev = &levl[x][NH_LY(y)];
 		type = lev->typ;
 		if (IS_WALL(type) && type != DBWALL) {
 		    if (is_solid(x-1,y-1) &&
@@ -161,7 +161,7 @@ wallification(int x1, int y1, int x2, int y2)
 	 */
 	for(x = x1; x <= x2; x++)
 	    for(y = y1; y <= y2; y++) {
-		lev = &levl[x][y];
+		lev = &levl[x][NH_LY(y)];
 		type = lev->typ;
 		if ( !(IS_WALL(type) && type != DBWALL)) continue;
 
@@ -193,7 +193,7 @@ okay(int x, int y, int dir)
 {
 	move(&x,&y,dir);
 	move(&x,&y,dir);
-	if(x<3 || y<3 || x>x_maze_max || y>y_maze_max || levl[x][y].typ != 0)
+	if(x<3 || y<3 || x>x_maze_max || y>y_maze_max || levl[x][NH_LY(y)].typ != 0)
 		return(FALSE);
 	return(TRUE);
 }
@@ -217,8 +217,8 @@ bad_location(xchar x, xchar y, xchar lx, xchar ly, xchar hx, xchar hy)
 {
     return((boolean)(occupied(x, y) ||
 	   within_bounded_area(x,y, lx,ly, hx,hy) ||
-	   !((levl[x][y].typ == CORR && level.flags.is_maze_lev) ||
-	       levl[x][y].typ == ROOM || levl[x][y].typ == AIR)));
+	   !((levl[x][NH_LY(y)].typ == CORR && level.flags.is_maze_lev) ||
+	       levl[x][NH_LY(y)].typ == ROOM || levl[x][NH_LY(y)].typ == AIR)));
 }
 
 /* pick a location in area (lx, ly, hx, hy) but not in (nlx, nly, nhx, nhy) */
@@ -557,11 +557,11 @@ makemaz(const char *s)
 #ifndef WALLIFIED_MAZE
 	for(x = 2; x < x_maze_max; x++)
 		for(y = 2; y < y_maze_max; y++)
-			levl[x][y].typ = STONE;
+			levl[x][NH_LY(y)].typ = STONE;
 #else
 	for(x = 2; x <= x_maze_max; x++)
 		for(y = 2; y <= y_maze_max; y++)
-			levl[x][y].typ = ((x % 2) && (y % 2)) ? STONE : HWALL;
+			levl[x][NH_LY(y)].typ = ((x % 2) && (y % 2)) ? STONE : HWALL;
 #endif
 
 	maze0xy(&mm);
@@ -611,7 +611,7 @@ makemaz(const char *s)
 	    } while (x == xupstair || y == yupstair ||	/*(direct line)*/
 		     abs(x - xupstair) == abs(y - yupstair) ||
 		     distmin(x, y, xupstair, yupstair) <= INVPOS_DISTANCE ||
-		     !SPACE_POS(levl[x][y].typ) || occupied(x, y));
+		     !SPACE_POS(levl[x][NH_LY(y)].typ) || occupied(x, y));
 	    inv_pos.x = x;
 	    inv_pos.y = y;
 #undef INVPOS_X_MARGIN
@@ -666,14 +666,14 @@ walkfrom(int x, int y)
 	pos = 1;
 	mazex[pos] = (char) x;
 	mazey[pos] = (char) y;
-	if(!IS_DOOR(levl[x][y].typ)) {
+	if(!IS_DOOR(levl[x][NH_LY(y)].typ)) {
 	    /* might still be on edge of MAP, so don't overwrite */
 #ifndef WALLIFIED_MAZE
-	    levl[x][y].typ = CORR;
+	    levl[x][NH_LY(y)].typ = CORR;
 #else
-	    levl[x][y].typ = ROOM;
+	    levl[x][NH_LY(y)].typ = ROOM;
 #endif
-	    levl[x][y].flags = 0;
+	    levl[x][NH_LY(y)].flags = 0;
 	}
 	while (pos) {
 		x = (int) mazex[pos];
@@ -688,9 +688,9 @@ walkfrom(int x, int y)
 		dir = dirs[rn2(q)];
 		move(&x,&y,dir);
 #ifndef WALLIFIED_MAZE
-		levl[x][y].typ = CORR;
+		levl[x][NH_LY(y)].typ = CORR;
 #else
-		levl[x][y].typ = ROOM;
+		levl[x][NH_LY(y)].typ = ROOM;
 #endif
 		move(&x,&y,dir);
 		mazex[pos] = (char) x;	/* this call's x and y, moved */
@@ -699,13 +699,13 @@ walkfrom(int x, int y)
 			panic("Overflow in walkfrom");
 		mazex[pos] = (char) x;	/* walkfrom(x,y) */
 		mazey[pos] = (char) y;
-		if(!IS_DOOR(levl[x][y].typ)) {
+		if(!IS_DOOR(levl[x][NH_LY(y)].typ)) {
 #ifndef WALLIFIED_MAZE
-		    levl[x][y].typ = CORR;
+		    levl[x][NH_LY(y)].typ = CORR;
 #else
-		    levl[x][y].typ = ROOM;
+		    levl[x][NH_LY(y)].typ = ROOM;
 #endif
-		    levl[x][y].flags = 0;
+		    levl[x][NH_LY(y)].flags = 0;
 		}
 	}
 }
@@ -729,14 +729,14 @@ walkfrom(int x, int y)
 	while (pos) {
 		x = (int) mazex[pos];
 		y = (int) mazey[pos];
-		if(!IS_DOOR(levl[x][y].typ)) {
+		if(!IS_DOOR(levl[x][NH_LY(y)].typ)) {
 		    /* might still be on edge of MAP, so don't overwrite */
 #ifndef WALLIFIED_MAZE
-		    levl[x][y].typ = CORR;
+		    levl[x][NH_LY(y)].typ = CORR;
 #else
-		    levl[x][y].typ = ROOM;
+		    levl[x][NH_LY(y)].typ = ROOM;
 #endif
-		    levl[x][y].flags = 0;
+		    levl[x][NH_LY(y)].flags = 0;
 		}
 		q = 0;
 		for (a = 0; a < 4; a++)
@@ -747,9 +747,9 @@ walkfrom(int x, int y)
 			dir = dirs[rn2(q)];
 			move(&x, &y, dir);
 #ifndef WALLIFIED_MAZE
-			levl[x][y].typ = CORR;
+			levl[x][NH_LY(y)].typ = CORR;
 #else
-			levl[x][y].typ = ROOM;
+			levl[x][NH_LY(y)].typ = ROOM;
 #endif
 			move(&x, &y, dir);
 			pos++;
@@ -768,14 +768,14 @@ walkfrom(int x, int y)
 	register int q,a,dir;
 	int dirs[4];
 
-	if(!IS_DOOR(levl[x][y].typ)) {
+	if(!IS_DOOR(levl[x][NH_LY(y)].typ)) {
 	    /* might still be on edge of MAP, so don't overwrite */
 #ifndef WALLIFIED_MAZE
-	    levl[x][y].typ = CORR;
+	    levl[x][NH_LY(y)].typ = CORR;
 #else
-	    levl[x][y].typ = ROOM;
+	    levl[x][NH_LY(y)].typ = ROOM;
 #endif
-	    levl[x][y].flags = 0;
+	    levl[x][NH_LY(y)].flags = 0;
 	}
 
 	while(1) {
@@ -786,9 +786,9 @@ walkfrom(int x, int y)
 		dir = dirs[rn2(q)];
 		move(&x,&y,dir);
 #ifndef WALLIFIED_MAZE
-		levl[x][y].typ = CORR;
+		levl[x][NH_LY(y)].typ = CORR;
 #else
-		levl[x][y].typ = ROOM;
+		levl[x][NH_LY(y)].typ = ROOM;
 #endif
 		move(&x,&y,dir);
 		walkfrom(x,y);
@@ -817,7 +817,7 @@ mazexy(coord *cc) /* find random point in generated corridors, so we don't creat
 	    cc->x = 3 + 2*rn2((x_maze_max>>1) - 1);
 	    cc->y = 3 + 2*rn2((y_maze_max>>1) - 1);
 	    cpt++;
-	} while (cpt < 100 && levl[cc->x][cc->y].typ !=
+	} while (cpt < 100 && levl[cc->x][NH_LY(cc->y)].typ !=
 #ifdef WALLIFIED_MAZE
 		 ROOM
 #else
@@ -831,7 +831,7 @@ mazexy(coord *cc) /* find random point in generated corridors, so we don't creat
 		    for (y = 0; y < (y_maze_max>>1) - 1; y++) {
 			cc->x = 3 + 2 * x;
 			cc->y = 3 + 2 * y;
-			if (levl[cc->x][cc->y].typ ==
+			if (levl[cc->x][NH_LY(cc->y)].typ ==
 #ifdef WALLIFIED_MAZE
 			    ROOM
 #else
@@ -867,8 +867,8 @@ bound_digging(void)
 
 	found = nonwall = FALSE;
 	for(xmin=0; !found; xmin++) {
-		lev = &levl[xmin][0];
-		for(y=0; y<=ROWNO-1; y++, lev++) {
+		lev = &levl[xmin][NH_LY(0)];
+		for(y=0; y<=ROWNO-1; y++, lev += NH_LYSTEP) {
 			typ = lev->typ;
 			if(typ != STONE) {
 				found = TRUE;
@@ -881,8 +881,8 @@ bound_digging(void)
 
 	found = nonwall = FALSE;
 	for(xmax=COLNO-1; !found; xmax--) {
-		lev = &levl[xmax][0];
-		for(y=0; y<=ROWNO-1; y++, lev++) {
+		lev = &levl[xmax][NH_LY(0)];
+		for(y=0; y<=ROWNO-1; y++, lev += NH_LYSTEP) {
 			typ = lev->typ;
 			if(typ != STONE) {
 				found = TRUE;
@@ -895,8 +895,8 @@ bound_digging(void)
 
 	found = nonwall = FALSE;
 	for(ymin=0; !found; ymin++) {
-		lev = &levl[xmin][ymin];
-		for(x=xmin; x<=xmax; x++, lev += ROWNO) {
+		lev = &levl[xmin][NH_LY(ymin)];
+		for(x=xmin; x<=xmax; x++, NH_LNEXTX(lev, x)) {
 			typ = lev->typ;
 			if(typ != STONE) {
 				found = TRUE;
@@ -908,8 +908,8 @@ bound_digging(void)
 
 	found = nonwall = FALSE;
 	for(ymax=ROWNO-1; !found; ymax--) {
-		lev = &levl[xmin][ymax];
-		for(x=xmin; x<=xmax; x++, lev += ROWNO) {
+		lev = &levl[xmin][NH_LY(ymax)];
+		for(x=xmin; x<=xmax; x++, NH_LNEXTX(lev, x)) {
 			typ = lev->typ;
 			if(typ != STONE) {
 				found = TRUE;
@@ -923,10 +923,10 @@ bound_digging(void)
 	  for (y = 0; y < ROWNO; y++)
 	    if (y <= ymin || y >= ymax || x <= xmin || x >= xmax) {
 #ifdef DCC30_BUG
-		lev = &levl[x][y];
+		lev = &levl[x][NH_LY(y)];
 		lev->wall_info |= W_NONDIGGABLE;
 #else
-		levl[x][y].wall_info |= W_NONDIGGABLE;
+		levl[x][NH_LY(y)].wall_info |= W_NONDIGGABLE;
 #endif
 	    }
 }
@@ -1078,7 +1078,7 @@ movebubbles(void)
 			    b->cons = cons;
 			}
 
-			levl[x][y] = water_pos;
+			levl[x][NH_LY(y)] = water_pos;
 			block_point(x,y);
 		    }
 	}
@@ -1199,18 +1199,18 @@ const char *waterbody_name(xchar x, xchar y)
 
 	if (!isok(x,y))
 		return "drink";		/* should never happen */
-	lev = &levl[x][y];
+	lev = &levl[x][NH_LY(y)];
 	ltyp = lev->typ;
 
 	if (is_lava(x,y))
 		return "lava";
 	else if (ltyp == ICE ||
 		 (ltyp == DRAWBRIDGE_UP &&
-		  (levl[x][y].drawbridgemask & DB_UNDER) == DB_ICE))
+		  (levl[x][NH_LY(y)].drawbridgemask & DB_UNDER) == DB_ICE))
 		return "ice";
 	else if (((ltyp != POOL) && (ltyp != WATER) &&
 	  !Is_medusa_level(&u.uz) && !Is_waterlevel(&u.uz) && !Is_juiblex_level(&u.uz)) ||
-	   (ltyp == DRAWBRIDGE_UP && (levl[x][y].drawbridgemask & DB_UNDER) == DB_MOAT))
+	   (ltyp == DRAWBRIDGE_UP && (levl[x][NH_LY(y)].drawbridgemask & DB_UNDER) == DB_MOAT))
 		return "moat";
 	else if ((ltyp != POOL) && (ltyp != WATER) && Is_juiblex_level(&u.uz))
 		return "swamp";
@@ -1246,7 +1246,7 @@ setup_waterlevel(void)
 
 	for (x = xmin; x <= xmax; x++)
 		for (y = ymin; y <= ymax; y++)
-			levl[x][y].glyph = water_glyph;
+			levl[x][NH_LY(y)].glyph = water_glyph;
 
 	/* make bubbles */
 
@@ -1382,8 +1382,8 @@ mv_bubble(struct bubble *b, int dx, int dy, boolean ini)
 	for (i = 0, x = b->x; i < (int) b->bm[0]; i++, x++)
 	    for (j = 0, y = b->y; j < (int) b->bm[1]; j++, y++)
 		if (b->bm[j + 2] & (1 << i)) {
-		    levl[x][y].typ = AIR;
-		    levl[x][y].lit = 1;
+		    levl[x][NH_LY(y)].typ = AIR;
+		    levl[x][NH_LY(y)].lit = 1;
 		    unblock_point(x,y);
 		}
 

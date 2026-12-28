@@ -36,7 +36,7 @@ picking_lock(int *x, int *y)
 boolean
 picking_at(int x, int y)
 {
-	return (boolean)(occupation == picklock && xlock.door == &levl[x][y]);
+	return (boolean)(occupation == picklock && xlock.door == &levl[x][NH_LY(y)]);
 }
 
 /* produce an occupation string appropriate for the current activity */
@@ -79,7 +79,7 @@ picklock(void) /* try to open/close a lock */
 		return((xlock.usedtime = 0));		/* you or it moved */
 	    }
 	} else {		/* door */
-	    if(xlock.door != &(levl[u.ux+u.dx][u.uy+u.dy])) {
+	    if(xlock.door != &(levl[u.ux+u.dx][NH_LY(u.uy+u.dy)])) {
 		return((xlock.usedtime = 0));		/* you moved */
 	    }
 	    switch (xlock.door->doormask) {
@@ -357,7 +357,7 @@ pick_lock(struct obj_s *pick) /* pick a lock with a given object */
 		return(0);
 	    }
 
-	    door = &levl[cc.x][cc.y];
+	    door = &levl[cc.x][NH_LY(cc.y)];
 	    if ((mtmp = m_at(cc.x, cc.y)) && canseemon(mtmp)
 			&& mtmp->m_ap_type != M_AP_FURNITURE
 			&& mtmp->m_ap_type != M_AP_OBJECT) {
@@ -524,7 +524,7 @@ doopen(void) /* try to open a door */
 	    return(1);
 	}
 
-	door = &levl[cc.x][cc.y];
+	door = &levl[cc.x][NH_LY(cc.y)];
 
 	if(!IS_DOOR(door->typ)) {
 		if (is_db_wall(cc.x,cc.y)) {
@@ -634,7 +634,7 @@ doclose(void) /* try to close a door */
 	    return(1);
 	}
 
-	door = &levl[x][y];
+	door = &levl[x][NH_LY(y)];
 
 	if(!IS_DOOR(door->typ)) {
 		if (door->typ == DRAWBRIDGE_DOWN)
@@ -732,7 +732,7 @@ boxlock(struct obj_s *obj, struct obj_s *otmp) /* returns true if something happ
 boolean			/* Door/secret door was hit with spell effect otmp */
 doorlock(struct obj_s *otmp, int x, int y) /* returns true if something happened */
 {
-	register struct rm_s *door = &levl[x][y];
+	register struct rm_s *door = &levl[x][NH_LY(y)];
 	boolean res = TRUE;
 	int loudness = 0;
 	const char *msg = (const char *)0;

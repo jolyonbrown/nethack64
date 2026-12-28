@@ -64,7 +64,7 @@ boulder_hits_pool(struct obj_s *otmp, int rx, int ry, boolean pushing)
 	else if (!Is_waterlevel(&u.uz) && (is_pool(rx,ry) || is_lava(rx,ry))) {
 	    boolean lava = is_lava(rx,ry), fills_up;
 	    const char *what = waterbody_name(rx,ry);
-	    schar ltyp = levl[rx][ry].typ;
+	    schar ltyp = levl[rx][NH_LY(ry)].typ;
 	    int chance = rn2(10);		/* water: 90%; lava: 10% */
 	    fills_up = lava ? chance == 0 : chance != 0;
 
@@ -72,10 +72,10 @@ boulder_hits_pool(struct obj_s *otmp, int rx, int ry, boolean pushing)
 		struct trap_s *ttmp = t_at(rx, ry);
 
 		if (ltyp == DRAWBRIDGE_UP) {
-		    levl[rx][ry].drawbridgemask &= ~DB_UNDER; /* clear lava */
-		    levl[rx][ry].drawbridgemask |= DB_FLOOR;
+		    levl[rx][NH_LY(ry)].drawbridgemask &= ~DB_UNDER; /* clear lava */
+		    levl[rx][NH_LY(ry)].drawbridgemask |= DB_FLOOR;
 		} else
-		    levl[rx][ry].typ = ROOM;
+		    levl[rx][NH_LY(ry)].typ = ROOM;
 
 		if (ttmp) (void) delfloortrap(ttmp);
 		bury_objs(rx, ry);
@@ -476,7 +476,7 @@ drop(struct obj_s *obj)
 	} else {
 #ifdef SINKS
 	    if((obj->oclass == RING_CLASS || obj->otyp == MEAT_RING) &&
-			IS_SINK(levl[u.ux][u.uy].typ)) {
+			IS_SINK(levl[u.ux][NH_LY(u.uy)].typ)) {
 		dosinkring(obj);
 		return(1);
 	    }
@@ -493,7 +493,7 @@ drop(struct obj_s *obj)
 		hitfloor(obj);
 		return(1);
 	    }
-	    if (!IS_ALTAR(levl[u.ux][u.uy].typ) && flags.verbose)
+	    if (!IS_ALTAR(levl[u.ux][NH_LY(u.uy)].typ) && flags.verbose)
 		You("drop %s.", doname(obj));
 	}
 	dropx(obj);
@@ -514,7 +514,7 @@ dropx(struct obj_s *obj)
 #endif
 	if (!u.uswallow) {
 	    if (ship_object(obj, u.ux, u.uy, FALSE)) return;
-	    if (IS_ALTAR(levl[u.ux][u.uy].typ))
+	    if (IS_ALTAR(levl[u.ux][NH_LY(u.uy)].typ))
 		doaltarobj(obj); /* set bknown */
 	}
 	dropy(obj);
@@ -812,7 +812,7 @@ dodown(void)
 	if (trap && Is_stronghold(&u.uz)) {
 		goto_hell(FALSE, TRUE);
 	} else {
-		at_ladder = (boolean) (levl[u.ux][u.uy].typ == LADDER);
+		at_ladder = (boolean) (levl[u.ux][NH_LY(u.uy)].typ == LADDER);
 		next_level(!trap);
 		at_ladder = FALSE;
 	}
@@ -848,7 +848,7 @@ doup(void)
 	if(near_capacity() > SLT_ENCUMBER) {
 		/* No levitation check; inv_weight() already allows for it */
 		Your("load is too heavy to climb the %s.",
-			levl[u.ux][u.uy].typ == STAIRS ? "stairs" : "ladder");
+			levl[u.ux][NH_LY(u.uy)].typ == STAIRS ? "stairs" : "ladder");
 		return(1);
 	}
 	if(ledger_no(&u.uz) == 1) {
@@ -859,7 +859,7 @@ doup(void)
 		You("are held back by your pet!");
 		return(0);
 	}
-	at_ladder = (boolean) (levl[u.ux][u.uy].typ == LADDER);
+	at_ladder = (boolean) (levl[u.ux][NH_LY(u.uy)].typ == LADDER);
 	prev_level(TRUE);
 	at_ladder = FALSE;
 	return(1);
@@ -927,8 +927,8 @@ save_currentstate(void)
 static boolean
 badspot(xchar x, xchar y)
 {
-	return((levl[x][y].typ != ROOM && levl[x][y].typ != AIR &&
-			 levl[x][y].typ != CORR) || MON_AT(x, y));
+	return((levl[x][NH_LY(y)].typ != ROOM && levl[x][NH_LY(y)].typ != AIR &&
+			 levl[x][NH_LY(y)].typ != CORR) || MON_AT(x, y));
 }
 */
 
@@ -1124,7 +1124,7 @@ goto_level(d_level *newlevel,
 				x = (COLNO - 2 - rnd(5));
 				y = rn1(ROWNO - 4, 3);
 			    } while(occupied(x, y) ||
-				    IS_WALL(levl[x][y].typ));
+				    IS_WALL(levl[x][NH_LY(y)].typ));
 			    u_on_newpos(x, y);
 			} else u_on_sstairs();
 		    } else u_on_dnstairs();

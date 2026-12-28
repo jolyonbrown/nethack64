@@ -32,11 +32,11 @@ rm_waslit(void)
 {
     register xchar x, y;
 
-    if(levl[u.ux][u.uy].typ == ROOM && levl[u.ux][u.uy].waslit)
+    if(levl[u.ux][NH_LY(u.uy)].typ == ROOM && levl[u.ux][NH_LY(u.uy)].waslit)
 	return(TRUE);
     for(x = u.ux-2; x < u.ux+3; x++)
 	for(y = u.uy-1; y < u.uy+2; y++)
-	    if(isok(x,y) && levl[x][y].waslit) return(TRUE);
+	    if(isok(x,y) && levl[x][NH_LY(y)].waslit) return(TRUE);
     return(FALSE);
 }
 
@@ -50,7 +50,7 @@ mkcavepos(xchar x, xchar y, int dist, boolean waslit, boolean rockit)
     register struct rm_s *lev;
 
     if(!isok(x,y)) return;
-    lev = &levl[x][y];
+    lev = &levl[x][NH_LY(y)];
 
     if(rockit) {
 	register struct monst_s *mtmp;
@@ -91,7 +91,7 @@ mkcavearea(boolean rockit)
 
     if(rockit) pline("Crash!  The ceiling collapses around you!");
     else pline("A mysterious force %s cave around you!",
-	     (levl[u.ux][u.uy].typ == CORR) ? "creates a" : "extends the");
+	     (levl[u.ux][NH_LY(u.uy)].typ == CORR) ? "creates a" : "extends the");
     display_nhwindow(WIN_MESSAGE, TRUE);
 
     for(dist = 1; dist <= 2; dist++) {
@@ -116,9 +116,9 @@ mkcavearea(boolean rockit)
 	delay_output();
     }
 
-    if(!rockit && levl[u.ux][u.uy].typ == CORR) {
-	levl[u.ux][u.uy].typ = ROOM;
-	if(waslit) levl[u.ux][u.uy].waslit = TRUE;
+    if(!rockit && levl[u.ux][NH_LY(u.uy)].typ == CORR) {
+	levl[u.ux][NH_LY(u.uy)].typ = ROOM;
+	if(waslit) levl[u.ux][NH_LY(u.uy)].waslit = TRUE;
 	newsym(u.ux, u.uy); /* in case player is invisible */
     }
 
@@ -134,10 +134,10 @@ dig_typ(struct obj_s *otmp, xchar x, xchar y)
 	return (ispick && sobj_at(STATUE, x, y) ? DIGTYP_STATUE :
 		ispick && sobj_at(BOULDER, x, y) ? DIGTYP_BOULDER :
 		closed_door(x, y) ? DIGTYP_DOOR :
-		IS_TREE(levl[x][y].typ) ?
+		IS_TREE(levl[x][NH_LY(y)].typ) ?
 			(ispick ? DIGTYP_UNDIGGABLE : DIGTYP_TREE) :
-		ispick && IS_ROCK(levl[x][y].typ) &&
-			(!level.flags.arboreal || IS_WALL(levl[x][y].typ)) ?
+		ispick && IS_ROCK(levl[x][NH_LY(y)].typ) &&
+			(!level.flags.arboreal || IS_WALL(levl[x][NH_LY(y)].typ)) ?
 			DIGTYP_ROCK : DIGTYP_UNDIGGABLE);
 }
 
@@ -164,10 +164,10 @@ dig_check(struct monst_s *madeby, boolean verbose, int x, int y)
 		if(verbose) pline_The("ladder resists your effort.");
 	    } else if(verbose) pline_The("stairs are too hard to %s.", verb);
 	    return(FALSE);
-	} else if (IS_THRONE(levl[x][y].typ) && madeby != BY_OBJECT) {
+	} else if (IS_THRONE(levl[x][NH_LY(y)].typ) && madeby != BY_OBJECT) {
 	    if(verbose) pline_The("throne is too hard to break apart.");
 	    return(FALSE);
-	} else if (IS_ALTAR(levl[x][y].typ) && (madeby != BY_OBJECT ||
+	} else if (IS_ALTAR(levl[x][NH_LY(y)].typ) && (madeby != BY_OBJECT ||
 				Is_astralevel(&u.uz) || Is_sanctum(&u.uz))) {
 	    if(verbose) pline_The("altar is too hard to break apart.");
 	    return(FALSE);
@@ -177,8 +177,8 @@ dig_check(struct monst_s *madeby, boolean verbose, int x, int y)
 	} else if (Is_waterlevel(&u.uz)) {
 	    if(verbose) pline_The("water splashes and subsides.");
 	    return(FALSE);
-	} else if ((IS_ROCK(levl[x][y].typ) && levl[x][y].typ != SDOOR &&
-		      (levl[x][y].wall_info & W_NONDIGGABLE) != 0)
+	} else if ((IS_ROCK(levl[x][NH_LY(y)].typ) && levl[x][NH_LY(y)].typ != SDOOR &&
+		      (levl[x][NH_LY(y)].wall_info & W_NONDIGGABLE) != 0)
 		|| (ttmp &&
 		      (ttmp->ttyp == MAGIC_PORTAL || !Can_dig_down(&u.uz)))) {
 	    if(verbose) pline_The("%s here is too hard to %s.",
@@ -206,7 +206,7 @@ dig(void)
 	const char *verb =
 	    (!uwep || is_pick(uwep)) ? "dig into" : "chop through";
 
-	lev = &levl[dpx][dpy];
+	lev = &levl[dpx][NH_LY(dpy)];
 	/* perhaps a nymph stole your pick-axe while you were busy digging */
 	/* or perhaps you teleported away */
 	if (u.uswallow || !uwep || (!ispick && !is_axe(uwep)) ||
@@ -364,7 +364,7 @@ dig(void)
 				lev->doormask = D_BROKEN;
 		} else return(0); /* statue or boulder got taken */
 
-		if(!does_block(dpx,dpy,&levl[dpx][dpy]))
+		if(!does_block(dpx,dpy,&levl[dpx][NH_LY(dpy)]))
 		    unblock_point(dpx,dpy);	/* vision:  can see through */
 		if(Blind)
 		    feel_location(dpx, dpy);
@@ -443,15 +443,15 @@ fillholetyp(int x, int y)
 
     for (x1 = lo_x; x1 <= hi_x; x1++)
 	for (y1 = lo_y; y1 <= hi_y; y1++)
-	    if (levl[x1][y1].typ == POOL)
+	    if (levl[x1][NH_LY(y1)].typ == POOL)
 		pool_cnt++;
-	    else if (levl[x1][y1].typ == MOAT ||
-		    (levl[x1][y1].typ == DRAWBRIDGE_UP &&
-			(levl[x1][y1].drawbridgemask & DB_UNDER) == DB_MOAT))
+	    else if (levl[x1][NH_LY(y1)].typ == MOAT ||
+		    (levl[x1][NH_LY(y1)].typ == DRAWBRIDGE_UP &&
+			(levl[x1][NH_LY(y1)].drawbridgemask & DB_UNDER) == DB_MOAT))
 		moat_cnt++;
-	    else if (levl[x1][y1].typ == LAVAPOOL ||
-		    (levl[x1][y1].typ == DRAWBRIDGE_UP &&
-			(levl[x1][y1].drawbridgemask & DB_UNDER) == DB_LAVA))
+	    else if (levl[x1][NH_LY(y1)].typ == LAVAPOOL ||
+		    (levl[x1][NH_LY(y1)].typ == DRAWBRIDGE_UP &&
+			(levl[x1][NH_LY(y1)].drawbridgemask & DB_UNDER) == DB_LAVA))
 		lava_cnt++;
     pool_cnt /= 3;		/* not as much liquid as the others */
 
@@ -471,7 +471,7 @@ digactualhole(int x, int y, struct monst_s *madeby, int ttyp)
 	struct obj_s *oldobjs, *newobjs;
 	register struct trap_s *ttmp;
 	char surface_type[BUFSZ];
-	struct rm_s *lev = &levl[x][y];
+	struct rm_s *lev = &levl[x][NH_LY(y)];
 	boolean shopdoor;
 	struct monst_s *mtmp = m_at(x, y);	/* may be madeby */
 	boolean madeby_u = (madeby == BY_YOU);
@@ -636,7 +636,7 @@ boolean
 dighole(boolean pit_only)
 {
 	register struct trap_s *ttmp = t_at(u.ux, u.uy);
-	struct rm_s *lev = &levl[u.ux][u.uy];
+	struct rm_s *lev = &levl[u.ux][NH_LY(u.uy)];
 	struct obj_s *boulder_here;
 	schar typ;
 	boolean nohole = !Can_dig_down(&u.uz);
@@ -787,7 +787,7 @@ dig_up_grave(void)
 	    pline_The("grave seems unused.  Strange....");
 	    break;
 	}
-	levl[u.ux][u.uy].typ = ROOM;
+	levl[u.ux][NH_LY(u.uy)].typ = ROOM;
 	del_engr_at(u.ux, u.uy);
 	newsym(u.ux,u.uy);
 	return;
@@ -883,7 +883,7 @@ use_pick_axe2(struct obj_s *obj)
 			pline("Clash!");
 			return(1);
 		}
-		lev = &levl[rx][ry];
+		lev = &levl[rx][NH_LY(ry)];
 		if(MON_AT(rx, ry) && attack(m_at(rx, ry)))
 			return(1);
 		dig_target = dig_typ(obj, rx, ry);
@@ -1000,7 +1000,7 @@ use_pick_axe2(struct obj_s *obj)
 void
 watch_dig(struct monst_s *mtmp, xchar x, xchar y, boolean zap)
 {
-	struct rm_s *lev = &levl[x][y];
+	struct rm_s *lev = &levl[x][NH_LY(y)];
 
 	if (in_town(x, y) &&
 	    (closed_door(x, y) || lev->typ == SDOOR ||
@@ -1050,7 +1050,7 @@ mdig_tunnel(struct monst_s *mtmp)
 	register struct rm_s *here;
 	int pile = rnd(12);
 
-	here = &levl[mtmp->mx][mtmp->my];
+	here = &levl[mtmp->mx][NH_LY(mtmp->my)];
 	if (here->typ == SDOOR)
 	    cvt_sdoor_to_door(here);	/* ->typ = DOOR */
 
@@ -1183,7 +1183,7 @@ zap_dig(void)
 	tmp_at(DISP_BEAM, cmap_to_glyph(S_digbeam));
 	while (--digdepth >= 0) {
 	    if (!isok(zx,zy)) break;
-	    room = &levl[zx][zy];
+	    room = &levl[zx][NH_LY(zy)];
 	    tmp_at(zx,zy);
 	    delay_output();	/* wait a little bit */
 	    if (closed_door(zx, zy) || room->typ == SDOOR) {

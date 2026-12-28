@@ -1658,9 +1658,9 @@ set_mimic_sym(struct monst_s *mtmp) /* KAA, modified by ERS */
 
 	if (!mtmp) return;
 	mx = mtmp->mx; my = mtmp->my;
-	typ = levl[mx][my].typ;
+	typ = levl[mx][NH_LY(my)].typ;
 					/* only valid for INSIDE of room */
-	roomno = levl[mx][my].roomno - ROOMOFFSET;
+	roomno = levl[mx][NH_LY(my)].roomno - ROOMOFFSET;
 	if (roomno >= 0)
 		rt = rooms[roomno].rtype;
 #ifdef SPECIALIZATION
@@ -1681,13 +1681,13 @@ set_mimic_sym(struct monst_s *mtmp) /* KAA, modified by ERS */
 		 *  This does not allow doors to be in corners of rooms.
 		 */
 		if (mx != 0 &&
-			(levl[mx-1][my].typ == HWALL    ||
-			 levl[mx-1][my].typ == TLCORNER ||
-			 levl[mx-1][my].typ == TRWALL   ||
-			 levl[mx-1][my].typ == BLCORNER ||
-			 levl[mx-1][my].typ == TDWALL   ||
-			 levl[mx-1][my].typ == CROSSWALL||
-			 levl[mx-1][my].typ == TUWALL    ))
+			(levl[mx-1][NH_LY(my)].typ == HWALL    ||
+			 levl[mx-1][NH_LY(my)].typ == TLCORNER ||
+			 levl[mx-1][NH_LY(my)].typ == TRWALL   ||
+			 levl[mx-1][NH_LY(my)].typ == BLCORNER ||
+			 levl[mx-1][NH_LY(my)].typ == TDWALL   ||
+			 levl[mx-1][NH_LY(my)].typ == CROSSWALL||
+			 levl[mx-1][NH_LY(my)].typ == TUWALL    ))
 		    appear = S_hcdoor;
 		else
 		    appear = S_vcdoor;

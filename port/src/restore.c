@@ -743,7 +743,7 @@ getlev(int fd, int pid, xchar lev, boolean ghostly)
 		while(i < ROWNO) {
 		    while(j < COLNO) {
 			if(len > 0) {
-			    levl[j][i] = r;
+			    levl[j][NH_LY(i)] = r;
 			    len -= 1;
 			    j += 1;
 			} else {
@@ -849,7 +849,7 @@ getlev(int fd, int pid, xchar lev, boolean ghostly)
 		mazexy(&cc);
 		xdnstair = cc.x;
 		ydnstair = cc.y;
-		levl[cc.x][cc.y].typ = STAIRS;
+		levl[cc.x][NH_LY(cc.y)].typ = STAIRS;
 	    }
 
 	    br = Is_branchlev(&u.uz);

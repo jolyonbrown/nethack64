@@ -31,7 +31,7 @@ init_map(schar bg_typ)
 
 	for(i=1; i<COLNO; i++)
 	    for(j=0; j<ROWNO; j++)
-		levl[i][j].typ = bg_typ;
+		levl[i][NH_LY(j)].typ = bg_typ;
 }
 
 STATIC_OVL void
@@ -45,8 +45,8 @@ init_fill(schar bg_typ, schar fg_typ)
 	while(count < limit) {
 	    i = rn1(WIDTH-1, 2);
 	    j = rnd(HEIGHT-1);
-	    if (levl[i][j].typ == bg_typ) {
-		levl[i][j].typ = fg_typ;
+	    if (levl[i][NH_LY(j)].typ == bg_typ) {
+		levl[i][NH_LY(j)].typ = fg_typ;
 		count++;
 	    }
 	}
@@ -57,7 +57,7 @@ get_map(int col, int row, schar bg_typ)
 {
 	if (col <= 0 || row < 0 || col > WIDTH || row >= HEIGHT)
 		return bg_typ;
-	return levl[col][row].typ;
+	return levl[col][NH_LY(row)].typ;
 }
 
 static int dirs[16] = {
@@ -82,13 +82,13 @@ pass_one(schar bg_typ, schar fg_typ)
 		  case 0 : /* death */
 		  case 1 :
 		  case 2:
-			  levl[i][j].typ = bg_typ;
+			  levl[i][NH_LY(j)].typ = bg_typ;
 			  break;
 		  case 5:
 		  case 6:
 		  case 7:
 		  case 8:
-			  levl[i][j].typ = fg_typ;
+			  levl[i][NH_LY(j)].typ = fg_typ;
 			  break;
 		  default:
 			  break;
@@ -118,7 +118,7 @@ pass_two(schar bg_typ, schar fg_typ)
 
 	for(i=2; i<=WIDTH; i++)
 	    for(j=1; j<HEIGHT; j++)
-		levl[i][j].typ = new_loc(i,j);
+		levl[i][NH_LY(j)].typ = new_loc(i,j);
 }
 
 STATIC_OVL void
@@ -141,26 +141,26 @@ pass_three(schar bg_typ, schar fg_typ)
 
 	for(i=2; i<=WIDTH; i++)
 	    for(j=1; j<HEIGHT; j++)
-		levl[i][j].typ = new_loc(i,j);
+		levl[i][NH_LY(j)].typ = new_loc(i,j);
 }
 
 /*
  * use a flooding algorithm to find all locations that should
  * have the same rm number as the current location.
  * if anyroom is TRUE, use IS_ROOM to check room membership instead of
- * exactly matching levl[sx][sy].typ and walls are included as well.
+ * exactly matching levl[sx][NH_LY(sy)].typ and walls are included as well.
  */
 void
 flood_fill_rm(int sx, int sy, int rmno, boolean lit, boolean anyroom)
 {
     register int i;
     int nx;
-    schar fg_typ = levl[sx][sy].typ;
+    schar fg_typ = levl[sx][NH_LY(sy)].typ;
 
     /* back up to find leftmost uninitialized location */
     while (sx > 0 &&
-	  (anyroom ? IS_ROOM(levl[sx][sy].typ) : levl[sx][sy].typ == fg_typ) &&
-	  (int) levl[sx][sy].roomno != rmno)
+	  (anyroom ? IS_ROOM(levl[sx][NH_LY(sy)].typ) : levl[sx][NH_LY(sy)].typ == fg_typ) &&
+	  (int) levl[sx][NH_LY(sy)].roomno != rmno)
 	sx--;
     sx++; /* compensate for extra decrement */
 
@@ -168,21 +168,21 @@ flood_fill_rm(int sx, int sy, int rmno, boolean lit, boolean anyroom)
     if(sx < min_rx) min_rx = sx;
     if(sy < min_ry) min_ry = sy;
 
-    for(i=sx; i<=WIDTH && levl[i][sy].typ == fg_typ; i++) {
-	levl[i][sy].roomno = rmno;
-	levl[i][sy].lit = lit;
+    for(i=sx; i<=WIDTH && levl[i][NH_LY(sy)].typ == fg_typ; i++) {
+	levl[i][NH_LY(sy)].roomno = rmno;
+	levl[i][NH_LY(sy)].lit = lit;
 	if(anyroom) {
 	    /* add walls to room as well */
 	    register int ii,jj;
 	    for(ii= (i == sx ? i-1 : i); ii <= i+1; ii++)
 		for(jj = sy-1; jj <= sy+1; jj++)
 		    if(isok(ii,jj) &&
-		       (IS_WALL(levl[ii][jj].typ) ||
-			IS_DOOR(levl[ii][jj].typ))) {
-			levl[ii][jj].edge = 1;
-			if(lit) levl[ii][jj].lit = lit;
-			if ((int) levl[ii][jj].roomno != rmno)
-			    levl[ii][jj].roomno = SHARED;
+		       (IS_WALL(levl[ii][NH_LY(jj)].typ) ||
+			IS_DOOR(levl[ii][NH_LY(jj)].typ))) {
+			levl[ii][NH_LY(jj)].edge = 1;
+			if(lit) levl[ii][NH_LY(jj)].lit = lit;
+			if ((int) levl[ii][NH_LY(jj)].roomno != rmno)
+			    levl[ii][NH_LY(jj)].roomno = SHARED;
 		    }
 	}
 	n_loc_filled++;
@@ -191,36 +191,36 @@ flood_fill_rm(int sx, int sy, int rmno, boolean lit, boolean anyroom)
 
     if(isok(sx,sy-1)) {
 	for(i=sx; i<nx; i++)
-	    if(levl[i][sy-1].typ == fg_typ) {
-		if ((int) levl[i][sy-1].roomno != rmno)
+	    if(levl[i][NH_LY(sy-1)].typ == fg_typ) {
+		if ((int) levl[i][NH_LY(sy-1)].roomno != rmno)
 		    flood_fill_rm(i,sy-1,rmno,lit,anyroom);
 	    } else {
 		if((i>sx || isok(i-1,sy-1)) &&
-		      levl[i-1][sy-1].typ == fg_typ) {
-		    if ((int) levl[i-1][sy-1].roomno != rmno)
+		      levl[i-1][NH_LY(sy-1)].typ == fg_typ) {
+		    if ((int) levl[i-1][NH_LY(sy-1)].roomno != rmno)
 			flood_fill_rm(i-1,sy-1,rmno,lit,anyroom);
 		}
 		if((i<nx-1 || isok(i+1,sy-1)) &&
-		      levl[i+1][sy-1].typ == fg_typ) {
-		    if ((int) levl[i+1][sy-1].roomno != rmno)
+		      levl[i+1][NH_LY(sy-1)].typ == fg_typ) {
+		    if ((int) levl[i+1][NH_LY(sy-1)].roomno != rmno)
 			flood_fill_rm(i+1,sy-1,rmno,lit,anyroom);
 		}
 	    }
     }
     if(isok(sx,sy+1)) {
 	for(i=sx; i<nx; i++)
-	    if(levl[i][sy+1].typ == fg_typ) {
-		if ((int) levl[i][sy+1].roomno != rmno)
+	    if(levl[i][NH_LY(sy+1)].typ == fg_typ) {
+		if ((int) levl[i][NH_LY(sy+1)].roomno != rmno)
 		    flood_fill_rm(i,sy+1,rmno,lit,anyroom);
 	    } else {
 		if((i>sx || isok(i-1,sy+1)) &&
-		      levl[i-1][sy+1].typ == fg_typ) {
-		    if ((int) levl[i-1][sy+1].roomno != rmno)
+		      levl[i-1][NH_LY(sy+1)].typ == fg_typ) {
+		    if ((int) levl[i-1][NH_LY(sy+1)].roomno != rmno)
 			flood_fill_rm(i-1,sy+1,rmno,lit,anyroom);
 		}
 		if((i<nx-1 || isok(i+1,sy+1)) &&
-		      levl[i+1][sy+1].typ == fg_typ) {
-		    if ((int) levl[i+1][sy+1].roomno != rmno)
+		      levl[i+1][NH_LY(sy+1)].typ == fg_typ) {
+		    if ((int) levl[i+1][NH_LY(sy+1)].roomno != rmno)
 			flood_fill_rm(i+1,sy+1,rmno,lit,anyroom);
 		}
 	    }
@@ -242,12 +242,12 @@ wallify_map(void)
 
     for(x = 1; x < COLNO; x++)
 	for(y = 0; y < ROWNO; y++)
-	    if(levl[x][y].typ == STONE) {
+	    if(levl[x][NH_LY(y)].typ == STONE) {
 		for(yy = y - 1; yy <= y+1; yy++)
 		    for(xx = x - 1; xx <= x+1; xx++)
-			if(isok(xx,yy) && levl[xx][yy].typ == ROOM) {
-			    if(yy != y)	levl[x][y].typ = HWALL;
-			    else	levl[x][y].typ = VWALL;
+			if(isok(xx,yy) && levl[xx][NH_LY(yy)].typ == ROOM) {
+			    if(yy != y)	levl[x][NH_LY(y)].typ = HWALL;
+			    else	levl[x][NH_LY(y)].typ = VWALL;
 			}
 	    }
 }
@@ -264,7 +264,7 @@ join_map(schar bg_typ, schar fg_typ)
     /* first, use flood filling to find all of the regions that need joining */
     for(i=2; i<=WIDTH; i++)
 	for(j=1; j<HEIGHT; j++) {
-	    if(levl[i][j].typ == fg_typ && levl[i][j].roomno == NO_ROOM) {
+	    if(levl[i][NH_LY(j)].typ == fg_typ && levl[i][NH_LY(j)].roomno == NO_ROOM) {
 		min_rx = max_rx = i;
 		min_ry = max_ry = j;
 		n_loc_filled = 0;
@@ -282,10 +282,10 @@ join_map(schar bg_typ, schar fg_typ)
 		     */
 		    for(sx = min_rx; sx<=max_rx; sx++)
 			for(sy = min_ry; sy<=max_ry; sy++)
-			    if ((int) levl[sx][sy].roomno ==
+			    if ((int) levl[sx][NH_LY(sy)].roomno ==
 				    nroom + ROOMOFFSET) {
-				levl[sx][sy].typ = bg_typ;
-				levl[sx][sy].roomno = NO_ROOM;
+				levl[sx][NH_LY(sy)].typ = bg_typ;
+				levl[sx][NH_LY(sy)].roomno = NO_ROOM;
 			    }
 		}
 	    }
@@ -332,19 +332,19 @@ finish_map(schar fg_typ, schar bg_typ, boolean lit, boolean walled)
 	if(lit) {
 	    for(i=1; i<COLNO; i++)
 		for(j=0; j<ROWNO; j++)
-		    if((!IS_ROCK(fg_typ) && levl[i][j].typ == fg_typ) ||
-		       (!IS_ROCK(bg_typ) && levl[i][j].typ == bg_typ) ||
-		       (bg_typ == TREE && levl[i][j].typ == bg_typ) ||
-			(walled && IS_WALL(levl[i][j].typ)))
-			levl[i][j].lit = TRUE;
+		    if((!IS_ROCK(fg_typ) && levl[i][NH_LY(j)].typ == fg_typ) ||
+		       (!IS_ROCK(bg_typ) && levl[i][NH_LY(j)].typ == bg_typ) ||
+		       (bg_typ == TREE && levl[i][NH_LY(j)].typ == bg_typ) ||
+			(walled && IS_WALL(levl[i][NH_LY(j)].typ)))
+			levl[i][NH_LY(j)].lit = TRUE;
 	    for(i = 0; i < nroom; i++)
 		rooms[i].rlit = 1;
 	}
 	/* light lava even if everything's otherwise unlit */
 	for(i=1; i<COLNO; i++)
 	    for(j=0; j<ROWNO; j++)
-		if (levl[i][j].typ == LAVAPOOL)
-		    levl[i][j].lit = TRUE;
+		if (levl[i][NH_LY(j)].typ == LAVAPOOL)
+		    levl[i][NH_LY(j)].lit = TRUE;
 }
 
 /*
@@ -409,8 +409,8 @@ remove_room(unsigned roomno)
 	roomno += ROOMOFFSET;
 	for (i = croom->lx; i <= croom->hx; ++i)
 	    for (j = croom->ly; j <= croom->hy; ++j) {
-		if (levl[i][j].roomno == oroomno)
-		    levl[i][j].roomno = roomno;
+		if (levl[i][NH_LY(j)].roomno == oroomno)
+		    levl[i][NH_LY(j)].roomno = roomno;
 	    }
     }
 

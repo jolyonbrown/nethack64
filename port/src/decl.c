@@ -308,8 +308,10 @@ nh_farmove(unsigned d, int ds, unsigned s, int ss, unsigned n)
 #endif
 #endif
 
+#if defined(C64) || defined(NH_LEVL_GROUPS)
+struct rm_s * const nh_levl_cols[COLNO] = NH_LCOLS_INIT(level.locations);	/* rm.h */
+#endif
 #ifdef C64
-struct rm_s * const nh_levl_cols[COLNO] = NH_COLS_INIT(level.locations);	/* rm.h */
 #ifndef NH_FAR_LEVEL
 struct obj_s ** const nh_lobj_cols[COLNO] = NH_COLS_INIT(level.objects);
 struct monst_s ** const nh_lmon_cols[COLNO] = NH_COLS_INIT(level.monsters);

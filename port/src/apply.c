@@ -276,12 +276,12 @@ use_stethoscope(struct obj_s *obj)
 			map_invisible(rx,ry);
 		return res;
 	}
-	if (glyph_is_invisible(levl[rx][ry].glyph)) {
+	if (glyph_is_invisible(levl[rx][NH_LY(ry)].glyph)) {
 		unmap_object(rx, ry);
 		newsym(rx, ry);
 		pline_The("invisible monster must have moved.");
 	}
-	lev = &levl[rx][ry];
+	lev = &levl[rx][NH_LY(ry)];
 	switch(lev->typ) {
 	case SDOOR:
 		You_hear(hollow_str, "door");
@@ -1669,11 +1669,11 @@ figurine_location_checks(struct obj_s *obj, coord *cc, boolean quietly)
 			You("cannot put the figurine there.");
 		return FALSE;
 	}
-	if (IS_ROCK(levl[x][y].typ) &&
+	if (IS_ROCK(levl[x][NH_LY(y)].typ) &&
 	    !(passes_walls(&mons[obj->corpsenm]) && may_passwall(x,y))) {
 		if (!quietly)
 		    You("cannot place a figurine in %s!",
-			IS_TREE(levl[x][y].typ) ? "a tree" : "solid rock");
+			IS_TREE(levl[x][NH_LY(y)].typ) ? "a tree" : "solid rock");
 		return FALSE;
 	}
 	if (sobj_at(BOULDER,x,y) && !passes_walls(&mons[obj->corpsenm])
@@ -1965,8 +1965,8 @@ use_trap(struct obj_s *otmp)
 	else if (On_stairs(u.ux, u.uy))
 	    what = (u.ux == xdnladder || u.ux == xupladder) ?
 			"on the ladder" : "on the stairs";
-	else if (IS_FURNITURE(levl[u.ux][u.uy].typ) ||
-		IS_ROCK(levl[u.ux][u.uy].typ) ||
+	else if (IS_FURNITURE(levl[u.ux][NH_LY(u.uy)].typ) ||
+		IS_ROCK(levl[u.ux][NH_LY(u.uy)].typ) ||
 		closed_door(u.ux, u.uy) || t_at(u.ux, u.uy))
 	    what = "here";
 	if (what) {
@@ -2183,7 +2183,7 @@ use_whip(struct obj_s *obj)
 	    }
 	}
 	if (!wrapped_what) {
-	    if (IS_FURNITURE(levl[rx][ry].typ))
+	    if (IS_FURNITURE(levl[rx][NH_LY(ry)].typ))
 		wrapped_what = something;
 	    else if (sobj_at(BOULDER, rx, ry))
 		wrapped_what = "a boulder";
@@ -2208,7 +2208,7 @@ use_whip(struct obj_s *obj)
 
     } else if (mtmp) {
 	if (!canspotmon(mtmp) &&
-		!glyph_is_invisible(levl[rx][ry].glyph)) {
+		!glyph_is_invisible(levl[rx][NH_LY(ry)].glyph)) {
 	   pline("A monster is there that you couldn't see.");
 	   map_invisible(rx, ry);
 	}
@@ -2535,7 +2535,7 @@ use_grapple(struct obj_s *obj)
 	    }
 	    /* FALL THROUGH */
 	case 3:	/* Surface */
-	    if (IS_AIR(levl[cc.x][cc.y].typ) || is_pool(cc.x, cc.y))
+	    if (IS_AIR(levl[cc.x][NH_LY(cc.y)].typ) || is_pool(cc.x, cc.y))
 		pline_The("hook slices through the %s.", surface(cc.x, cc.y));
 	    else {
 		You("are yanked toward the %s!", surface(cc.x, cc.y));
@@ -2658,7 +2658,7 @@ do_break_wand(struct obj_s *obj)
 
 	if (obj->otyp == WAN_DIGGING) {
 	    if(dig_check(BY_OBJECT, FALSE, x, y)) {
-		if (IS_WALL(levl[x][y].typ) || IS_DOOR(levl[x][y].typ)) {
+		if (IS_WALL(levl[x][NH_LY(y)].typ) || IS_DOOR(levl[x][NH_LY(y)].typ)) {
 		    /* normally, pits and holes don't anger guards, but they
 		     * do if it's a wall or door that's being dug */
 		    watch_dig((struct monst_s *)0, x, y, TRUE);
@@ -2941,8 +2941,8 @@ doapply(void)
 				       "Oops!  %s out of your reach!" :
 					(Is_airlevel(&u.uz) ||
 					 Is_waterlevel(&u.uz) ||
-					 levl[u.ux][u.uy].typ < IRONBARS ||
-					 levl[u.ux][u.uy].typ >= ICE) ?
+					 levl[u.ux][NH_LY(u.uy)].typ < IRONBARS ||
+					 levl[u.ux][NH_LY(u.uy)].typ >= ICE) ?
 					       "Oops!  %s away from you!" :
 					       "Oops!  %s to the floor!",
 					       The(aobjnam(otmp, "slip")),

@@ -235,7 +235,7 @@ md_stop(coord *stopp, coord *startp)
 	for (y = u.uy-1; y <= u.uy+1; y++) {
 	    if (!isok(x, y) || (x == u.ux && y == u.uy)) continue;
 
-	    if (ACCESSIBLE(levl[x][y].typ) && !MON_AT(x,y)) {
+	    if (ACCESSIBLE(levl[x][NH_LY(y)].typ) && !MON_AT(x,y)) {
 		distance = dist2(x,y,startp->x,startp->y);
 		if (min_distance < 0 || distance < min_distance ||
 			(distance == min_distance && rn2(2))) {
@@ -296,7 +296,7 @@ md_rush(struct monst_s *md, int tx, int ty)
 	d1 = dist2(fx,fy,tx,ty);
 	for (dx = -1; dx <= 1; dx++) for(dy = -1; dy <= 1; dy++)
 	    if ((dx || dy) && isok(fx+dx,fy+dy) &&
-				       !IS_STWALL(levl[fx+dx][fy+dy].typ)) {
+				       !IS_STWALL(levl[fx+dx][NH_LY(fy+dy)].typ)) {
 		d2 = dist2(fx+dx,fy+dy,tx,ty);
 		if (d2 < d1) {
 		    d1 = d2;

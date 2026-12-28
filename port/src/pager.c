@@ -242,9 +242,9 @@ lookat(int x, int y, char *buf, char *monbuf)
 	} else
 	    Strcpy(buf, distant_name(otmp, xname));
 
-	if (levl[x][y].typ == STONE || levl[x][y].typ == SCORR)
+	if (levl[x][NH_LY(y)].typ == STONE || levl[x][NH_LY(y)].typ == SCORR)
 	    Strcat(buf, " embedded in stone");
-	else if (IS_WALL(levl[x][y].typ) || levl[x][y].typ == SDOOR)
+	else if (IS_WALL(levl[x][NH_LY(y)].typ) || levl[x][NH_LY(y)].typ == SDOOR)
 	    Strcat(buf, " embedded in a wall");
 	else if (closed_door(x,y))
 	    Strcat(buf, " embedded in a door");
@@ -261,13 +261,13 @@ lookat(int x, int y, char *buf, char *monbuf)
     case S_altar:
 	if(!In_endgame(&u.uz))
 	    Sprintf(buf, "%s altar",
-		align_str(Amask2align(levl[x][y].altarmask & ~AM_SHRINE)));
+		align_str(Amask2align(levl[x][NH_LY(y)].altarmask & ~AM_SHRINE)));
 	else Sprintf(buf, "aligned altar");
 	break;
     case S_ndoor:
 	if (is_drawbridge_wall(x, y) >= 0)
 	    Strcpy(buf,"open drawbridge portcullis");
-	else if ((levl[x][y].doormask & ~D_TRAPPED) == D_BROKEN)
+	else if ((levl[x][NH_LY(y)].doormask & ~D_TRAPPED) == D_BROKEN)
 	    Strcpy(buf,"broken door");
 	else
 	    Strcpy(buf,"doorway");

@@ -475,12 +475,12 @@ savelev(int fd, xchar lev, int mode)
 	    int x, y;
 	    uchar match;
 
-	    rgrm = &levl[0][0];		/* start matching at first rm */
+	    rgrm = &levl[0][NH_LY(0)];		/* start matching at first rm */
 	    match = 0;
 
 	    for (y = 0; y < ROWNO; y++) {
 		for (x = 0; x < COLNO; x++) {
-		    prm = &levl[x][y];
+		    prm = &levl[x][NH_LY(y)];
 		    if (prm->glyph == rgrm->glyph
 			&& prm->typ == rgrm->typ
 			&& prm->seenv == rgrm->seenv

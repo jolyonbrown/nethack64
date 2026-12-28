@@ -167,7 +167,7 @@ void
 magic_map_background(xchar x, xchar y, int show)
 {
     int glyph = back_to_glyph(x,y);	/* assumes hero can see x,y */
-    struct rm_s *lev = &levl[x][y];
+    struct rm_s *lev = &levl[x][NH_LY(y)];
 
     /*
      * Correct for out of sight lit corridors and rooms that the hero
@@ -212,7 +212,7 @@ map_background(xchar x, xchar y, int show)
     register int glyph = back_to_glyph(x,y);
 
     if (level.flags.hero_memory)
-	levl[x][y].glyph = glyph;
+	levl[x][NH_LY(y)].glyph = glyph;
     if (show) show_glyph(x,y, glyph);
 }
 
@@ -229,7 +229,7 @@ map_trap(struct trap_s *trap, int show)
     register int glyph = trap_to_glyph(trap);
 
     if (level.flags.hero_memory)
-	levl[x][y].glyph = glyph;
+	levl[x][NH_LY(y)].glyph = glyph;
     if (show) show_glyph(x, y, glyph);
 }
 
@@ -246,7 +246,7 @@ map_object(struct obj_s *obj, int show)
     register int glyph = obj_to_glyph(obj);
 
     if (level.flags.hero_memory)
-	levl[x][y].glyph = glyph;
+	levl[x][NH_LY(y)].glyph = glyph;
     if (show) show_glyph(x, y, glyph);
 }
 
@@ -264,7 +264,7 @@ map_invisible(xchar x, xchar y)
 {
     if (x != u.ux || y != u.uy) { /* don't display I at hero's location */
 	if (level.flags.hero_memory)
-	    levl[x][y].glyph = GLYPH_INVISIBLE;
+	    levl[x][NH_LY(y)].glyph = GLYPH_INVISIBLE;
 	show_glyph(x, y, GLYPH_INVISIBLE);
     }
 }
@@ -287,8 +287,8 @@ unmap_object(int x, int y)
 
     if ((trap = t_at(x,y)) != 0 && trap->tseen && !covers_traps(x,y))
 	map_trap(trap, 0);
-    else if (levl[x][y].seenv) {
-	struct rm_s *lev = &levl[x][y];
+    else if (levl[x][NH_LY(y)].seenv) {
+	struct rm_s *lev = &levl[x][NH_LY(y)];
 
 	map_background(x, y, 0);
 
@@ -297,7 +297,7 @@ unmap_object(int x, int y)
 							    lev->typ == ROOM)
 	    lev->glyph = cmap_to_glyph(S_stone);
     } else
-	levl[x][y].glyph = cmap_to_glyph(S_stone);	/* default val */
+	levl[x][NH_LY(y)].glyph = cmap_to_glyph(S_stone);	/* default val */
 }
 
 
@@ -385,7 +385,7 @@ display_monster(xchar x,
 		 * makemon.c.
 		 */
 		register int glyph = cmap_to_glyph(mon->mappearance);
-		levl[x][y].glyph = glyph;
+		levl[x][NH_LY(y)].glyph = glyph;
 		if (!sensed) show_glyph(x,y, glyph);
 		break;
 	    }
@@ -479,7 +479,7 @@ display_warning(struct monst_s *mon)
 void
 feel_location(xchar x, xchar y)
 {
-    struct rm_s *lev = &(levl[x][y]);
+    struct rm_s *lev = &(levl[x][NH_LY(y)]);
     struct obj_s *boulder;
     register struct monst_s *mon;
 
@@ -488,7 +488,7 @@ feel_location(xchar x, xchar y)
      * We must return (so we don't erase the monster).  (We must also, in the
      * search function, be sure to skip over previously detected 'I's.)
      */
-    if (glyph_is_invisible(levl[x][y].glyph) && m_at(x,y)) return;
+    if (glyph_is_invisible(levl[x][NH_LY(y)].glyph) && m_at(x,y)) return;
 
     /* The hero can't feel non pool locations while under water. */
     if (Underwater && !Is_waterlevel(&u.uz) && ! is_pool(x,y))
@@ -556,7 +556,7 @@ feel_location(xchar x, xchar y)
 		}
 	    } else if ((lev->glyph >= cmap_to_glyph(S_stone) &&
 			lev->glyph < cmap_to_glyph(S_room)) ||
-		       glyph_is_invisible(levl[x][y].glyph)) {
+		       glyph_is_invisible(levl[x][NH_LY(y)].glyph)) {
 		lev->glyph = lev->waslit ? cmap_to_glyph(S_room) :
 					   cmap_to_glyph(S_stone);
 		show_glyph(x,y,lev->glyph);
@@ -619,7 +619,7 @@ void
 newsym(int x, int y)
 {
     register struct monst_s *mon;
-    register struct rm_s *lev = &(levl[x][y]);
+    register struct rm_s *lev = &(levl[x][NH_LY(y)]);
     register int see_it;
     register xchar worm_tail;
 
@@ -691,7 +691,7 @@ newsym(int x, int y)
 	    }
 	    else if (mon && mon_warning(mon) && !is_worm_tail(mon))
 	        display_warning(mon);
-	    else if (glyph_is_invisible(levl[x][y].glyph))
+	    else if (glyph_is_invisible(levl[x][NH_LY(y)].glyph))
 		map_invisible(x, y);
 	    else
 		_map_location(x,y,1);	/* map the location */
@@ -1163,8 +1163,8 @@ docrt(void)
 
     /* display memory */
     for (x = 1; x < COLNO; x++) {
-	lev = &levl[x][0];
-	for (y = 0; y < ROWNO; y++, lev++)
+	lev = &levl[x][NH_LY(0)];
+	for (y = 0; y < ROWNO; y++, lev += NH_LYSTEP)
 	    if (lev->glyph != cmap_to_glyph(S_stone))
 		show_glyph(x,y,lev->glyph);
     }
@@ -1381,7 +1381,7 @@ int
 back_to_glyph(xchar x, xchar y)
 {
     int idx;
-    struct rm_s *ptr = &(levl[x][y]);
+    struct rm_s *ptr = &(levl[x][NH_LY(y)]);
 
     switch (ptr->typ) {
 	case SCORR:
@@ -1558,9 +1558,9 @@ static void
 error4(int x, int y, int a, int b, int c, int dd)
 {
     pline("set_wall_state: %s @ (%d,%d) %s%s%s%s",
-	type_to_name(levl[x][y].typ), x, y,
+	type_to_name(levl[x][NH_LY(y)].typ), x, y,
 	a ? "1":"", b ? "2":"", c ? "3":"", dd ? "4":"");
-    bad_count[levl[x][y].typ]++;
+    bad_count[levl[x][NH_LY(y)].typ]++;
 }
 #endif /* WA_VERBOSE */
 
@@ -1575,7 +1575,7 @@ check_pos(int x, int y, int which)
 {
     int type;
     if (!isok(x,y)) return which;
-    type = levl[x][y].typ;
+    type = levl[x][NH_LY(y)].typ;
     if (IS_ROCK(type) || type == CORR || type == SCORR) return which;
     return 0;
 }
@@ -1711,7 +1711,7 @@ set_wall_state(void)
 #endif
 
     for (x = 0; x < COLNO; x++)
-	for (lev = &levl[x][0], y = 0; y < ROWNO; y++, lev++) {
+	for (lev = &levl[x][NH_LY(0)], y = 0; y < ROWNO; y++, lev += NH_LYSTEP) {
 	    switch (lev->typ) {
 		case SDOOR:
 		    wmode = set_wall(x, y, (int) lev->horizontal);

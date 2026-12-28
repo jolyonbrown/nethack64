@@ -350,14 +350,14 @@ shkinit(const struct shclass *shp, struct mkroom_s *sroom) /* create a new shopk
 	/* check that the shopkeeper placement is sane */
 	if(sroom->irregular) {
 	    int rmno = (sroom - rooms) + ROOMOFFSET;
-	    if (isok(sx-1,sy) && !levl[sx-1][sy].edge &&
-		(int) levl[sx-1][sy].roomno == rmno) sx--;
-	    else if (isok(sx+1,sy) && !levl[sx+1][sy].edge &&
-		(int) levl[sx+1][sy].roomno == rmno) sx++;
-	    else if (isok(sx,sy-1) && !levl[sx][sy-1].edge &&
-		(int) levl[sx][sy-1].roomno == rmno) sy--;
-	    else if (isok(sx,sy+1) && !levl[sx][sy+1].edge &&
-		(int) levl[sx][sy+1].roomno == rmno) sx++;
+	    if (isok(sx-1,sy) && !levl[sx-1][NH_LY(sy)].edge &&
+		(int) levl[sx-1][NH_LY(sy)].roomno == rmno) sx--;
+	    else if (isok(sx+1,sy) && !levl[sx+1][NH_LY(sy)].edge &&
+		(int) levl[sx+1][NH_LY(sy)].roomno == rmno) sx++;
+	    else if (isok(sx,sy-1) && !levl[sx][NH_LY(sy-1)].edge &&
+		(int) levl[sx][NH_LY(sy-1)].roomno == rmno) sy--;
+	    else if (isok(sx,sy+1) && !levl[sx][NH_LY(sy+1)].edge &&
+		(int) levl[sx][NH_LY(sy+1)].roomno == rmno) sx++;
 	    else goto shk_failed;
 	}
 	else if(sx == sroom->lx-1) sx++;
@@ -447,18 +447,18 @@ stock_room(int shp_indx, struct mkroom_s *sroom)
     sx = doors[sroom->fdoor].x;
     sy = doors[sroom->fdoor].y;
 
-    if(levl[sx][sy].doormask == D_NODOOR) {
-	    levl[sx][sy].doormask = D_ISOPEN;
+    if(levl[sx][NH_LY(sy)].doormask == D_NODOOR) {
+	    levl[sx][NH_LY(sy)].doormask = D_ISOPEN;
 	    newsym(sx,sy);
     }
-    if(levl[sx][sy].typ == SDOOR) {
-	    cvt_sdoor_to_door(&levl[sx][sy]);	/* .typ = DOOR */
+    if(levl[sx][NH_LY(sy)].typ == SDOOR) {
+	    cvt_sdoor_to_door(&levl[sx][NH_LY(sy)]);	/* .typ = DOOR */
 	    newsym(sx,sy);
     }
-    if(levl[sx][sy].doormask & D_TRAPPED)
-	    levl[sx][sy].doormask = D_LOCKED;
+    if(levl[sx][NH_LY(sy)].doormask & D_TRAPPED)
+	    levl[sx][NH_LY(sy)].doormask = D_LOCKED;
 
-    if(levl[sx][sy].doormask == D_LOCKED) {
+    if(levl[sx][NH_LY(sy)].doormask == D_LOCKED) {
 	    register int m = sx, n = sy;
 
 	    if(inside_shop(sx+1,sy)) m--;
@@ -472,7 +472,7 @@ stock_room(int shp_indx, struct mkroom_s *sroom)
     for(sx = sroom->lx; sx <= sroom->hx; sx++)
 	for(sy = sroom->ly; sy <= sroom->hy; sy++) {
 	    if(sroom->irregular) {
-		if (levl[sx][sy].edge || (int) levl[sx][sy].roomno != rmno ||
+		if (levl[sx][NH_LY(sy)].edge || (int) levl[sx][NH_LY(sy)].roomno != rmno ||
 		   distmin(sx, sy, doors[sh].x, doors[sh].y) <= 1)
 		    continue;
 	    } else if((sx == sroom->lx && doors[sh].x == sx-1) ||

@@ -40,7 +40,7 @@ dosit(void)
 {
 	static const char sit_message[] = "sit on the %s.";
 	register struct trap_s *trap;
-	register int typ = levl[u.ux][u.uy].typ;
+	register int typ = levl[u.ux][NH_LY(u.uy)].typ;
 
 
 #ifdef STEED
@@ -270,9 +270,9 @@ dosit(void)
 		    You_feel("somehow out of place...");
 	    }
 
-	    if (!rn2(3) && IS_THRONE(levl[u.ux][u.uy].typ)) {
+	    if (!rn2(3) && IS_THRONE(levl[u.ux][NH_LY(u.uy)].typ)) {
 		/* may have teleported */
-		levl[u.ux][u.uy].typ = ROOM;
+		levl[u.ux][NH_LY(u.uy)].typ = ROOM;
 		pline_The("throne vanishes in a puff of logic.");
 		newsym(u.ux,u.uy);
 	    }

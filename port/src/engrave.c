@@ -180,7 +180,7 @@ can_reach_floor(void)
 const char *
 surface(int x, int y)
 {
-	register struct rm_s *lev = &levl[x][y];
+	register struct rm_s *lev = &levl[x][NH_LY(y)];
 
 	if ((x == u.ux) && (y == u.uy) && u.uswallow &&
 		is_animal(u.ustuck->data))
@@ -195,11 +195,11 @@ surface(int x, int y)
 	    return "lava";
 	else if (lev->typ == DRAWBRIDGE_DOWN)
 	    return "bridge";
-	else if(IS_ALTAR(levl[x][y].typ))
+	else if(IS_ALTAR(levl[x][NH_LY(y)].typ))
 	    return "altar";
-	else if(IS_GRAVE(levl[x][y].typ))
+	else if(IS_GRAVE(levl[x][NH_LY(y)].typ))
 	    return "headstone";
-	else if(IS_FOUNTAIN(levl[x][y].typ))
+	else if(IS_FOUNTAIN(levl[x][NH_LY(y)].typ))
 	    return "fountain";
 	else if ((IS_ROOM(lev->typ) && !Is_earthlevel(&u.uz)) ||
 		 IS_WALL(lev->typ) || IS_DOOR(lev->typ) || lev->typ == SDOOR)
@@ -211,7 +211,7 @@ surface(int x, int y)
 const char *
 ceiling(int x, int y)
 {
-	register struct rm_s *lev = &levl[x][y];
+	register struct rm_s *lev = &levl[x][NH_LY(y)];
 	const char *what;
 
 	/* other room types will no longer exist when we're interested --
@@ -520,7 +520,7 @@ doengrave(void)
 	} else if (is_lava(u.ux, u.uy)) {
 		You_cant("write on the lava!");
 		return(0);
-	} else if (is_pool(u.ux,u.uy) || IS_FOUNTAIN(levl[u.ux][u.uy].typ)) {
+	} else if (is_pool(u.ux,u.uy) || IS_FOUNTAIN(levl[u.ux][NH_LY(u.uy)].typ)) {
 		You_cant("write on the water!");
 		return(0);
 	}
@@ -561,19 +561,19 @@ doengrave(void)
 		You_cant("reach the %s!", surface(u.ux,u.uy));
 		return(0);
 	}
-	if (IS_ALTAR(levl[u.ux][u.uy].typ)) {
+	if (IS_ALTAR(levl[u.ux][NH_LY(u.uy)].typ)) {
 		You("make a motion towards the altar with your %s.", writer);
 		altar_wrath(u.ux, u.uy);
 		return(0);
 	}
-	if (IS_GRAVE(levl[u.ux][u.uy].typ)) {
+	if (IS_GRAVE(levl[u.ux][NH_LY(u.uy)].typ)) {
 	    if (otmp == &zeroobj) { /* using only finger */
 		You("would only make a small smudge on the %s.",
 			surface(u.ux, u.uy));
 		return(0);
-	    } else if (!levl[u.ux][u.uy].disturbed) {
+	    } else if (!levl[u.ux][NH_LY(u.uy)].disturbed) {
 		You("disturb the undead!");
-		levl[u.ux][u.uy].disturbed = 1;
+		levl[u.ux][NH_LY(u.uy)].disturbed = 1;
 		(void) makemon(&mons[PM_GHOUL], u.ux, u.uy, NO_MM_FLAGS);
 		exercise(A_WIS, FALSE);
 		return(1);
@@ -747,7 +747,7 @@ doengrave(void)
 			}
 			if (!Blind)
 			    Strcpy(post_engr_text,
-				IS_GRAVE(levl[u.ux][u.uy].typ) ?
+				IS_GRAVE(levl[u.ux][NH_LY(u.uy)].typ) ?
 				"Chips fly out from the headstone." :
 				is_ice(u.ux,u.uy) ?
 				"Ice chips fly up from the ice surface!" :
@@ -857,7 +857,7 @@ doengrave(void)
 		break;
 	}
 
-	if (IS_GRAVE(levl[u.ux][u.uy].typ)) {
+	if (IS_GRAVE(levl[u.ux][NH_LY(u.uy)].typ)) {
 	    if (type == ENGRAVE || type == 0)
 		type = HEADSTONE;
 	    else {
@@ -897,7 +897,7 @@ doengrave(void)
 	if (zapwand && (otmp->spe < 0)) {
 	    pline("%s %sturns to dust.",
 		  The(xname(otmp)), Blind ? "" : "glows violently, then ");
-	    if (!IS_GRAVE(levl[u.ux][u.uy].typ))
+	    if (!IS_GRAVE(levl[u.ux][NH_LY(u.uy)].typ))
 		You("are not going to get anywhere trying to write in the %s with your dust.",
 		    is_ice(u.ux,u.uy) ? "frost" : "dust");
 	    useup(otmp);
@@ -1278,10 +1278,10 @@ void
 make_grave(int x, int y, const char *str)
 {
 	/* Can we put a grave here? */
-	if ((levl[x][y].typ != ROOM && levl[x][y].typ != GRAVE) || t_at(x,y)) return;
+	if ((levl[x][NH_LY(y)].typ != ROOM && levl[x][NH_LY(y)].typ != GRAVE) || t_at(x,y)) return;
 
 	/* Make the grave */
-	levl[x][y].typ = GRAVE;
+	levl[x][NH_LY(y)].typ = GRAVE;
 
 	/* Engrave the headstone */
 	if (!str) str = epitaphs[rn2(SIZE(epitaphs))];

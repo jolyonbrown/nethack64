@@ -165,7 +165,7 @@ explode(int x, int y, int type, int dam, char olet, int expltype)
 		}
 		if (mtmp && cansee(i+x-1,j+y-1) && !canspotmon(mtmp))
 		    map_invisible(i+x-1, j+y-1);
-		else if (!mtmp && glyph_is_invisible(levl[i+x-1][j+y-1].glyph)) {
+		else if (!mtmp && glyph_is_invisible(levl[i+x-1][NH_LY(j+y-1)].glyph)) {
 		    unmap_object(i+x-1, j+y-1);
 		    newsym(i+x-1, j+y-1);
 		}
@@ -486,7 +486,7 @@ scatter(int sx, int sy, int blastforce, unsigned int scflags, struct obj_s *obj)
 		   if ((stmp->range-- > 0) && (!stmp->stopped)) {
 			bhitpos.x = stmp->ox + stmp->dx;
 			bhitpos.y = stmp->oy + stmp->dy;
-			typ = levl[bhitpos.x][bhitpos.y].typ;
+			typ = levl[bhitpos.x][NH_LY(bhitpos.y)].typ;
 			if(!isok(bhitpos.x, bhitpos.y)) {
 				bhitpos.x -= stmp->dx;
 				bhitpos.y -= stmp->dy;

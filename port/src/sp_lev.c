@@ -113,8 +113,8 @@ set_wall_property(xchar x1, xchar y1, xchar x2, xchar y2, int prop)
 
 	for(y = y1; y <= y2; y++)
 	    for(x = x1; x <= x2; x++)
-		if(IS_STWALL(levl[x][y].typ))
-		    levl[x][y].wall_info |= prop;
+		if(IS_STWALL(levl[x][NH_LY(y)].typ))
+		    levl[x][NH_LY(y)].wall_info |= prop;
 }
 
 /*
@@ -217,7 +217,7 @@ is_ok_location(schar x, schar y, int humidity)
 	if (Is_waterlevel(&u.uz)) return TRUE;	/* accept any spot */
 
 	if (humidity & DRY) {
-	    typ = levl[x][y].typ;
+	    typ = levl[x][NH_LY(y)].typ;
 	    if (typ == ROOM || typ == AIR ||
 		    typ == CLOUD || typ == ICE || typ == CORR)
 		return TRUE;
@@ -292,7 +292,7 @@ get_free_room_loc(schar *x, schar *y, struct mkroom_s *croom)
 	do {
 	    try_x = *x,  try_y = *y;
 	    get_room_loc(&try_x, &try_y, croom);
-	} while (levl[try_x][try_y].typ != ROOM && ++trycnt <= 100);
+	} while (levl[try_x][NH_LY(try_y)].typ != ROOM && ++trycnt <= 100);
 
 	if (trycnt > 100)
 	    panic("get_free_room_loc:  can't find a place!");
@@ -322,9 +322,9 @@ chk:
 		y = *lowy - ylim;	ymax = hiy + ylim;
 		if(y < 0) y = 0;
 		if(ymax >= ROWNO) ymax = (ROWNO-1);
-		lev = &levl[x][y];
-		for (; y <= ymax; y++) {
-			if (lev++->typ) {
+		lev = &levl[x][NH_LY(y)];
+		for (; y <= ymax; y++, lev += NH_LYSTEP) {
+			if (lev->typ) {
 #ifdef DEBUG
 				if(!vault)
 				    debugpline("strange area [%d,%d] in check_room.",x,y);
@@ -651,8 +651,8 @@ create_door(room_door *dd, struct mkroom_s *broom)
 		return;
 	}
 	add_door(x,y,broom);
-	levl[x][y].typ = (dd->secret ? SDOOR : DOOR);
-	levl[x][y].doormask = dd->mask;
+	levl[x][NH_LY(y)].typ = (dd->secret ? SDOOR : DOOR);
+	levl[x][NH_LY(y)].doormask = dd->mask;
 }
 
 /*
@@ -685,8 +685,8 @@ create_secret_door(struct mkroom_s *croom, xchar walls)
 	}
 
 	if(okdoor(sx,sy)) {
-	    levl[sx][sy].typ = SDOOR;
-	    levl[sx][sy].doormask = D_CLOSED;
+	    levl[sx][NH_LY(sy)].typ = SDOOR;
+	    levl[sx][NH_LY(sy)].doormask = D_CLOSED;
 	    add_door(sx,sy,croom);
 	    return;
 	}
@@ -862,7 +862,7 @@ create_monster(monster *m, struct mkroom_s *croom)
 				m->appear, m->appear_as.str);
 			break;
 		}
-		if (does_block(x, y, &levl[x][y]))
+		if (does_block(x, y, &levl[x][NH_LY(y)]))
 		    block_point(x, y);
 	    }
 
@@ -1087,7 +1087,7 @@ create_altar(altar *a, struct mkroom_s *croom)
 	}
 
 	/* check for existing features */
-	oldtyp = levl[x][y].typ;
+	oldtyp = levl[x][NH_LY(y)].typ;
 	if (oldtyp == STAIRS || oldtyp == LADDER)
 	    return;
 
@@ -1109,8 +1109,8 @@ create_altar(altar *a, struct mkroom_s *croom)
 		(a->align == -11) ? induced_align(80) :
 		(a->align < 0 ? ralign[-1 - a->align] : a->align);
 
-	levl[x][y].typ = ALTAR;
-	levl[x][y].altarmask = amask;
+	levl[x][NH_LY(y)].typ = ALTAR;
+	levl[x][NH_LY(y)].altarmask = amask;
 
 	if (a->shrine < 0) a->shrine = rn2(2);	/* handle random case */
 
@@ -1123,7 +1123,7 @@ create_altar(altar *a, struct mkroom_s *croom)
 
 	if (a->shrine) {	/* Is it a shrine  or sanctum? */
 	    priestini(&u.uz, croom, x, y, (a->shrine > 1));
-	    levl[x][y].altarmask |= AM_SHRINE;
+	    levl[x][NH_LY(y)].altarmask |= AM_SHRINE;
 	    level.flags.has_temple = TRUE;
 	}
 }
@@ -1176,10 +1176,10 @@ create_feature(int fx, int fy, struct mkroom_s *croom, int typ)
 	   placed stairs).  However, if the _same_ feature is already
 	   here, it came from the map drawing and we still need to
 	   update the special counters. */
-	if (IS_FURNITURE(levl[x][y].typ) && levl[x][y].typ != typ)
+	if (IS_FURNITURE(levl[x][NH_LY(y)].typ) && levl[x][NH_LY(y)].typ != typ)
 	    return;
 
-	levl[x][y].typ = typ;
+	levl[x][NH_LY(y)].typ = typ;
 	if (typ == FOUNTAIN)
 	    level.flags.nfountains++;
 	else if (typ == SINK)
@@ -1223,7 +1223,7 @@ search_door(struct mkroom_s *croom, xchar *x, xchar *y, xchar wall, int cnt)
 		break;
 	}
 	while (xx <= croom->hx+1 && yy <= croom->hy+1) {
-		if (IS_DOOR(levl[xx][yy].typ) || levl[xx][yy].typ == SDOOR) {
+		if (IS_DOOR(levl[xx][NH_LY(yy)].typ) || levl[xx][NH_LY(yy)].typ == SDOOR) {
 			*x = xx;
 			*y = yy;
 			if (cnt-- <= 0)
@@ -1276,7 +1276,7 @@ dig_corridor(coord *org, coord *dest, boolean nxcor, schar ftyp, schar btyp)
 	    if(xx >= COLNO-1 || xx <= 0 || yy <= 0 || yy >= ROWNO-1)
 		return FALSE;		/* impossible */
 
-	    crm = &levl[xx][yy];
+	    crm = &levl[xx][NH_LY(yy)];
 	    if(crm->typ == btyp) {
 		if(ftyp != CORR || rn2(100)) {
 			crm->typ = ftyp;
@@ -1299,7 +1299,7 @@ dig_corridor(coord *org, coord *dest, boolean nxcor, schar ftyp, schar btyp)
 	    if(dy && dix > diy) {
 		register int ddx = (xx > tx) ? -1 : 1;
 
-		crm = &levl[xx+ddx][yy];
+		crm = &levl[xx+ddx][NH_LY(yy)];
 		if(crm->typ == btyp || crm->typ == ftyp || crm->typ == SCORR) {
 		    dx = ddx;
 		    dy = 0;
@@ -1308,7 +1308,7 @@ dig_corridor(coord *org, coord *dest, boolean nxcor, schar ftyp, schar btyp)
 	    } else if(dx && diy > dix) {
 		register int ddy = (yy > ty) ? -1 : 1;
 
-		crm = &levl[xx][yy+ddy];
+		crm = &levl[xx][NH_LY(yy+ddy)];
 		if(crm->typ == btyp || crm->typ == ftyp || crm->typ == SCORR) {
 		    dy = ddy;
 		    dx = 0;
@@ -1317,7 +1317,7 @@ dig_corridor(coord *org, coord *dest, boolean nxcor, schar ftyp, schar btyp)
 	    }
 
 	    /* continue straight on? */
-	    crm = &levl[xx+dx][yy+dy];
+	    crm = &levl[xx+dx][NH_LY(yy+dy)];
 	    if(crm->typ == btyp || crm->typ == ftyp || crm->typ == SCORR)
 		continue;
 
@@ -1329,7 +1329,7 @@ dig_corridor(coord *org, coord *dest, boolean nxcor, schar ftyp, schar btyp)
 		dy = 0;
 		dx = (tx < xx) ? -1 : 1;
 	    }
-	    crm = &levl[xx+dx][yy+dy];
+	    crm = &levl[xx+dx][NH_LY(yy+dy)];
 	    if(crm->typ == btyp || crm->typ == ftyp || crm->typ == SCORR)
 		continue;
 	    dy = -dy;
@@ -1654,11 +1654,11 @@ light_region(region *tmpregion)
 	hiy = min(hiy+1, ROWNO-1);
     }
     for(x = lowx; x <= hix; x++) {
-	lev = &levl[x][lowy];
+	lev = &levl[x][NH_LY(lowy)];
 	for(y = lowy; y <= hiy; y++) {
 	    if (lev->typ != LAVAPOOL) /* this overrides normal lighting */
 		lev->lit = litstate;
-	    lev++;
+	    lev += NH_LYSTEP;
 	}
     }
 }
@@ -2067,13 +2067,13 @@ load_maze(dlb *fd)
 	for(y = 0; y <= y_maze_max; y++)
 	    if (filling == -1) {
 #ifndef WALLIFIED_MAZE
-		    levl[x][y].typ = STONE;
+		    levl[x][NH_LY(y)].typ = STONE;
 #else
-		    levl[x][y].typ =
+		    levl[x][NH_LY(y)].typ =
 			(y < 2 || ((x % 2) && (y % 2))) ? STONE : HWALL;
 #endif
 	    } else {
-		    levl[x][y].typ = filling;
+		    levl[x][NH_LY(y)].typ = filling;
 	    }
     }
 
@@ -2130,15 +2130,15 @@ load_maze(dlb *fd)
 	    /* Load the map */
 	    for(y = ystart; y < ystart+ysize; y++)
 		for(x = xstart; x < xstart+xsize; x++) {
-		    levl[x][y].typ = Fgetc(fd);
-		    levl[x][y].lit = FALSE;
+		    levl[x][NH_LY(y)].typ = Fgetc(fd);
+		    levl[x][NH_LY(y)].lit = FALSE;
 		    /* clear out levl: load_common_data may set them */
-		    levl[x][y].flags = 0;
-		    levl[x][y].horizontal = 0;
-		    levl[x][y].roomno = 0;
-		    levl[x][y].edge = 0;
+		    levl[x][NH_LY(y)].flags = 0;
+		    levl[x][NH_LY(y)].horizontal = 0;
+		    levl[x][NH_LY(y)].roomno = 0;
+		    levl[x][NH_LY(y)].edge = 0;
 		    /*
-		     * Note: Even though levl[x][y].typ is type schar,
+		     * Note: Even though levl[x][NH_LY(y)].typ is type schar,
 		     *	 lev_comp.y saves it as type char. Since schar != char
 		     *	 all the time we must make this exception or hack
 		     *	 through lev_comp.y to fix.
@@ -2148,23 +2148,23 @@ load_maze(dlb *fd)
 		     *  Set secret doors to closed (why not trapped too?).  Set
 		     *  the horizontal bit.
 		     */
-		    if (levl[x][y].typ == SDOOR || IS_DOOR(levl[x][y].typ)) {
-			if(levl[x][y].typ == SDOOR)
-			    levl[x][y].doormask = D_CLOSED;
+		    if (levl[x][NH_LY(y)].typ == SDOOR || IS_DOOR(levl[x][NH_LY(y)].typ)) {
+			if(levl[x][NH_LY(y)].typ == SDOOR)
+			    levl[x][NH_LY(y)].doormask = D_CLOSED;
 			/*
 			 *  If there is a wall to the left that connects to a
 			 *  (secret) door, then it is horizontal.  This does
 			 *  not allow (secret) doors to be corners of rooms.
 			 */
-			if (x != xstart && (IS_WALL(levl[x-1][y].typ) ||
-					    levl[x-1][y].horizontal))
-			    levl[x][y].horizontal = 1;
-		    } else if(levl[x][y].typ == HWALL ||
-				levl[x][y].typ == IRONBARS)
-			levl[x][y].horizontal = 1;
-		    else if(levl[x][y].typ == LAVAPOOL)
-			levl[x][y].lit = 1;
-		    else if(levl[x][y].typ == CROSSWALL)
+			if (x != xstart && (IS_WALL(levl[x-1][NH_LY(y)].typ) ||
+					    levl[x-1][NH_LY(y)].horizontal))
+			    levl[x][NH_LY(y)].horizontal = 1;
+		    } else if(levl[x][NH_LY(y)].typ == HWALL ||
+				levl[x][NH_LY(y)].typ == IRONBARS)
+			levl[x][NH_LY(y)].horizontal = 1;
+		    else if(levl[x][NH_LY(y)].typ == LAVAPOOL)
+			levl[x][NH_LY(y)].lit = 1;
+		    else if(levl[x][NH_LY(y)].typ == CROSSWALL)
 			has_bounds = TRUE;
 		    Map[x][y] = 1;
 		}
@@ -2308,13 +2308,13 @@ load_maze(dlb *fd)
 		typ = tmpdoor.mask == -1 ? rnddoor() : tmpdoor.mask;
 
 		get_location(&x, &y, DRY);
-		if(levl[x][y].typ != SDOOR)
-			levl[x][y].typ = DOOR;
+		if(levl[x][NH_LY(y)].typ != SDOOR)
+			levl[x][NH_LY(y)].typ = DOOR;
 		else {
 			if(typ < D_CLOSED)
 			    typ = D_CLOSED; /* force it to be closed */
 		}
-		levl[x][y].doormask = typ;
+		levl[x][NH_LY(y)].doormask = typ;
 
 		/* Now the complicated part, list it with each subroom */
 		/* The dog move and mail daemon routines use this */
@@ -2337,8 +2337,8 @@ load_maze(dlb *fd)
 	if(has_bounds) {
 	    for(x = xstart; x < xstart+xsize; x++)
 		for(y = ystart; y < ystart+ysize; y++)
-		    if(levl[x][y].typ == CROSSWALL)
-			levl[x][y].typ = ROOM;
+		    if(levl[x][NH_LY(y)].typ == CROSSWALL)
+			levl[x][NH_LY(y)].typ = ROOM;
 	}
 
 	Fread((genericptr_t) &n, 1, sizeof(n), fd);
@@ -2395,13 +2395,13 @@ load_maze(dlb *fd)
 		x = tmplad.x;  y = tmplad.y;
 		get_location(&x, &y, DRY);
 
-		levl[x][y].typ = LADDER;
+		levl[x][NH_LY(y)].typ = LADDER;
 		if (tmplad.up == 1) {
 			xupladder = x;	yupladder = y;
-			levl[x][y].ladder = LA_UP;
+			levl[x][NH_LY(y)].ladder = LA_UP;
 		} else {
 			xdnladder = x;	ydnladder = y;
-			levl[x][y].ladder = LA_DOWN;
+			levl[x][NH_LY(y)].ladder = LA_DOWN;
 		}
 	}
 
@@ -2497,13 +2497,13 @@ load_maze(dlb *fd)
 		default: panic("load_maze: bad MAZEWALK direction");
 	    }
 
-	    if(!IS_DOOR(levl[x][y].typ)) {
+	    if(!IS_DOOR(levl[x][NH_LY(y)].typ)) {
 #ifndef WALLIFIED_MAZE
-		levl[x][y].typ = CORR;
+		levl[x][NH_LY(y)].typ = CORR;
 #else
-		levl[x][y].typ = ROOM;
+		levl[x][NH_LY(y)].typ = ROOM;
 #endif
-		levl[x][y].flags = 0;
+		levl[x][NH_LY(y)].flags = 0;
 	    }
 
 	    /*
@@ -2519,11 +2519,11 @@ load_maze(dlb *fd)
 
 		/* no need for IS_DOOR check; out of map bounds */
 #ifndef WALLIFIED_MAZE
-		levl[x][y].typ = CORR;
+		levl[x][NH_LY(y)].typ = CORR;
 #else
-		levl[x][y].typ = ROOM;
+		levl[x][NH_LY(y)].typ = ROOM;
 #endif
-		levl[x][y].flags = 0;
+		levl[x][NH_LY(y)].flags = 0;
 	    }
 
 	    if (!(y % 2)) {

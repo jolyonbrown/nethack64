@@ -107,7 +107,7 @@ gush(int x, int y, genericptr_t poolcnt)
 
 	if (((x+y)%2) || (x == u.ux && y == u.uy) ||
 	    (rn2(1 + distmin(u.ux, u.uy, x, y)))  ||
-	    (levl[x][y].typ != ROOM) ||
+	    (levl[x][NH_LY(y)].typ != ROOM) ||
 	    (sobj_at(BOULDER, x, y)) || nexttodoor(x, y))
 		return;
 
@@ -118,7 +118,7 @@ gush(int x, int y, genericptr_t poolcnt)
 	    pline("Water gushes forth from the overflowing fountain!");
 
 	/* Put a pool at x, y */
-	levl[x][y].typ = POOL;
+	levl[x][NH_LY(y)].typ = POOL;
 	/* No kelp! */
 	del_engr_at(x, y);
 	water_damage(level.objects[x][y], FALSE, TRUE);
@@ -144,7 +144,7 @@ dofindgem(void) /* Find a gem in the sparkling waters. */
 void
 dryup(xchar x, xchar y, boolean isyou)
 {
-	if (IS_FOUNTAIN(levl[x][y].typ) &&
+	if (IS_FOUNTAIN(levl[x][NH_LY(y)].typ) &&
 	    (!rn2(3) || FOUNTAIN_IS_WARNED(x,y))) {
 		if(isyou && in_town(x, y) && !FOUNTAIN_IS_WARNED(x,y)) {
 			struct monst_s *mtmp;
@@ -172,9 +172,9 @@ dryup(xchar x, xchar y, boolean isyou)
 		}
 #endif
 		/* replace the fountain with ordinary floor */
-		levl[x][y].typ = ROOM;
-		levl[x][y].looted = 0;
-		levl[x][y].blessedftn = 0;
+		levl[x][NH_LY(y)].typ = ROOM;
+		levl[x][NH_LY(y)].looted = 0;
+		levl[x][NH_LY(y)].blessedftn = 0;
 		if (cansee(x,y)) pline_The("fountain dries up!");
 		/* The location is seen if the hero/monster is invisible */
 		/* or felt if the hero is blind.			 */
@@ -189,7 +189,7 @@ void
 drinkfountain(void)
 {
 	/* What happens when you drink from a fountain? */
-	register boolean mgkftn = (levl[u.ux][u.uy].blessedftn == 1);
+	register boolean mgkftn = (levl[u.ux][NH_LY(u.uy)].blessedftn == 1);
 	register int fate = rnd(30);
 
 	if (Levitation) {
@@ -217,7 +217,7 @@ drinkfountain(void)
 		display_nhwindow(WIN_MESSAGE, FALSE);
 		pline("A wisp of vapor escapes the fountain...");
 		exercise(A_WIS, TRUE);
-		levl[u.ux][u.uy].blessedftn = 0;
+		levl[u.ux][NH_LY(u.uy)].blessedftn = 0;
 		return;
 	}
 
@@ -377,8 +377,8 @@ dipfountain(struct obj_s *obj)
 			exercise(A_WIS, TRUE);
 		}
 		update_inventory();
-		levl[u.ux][u.uy].typ = ROOM;
-		levl[u.ux][u.uy].looted = 0;
+		levl[u.ux][NH_LY(u.uy)].typ = ROOM;
+		levl[u.ux][NH_LY(u.uy)].looted = 0;
 		newsym(u.ux, u.uy);
 		level.flags.nfountains--;
 		if(in_town(u.ux, u.uy))
@@ -492,8 +492,8 @@ breaksink(int x, int y)
     if(cansee(x,y) || (x == u.ux && y == u.uy))
 	pline_The("pipes break!  Water spurts out!");
     level.flags.nsinks--;
-    levl[x][y].doormask = 0;
-    levl[x][y].typ = FOUNTAIN;
+    levl[x][NH_LY(y)].doormask = 0;
+    levl[x][NH_LY(y)].typ = FOUNTAIN;
     level.flags.nfountains++;
     newsym(x,y);
 }
@@ -546,10 +546,10 @@ drinksink(void)
 			(void) dopotion(otmp);
 			obfree(otmp, (struct obj_s *)0);
 			break;
-		case 5: if (!(levl[u.ux][u.uy].looted & S_LRING)) {
+		case 5: if (!(levl[u.ux][NH_LY(u.uy)].looted & S_LRING)) {
 			    You("find a ring in the sink!");
 			    (void) mkobj_at(RING_CLASS, u.ux, u.uy, TRUE);
-			    levl[u.ux][u.uy].looted |= S_LRING;
+			    levl[u.ux][NH_LY(u.uy)].looted |= S_LRING;
 			    exercise(A_WIS, TRUE);
 			    newsym(u.ux,u.uy);
 			} else pline("Some dirty water backs up in the drain.");

@@ -160,7 +160,7 @@ gottype:
 
 		for(x = sroom->lx - 1; x <= sroom->hx + 1; x++)
 		for(y = sroom->ly - 1; y <= sroom->hy + 1; y++)
-			levl[x][y].lit = 1;
+			levl[x][NH_LY(y)].lit = 1;
 		sroom->rlit = 1;
 	}
 
@@ -248,7 +248,7 @@ fill_zoo(struct mkroom_s *sroom)
 		if(level.flags.is_maze_lev) {
 		    for(tx = sroom->lx; tx <= sroom->hx; tx++)
 			for(ty = sroom->ly; ty <= sroom->hy; ty++)
-			    if(IS_THRONE(levl[tx][ty].typ))
+			    if(IS_THRONE(levl[tx][NH_LY(ty)].typ))
 				goto throne_placed;
 		}
 		i = 100;
@@ -264,8 +264,8 @@ fill_zoo(struct mkroom_s *sroom)
 		ty = sroom->ly + (sroom->hy - sroom->ly + 1)/2;
 		if(sroom->irregular) {
 		    /* center might not be valid, so put queen elsewhere */
-		    if ((int) levl[tx][ty].roomno != rmno ||
-			    levl[tx][ty].edge) {
+		    if ((int) levl[tx][NH_LY(ty)].roomno != rmno ||
+			    levl[tx][NH_LY(ty)].edge) {
 			(void) somexy(sroom, &mm);
 			tx = mm.x; ty = mm.y;
 		    }
@@ -279,12 +279,12 @@ fill_zoo(struct mkroom_s *sroom)
 	for(sx = sroom->lx; sx <= sroom->hx; sx++)
 	    for(sy = sroom->ly; sy <= sroom->hy; sy++) {
 		if(sroom->irregular) {
-		    if ((int) levl[sx][sy].roomno != rmno ||
-			  levl[sx][sy].edge ||
+		    if ((int) levl[sx][NH_LY(sy)].roomno != rmno ||
+			  levl[sx][NH_LY(sy)].edge ||
 			  (sroom->doorct &&
 			   distmin(sx, sy, doors[sh].x, doors[sh].y) <= 1))
 			continue;
-		} else if(!SPACE_POS(levl[sx][sy].typ) ||
+		} else if(!SPACE_POS(levl[sx][NH_LY(sy)].typ) ||
 			  (sroom->doorct &&
 			   ((sx == sroom->lx && doors[sh].x == sx-1) ||
 			    (sx == sroom->hx && doors[sh].x == sx+1) ||
@@ -292,7 +292,7 @@ fill_zoo(struct mkroom_s *sroom)
 			    (sy == sroom->hy && doors[sh].y == sy+1))))
 		    continue;
 		/* don't place monster on explicitly placed throne */
-		if(type == COURT && IS_THRONE(levl[sx][sy].typ))
+		if(type == COURT && IS_THRONE(levl[sx][NH_LY(sy)].typ))
 		    continue;
 		mon = makemon(
 		    (type == COURT) ? courtmon() :
@@ -368,7 +368,7 @@ fill_zoo(struct mkroom_s *sroom)
 	      case COURT:
 		{
 		  struct obj_s *chest;
-		  levl[tx][ty].typ = THRONE;
+		  levl[tx][NH_LY(ty)].typ = THRONE;
 		  (void) somexy(sroom, &mm);
 		  (void) mkgold((long) rn1(50 * level_difficulty(),10), mm.x, mm.y);
 		  /* the royal coffers */
@@ -464,7 +464,7 @@ mkswamp(void) /* Michiel Huisjes & Fred de Wilde */
 		if(!OBJ_AT(sx, sy) &&
 		   !MON_AT(sx, sy) && !t_at(sx,sy) && !nexttodoor(sx,sy)) {
 		    if((sx+sy)%2) {
-			levl[sx][sy].typ = POOL;
+			levl[sx][NH_LY(sy)].typ = POOL;
 			if(!eelct || !rn2(4)) {
 			    /* mkclass() won't do, as we might get kraken */
 			    (void) makemon(rn2(5) ? &mons[PM_GIANT_EEL]
@@ -509,7 +509,7 @@ mktemple(void)
 	 * located in the center of the room
 	 */
 	shrine_spot = shrine_pos((sroom - rooms) + ROOMOFFSET);
-	lev = &levl[shrine_spot->x][shrine_spot->y];
+	lev = &levl[shrine_spot->x][NH_LY(shrine_spot->y)];
 	lev->typ = ALTAR;
 	lev->altarmask = induced_align(80);
 	priestini(&u.uz, sroom, shrine_spot->x, shrine_spot->y, FALSE);
@@ -524,7 +524,7 @@ nexttodoor(int sx, int sy)
 	register struct rm_s *lev;
 	for(dx = -1; dx <= 1; dx++) for(dy = -1; dy <= 1; dy++) {
 		if(!isok(sx+dx, sy+dy)) continue;
-		if(IS_DOOR((lev = &levl[sx+dx][sy+dy])->typ) ||
+		if(IS_DOOR((lev = &levl[sx+dx][NH_LY(sy+dy)])->typ) ||
 		    lev->typ == SDOOR)
 			return(TRUE);
 	}
@@ -585,15 +585,15 @@ somexy(struct mkroom_s *croom, coord *c)
 	    while(try_cnt++ < 100) {
 		c->x = somex(croom);
 		c->y = somey(croom);
-		if (!levl[c->x][c->y].edge &&
-			(int) levl[c->x][c->y].roomno == i)
+		if (!levl[c->x][NH_LY(c->y)].edge &&
+			(int) levl[c->x][NH_LY(c->y)].roomno == i)
 		    return TRUE;
 	    }
 	    /* try harder; exhaustively search until one is found */
 	    for(c->x = croom->lx; c->x <= croom->hx; c->x++)
 		for(c->y = croom->ly; c->y <= croom->hy; c->y++)
-		    if (!levl[c->x][c->y].edge &&
-			    (int) levl[c->x][c->y].roomno == i)
+		    if (!levl[c->x][NH_LY(c->y)].edge &&
+			    (int) levl[c->x][NH_LY(c->y)].roomno == i)
 			return TRUE;
 	    return FALSE;
 	}
@@ -609,7 +609,7 @@ somexy(struct mkroom_s *croom, coord *c)
 	while(try_cnt++ < 100) {
 		c->x = somex(croom);
 		c->y = somey(croom);
-		if (IS_WALL(levl[c->x][c->y].typ))
+		if (IS_WALL(levl[c->x][NH_LY(c->y)].typ))
 		    continue;
 		for(i=0 ; i<croom->nsubrooms;i++)
 		    if(inside_room(croom->sbrooms[i], c->x, c->y))

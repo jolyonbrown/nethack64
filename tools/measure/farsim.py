@@ -22,7 +22,9 @@ RAM, so --keep 4 at 8 frames costs what 12 frames would.
 --layouts needs a log with the low bytes (c64prof.py refs traces them): each reference to
 the level's three grids in space 3 (locations, 8-byte squares; objects and monsters, 2-byte
 pointers; each a column of ROWNO after another, x-major, as the C64 keeps them) is put to
-its square and laid out again: col (as now), row (y-major), or WxH tiles of a page each,
+its square and laid out again: col (as now), row (y-major), WxH tiles of a page each, or gW
+(groups of W columns, a row of the group after another: levl[x][y] as column x's pointer
+indexed by y * W, so the code keeps its indexing),
 then every reference goes through the runtime's clock policy. Each grid starts on a page
 of its own, so a tiled grid's padding costs REU only.
 """
@@ -86,12 +88,15 @@ def relayout(refs, layout):
     """space 3's grid references laid out again; (space, page) for every reference"""
     if layout == "col":
         return [(sp, pg) for sp, pg, lo in refs]
-    if layout != "row":
+    gw = int(layout[1:]) if layout.startswith("g") else 0
+    if layout != "row" and not gw:
         tw, th = (int(v) for v in layout.split("x"))
     bases, nxt = [], 0x80
     for off, cell in GRIDS:
         if layout == "row":
             size = COLNO * ROWNO * cell
+        elif gw:
+            size = -(-COLNO // gw) * gw * ROWNO * cell
         else:
             size = -(-COLNO // tw) * -(-ROWNO // th) * 256
         bases.append(nxt)
@@ -114,6 +119,8 @@ def relayout(refs, layout):
         f = i % cell
         if layout == "row":
             n = (y * COLNO + x) * cell + f
+        elif gw:
+            n = ((x // gw) * ROWNO * gw + y * gw + x % gw) * cell + f
         else:
             per_row = -(-COLNO // tw)
             n = ((y // th) * per_row + x // tw) * 256 + ((y % th) * tw + x % tw) * cell + f

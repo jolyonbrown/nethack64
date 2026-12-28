@@ -833,7 +833,7 @@ spelleffects(int spell, boolean atme)
 			}
 			u.dx = cc.x+rnd(3)-2; u.dy = cc.y+rnd(3)-2;
 			if (!isok(u.dx,u.dy) || !cansee(u.dx,u.dy) ||
-			    IS_STWALL(levl[u.dx][u.dy].typ) || u.uswallow) {
+			    IS_STWALL(levl[u.dx][NH_LY(u.dy)].typ) || u.uswallow) {
 			    /* Spell is reflected back to center */
 			    u.dx = cc.x;
 			    u.dy = cc.y;
@@ -977,7 +977,7 @@ throwspell(void)
 	    u.dx = 0;
 	    u.dy = 0;
 	    return 1;
-	} else if (!cansee(cc.x, cc.y) || IS_STWALL(levl[cc.x][cc.y].typ)) {
+	} else if (!cansee(cc.x, cc.y) || IS_STWALL(levl[cc.x][NH_LY(cc.y)].typ)) {
 	    Your("mind fails to lock onto that location!");
 	    return 0;
 	} else {

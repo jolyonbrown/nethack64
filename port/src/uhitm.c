@@ -111,7 +111,7 @@ attack_checks(struct monst_s *mtmp, struct obj_s *wep)
 		 * not stay there, so the player will have suddenly forgotten
 		 * the square's contents for no apparent reason.
 		if (!canspotmon(mtmp) &&
-		    !glyph_is_invisible(levl[u.ux+u.dx][u.uy+u.dy].glyph))
+		    !glyph_is_invisible(levl[u.ux+u.dx][NH_LY(u.uy+u.dy)].glyph))
 			map_invisible(u.ux+u.dx, u.uy+u.dy);
 		 */
 		return FALSE;
@@ -127,7 +127,7 @@ attack_checks(struct monst_s *mtmp, struct obj_s *wep)
 	 */
 	if (!canspotmon(mtmp) &&
 		    !glyph_is_warning(glyph_at(u.ux+u.dx,u.uy+u.dy)) &&
-		    !glyph_is_invisible(levl[u.ux+u.dx][u.uy+u.dy].glyph) &&
+		    !glyph_is_invisible(levl[u.ux+u.dx][NH_LY(u.uy+u.dy)].glyph) &&
 		    !(!Blind && mtmp->mundetected && hides_under(mtmp->data))) {
 		pline("Wait!  There's %s there you can't see!",
 			something);
@@ -150,7 +150,7 @@ attack_checks(struct monst_s *mtmp, struct obj_s *wep)
 		 * some (probably different) unseen monster, the player is in
 		 * luck--he attacks it even though it's hidden.
 		 */
-		if (glyph_is_invisible(levl[mtmp->mx][mtmp->my].glyph)) {
+		if (glyph_is_invisible(levl[mtmp->mx][NH_LY(mtmp->my)].glyph)) {
 		    seemimic(mtmp);
 		    return(FALSE);
 		}
@@ -163,7 +163,7 @@ attack_checks(struct monst_s *mtmp, struct obj_s *wep)
 		(hides_under(mtmp->data) || mtmp->data->mlet == S_EEL)) {
 	    mtmp->mundetected = mtmp->msleeping = 0;
 	    newsym(mtmp->mx, mtmp->my);
-	    if (glyph_is_invisible(levl[mtmp->mx][mtmp->my].glyph)) {
+	    if (glyph_is_invisible(levl[mtmp->mx][NH_LY(mtmp->my)].glyph)) {
 		seemimic(mtmp);
 		return(FALSE);
 	    }
@@ -320,7 +320,7 @@ attack(struct monst_s *mtmp)
 		    }
 
 		if (inshop || foo ||
-			(IS_ROCK(levl[u.ux][u.uy].typ) &&
+			(IS_ROCK(levl[u.ux][NH_LY(u.uy)].typ) &&
 					!passes_walls(mtmp->data))) {
 		    char buf[BUFSZ];
 
@@ -395,7 +395,7 @@ atk_done:
 	 * evade.
 	 */
 	if (flags.forcefight && mtmp->mhp > 0 && !canspotmon(mtmp) &&
-	    !glyph_is_invisible(levl[u.ux+u.dx][u.uy+u.dy].glyph) &&
+	    !glyph_is_invisible(levl[u.ux+u.dx][NH_LY(u.uy+u.dy)].glyph) &&
 	    !(u.uswallow && mtmp == u.ustuck))
 		map_invisible(u.ux+u.dx, u.uy+u.dy);
 
@@ -2485,7 +2485,7 @@ stumble_onto_mimic(struct monst_s *mtmp)
 	    else if (mtmp->m_ap_type == M_AP_MONSTER)
 		what = a_monnam(mtmp);	/* differs from what was sensed */
 	} else {
-	    int glyph = levl[u.ux+u.dx][u.uy+u.dy].glyph;
+	    int glyph = levl[u.ux+u.dx][NH_LY(u.uy+u.dy)].glyph;
 
 	    if (glyph_is_cmap(glyph) &&
 		    (glyph_to_cmap(glyph) == S_hcdoor ||

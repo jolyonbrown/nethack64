@@ -273,12 +273,12 @@ extern const struct symdef def_warnsyms[WARNCOUNT];
  */
 #define F_LOOTED	1
 #define F_WARNED	2
-#define FOUNTAIN_IS_WARNED(x,y)		(levl[x][y].looted & F_WARNED)
-#define FOUNTAIN_IS_LOOTED(x,y)		(levl[x][y].looted & F_LOOTED)
-#define SET_FOUNTAIN_WARNED(x,y)	levl[x][y].looted |= F_WARNED;
-#define SET_FOUNTAIN_LOOTED(x,y)	levl[x][y].looted |= F_LOOTED;
-#define CLEAR_FOUNTAIN_WARNED(x,y)	levl[x][y].looted &= ~F_WARNED;
-#define CLEAR_FOUNTAIN_LOOTED(x,y)	levl[x][y].looted &= ~F_LOOTED;
+#define FOUNTAIN_IS_WARNED(x,y)		(levl[x][NH_LY(y)].looted & F_WARNED)
+#define FOUNTAIN_IS_LOOTED(x,y)		(levl[x][NH_LY(y)].looted & F_LOOTED)
+#define SET_FOUNTAIN_WARNED(x,y)	levl[x][NH_LY(y)].looted |= F_WARNED;
+#define SET_FOUNTAIN_LOOTED(x,y)	levl[x][NH_LY(y)].looted |= F_LOOTED;
+#define CLEAR_FOUNTAIN_WARNED(x,y)	levl[x][NH_LY(y)].looted &= ~F_WARNED;
+#define CLEAR_FOUNTAIN_LOOTED(x,y)	levl[x][NH_LY(y)].looted &= ~F_LOOTED;
 
 /*
  * Doors are even worse :-) The special warning has a side effect
@@ -566,13 +566,22 @@ extern void nh_farmove(unsigned, int, unsigned, int, unsigned);
 /*
  * Macros for compatibility with old code. Someday these will go away.
  */
-#ifdef C64
+#if defined(C64) || defined(NH_LEVL_GROUPS)
 /*
- * levl[x][y] through a table of the columns' addresses.  A column is ROWNO
+ * levl x, y through a table of the columns' addresses.  A column is ROWNO
  * cells of 6 bytes, and Oscar64 multiplies by 126 with its general routine,
  * about 250 cycles an access; the table costs 160 bytes (docs/RAM-PLAN.md).
  * The array is still level.locations, which save.c and restore.c use whole.
  * The object and monster grids (42 bytes a column) get the same, below.
+ *
+ * The level is kept in groups of 8 columns, a row of the group after another:
+ * column x starts at group x / 8's first square plus x % 8, and its next square
+ * down is 8 squares on, so square x, y is levl[x][NH_LY(y)] (tools/levl_groups.py
+ * rewrote them all).  On the C64 the level is far data in 256-byte pages, and
+ * vision reads it row by row: a row touches 10 pages, not every column's 40
+ * (docs/C64-PROFILE.md).  A walk down a column steps NH_LYSTEP squares, one along
+ * a row NH_LNEXTX; elsewhere these are 1 and ROWNO, the code as it was.
+ * NH_LEVL_GROUPS gives the host build the same layout, to test it.
  */
 #if COLNO != 80
  #error "NH_COLS_INIT lists 80 columns"
@@ -582,8 +591,29 @@ extern void nh_farmove(unsigned, int, unsigned, int, unsigned);
 #define NH_COLS_INIT(a)	{ NH_COL10(a,0), NH_COL10(a,10), NH_COL10(a,20), \
 	NH_COL10(a,30), NH_COL10(a,40), NH_COL10(a,50), NH_COL10(a,60), \
 	NH_COL10(a,70) }
+/* column c's first square, square k of the array taken as one row: in the array's own
+ * terms, which Oscar64 takes as a constant initializer (&a[0][0] + k it does not) */
+#define NH_LK(c)	(((c) >> 3) * (ROWNO * 8) + ((c) & 7))
+#define NH_LCOL(a,c)	(&(a)[NH_LK(c) / ROWNO][NH_LK(c) % ROWNO])
+#define NH_LCOL10(a,c)	NH_LCOL(a,c), NH_LCOL(a,c+1), NH_LCOL(a,c+2), \
+	NH_LCOL(a,c+3), NH_LCOL(a,c+4), NH_LCOL(a,c+5), NH_LCOL(a,c+6), \
+	NH_LCOL(a,c+7), NH_LCOL(a,c+8), NH_LCOL(a,c+9)
+#define NH_LCOLS_INIT(a) { NH_LCOL10(a,0), NH_LCOL10(a,10), NH_LCOL10(a,20), \
+	NH_LCOL10(a,30), NH_LCOL10(a,40), NH_LCOL10(a,50), NH_LCOL10(a,60), \
+	NH_LCOL10(a,70) }
+#define NH_LY(y)	((y) * 8)
+#define NH_LYSTEP	8
+/* lev, at column x - 1, to the same row of column x */
+#define NH_LNEXTX(lev,x)	((lev) += ((x) & 7) ? 1 : ROWNO * 8 - 7)
 extern struct rm_s * const nh_levl_cols[COLNO];
 #define levl		nh_levl_cols
+#else
+#define levl		level.locations
+#define NH_LY(y)	(y)
+#define NH_LYSTEP	1
+#define NH_LNEXTX(lev,x)	((lev) += ROWNO)
+#endif
+#ifdef C64
 #ifdef NH_FAR_LEVEL
 /* the tables' struct obj_s ** and struct monst_s ** are near pointers, which would reach
  * the far grids untranslated: index the grids themselves (T2.12) */
@@ -596,7 +626,6 @@ extern struct monst_s ** const nh_lmon_cols[COLNO];
 #define NH_MONS		nh_lmon_cols
 #endif
 #else
-#define levl		level.locations
 #define NH_OBJS		level.objects
 #define NH_MONS		level.monsters
 #endif

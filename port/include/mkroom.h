@@ -110,7 +110,7 @@ extern NEARDATA coord doors[DOORMAX];
 #define SHARED		1	/* indicates normal shared boundary */
 #define SHARED_PLUS	2	/* indicates shared boundary - extra adjacent- * square searching required */
 
-#define ROOMOFFSET	3	/* * (levl[x][y].roomno - ROOMOFFSET) gives * rooms[] index, for inside-squares and * non-shared boundaries. */
+#define ROOMOFFSET	3	/* * (levl[x][NH_LY(y)].roomno - ROOMOFFSET) gives * rooms[] index, for inside-squares and * non-shared boundaries. */
 
 #define IS_ROOM_PTR(x)		((x) >= rooms && (x) < rooms + MAXNROFROOMS)
 #define IS_ROOM_INDEX(x)	((x) >= 0 && (x) < MAXNROFROOMS)
