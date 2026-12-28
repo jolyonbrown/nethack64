@@ -1161,7 +1161,7 @@ obj_ice_effects(int x, int y, boolean do_buried)
 		if (otmp->timed) obj_timer_checks(otmp, x, y, 0);
 	}
 	if (do_buried) {
-	    for (otmp = level.buriedobjlist; otmp; otmp = otmp->nobj) {
+	    for (otmp = NH_LT.buriedobjlist; otmp; otmp = otmp->nobj) {
  		if (otmp->ox == x && otmp->oy == y) {
 			if (otmp->timed) obj_timer_checks(otmp, x, y, 0);
 		}
@@ -1357,12 +1357,12 @@ obj_extract_self(struct obj_s *obj)
 	case OBJ_BURIED:
 #ifdef NH_FAR_LEVEL
 	    {	/* T2.12: the head is in the far level (see replace_object) */
-		struct obj_s *head = level.buriedobjlist;
+		struct obj_s *head = NH_LT.buriedobjlist;
 		extract_nobj(obj, &head);
-		level.buriedobjlist = head;
+		NH_LT.buriedobjlist = head;
 	    }
 #else
-	    extract_nobj(obj, &level.buriedobjlist);
+	    extract_nobj(obj, &NH_LT.buriedobjlist);
 #endif
 	    break;
 	case OBJ_ONBILL:
@@ -1489,8 +1489,8 @@ add_to_buried(struct obj_s *obj)
 	panic("add_to_buried: obj not free");
 
     obj->where = OBJ_BURIED;
-    obj->nobj = level.buriedobjlist;
-    level.buriedobjlist = obj;
+    obj->nobj = NH_LT.buriedobjlist;
+    NH_LT.buriedobjlist = obj;
 }
 
 /* Recalculate the weight of this container and all of _its_ containers. */
@@ -1590,7 +1590,7 @@ obj_sanity_check(void)
     }
 
     mesg = "buried sanity";
-    for (obj = level.buriedobjlist; obj; obj = obj->nobj) {
+    for (obj = NH_LT.buriedobjlist; obj; obj = obj->nobj) {
 	if (obj->where != OBJ_BURIED) {
 	    pline("%s obj %s %s: %s\n", mesg,
 		fmt_ptr((genericptr_t)obj, obj_address),

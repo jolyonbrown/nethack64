@@ -180,7 +180,7 @@ magic_map_background(xchar x, xchar y, int show)
 	else if (lev->typ == CORR && glyph == cmap_to_glyph(S_litcorr))
 	    glyph = cmap_to_glyph(S_corr);
     }
-    if (level.flags.hero_memory)
+    if (NH_LT.flags.hero_memory)
 	lev->glyph = glyph;
     if (show) show_glyph(x,y, glyph);
 }
@@ -211,7 +211,7 @@ map_background(xchar x, xchar y, int show)
 {
     register int glyph = back_to_glyph(x,y);
 
-    if (level.flags.hero_memory)
+    if (NH_LT.flags.hero_memory)
 	levl[x][NH_LY(y)].glyph = glyph;
     if (show) show_glyph(x,y, glyph);
 }
@@ -228,7 +228,7 @@ map_trap(struct trap_s *trap, int show)
     register int x = trap->tx, y = trap->ty;
     register int glyph = trap_to_glyph(trap);
 
-    if (level.flags.hero_memory)
+    if (NH_LT.flags.hero_memory)
 	levl[x][NH_LY(y)].glyph = glyph;
     if (show) show_glyph(x, y, glyph);
 }
@@ -245,7 +245,7 @@ map_object(struct obj_s *obj, int show)
     register int x = obj->ox, y = obj->oy;
     register int glyph = obj_to_glyph(obj);
 
-    if (level.flags.hero_memory)
+    if (NH_LT.flags.hero_memory)
 	levl[x][NH_LY(y)].glyph = glyph;
     if (show) show_glyph(x, y, glyph);
 }
@@ -263,7 +263,7 @@ void
 map_invisible(xchar x, xchar y)
 {
     if (x != u.ux || y != u.uy) { /* don't display I at hero's location */
-	if (level.flags.hero_memory)
+	if (NH_LT.flags.hero_memory)
 	    levl[x][NH_LY(y)].glyph = GLYPH_INVISIBLE;
 	show_glyph(x, y, GLYPH_INVISIBLE);
     }
@@ -283,7 +283,7 @@ unmap_object(int x, int y)
 {
     register struct trap_s *trap;
 
-    if (!level.flags.hero_memory) return;
+    if (!NH_LT.flags.hero_memory) return;
 
     if ((trap = t_at(x,y)) != 0 && trap->tseen && !covers_traps(x,y))
 	map_trap(trap, 0);
@@ -1386,7 +1386,7 @@ back_to_glyph(xchar x, xchar y)
     switch (ptr->typ) {
 	case SCORR:
 	case STONE:
-	    idx = level.flags.arboreal ? S_tree : S_stone;
+	    idx = NH_LT.flags.arboreal ? S_tree : S_stone;
 	    break;
 	case ROOM:		idx = S_room;	  break;
 	case CORR:

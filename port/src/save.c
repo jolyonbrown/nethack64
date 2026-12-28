@@ -533,11 +533,8 @@ savelev(int fd, xchar lev, int mode)
 	bwrite(fd,(genericptr_t) &sstairs,sizeof(stairway));
 	bwrite(fd,(genericptr_t) &updest,sizeof(dest_area));
 	bwrite(fd,(genericptr_t) &dndest,sizeof(dest_area));
-#ifdef NH_FAR_LEVEL
-	nh_farbwrite3(fd, (const struct nh_fb3 *) &level.flags, sizeof(level.flags));
-#else
-	bwrite(fd,(genericptr_t) &level.flags,sizeof(level.flags));
-#endif
+	/* near even with the far level (NH_LT, rm.h) */
+	bwrite(fd,(genericptr_t) &NH_LT.flags,sizeof(NH_LT.flags));
 #ifdef NH_FAR_GLOBS
 	nh_farbwrite4(fd, (const struct nh_fb4 *) doors, sizeof(doors));
 #else
@@ -555,13 +552,13 @@ savelev(int fd, xchar lev, int mode)
 	save_worm(fd, mode);	/* save worm information */
 	savetrapchn(fd, ftrap, mode);
 	saveobjchn(fd, fobj, mode);
-	saveobjchn(fd, level.buriedobjlist, mode);
+	saveobjchn(fd, NH_LT.buriedobjlist, mode);
 	saveobjchn(fd, billobjs, mode);
 	if (release_data(mode)) {
 	    fmon = 0;
 	    ftrap = 0;
 	    fobj = 0;
-	    level.buriedobjlist = 0;
+	    NH_LT.buriedobjlist = 0;
 	    billobjs = 0;
 	}
 	save_engravings(fd, mode);
@@ -817,7 +814,7 @@ savedamage(int fd, int mode)
 	register struct damage_s *damageptr, *tmp_dam;
 	unsigned int xl = 0;
 
-	damageptr = level.damagelist;
+	damageptr = NH_LT.damagelist;
 	for (tmp_dam = damageptr; tmp_dam; tmp_dam = tmp_dam->next)
 	    xl++;
 	if (perform_bwrite(mode))
@@ -832,7 +829,7 @@ savedamage(int fd, int mode)
 		free((genericptr_t)tmp_dam);
 	}
 	if (release_data(mode))
-	    level.damagelist = 0;
+	    NH_LT.damagelist = 0;
 }
 
 STATIC_OVL void
@@ -978,7 +975,7 @@ freedynamicdata(void)
 	free_worm();		/* release worm segment information */
 	freetrapchn(ftrap);
 	freeobjchn(fobj);
-	freeobjchn(level.buriedobjlist);
+	freeobjchn(NH_LT.buriedobjlist);
 	freeobjchn(billobjs);
 	free_engravings();
 	freedamage();

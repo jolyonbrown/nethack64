@@ -296,7 +296,7 @@ savebones(struct obj_s *corpse)
 		ttmp->tseen = (ttmp->ttyp == HOLE);
 	}
 	resetobjs(fobj,FALSE);
-	resetobjs(level.buriedobjlist, FALSE);
+	resetobjs(NH_LT.buriedobjlist, FALSE);
 
 	/* Hero is no longer on the map. */
 	u.ux = u.uy = 0;
@@ -438,7 +438,7 @@ getbones(void)
 				resetobjs(mtmp->minvent,TRUE);
 			}
 			resetobjs(fobj,TRUE);
-			resetobjs(level.buriedobjlist,TRUE);
+			resetobjs(NH_LT.buriedobjlist,TRUE);
 		}
 	}
 	(void) close(fd);

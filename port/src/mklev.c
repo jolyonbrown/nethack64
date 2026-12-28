@@ -318,7 +318,7 @@ join(int a, int b, boolean nxcor)
 	dest.x = tx; dest.y = ty;
 
 	if (!dig_corridor(&org, &dest, nxcor,
-			level.flags.arboreal ? ROOM : CORR, STONE))
+			NH_LT.flags.arboreal ? ROOM : CORR, STONE))
 	    return;
 
 	/* we succeeded in digging the corridor */
@@ -505,7 +505,7 @@ makeniche(int trap_type)
 		if(rn2(7))
 		    dosdoor(xx, yy, aroom, rn2(5) ? SDOOR : DOOR);
 		else {
-		    if (!level.flags.noteleport)
+		    if (!NH_LT.flags.noteleport)
 			(void) mksobj_at(SCR_TELEPORTATION,
 					 xx, yy+dy, TRUE, FALSE);
 		    if (!rn2(3)) (void) mkobj_at(0, xx, yy+dy, TRUE);
@@ -520,7 +520,7 @@ make_niches(void)
 {
 	register int ct = rnd((nroom>>1) + 1), dep = depth(&u.uz);
 
-	boolean	ltptr = (!level.flags.noteleport && dep > 15),
+	boolean	ltptr = (!NH_LT.flags.noteleport && dep > 15),
 		vamp = (dep > 5 && dep < 25);
 
 	while(ct--) {
@@ -573,30 +573,30 @@ clear_level_structures(void)
 	(void) memset((genericptr_t)level.monsters, 0, sizeof(level.monsters));
 #endif
 #endif
-	level.objlist = (struct obj_s *)0;
-	level.buriedobjlist = (struct obj_s *)0;
-	level.monlist = (struct monst_s *)0;
-	level.damagelist = (struct damage_s *)0;
+	NH_LT.objlist = (struct obj_s *)0;
+	NH_LT.buriedobjlist = (struct obj_s *)0;
+	NH_LT.monlist = (struct monst_s *)0;
+	NH_LT.damagelist = (struct damage_s *)0;
 
-	level.flags.nfountains = 0;
-	level.flags.nsinks = 0;
-	level.flags.has_shop = 0;
-	level.flags.has_vault = 0;
-	level.flags.has_zoo = 0;
-	level.flags.has_court = 0;
-	level.flags.has_morgue = level.flags.graveyard = 0;
-	level.flags.has_beehive = 0;
-	level.flags.has_barracks = 0;
-	level.flags.has_temple = 0;
-	level.flags.has_swamp = 0;
-	level.flags.noteleport = 0;
-	level.flags.hardfloor = 0;
-	level.flags.nommap = 0;
-	level.flags.hero_memory = 1;
-	level.flags.shortsighted = 0;
-	level.flags.arboreal = 0;
-	level.flags.is_maze_lev = 0;
-	level.flags.is_cavernous_lev = 0;
+	NH_LT.flags.nfountains = 0;
+	NH_LT.flags.nsinks = 0;
+	NH_LT.flags.has_shop = 0;
+	NH_LT.flags.has_vault = 0;
+	NH_LT.flags.has_zoo = 0;
+	NH_LT.flags.has_court = 0;
+	NH_LT.flags.has_morgue = NH_LT.flags.graveyard = 0;
+	NH_LT.flags.has_beehive = 0;
+	NH_LT.flags.has_barracks = 0;
+	NH_LT.flags.has_temple = 0;
+	NH_LT.flags.has_swamp = 0;
+	NH_LT.flags.noteleport = 0;
+	NH_LT.flags.hardfloor = 0;
+	NH_LT.flags.nommap = 0;
+	NH_LT.flags.hero_memory = 1;
+	NH_LT.flags.shortsighted = 0;
+	NH_LT.flags.arboreal = 0;
+	NH_LT.flags.is_maze_lev = 0;
+	NH_LT.flags.is_cavernous_lev = 0;
 
 	nroom = 0;
 	rooms[0].hx = -1;
@@ -720,11 +720,11 @@ makelevel(void)
 		    fill_vault:
 			add_room(vault_x, vault_y, vault_x+w,
 				 vault_y+h, TRUE, VAULT, FALSE);
-			level.flags.has_vault = 1;
+			NH_LT.flags.has_vault = 1;
 			++room_threshold;
 			fill_room(&rooms[nroom - 1], FALSE);
 			mk_knox_portal(vault_x+w, vault_y+h);
-			if(!level.flags.noteleport && !rn2(3)) makevtele();
+			if(!NH_LT.flags.noteleport && !rn2(3)) makevtele();
 		} else if(rnd_rect() && create_vault()) {
 			vault_x = rooms[nroom].lx;
 			vault_y = rooms[nroom].ly;
@@ -876,7 +876,7 @@ mineralize(void)
 #ifdef REINCARNATION
 		Is_rogue_level(&u.uz) ||
 #endif
-		level.flags.arboreal ||
+		NH_LT.flags.arboreal ||
 		((sp = Is_special(&u.uz)) != 0 && !Is_oracle_level(&u.uz)
 					&& (!In_mines(&u.uz) || sp->flags.town)
 	    )) return;
@@ -948,9 +948,9 @@ mklev(void)
 	/* has_morgue gets cleared once morgue is entered; graveyard stays
 	   set (graveyard might already be set even when has_morgue is clear
 	   [see fixup_special()], so don't update it unconditionally) */
-	if (level.flags.has_morgue)
-	    level.flags.graveyard = 1;
-	if (!level.flags.is_maze_lev) {
+	if (NH_LT.flags.has_morgue)
+	    NH_LT.flags.graveyard = 1;
+	if (!NH_LT.flags.is_maze_lev) {
 	    for (croom = &rooms[0]; croom != &rooms[nroom]; croom++)
 #ifdef SPECIALIZATION
 		topologize(croom, FALSE);
@@ -1225,7 +1225,7 @@ mktrap(int num, int mazeflag, struct mkroom_s *croom, coord *tm)
 		    case SLP_GAS_TRAP:
 			if (lvl < 2) kind = NO_TRAP; break;
 		    case LEVEL_TELEP:
-			if (lvl < 5 || level.flags.noteleport)
+			if (lvl < 5 || NH_LT.flags.noteleport)
 			    kind = NO_TRAP; break;
 		    case SPIKED_PIT:
 			if (lvl < 5) kind = NO_TRAP; break;
@@ -1239,7 +1239,7 @@ mktrap(int num, int mazeflag, struct mkroom_s *croom, coord *tm)
 		    case FIRE_TRAP:
 			if (!Inhell) kind = NO_TRAP; break;
 		    case TELEP_TRAP:
-			if (level.flags.noteleport) kind = NO_TRAP; break;
+			if (NH_LT.flags.noteleport) kind = NO_TRAP; break;
 		    case HOLE:
 			/* make these much less often than other traps */
 			if (rn2(7)) kind = NO_TRAP; break;
@@ -1325,7 +1325,7 @@ mkfount(int mazeflag, struct mkroom_s *croom)
 	/* Is it a "blessed" fountain? (affects drinking from fountain) */
 	if(!rn2(7)) levl[m.x][NH_LY(m.y)].blessedftn = 1;
 
-	level.flags.nfountains++;
+	NH_LT.flags.nfountains++;
 }
 
 #ifdef SINKS
@@ -1344,7 +1344,7 @@ mksink(struct mkroom_s *croom)
 	/* Put a sink at m.x, m.y */
 	levl[m.x][NH_LY(m.y)].typ = SINK;
 
-	level.flags.nsinks++;
+	NH_LT.flags.nsinks++;
 }
 #endif /* SINKS */
 

@@ -236,6 +236,7 @@ def run(a):
     faults = collections.Counter()
     evicted = collections.Counter()
     callers = collections.Counter()
+    page_callers = collections.Counter()
     seq = []
 
     routines = translation_routines(m)
@@ -262,6 +263,7 @@ def run(a):
         if caller is not None:
             bank, _, window = s.v.mem_get(bank_at, 3)
             callers[(caller, bank, window)] += 1
+            page_callers[(sp, pg, caller, bank, window)] += 1
         if len(seq) < 2000000:
             seq.append((sp, pg))
     hook = on_fault if a.cmd == "faults" else None
@@ -314,6 +316,7 @@ def run(a):
     faults.clear()
     evicted.clear()
     callers.clear()
+    page_callers.clear()
     loads.clear()
     del seq[:]
     f0, j0, t0, c0 = s.fetches(), jiffies(), time.time(), s.counts()
@@ -331,6 +334,8 @@ def run(a):
             out.update({"faults": [[sp, pg, n] for (sp, pg), n in sorted(faults.items())],
                         "evicted": {str(k): n for k, n in sorted(evicted.items())},
                         "callers": [[pc, b, w, n] for (pc, b, w), n in sorted(callers.items())],
+                        "page_callers": [[sp, pg, pc, b, w, n] for (sp, pg, pc, b, w), n
+                                         in sorted(page_callers.items())],
                         "sequence": seq})
         if a.cmd == "banks":
             out["loads"] = [[k, o, nw, nm, n] for (k, o, nw, nm), n in sorted(loads.items())]
@@ -508,6 +513,16 @@ def report(a):
         for sp, pg, n in d["faults"]:
             bys[sp] += n
         print("  by space: %s; write-backs by space: %s" % (sorted(bys.items()), d["evicted"]))
+        if a.page and d.get("page_callers"):
+            want = tuple(int(v) for v in a.page.split(":"))
+            on = collections.Counter()
+            for sp, pg, pc, b, w, n in d["page_callers"]:
+                if (sp, pg) == want:
+                    on[where(pc, b, w, 0x37, ranges)[0]] += n
+            print("  space %d page %d: %d faults, by the function that asked:"
+                  % (want + (sum(on.values()),)))
+            for name, n in on.most_common(a.top):
+                print("    %-30s %6d" % (name, n))
         if not d["samples"]:
             return
     tot = d["samples"]
@@ -554,6 +569,7 @@ def main():
     p.add_argument("data")
     p.add_argument("--top", type=int, default=40)
     p.add_argument("--json")
+    p.add_argument("--page", help="SPACE:PAGE: who faulted on that page (a faults run's data)")
     a = ap.parse_args()
     report(a) if a.cmd == "report" else run(a)
 

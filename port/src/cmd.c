@@ -1645,7 +1645,7 @@ contained(winid win, const char *src, long *total_count, long *total_size)
 
 	count_obj(invent, &count, &size, FALSE, TRUE);
 	count_obj(fobj, &count, &size, FALSE, TRUE);
-	count_obj(level.buriedobjlist, &count, &size, FALSE, TRUE);
+	count_obj(NH_LT.buriedobjlist, &count, &size, FALSE, TRUE);
 	count_obj(migrating_objs, &count, &size, FALSE, TRUE);
 	/* DEADMONSTER check not required in this loop since they have no inventory */
 	for (mon = fmon; mon; mon = mon->nmon)
@@ -1701,7 +1701,7 @@ wiz_show_stats(void)
 
 	obj_chain(win, "invent", invent, &total_obj_count, &total_obj_size);
 	obj_chain(win, "fobj", fobj, &total_obj_count, &total_obj_size);
-	obj_chain(win, "buried", level.buriedobjlist,
+	obj_chain(win, "buried", NH_LT.buriedobjlist,
 				&total_obj_count, &total_obj_size);
 	obj_chain(win, "migrating obj", migrating_objs,
 				&total_obj_count, &total_obj_size);

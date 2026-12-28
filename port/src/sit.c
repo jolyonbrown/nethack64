@@ -224,7 +224,7 @@ dosit(void)
 			break;
 		    case 10:
 			if (Luck < 0 || (HSee_invisible & INTRINSIC))  {
-				if (level.flags.nommap) {
+				if (NH_LT.flags.nommap) {
 					pline(
 					"A terrible drone fills your head!");
 					make_confused(HConfusion + rnd(30),

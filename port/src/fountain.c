@@ -179,7 +179,7 @@ dryup(xchar x, xchar y, boolean isyou)
 		/* The location is seen if the hero/monster is invisible */
 		/* or felt if the hero is blind.			 */
 		newsym(x, y);
-		level.flags.nfountains--;
+		NH_LT.flags.nfountains--;
 		if(isyou && in_town(x, y))
 		    (void) angry_guards(FALSE);
 	}
@@ -380,7 +380,7 @@ dipfountain(struct obj_s *obj)
 		levl[u.ux][NH_LY(u.uy)].typ = ROOM;
 		levl[u.ux][NH_LY(u.uy)].looted = 0;
 		newsym(u.ux, u.uy);
-		level.flags.nfountains--;
+		NH_LT.flags.nfountains--;
 		if(in_town(u.ux, u.uy))
 		    (void) angry_guards(FALSE);
 		return;
@@ -491,10 +491,10 @@ breaksink(int x, int y)
 {
     if(cansee(x,y) || (x == u.ux && y == u.uy))
 	pline_The("pipes break!  Water spurts out!");
-    level.flags.nsinks--;
+    NH_LT.flags.nsinks--;
     levl[x][NH_LY(y)].doormask = 0;
     levl[x][NH_LY(y)].typ = FOUNTAIN;
-    level.flags.nfountains++;
+    NH_LT.flags.nfountains++;
     newsym(x,y);
 }
 

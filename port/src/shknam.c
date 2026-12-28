@@ -487,7 +487,7 @@ stock_room(int shp_indx, struct mkroom_s *sroom)
      * monsters will sit on top of objects and not the other way around.
      */
 
-    level.flags.has_shop = TRUE;
+    NH_LT.flags.has_shop = TRUE;
 }
 
 #endif /* OVLB */

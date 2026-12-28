@@ -80,7 +80,7 @@
 #define IS_ROCK(typ)	((typ) < POOL)		/* absolutely nonaccessible */
 #define IS_DOOR(typ)	((typ) == DOOR)
 #define IS_TREE(typ)	((typ) == TREE || \
-			(level.flags.arboreal && (typ) == STONE))
+			(NH_LT.flags.arboreal && (typ) == STONE))
 #define ACCESSIBLE(typ) ((typ) >= DOOR)		/* good position */
 #define IS_ROOM(typ)	((typ) >= ROOM)		/* ROOM, STAIRS, furniture.. */
 #define ZAP_POS(typ)	((typ) >= POOL)
@@ -505,13 +505,39 @@ typedef struct
     struct monst_s	*monsters[1][ROWNO];
     char		*yuk2[COLNO-1][ROWNO];
 #endif
+#if defined(NH_FAR_LEVEL) && !defined(NH_LEVTAIL_SPLIT)
+#define NH_LEVTAIL_SPLIT
+#endif
+#ifndef NH_LEVTAIL_SPLIT
     struct obj_s		*objlist;
     struct obj_s		*buriedobjlist;
     struct monst_s	*monlist;
     struct damage_s	*damagelist;
     struct levelflags	flags;
+#endif
 }
 dlevel_t;
+
+/*
+ * The level's lists and flags, through NH_LT (tools/levtail.py).  With the level in far
+ * space they are a near struct of their own: they are read all the time (fmon by every
+ * monster loop, flags.hero_memory by every map_background), and in the level they shared a
+ * far page that n5 faulted 1,172 times in 60 commands (docs/C64-PROFILE.md).
+ * -DNH_LEVTAIL_SPLIT gives the host build the same split, for testing.
+ */
+#ifdef NH_LEVTAIL_SPLIT
+struct nh_levtail_s {
+    struct obj_s		*objlist;
+    struct obj_s		*buriedobjlist;
+    struct monst_s	*monlist;
+    struct damage_s	*damagelist;
+    struct levelflags	flags;
+};
+extern struct nh_levtail_s nh_levtail;
+#define NH_LT		nh_levtail
+#else
+#define NH_LT		level
+#endif
 
 #ifdef NH_FAR_LEVEL
 #pragma bss(farlevel)
@@ -629,8 +655,8 @@ extern struct monst_s ** const nh_lmon_cols[COLNO];
 #define NH_OBJS		level.objects
 #define NH_MONS		level.monsters
 #endif
-#define fobj		level.objlist
-#define fmon		level.monlist
+#define fobj		NH_LT.objlist
+#define fmon		NH_LT.monlist
 
 /*
  * Covert a trap number into the defsym graphics array.

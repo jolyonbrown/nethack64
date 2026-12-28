@@ -178,6 +178,9 @@ dlevel_t level;		/* level map */
 #ifdef NH_FAR_LEVEL
 #pragma bss(bss)
 #endif
+#ifdef NH_LEVTAIL_SPLIT
+struct nh_levtail_s nh_levtail;	/* the level's lists and flags, near (rm.h) */
+#endif
 #if defined(NH_FAR_LEVEL) || defined(NH_FAR_OBJS) || defined(NH_FAR_GLOBS)
 /* rm.h: block moves of far data through a near buffer (T2.12) */
 static unsigned char nh_farbuf[64];

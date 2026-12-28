@@ -1175,7 +1175,7 @@ seffects(struct obj_s *sobj)
 		recharge(otmp, sobj->cursed ? -1 : (sobj->blessed ? 1 : 0));
 		break;
 	case SCR_MAGIC_MAPPING:
-		if (level.flags.nommap) {
+		if (NH_LT.flags.nommap) {
 		    Your("mind is filled with crazy lines!");
 		    if (Hallucination)
 			pline("Wow!  Modern art.");
@@ -1195,7 +1195,7 @@ seffects(struct obj_s *sobj)
 		}
 		known = TRUE;
 	case SPE_MAGIC_MAPPING:
-		if (level.flags.nommap) {
+		if (NH_LT.flags.nommap) {
 		    Your("%s spins as %s blocks the spell!", body_part(HEAD), something);
 		    make_confused(HConfusion + rnd(30), FALSE);
 		    break;

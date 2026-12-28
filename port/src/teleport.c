@@ -386,7 +386,7 @@ tele(void)
 	coord cc;
 
 	/* Disable teleportation in stronghold && Vlad's Tower */
-	if (level.flags.noteleport) {
+	if (NH_LT.flags.noteleport) {
 #ifdef WIZARD
 		if (!wizard) {
 #endif
@@ -1025,7 +1025,7 @@ mvault_tele(struct monst_s *mtmp)
 boolean
 tele_restrict(struct monst_s *mon)
 {
-	if (level.flags.noteleport) {
+	if (NH_LT.flags.noteleport) {
 		if (canseemon(mon))
 		    pline("A mysterious force prevents %s from teleporting!",
 			mon_nam(mon));
@@ -1245,7 +1245,7 @@ u_teleport_mon(struct monst_s *mtmp, boolean give_feedback)
 	    if (give_feedback)
 		pline("%s resists your magic!", Monnam(mtmp));
 	    return FALSE;
-	} else if (level.flags.noteleport && u.uswallow && mtmp == u.ustuck) {
+	} else if (NH_LT.flags.noteleport && u.uswallow && mtmp == u.ustuck) {
 	    if (give_feedback)
 		You("are no longer inside %s!", mon_nam(mtmp));
 	    unstuck(mtmp);

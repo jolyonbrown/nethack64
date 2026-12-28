@@ -245,7 +245,7 @@ fill_zoo(struct mkroom_s *sroom)
 	sh = sroom->fdoor;
 	switch(type) {
 	    case COURT:
-		if(level.flags.is_maze_lev) {
+		if(NH_LT.flags.is_maze_lev) {
 		    for(tx = sroom->lx; tx <= sroom->hx; tx++)
 			for(ty = sroom->ly; ty <= sroom->hy; ty++)
 			    if(IS_THRONE(levl[tx][NH_LY(ty)].typ))
@@ -374,23 +374,23 @@ fill_zoo(struct mkroom_s *sroom)
 		  /* the royal coffers */
 		  chest = mksobj_at(CHEST, mm.x, mm.y, TRUE, FALSE);
 		  chest->spe = 2; /* so it can be found later */
-		  level.flags.has_court = 1;
+		  NH_LT.flags.has_court = 1;
 		  break;
 		}
 	      case BARRACKS:
-		  level.flags.has_barracks = 1;
+		  NH_LT.flags.has_barracks = 1;
 		  break;
 	      case ZOO:
-		  level.flags.has_zoo = 1;
+		  NH_LT.flags.has_zoo = 1;
 		  break;
 	      case MORGUE:
-		  level.flags.has_morgue = 1;
+		  NH_LT.flags.has_morgue = 1;
 		  break;
 	      case SWAMP:
-		  level.flags.has_swamp = 1;
+		  NH_LT.flags.has_swamp = 1;
 		  break;
 	      case BEEHIVE:
-		  level.flags.has_beehive = 1;
+		  NH_LT.flags.has_beehive = 1;
 		  break;
 	}
 }
@@ -412,7 +412,7 @@ mkundead(coord *mm, boolean revive_corpses, int mm_flags)
 		     !revive(otmp)))
 		(void) makemon(mdat, cc.x, cc.y, mm_flags);
 	}
-	level.flags.graveyard = TRUE;	/* reduced chance for undead corpse */
+	NH_LT.flags.graveyard = TRUE;	/* reduced chance for undead corpse */
 }
 
 STATIC_OVL struct permonst *
@@ -478,7 +478,7 @@ mkswamp(void) /* Michiel Huisjes & Fred de Wilde */
 			    (void) makemon(mkclass(S_FUNGUS,0),
 						sx, sy, NO_MM_FLAGS);
 		}
-		level.flags.has_swamp = 1;
+		NH_LT.flags.has_swamp = 1;
 	}
 }
 
@@ -514,7 +514,7 @@ mktemple(void)
 	lev->altarmask = induced_align(80);
 	priestini(&u.uz, sroom, shrine_spot->x, shrine_spot->y, FALSE);
 	lev->altarmask |= AM_SHRINE;
-	level.flags.has_temple = 1;
+	NH_LT.flags.has_temple = 1;
 }
 
 boolean

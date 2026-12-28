@@ -217,7 +217,7 @@ bad_location(xchar x, xchar y, xchar lx, xchar ly, xchar hx, xchar hy)
 {
     return((boolean)(occupied(x, y) ||
 	   within_bounded_area(x,y, lx,ly, hx,hy) ||
-	   !((levl[x][NH_LY(y)].typ == CORR && level.flags.is_maze_lev) ||
+	   !((levl[x][NH_LY(y)].typ == CORR && NH_LT.flags.is_maze_lev) ||
 	       levl[x][NH_LY(y)].typ == ROOM || levl[x][NH_LY(y)].typ == AIR)));
 }
 
@@ -341,7 +341,7 @@ fixup_special(void)
 	u.uinwater = 0;
 	unsetup_waterlevel();
     } else if (Is_waterlevel(&u.uz)) {
-	level.flags.hero_memory = 0;
+	NH_LT.flags.hero_memory = 0;
 	was_waterlevel = TRUE;
 	/* water level is an odd beast - it has to be set up
 	   before calling place_lregions etc. */
@@ -444,7 +444,7 @@ fixup_special(void)
 	/* using an unfilled morgue for rm id */
 	croom = search_special(MORGUE);
 	/* avoid inappropriate morgue-related messages */
-	level.flags.graveyard = level.flags.has_morgue = 0;
+	NH_LT.flags.graveyard = NH_LT.flags.has_morgue = 0;
 	croom->rtype = OROOM;	/* perhaps it should be set to VAULT? */
 	/* stock the main vault */
 	for(x = croom->lx; x <= croom->hx; x++)
@@ -455,9 +455,9 @@ fixup_special(void)
 	    }
     } else if (Role_if(PM_PRIEST) && In_quest(&u.uz)) {
 	/* less chance for undead corpses (lured from lower morgues) */
-	level.flags.graveyard = 1;
+	NH_LT.flags.graveyard = 1;
     } else if (Is_stronghold(&u.uz)) {
-	level.flags.graveyard = 1;
+	NH_LT.flags.graveyard = 1;
     } else if(Is_sanctum(&u.uz)) {
 	croom = search_special(TEMPLE);
 
@@ -552,7 +552,7 @@ makemaz(const char *s)
 	    impossible("Couldn't load \"%s\" - making a maze.", protofile);
 	}
 
-	level.flags.is_maze_lev = TRUE;
+	NH_LT.flags.is_maze_lev = TRUE;
 
 #ifndef WALLIFIED_MAZE
 	for(x = 2; x < x_maze_max; x++)
@@ -876,7 +876,7 @@ bound_digging(void)
 			}
 		}
 	}
-	xmin -= (nonwall || !level.flags.is_maze_lev) ? 2 : 1;
+	xmin -= (nonwall || !NH_LT.flags.is_maze_lev) ? 2 : 1;
 	if (xmin < 0) xmin = 0;
 
 	found = nonwall = FALSE;
@@ -890,7 +890,7 @@ bound_digging(void)
 			}
 		}
 	}
-	xmax += (nonwall || !level.flags.is_maze_lev) ? 2 : 1;
+	xmax += (nonwall || !NH_LT.flags.is_maze_lev) ? 2 : 1;
 	if (xmax >= COLNO) xmax = COLNO-1;
 
 	found = nonwall = FALSE;
@@ -904,7 +904,7 @@ bound_digging(void)
 			}
 		}
 	}
-	ymin -= (nonwall || !level.flags.is_maze_lev) ? 2 : 1;
+	ymin -= (nonwall || !NH_LT.flags.is_maze_lev) ? 2 : 1;
 
 	found = nonwall = FALSE;
 	for(ymax=ROWNO-1; !found; ymax--) {
@@ -917,7 +917,7 @@ bound_digging(void)
 			}
 		}
 	}
-	ymax += (nonwall || !level.flags.is_maze_lev) ? 2 : 1;
+	ymax += (nonwall || !NH_LT.flags.is_maze_lev) ? 2 : 1;
 
 	for (x = 0; x < COLNO; x++)
 	  for (y = 0; y < ROWNO; y++)

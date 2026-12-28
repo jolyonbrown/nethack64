@@ -194,7 +194,7 @@ shkgone(struct monst_s *mtmp) /* called in mon.c */
 	    remove_damage(mtmp, TRUE);
 	    sroom->resident = (struct monst_s *)0;
 	    if (!search_special(ANY_SHOP))
-		level.flags.has_shop = 0;
+		NH_LT.flags.has_shop = 0;
 
 	    /* items on shop floor revert to ordinary objects */
 	    for (sx = sroom->lx; sx <= sroom->hx; sx++)
@@ -277,7 +277,7 @@ setpaid(struct monst_s *shkp)
 
 	clear_unpaid(invent);
 	clear_unpaid(fobj);
-	clear_unpaid(level.buriedobjlist);
+	clear_unpaid(NH_LT.buriedobjlist);
 	if (thrownobj) thrownobj->unpaid = 0;
 	for(mtmp = fmon; mtmp; mtmp = mtmp->nmon)
 		clear_unpaid(mtmp->minvent);
@@ -858,7 +858,7 @@ home_shk(struct monst_s *shkp, boolean killkops)
 	register xchar x = ESHK(shkp)->shk.x, y = ESHK(shkp)->shk.y;
 
 	(void) mnearto(shkp, x, y, TRUE);
-	level.flags.has_shop = 1;
+	NH_LT.flags.has_shop = 1;
 	if (killkops) {
 #ifdef KOPS
 		kops_gone(TRUE);
@@ -1784,7 +1784,7 @@ find_oid(unsigned id)
 	/* first check various obj lists directly */
 	if ((obj = o_on(id, invent)) != 0) return obj;
 	if ((obj = o_on(id, fobj)) != 0) return obj;
-	if ((obj = o_on(id, level.buriedobjlist)) != 0) return obj;
+	if ((obj = o_on(id, NH_LT.buriedobjlist)) != 0) return obj;
 	if ((obj = o_on(id, migrating_objs)) != 0) return obj;
 
 	/* not found yet; check inventory for members of various monst lists */
@@ -2867,7 +2867,7 @@ add_damage(xchar x, xchar y, long cost)
 		    break;
 	    if (!*shops) return;
 	}
-	for (tmp_dam = level.damagelist; tmp_dam; tmp_dam = tmp_dam->next)
+	for (tmp_dam = NH_LT.damagelist; tmp_dam; tmp_dam = tmp_dam->next)
 	    if (tmp_dam->place.x == x && tmp_dam->place.y == y) {
 		tmp_dam->cost += cost;
 		return;
@@ -2878,8 +2878,8 @@ add_damage(xchar x, xchar y, long cost)
 	tmp_dam->place.y = y;
 	tmp_dam->cost = cost;
 	tmp_dam->typ = levl[x][NH_LY(y)].typ;
-	tmp_dam->next = level.damagelist;
-	level.damagelist = tmp_dam;
+	tmp_dam->next = NH_LT.damagelist;
+	NH_LT.damagelist = tmp_dam;
 	/* If player saw damage, display as a wall forever */
 	if (cansee(x, y))
 	    levl[x][NH_LY(y)].seenv = SVALL;
@@ -2906,7 +2906,7 @@ remove_damage(struct monst_s *shkp, boolean croaked)
 	register boolean saw_untrap = FALSE;
 	uchar saw_walls = 0;
 
-	tmp_dam = level.damagelist;
+	tmp_dam = NH_LT.damagelist;
 	tmp2_dam = 0;
 	while (tmp_dam) {
 	    register xchar x = tmp_dam->place.x, y = tmp_dam->place.y;
@@ -2952,8 +2952,8 @@ remove_damage(struct monst_s *shkp, boolean croaked)
 
 	    tmp_dam = tmp_dam->next;
 	    if (!tmp2_dam) {
-		free((genericptr_t)level.damagelist);
-		level.damagelist = tmp_dam;
+		free((genericptr_t)NH_LT.damagelist);
+		NH_LT.damagelist = tmp_dam;
 	    } else {
 		free((genericptr_t)tmp2_dam->next);
 		tmp2_dam->next = tmp_dam;
@@ -3382,7 +3382,7 @@ pay_for_damage(const char *dmgstr, boolean cant_mollify)
 	unsigned int nearest_shk = 7000, nearest_damage = 7000;
 	int picks = 0;
 
-	for (tmp_dam = level.damagelist;
+	for (tmp_dam = NH_LT.damagelist;
 	     (tmp_dam && (tmp_dam->when == monstermoves));
 	     tmp_dam = tmp_dam->next) {
 	    char *shp;
@@ -3528,7 +3528,7 @@ costly_spot(xchar x, xchar y)
 {
 	register struct monst_s *shkp;
 
-	if (!level.flags.has_shop) return FALSE;
+	if (!NH_LT.flags.has_shop) return FALSE;
 	shkp = shop_keeper(*in_rooms(x, y, SHOPBASE));
 	if(!shkp || !inhishop(shkp)) return(FALSE);
 

@@ -23,10 +23,10 @@ STATIC_DCL void FDECL(kill_eggs, (struct obj_s *));
 #ifdef REINCARNATION
 #define LEVEL_SPECIFIC_NOCORPSE(mdat) \
 	 (Is_rogue_level(&u.uz) || \
-	   (level.flags.graveyard && is_undead(mdat) && rn2(3)))
+	   (NH_LT.flags.graveyard && is_undead(mdat) && rn2(3)))
 #else
 #define LEVEL_SPECIFIC_NOCORPSE(mdat) \
-	   (level.flags.graveyard && is_undead(mdat) && rn2(3))
+	   (NH_LT.flags.graveyard && is_undead(mdat) && rn2(3))
 #endif
 
 
@@ -1110,7 +1110,7 @@ nexttry:	/* eels prefer the water, but if there is no water nearby,
 			}
 			/* Note: ALLOW_SANCT only prevents movement, not */
 			/* attack, into a temple. */
-			if(level.flags.has_temple &&
+			if(NH_LT.flags.has_temple &&
 			   *in_rooms(nx, ny, TEMPLE) &&
 			   !*in_rooms(x, y, TEMPLE) &&
 			   in_your_sanctuary((struct monst_s *)0, nx, ny)) {
@@ -2672,7 +2672,7 @@ kill_genocided_monsters(void)
 
 	kill_eggs(invent);
 	kill_eggs(fobj);
-	kill_eggs(level.buriedobjlist);
+	kill_eggs(NH_LT.buriedobjlist);
 }
 
 #endif /* OVL2 */

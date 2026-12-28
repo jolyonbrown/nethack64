@@ -2847,7 +2847,7 @@ display_binventory(int x, int y, boolean as_if_seen)
 	int n;
 
 	/* count # of objects here */
-	for (n = 0, obj = level.buriedobjlist; obj; obj = obj->nobj)
+	for (n = 0, obj = NH_LT.buriedobjlist; obj; obj = obj->nobj)
 	    if (obj->ox == x && obj->oy == y) {
 		if (as_if_seen) obj->dknown = 1;
 		n++;
@@ -2857,7 +2857,7 @@ display_binventory(int x, int y, boolean as_if_seen)
 	    only.x = x;
 	    only.y = y;
 	    if (query_objlist("Things that are buried here:",
-			      level.buriedobjlist, INVORDER_SORT,
+			      NH_LT.buriedobjlist, INVORDER_SORT,
 			      &selected, PICK_NONE, only_here) > 0)
 		free((genericptr_t)selected);
 	    only.x = only.y = 0;

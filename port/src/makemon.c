@@ -1694,7 +1694,7 @@ set_mimic_sym(struct monst_s *mtmp) /* KAA, modified by ERS */
 
 		if(!mtmp->minvis || See_invisible)
 		    block_point(mx,my);	/* vision */
-	} else if (level.flags.is_maze_lev && rn2(2)) {
+	} else if (NH_LT.flags.is_maze_lev && rn2(2)) {
 		ap_type = M_AP_OBJECT;
 		appear = STATUE;
 	} else if (roomno < 0) {

@@ -44,7 +44,7 @@ dosounds(void)
 
     hallu = Hallucination ? 1 : 0;
 
-    if (level.flags.nfountains && !rn2(400)) {
+    if (NH_LT.flags.nfountains && !rn2(400)) {
 	static const char * const fountain_msg[4] = {
 		"bubbling water.",
 		"water falling on coins.",
@@ -54,7 +54,7 @@ dosounds(void)
 	You_hear(fountain_msg[rn2(3)+hallu]);
     }
 #ifdef SINK
-    if (level.flags.nsinks && !rn2(300)) {
+    if (NH_LT.flags.nsinks && !rn2(300)) {
 	static const char * const sink_msg[3] = {
 		"a slow drip.",
 		"a gurgling noise.",
@@ -63,7 +63,7 @@ dosounds(void)
 	You_hear(sink_msg[rn2(2)+hallu]);
     }
 #endif
-    if (level.flags.has_court && !rn2(200)) {
+    if (NH_LT.flags.has_court && !rn2(200)) {
 	static const char * const throne_msg[4] = {
 		"the tones of courtly conversation.",
 		"a sceptre pounded in judgment.",
@@ -85,7 +85,7 @@ dosounds(void)
 	    }
 	}
     }
-    if (level.flags.has_swamp && !rn2(200)) {
+    if (NH_LT.flags.has_swamp && !rn2(200)) {
 	static const char * const swamp_msg[3] = {
 		"hear mosquitoes!",
 		"smell marsh gas!",	/* so it's a smell...*/
@@ -94,10 +94,10 @@ dosounds(void)
 	You(swamp_msg[rn2(2)+hallu]);
 	return;
     }
-    if (level.flags.has_vault && !rn2(200)) {
+    if (NH_LT.flags.has_vault && !rn2(200)) {
 	if (!(sroom = search_special(VAULT))) {
 	    /* strange ... */
-	    level.flags.has_vault = 0;
+	    NH_LT.flags.has_vault = 0;
 	    return;
 	}
 	if(gd_sound())
@@ -137,7 +137,7 @@ dosounds(void)
 	    }
 	return;
     }
-    if (level.flags.has_beehive && !rn2(200)) {
+    if (NH_LT.flags.has_beehive && !rn2(200)) {
 	for (mtmp = fmon; mtmp; mtmp = mtmp->nmon) {
 	    if (DEADMONSTER(mtmp)) continue;
 	    if ((mtmp->data->mlet == S_ANT && is_flyer(mtmp->data)) &&
@@ -158,7 +158,7 @@ dosounds(void)
 	    }
 	}
     }
-    if (level.flags.has_morgue && !rn2(200)) {
+    if (NH_LT.flags.has_morgue && !rn2(200)) {
 	for (mtmp = fmon; mtmp; mtmp = mtmp->nmon) {
 	    if (DEADMONSTER(mtmp)) continue;
 	    if (is_undead(mtmp->data) &&
@@ -180,7 +180,7 @@ dosounds(void)
 	    }
 	}
     }
-    if (level.flags.has_barracks && !rn2(200)) {
+    if (NH_LT.flags.has_barracks && !rn2(200)) {
 	static const char * const barracks_msg[4] = {
 		"blades being honed.",
 		"loud snoring.",
@@ -204,7 +204,7 @@ dosounds(void)
 	    }
 	}
     }
-    if (level.flags.has_zoo && !rn2(200)) {
+    if (NH_LT.flags.has_zoo && !rn2(200)) {
 	static const char * const zoo_msg[3] = {
 		"a sound reminiscent of an elephant stepping on a peanut.",
 		"a sound reminiscent of a seal barking.",
@@ -219,10 +219,10 @@ dosounds(void)
 	    }
 	}
     }
-    if (level.flags.has_shop && !rn2(200)) {
+    if (NH_LT.flags.has_shop && !rn2(200)) {
 	if (!(sroom = search_special(ANY_SHOP))) {
 	    /* strange... */
-	    level.flags.has_shop = 0;
+	    NH_LT.flags.has_shop = 0;
 	    return;
 	}
 	if (tended_shop(sroom) &&

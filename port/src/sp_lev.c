@@ -145,7 +145,7 @@ rndtrap(void)
 	     case TRAPDOOR:	if (!Can_dig_down(&u.uz)) rtrap = NO_TRAP;
 				break;
 	     case LEVEL_TELEP:
-	     case TELEP_TRAP:	if (level.flags.noteleport) rtrap = NO_TRAP;
+	     case TELEP_TRAP:	if (NH_LT.flags.noteleport) rtrap = NO_TRAP;
 				break;
 	     case ROLLING_BOULDER_TRAP:
 	     case ROCKTRAP:	if (In_endgame(&u.uz)) rtrap = NO_TRAP;
@@ -1115,16 +1115,16 @@ create_altar(altar *a, struct mkroom_s *croom)
 	if (a->shrine < 0) a->shrine = rn2(2);	/* handle random case */
 
 	if (oldtyp == FOUNTAIN)
-	    level.flags.nfountains--;
+	    NH_LT.flags.nfountains--;
 	else if (oldtyp == SINK)
-	    level.flags.nsinks--;
+	    NH_LT.flags.nsinks--;
 
 	if (!croom_is_temple || !a->shrine) return;
 
 	if (a->shrine) {	/* Is it a shrine  or sanctum? */
 	    priestini(&u.uz, croom, x, y, (a->shrine > 1));
 	    levl[x][NH_LY(y)].altarmask |= AM_SHRINE;
-	    level.flags.has_temple = TRUE;
+	    NH_LT.flags.has_temple = TRUE;
 	}
 }
 
@@ -1181,9 +1181,9 @@ create_feature(int fx, int fy, struct mkroom_s *croom, int typ)
 
 	levl[x][NH_LY(y)].typ = typ;
 	if (typ == FOUNTAIN)
-	    level.flags.nfountains++;
+	    NH_LT.flags.nfountains++;
 	else if (typ == SINK)
-	    level.flags.nsinks++;
+	    NH_LT.flags.nsinks++;
 }
 
 /*
@@ -1439,7 +1439,7 @@ fill_room(struct mkroom_s *croom, boolean prefilled)
 	    /* Shop ? */
 	    if (croom->rtype >= SHOPBASE) {
 		    stock_room(croom->rtype - SHOPBASE, croom);
-		    level.flags.has_shop = TRUE;
+		    NH_LT.flags.has_shop = TRUE;
 		    return;
 	    }
 
@@ -1460,28 +1460,28 @@ fill_room(struct mkroom_s *croom, boolean prefilled)
 	}
 	switch (croom->rtype) {
 	    case VAULT:
-		level.flags.has_vault = TRUE;
+		NH_LT.flags.has_vault = TRUE;
 		break;
 	    case ZOO:
-		level.flags.has_zoo = TRUE;
+		NH_LT.flags.has_zoo = TRUE;
 		break;
 	    case COURT:
-		level.flags.has_court = TRUE;
+		NH_LT.flags.has_court = TRUE;
 		break;
 	    case MORGUE:
-		level.flags.has_morgue = TRUE;
+		NH_LT.flags.has_morgue = TRUE;
 		break;
 	    case BEEHIVE:
-		level.flags.has_beehive = TRUE;
+		NH_LT.flags.has_beehive = TRUE;
 		break;
 	    case BARRACKS:
-		level.flags.has_barracks = TRUE;
+		NH_LT.flags.has_barracks = TRUE;
 		break;
 	    case TEMPLE:
-		level.flags.has_temple = TRUE;
+		NH_LT.flags.has_temple = TRUE;
 		break;
 	    case SWAMP:
-		level.flags.has_swamp = TRUE;
+		NH_LT.flags.has_swamp = TRUE;
 		break;
 	}
 }
@@ -1678,7 +1678,7 @@ load_common_data(dlb *fd, int typ)
 	if (rn2(2)) { atmp=ralign[1]; ralign[1]=ralign[0]; ralign[0]=atmp; }
       }
 
-	level.flags.is_maze_lev = typ == SP_LEV_MAZE;
+	NH_LT.flags.is_maze_lev = typ == SP_LEV_MAZE;
 
 	/* Read the level initialization data */
 	Fread((genericptr_t) &init_lev, 1, sizeof(lev_init), fd);
@@ -1691,15 +1691,15 @@ load_common_data(dlb *fd, int typ)
 	/* Read the per level flags */
 	Fread((genericptr_t) &lev_flags, 1, sizeof(lev_flags), fd);
 	if (lev_flags & NOTELEPORT)
-	    level.flags.noteleport = 1;
+	    NH_LT.flags.noteleport = 1;
 	if (lev_flags & HARDFLOOR)
-	    level.flags.hardfloor = 1;
+	    NH_LT.flags.hardfloor = 1;
 	if (lev_flags & NOMMAP)
-	    level.flags.nommap = 1;
+	    NH_LT.flags.nommap = 1;
 	if (lev_flags & SHORTSIGHTED)
-	    level.flags.shortsighted = 1;
+	    NH_LT.flags.shortsighted = 1;
 	if (lev_flags & ARBOREAL)
-	    level.flags.arboreal = 1;
+	    NH_LT.flags.arboreal = 1;
 
 	/* Read message */
 	Fread((genericptr_t) &n, 1, sizeof(n), fd);

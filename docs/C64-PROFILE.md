@@ -190,7 +190,7 @@ in groups of 8 columns, and a planfix round for the two banks its link overflowe
 | s1 | 515,073 | 513,381 | 485,288 | -5.8% |
 | r1 | 1,436,051 | 1,427,095 | 1,416,592 | -1.4% |
 | r2 | 830,208 | 825,112 | 800,896 | -3.5% |
-| r3 | 1,449,324 | 1,439,917 | R3SQ12 | R3PC |
+| r3 | 1,449,324 | 1,439,917 | 1,426,291 | -1.6% |
 
 sq11 takes 0.3-0.9% less than sq10 on every game. n4 gains most from the grouping because
 most of its commands are `_>` (travel to the stairs), whose path search sweeps the level: a
@@ -199,6 +199,22 @@ sq12 makes 26,370 far faults against sq11's 35,143 (25% fewer; the level's own s
 to 10,318, 42% fewer), and takes 10,436 jiffies against 10,909. The 8,773 faults saved, at
 about 926 cycles each, are 494 jiffies: the time saved is the faults saved. The earlier
 estimate of 6% had overrated their share of the time; here they are about 18% of it.
+
+After the grouping, one page of the level still faulted 1,172 times in those 60 commands,
+its last (`c64prof.py faults` now records who asked for each page; `report --page 3:206`).
+It ends the monsters grid and holds the level's last 13 bytes: the object, buried-object,
+monster and damage lists and `level.flags`, read all the time: `map_background` asked 571
+times (`level.flags.hero_memory`), `movemon`, `mfndpos`, `dmonsfree` and `m_move` (`fmon`)
+the most of the rest. `tools/levtail.py` rewrites the 198 uses of those five fields to
+`NH_LT.<field>`, which is `level` on the host and, with the far level (`NH_LEVTAIL_SPLIT`,
+rm.h), a near struct of its own, `nh_levtail` (13 bytes of the 140 free below `nh_tlb`). The
+host build with `-DNH_LEVL_GROUPS -DNH_LEVTAIL_SPLIT` replays the comparison set as its logs
+and passes `host_smoke.py`. Build sq13 is sq12 with it, generated and waiting for a link.
+
+What still faults is vision's arrays in `farglob` (`could_see` 2,894 on the 60 commands,
+`viz_clear` 752, `left_ptrs` and `right_ptrs` 810 together) and the glyph buffer (1,087),
+about a fifth of the faults. Near RAM has no room for them (the cache's 8 frames are
+`$5900`-`$6100`, and below them the near data ends at `$5474`).
 
 ## `draw`: a bake-off in assembly
 

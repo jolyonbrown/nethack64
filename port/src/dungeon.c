@@ -1274,7 +1274,7 @@ Is_botlevel(d_level *lev)
 boolean
 Can_dig_down(d_level *lev)
 {
-	return((boolean)(!level.flags.hardfloor
+	return((boolean)(!NH_LT.flags.hardfloor
 	    && !Is_botlevel(lev) && !Invocation_lev(lev)));
 }
 

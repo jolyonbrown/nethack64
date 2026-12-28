@@ -2300,7 +2300,7 @@ srch:
 		p = eos(bp);
 		if(!BSTRCMP(bp, p-8, "fountain")) {
 			levl[u.ux][NH_LY(u.uy)].typ = FOUNTAIN;
-			level.flags.nfountains++;
+			NH_LT.flags.nfountains++;
 			if(!strncmpi(bp, "magic ", 6))
 				levl[u.ux][NH_LY(u.uy)].blessedftn = 1;
 			pline("A %sfountain.",
@@ -2317,7 +2317,7 @@ srch:
  #ifdef SINKS
 		if(!BSTRCMP(bp, p-4, "sink")) {
 			levl[u.ux][NH_LY(u.uy)].typ = SINK;
-			level.flags.nsinks++;
+			NH_LT.flags.nsinks++;
 			pline("A sink.");
 			newsym(u.ux, u.uy);
 			return &zeroobj;

@@ -137,7 +137,7 @@ dig_typ(struct obj_s *otmp, xchar x, xchar y)
 		IS_TREE(levl[x][NH_LY(y)].typ) ?
 			(ispick ? DIGTYP_UNDIGGABLE : DIGTYP_TREE) :
 		ispick && IS_ROCK(levl[x][NH_LY(y)].typ) &&
-			(!level.flags.arboreal || IS_WALL(levl[x][NH_LY(y)].typ)) ?
+			(!NH_LT.flags.arboreal || IS_WALL(levl[x][NH_LY(y)].typ)) ?
 			DIGTYP_ROCK : DIGTYP_UNDIGGABLE);
 }
 
@@ -339,9 +339,9 @@ dig(void)
 			    add_damage(dpx, dpy, 10L * ACURRSTR);
 			    dmgtxt = "damage";
 			}
-			if (level.flags.is_maze_lev) {
+			if (NH_LT.flags.is_maze_lev) {
 			    lev->typ = ROOM;
-			} else if (level.flags.is_cavernous_lev &&
+			} else if (NH_LT.flags.is_cavernous_lev &&
 				   !in_town(dpx, dpy)) {
 			    lev->typ = CORR;
 			} else {
@@ -1089,9 +1089,9 @@ mdig_tunnel(struct monst_s *mtmp)
 		You_hear("crashing rock.");
 	    if (*in_rooms(mtmp->mx, mtmp->my, SHOPBASE))
 		add_damage(mtmp->mx, mtmp->my, 0L);
-	    if (level.flags.is_maze_lev) {
+	    if (NH_LT.flags.is_maze_lev) {
 		here->typ = ROOM;
-	    } else if (level.flags.is_cavernous_lev &&
+	    } else if (NH_LT.flags.is_cavernous_lev &&
 		       !in_town(mtmp->mx, mtmp->my)) {
 		here->typ = CORR;
 	    } else {
@@ -1176,7 +1176,7 @@ zap_dig(void)
 
 	/* normal case: digging across the level */
 	shopdoor = shopwall = FALSE;
-	maze_dig = level.flags.is_maze_lev && !Is_earthlevel(&u.uz);
+	maze_dig = NH_LT.flags.is_maze_lev && !Is_earthlevel(&u.uz);
 	zx = u.ux + u.dx;
 	zy = u.uy + u.dy;
 	digdepth = rn1(18, 8);
@@ -1235,7 +1235,7 @@ zap_dig(void)
 			shopwall = TRUE;
 		    }
 		    watch_dig((struct monst_s *)0, zx, zy, TRUE);
-		    if (level.flags.is_cavernous_lev && !in_town(zx, zy)) {
+		    if (NH_LT.flags.is_cavernous_lev && !in_town(zx, zy)) {
 			room->typ = CORR;
 		    } else {
 			room->typ = DOOR;
@@ -1341,7 +1341,7 @@ unearth_objs(int x, int y)
 #ifdef DEBUG
 	pline("unearth_objs: at %d, %d", x, y);
 #endif
-	for (otmp = level.buriedobjlist; otmp; otmp = otmp2) {
+	for (otmp = NH_LT.buriedobjlist; otmp; otmp = otmp2) {
 		otmp2 = otmp->nobj;
 		if (otmp->ox == x && otmp->oy == y) {
 		    obj_extract_self(otmp);

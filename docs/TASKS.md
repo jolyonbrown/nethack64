@@ -1351,8 +1351,13 @@ Add new tasks at the bottom of the right section.
           grids). The host build with `-DNH_LEVL_GROUPS` replays the set as its logs
           (`tools/parity/host_replay.py`, new). Build sq12: all 11 games as the host, 1.2-5.8%
           faster than sq10, n4 22.3% (travel); n5's far faults 25% fewer than sq11.
-        - [ ] **The C128 with the grouped level** (fc102: fc101's plan, regenerated; the C128
-          also builds with `C64` defined): link on the desktop, replay the C128 set.
+        - [ ] **The level's lists and flags near** (`tools/levtail.py`, `NH_LT`, rm.h's
+          `NH_LEVTAIL_SPLIT`): the level's last far page faulted 1,172 times on n5's first 60
+          commands (`map_background`'s `level.flags.hero_memory`, `fmon`). Host build with the
+          split replays the set as its logs; build sq13 (sq12 with it) waits for a link.
+        - [ ] **The C128 with the grouped level and the near tail** (fc102: fc101's plan,
+          regenerated; the C128 also builds with `C64` defined): link on the desktop, replay
+          the C128 set.
         - [x] 2026-12-24 **Compiler findings from the VIC-II demo lab** (Jolyon's new demo
           project, which builds with this pin): compat #129-#131 (r119-r121: a discarded
           volatile read dropped; `__hwinterrupt` saving the wrong index register; an indexed

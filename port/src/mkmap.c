@@ -456,8 +456,8 @@ mkmap(lev_init *init_lev)
 	finish_map(fg_typ, bg_typ, (boolean)lit, (boolean)walled);
 	/* a walled, joined level is cavernous, not mazelike -dlc */
 	if (walled && join) {
-	    level.flags.is_maze_lev = FALSE;
-	    level.flags.is_cavernous_lev = TRUE;
+	    NH_LT.flags.is_maze_lev = FALSE;
+	    NH_LT.flags.is_cavernous_lev = TRUE;
 	}
 	free(new_locations);
 }

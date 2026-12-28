@@ -432,7 +432,7 @@ object_detect(struct obj_s *detector, int class)
 	if (do_dknown) do_dknown_of(obj);
     }
 
-    for (obj = level.buriedobjlist; obj; obj = obj->nobj) {
+    for (obj = NH_LT.buriedobjlist; obj; obj = obj->nobj) {
 	if (!class || o_in(obj, class)) {
 	    if (obj->ox == u.ux && obj->oy == u.uy) ctu++;
 	    else ct++;
@@ -475,7 +475,7 @@ object_detect(struct obj_s *detector, int class)
 /*
  *	Map all buried objects first.
  */
-    for (obj = level.buriedobjlist; obj; obj = obj->nobj)
+    for (obj = NH_LT.buriedobjlist; obj; obj = obj->nobj)
 	if (!class || (otmp = o_in(obj, class))) {
 	    if (class) {
 		if (otmp != obj) {
@@ -910,7 +910,7 @@ show_map_spot(int x, int y)
 	    (glyph_is_cmap(lev->glyph) && !glyph_is_trap(lev->glyph) &&
 		glyph_to_cmap(lev->glyph) != ROOM) :
 	    (!glyph_is_object(lev->glyph) && !glyph_is_trap(lev->glyph))) {
-	if (level.flags.hero_memory) {
+	if (NH_LT.flags.hero_memory) {
 	    magic_map_background(x,y,0);
 	    newsym(x,y);			/* show it, if not blocked */
 	} else {
@@ -931,7 +931,7 @@ do_mapping(void)
 	    show_map_spot(zx, zy);
     exercise(A_WIS, TRUE);
     u.uinwater = uw;
-    if (!level.flags.hero_memory || Underwater) {
+    if (!NH_LT.flags.hero_memory || Underwater) {
 	flush_screen(1);			/* flush temp screen */
 	display_nhwindow(WIN_MAP, TRUE);	/* wait */
 	docrt();
@@ -951,7 +951,7 @@ do_vicinity_map(void)
 	for (zy = lo_y; zy < hi_y; zy++)
 	    show_map_spot(zx, zy);
 
-    if (!level.flags.hero_memory || Underwater) {
+    if (!NH_LT.flags.hero_memory || Underwater) {
 	flush_screen(1);			/* flush temp screen */
 	display_nhwindow(WIN_MAP, TRUE);	/* wait */
 	docrt();

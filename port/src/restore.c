@@ -178,8 +178,8 @@ restdamage(int fd, boolean ghostly)
 		}
 	    }
 	    if (!shp || !*shp) {
-		tmp_dam->next = level.damagelist;
-		level.damagelist = tmp_dam;
+		tmp_dam->next = NH_LT.damagelist;
+		NH_LT.damagelist = tmp_dam;
 		tmp_dam = (struct damage_s *)alloc(sizeof(*tmp_dam));
 	    }
 	}
@@ -767,11 +767,8 @@ getlev(int fd, int pid, xchar lev, boolean ghostly)
 	mread(fd, (genericptr_t)&sstairs, sizeof(stairway));
 	mread(fd, (genericptr_t)&updest, sizeof(dest_area));
 	mread(fd, (genericptr_t)&dndest, sizeof(dest_area));
-#ifdef NH_FAR_LEVEL
-	nh_farmread3(fd, (struct nh_fb3 *)&level.flags, sizeof(level.flags));
-#else
-	mread(fd, (genericptr_t)&level.flags, sizeof(level.flags));
-#endif
+	/* near even with the far level (NH_LT, rm.h) */
+	mread(fd, (genericptr_t)&NH_LT.flags, sizeof(NH_LT.flags));
 #ifdef NH_FAR_GLOBS
 	nh_farmread4(fd, (struct nh_fb4 *) doors, sizeof(doors));
 #else
@@ -821,7 +818,7 @@ getlev(int fd, int pid, xchar lev, boolean ghostly)
 	find_lev_obj();
 	/* restobjchn()'s `frozen' argument probably ought to be a callback
 	   routine so that we can check for objects being buried under ice */
-	level.buriedobjlist = restobjchn(fd, ghostly, FALSE);
+	NH_LT.buriedobjlist = restobjchn(fd, ghostly, FALSE);
 	billobjs = restobjchn(fd, ghostly, FALSE);
 	rest_engravings(fd);
 
@@ -829,7 +826,7 @@ getlev(int fd, int pid, xchar lev, boolean ghostly)
 	for (x = 0; x < COLNO; x++)
 	    for (y = 0; y < ROWNO; y++)
 		level.monsters[x][y] = (struct monst_s *) 0;
-	for (mtmp = level.monlist; mtmp; mtmp = mtmp->nmon) {
+	for (mtmp = NH_LT.monlist; mtmp; mtmp = mtmp->nmon) {
 	    if (mtmp->isshk)
 		set_residency(mtmp, FALSE);
 	    place_monster(mtmp, mtmp->mx, mtmp->my);
