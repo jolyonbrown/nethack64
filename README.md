@@ -7,7 +7,7 @@ A long-term labour of love by Jolyon, built with Claude Code and Codex.
 x128), then gets squeezed onto the **C64 + EasyFlash + REU** (VICE, the Ultimate family,
 C64 Ultimate). Stock C64 is the white whale (ADR-0003, amended 2026-11-21).
 
-## Where it stands (2026-12-28)
+## Where it stands (2026-12-29)
 
 **NetHack reached the first level on the C64.** In VICE's x64sc, Agent the
 Valkyrie walked five steps, picked up 28 gold pieces and checked her inventory.
@@ -21,7 +21,7 @@ now a [real encoder](docs/BYTECODE-ENCODER.md) for the whole game: about 0.36, v
 tested against the IR it came from. Its [6502 interpreter](docs/BYTECODE-VM6502.md) runs real
 NetHack functions in VICE, 16 times slower than native so far: small, but only for code
 that play seldom runs. A [trace of recorded games](docs/PLAY-TRACE.md) says how much would
-have to stay native: on its model, about 150 KB keeps most games within 1.5 to 2 times. A [profile of the C64 itself](docs/C64-PROFILE.md) shows where its time goes: about a third on far data, a third on NetHack's code. Two fixes from it are in: a hand-written `draw()` that four models competed to write (the winner, gpt-6.3-astra's, is 2.36 times as fast), and bank plans that stop copying code from the REU while the Mines are built; q1, the Mines game, takes 14% less of the C64's time than before, and s1, where a pet searches for paths, 17% less now that the plan keeps those searches in one cartridge bank. The level is now kept in groups of 8 columns, so a sweep across the map touches a tenth of the pages it did: and its lists and flags now sit in ordinary memory: the comparison set takes 2-8% less again, and a game spent mostly travelling 23% less.
+have to stay native: on its model, about 150 KB keeps most games within 1.5 to 2 times. A [profile of the C64 itself](docs/C64-PROFILE.md) shows where its time goes: about a third on far data, a third on NetHack's code. Two fixes from it are in: a hand-written `draw()` that four models competed to write (the winner, gpt-6.3-astra's, is 2.36 times as fast), and bank plans that stop copying code from the REU while the Mines are built; q1, the Mines game, takes 14% less of the C64's time than before, and s1, where a pet searches for paths, 17% less now that the plan keeps those searches in one cartridge bank. The level is now kept in groups of 8 columns, so a sweep across the map touches a tenth of the pages it did: and its lists and flags now sit in ordinary memory: the comparison set takes 2-8% less again, and a game spent mostly travelling 23% less. With 12 pages of far cache instead of 8, it is 4-9% faster again.
 
 ![Agent the Valkyrie on Dlvl 1 in x64sc, with her dog and gold nearby](docs/img/c64-dlvl1-2026-12-14.png)
 

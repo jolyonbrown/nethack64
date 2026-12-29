@@ -1357,10 +1357,18 @@ Add new tasks at the bottom of the right section.
           split replays the set as its logs. Build sq13 (sq12 with it; `nh_levtail` in the
           plan's `far_default.near`): all 11 games as the host, 0.8-3.5% faster than sq12,
           2.2-22.9% faster than sq10; n5's faults on that page 1,172 to 67.
-        - [ ] **The C128 with the grouped level and the near tail** (fc102: fc101's plan,
-          regenerated; the C128 also builds with `C64` defined): its first link overflowed
-          bank 97 by 8 stubs; one planfix round moved two cold functions out. Relink, replay
-          the C128 set.
+        - [x] 2026-12-29 **The C128 with the grouped level and the near tail** (fc102: fc101's
+          plan, regenerated; the C128 also builds with `C64` defined): its first link
+          overflowed bank 97 by 8 stubs; one planfix round moved two cold functions out. All
+          11 games of the comparison set as the host (x128). Not timed: `replay.py --clock`
+          reads the KERNAL's jiffy clock, and the C128 build runs with the KERNAL out.
+        - [ ] **A clock for the C128's replays**: `replay.py --clock` from the emulator's cycle
+          count, not the KERNAL's jiffies, so the C128's builds can be compared too.
+        - [x] 2026-12-29 **12 frames of far cache on the C64** (sq14: sq13 with `--frames 12`;
+          the near heap 3,840 to 2,816 bytes, the C128's size): farsim on the grouped level
+          31% fewer faults than 8 frames. All 11 games as the host, 4.0-8.8% faster than
+          sq13. Heap check passed: w5 to 2,610 (ADR-0012's full space at 2,611, as before), b1
+          all 19,744 commands (995,931 jiffies, 11.6% less than sq10's).
         - [ ] **Vision's arrays and the glyph buffer** (`could_see`, `viz_clear`, `left_ptrs`,
           `right_ptrs`, `gbuf` in `farglob`): about a fifth of sq13's far faults. No near RAM is
           free, so model a layout or access change in farsim first.

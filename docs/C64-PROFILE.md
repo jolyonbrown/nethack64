@@ -52,7 +52,7 @@ first 60 commands, with the function that asked, `vision_recalc` made 13.6%, `vi
 12.0%, `savelev` 9.7%, `newsym` 7.6% and `findtravelpath` 3.4%. The fault sequence shows
 the cause: sweeps over all of `levl` page by page, again and again.
 
-More cache barely helps. Simulated on n5's first 20 commands, 24 frames instead of 8 still
+More cache barely helped, with the level column by column (since the grouping it does: sq14, below). Simulated on n5's first 20 commands, 24 frames instead of 8 still
 leave 64% of the faults, and LRU instead of the clock saves 10%. `levl` is stored column by
 column (`nh_levl_cols`, 168 bytes a column) and vision reads it row by row, so a row touches
 every column's page. Simulated on the first 60 commands with the level's three grids (the
@@ -217,10 +217,41 @@ first 60 commands it makes 23,735 faults (sq12 26,370), 67 of them on that page 
 takes 10,261 jiffies (10,436): more saved than the page's own faults, because the frame it
 held now serves other pages.
 
+With the level grouped, more cache now pays. On the same 60 commands of n5 (sq7h's
+reference log, `farsim.py --layouts g8`) 8 frames take 22,103 faults, 10 take 18,228, 12
+take 15,293 and 16 take 12,386; before the grouping 12 frames saved 22%, now 31%. The C64's
+frames are the page after the page tables, and the near heap starts after them, so 12
+frames (`build_c64.py --frames 12`, as the C128 has) take 1 KB from the heap: $6500-$7000,
+2,816 bytes, the C128's heap size (2,808), which kept at least 416 bytes free in all 15
+games to their ends. Build sq14 is sq13 with 12 frames, nothing else changed:
+
+| Game | sq13 | sq14 | |
+|---|---:|---:|---:|
+| s1 | 474,157 | 434,986 | -8.3% |
+| q1 | 448,444 | 424,951 | -5.2% |
+| n4 | 42,378 | 40,700 | -4.0% |
+| n5 | 56,761 | 52,915 | -6.8% |
+| n6 | 45,259 | 42,332 | -6.5% |
+| n9 | 30,949 | 28,840 | -6.8% |
+| n12 | 44,867 | 41,987 | -6.4% |
+| n14 | 104,037 | 94,852 | -8.8% |
+| r1 | 1,392,294 | 1,296,771 | -6.9% |
+| r2 | 786,249 | 739,506 | -5.9% |
+| r3 | 1,388,178 | 1,312,220 | -5.5% |
+
+All 11 as the host. On n5's first 60 commands sq14 makes 14,897 far faults (sq13 23,735,
+37% fewer; farsim had said 31%): `could_see` 1,600 of them, `gbuf` 702, `viz_clear` 419,
+`left_ptrs` and `right_ptrs` 473. At about 926 cycles each the faults left are about 9% of
+those commands' time, so fewer faults are worth less from here.
+
+The smaller heap holds: on sq14 w5 matches to 2,610 (its space 7 fills at 2,611, ADR-0012, as
+on every build) and b1, BotHack's 19,744-command game, to its end in 995,931 jiffies (sq10
+1,126,866: 11.6% less).
+
 What still faults is vision's arrays in `farglob` (`could_see` 2,894 on the 60 commands,
 `viz_clear` 752, `left_ptrs` and `right_ptrs` 810 together) and the glyph buffer (1,087),
-about a fifth of the faults. Near RAM has no room for them (the cache's 8 frames are
-`$5900`-`$6100`, and below them the near data ends at `$5474`).
+about a fifth of sq13's faults. Near RAM has no room for them (the cache's frames start at
+`$5900`, and below them the near data ends at `$5474`).
 
 ## `draw`: a bake-off in assembly
 
