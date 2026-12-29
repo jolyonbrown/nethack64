@@ -1369,6 +1369,10 @@ Add new tasks at the bottom of the right section.
           31% fewer faults than 8 frames. All 11 games as the host, 4.0-8.8% faster than
           sq13. Heap check passed: w5 to 2,610 (ADR-0012's full space at 2,611, as before), b1
           all 19,744 commands (995,931 jiffies, 11.6% less than sq10's).
+        - [x] 2026-12-29 **Vision's rows cleared a frame at a time** (sq16): `nh_farset` in the far
+          runtime translates a page once; `clear_cs_rows` clears each row's 80 bytes with it.
+          All 11 games as the host, 0.0-8.1% faster than sq14. (sq15, a far fill of the
+          padded rows, was 0.0-3.5% slower: the fill translates every byte.)
         - [ ] **Vision's arrays and the glyph buffer** (`could_see`, `viz_clear`, `left_ptrs`,
           `right_ptrs`, `gbuf` in `farglob`): about a fifth of sq13's far faults. No near RAM is
           free, so model a layout or access change in farsim first.

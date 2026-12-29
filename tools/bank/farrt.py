@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """farrt.py - write the far runtime: the translation routines the far-spaces compiler calls
 (farxlN, farxoN, farxzN for each far space, farxzc for the library's string routines), the
-page cache they share, the fault handler that pages from the REU, and nh_farcopy() for the
-far names (ADR-0009, ADR-0010; T2.13).
+page cache they share, the fault handler that pages from the REU, nh_farcopy() for the
+far names and nh_farset() for far fills (ADR-0009, ADR-0010; T2.13).
 
 usage: tools/bank/farrt.py --out FILE.c [--target c64|c128] [--frames N] [--no-xz]
                            (--space N:LO:HI:REUBANK [--space ...] [--chars N] | --from-headers DIR...)
@@ -415,6 +415,32 @@ void nh_farcopy(char *d, const char *p, unsigned n, unsigned char s)
 		p += k;
 		while (k--)
 			*d++ = *r++;
+	}
+}
+
+/* n bytes of c at address p of far space s, a page at a time through the page's frame:
+   one translation a page, where a far pointer's fill translates every byte (vision's
+   rows; docs/C64-PROFILE.md, sq15) */
+void nh_farset(unsigned p, unsigned char s, unsigned char c, unsigned n)
+{
+	while (n)
+	{
+		unsigned char pg = p >> 8, lo = p & 0xff;
+		unsigned k = 256 - lo;
+		__asm
+		{
+			lda s
+			ldx pg
+			jsr nh_far_page
+			sta nh_rpage
+		}
+		char *r = (char *)(((unsigned)nh_rpage << 8) | lo);
+		if (k > n)
+			k = n;
+		n -= k;
+		p += k;
+		while (k--)
+			*r++ = c;
 	}
 }
 #pragma farchars(on)

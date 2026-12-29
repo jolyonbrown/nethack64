@@ -571,6 +571,9 @@ struct nh_fb4 { unsigned char b; };
 extern void nh_farbwrite4(int, const struct nh_fb4 *, unsigned);
 extern void nh_farmread4(int, struct nh_fb4 *, unsigned);
 extern void nh_farfill4(struct nh_fb4 *, int, unsigned);
+/* n bytes of c at address a of far space sp, through the page's frame: one translation a
+ * page (the far runtime, tools/bank/farrt.py) */
+extern void nh_farset(unsigned a, unsigned char sp, unsigned char c, unsigned n);
 #endif
 #ifdef NH_FAR_HEAP_SPACES
 /* the far heap's blocks (T2.14): a monster's in space 7, an object's in space 8, moved a

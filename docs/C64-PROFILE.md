@@ -248,6 +248,30 @@ The smaller heap holds: on sq14 w5 matches to 2,610 (its space 7 fills at 2,611,
 on every build) and b1, BotHack's 19,744-command game, to its end in 995,931 jiffies (sq10
 1,126,866: 11.6% less).
 
+Clearing vision's rows (`clear_cs_rows`, every turn, 21 rows of `could_see`) was then 4.1% of
+sq14's time on n5. Its far loop translates every byte. sq15 cleared the padded rows as one
+far fill, `nh_farfill4`: all 11 games as the host, but 0.0-3.5% *slower*. The fill also
+translates every byte, and the rows' padding to 128 bytes made it 2,688 bytes, not 1,680
+(the fill 4.5%, `nh_farxz4` 4.4% to 6.1%; the faults unchanged at 14,897). sq16 adds
+`nh_farset` to the far runtime (`tools/bank/farrt.py`, 141 bytes resident), which translates
+a page once and fills its frame, and clears each row's 80 bytes with it:
+
+| Game | sq14 | sq16 | |
+|---|---:|---:|---:|
+| s1 | 434,986 | 434,255 | -0.2% |
+| q1 | 424,951 | 424,874 | -0.0% |
+| n4 | 40,700 | 39,903 | -2.0% |
+| n5 | 52,915 | 49,852 | -5.8% |
+| n6 | 42,332 | 39,046 | -7.8% |
+| n9 | 28,840 | 26,510 | -8.1% |
+| n12 | 41,987 | 39,322 | -6.3% |
+| n14 | 94,852 | 90,145 | -5.0% |
+| r1 | 1,296,771 | 1,286,392 | -0.8% |
+| r2 | 739,506 | 718,142 | -2.9% |
+| r3 | 1,312,220 | 1,298,753 | -1.0% |
+
+All 11 as the host. s1 and q1 gain least (not yet profiled on sq16).
+
 What still faults is vision's arrays in `farglob` (`could_see` 2,894 on the 60 commands,
 `viz_clear` 752, `left_ptrs` and `right_ptrs` 810 together) and the glyph buffer (1,087),
 about a fifth of sq13's faults. Near RAM has no room for them (the cache's frames start at

@@ -131,6 +131,16 @@ clear_cs_rows(struct vrow_s *r, int n)
 {
     register int i;
 
+#ifdef NH_FAR_GLOBS
+    /* a row's COLNO bytes through its page's frame, translated once (the far runtime's
+       nh_farset): byte by byte, clearing the rows was 4% of the C64's time on n5 (sq14),
+       and a far fill of the padded rows, translating each byte, 4.5% (sq15) */
+    while (n-- > 0) {
+	nh_farset((unsigned) r, 4, 0, COLNO);
+	r++;
+    }
+    return;
+#endif
     while (n-- > 0) {
 	for (i = 0; i < COLNO; i++) r->c[i] = 0;
 	r++;
@@ -231,8 +241,12 @@ vision_reset(void)
     clear_cs_rows(&could_see[0][0], 2 * ROWNO);
 
     /* Reset the pointers and clear so that we have a "full" dungeon. */
-    for (y = 0; y < ROWNO; y++)		/* by name: far in the C64's far build */
+#ifdef NH_FAR_GLOBS
+    nh_farset((unsigned) viz_clear, 4, 0, sizeof(viz_clear));	/* far: a frame at a time */
+#else
+    for (y = 0; y < ROWNO; y++)
 	for (x = 0; x < COLNO; x++) viz_clear[y][x] = 0;
+#endif
 
     /* Dig the level */
     for (y = 0; y < ROWNO; y++) {
