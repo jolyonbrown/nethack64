@@ -257,6 +257,7 @@ extern void nh_setbuf(FILE *, char *);
 #pragma region(farchars, 0xc100, 0xfc00, , 138, { farchars })
 #pragma farchars(6)
 #pragma strings(code, farchars)
+extern char *nh_strncpy(char *, const char *, int);	/* sys/c64/c64tty.c */
 #endif
 
 #endif /* C64CONF_H */

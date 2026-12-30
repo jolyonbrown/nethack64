@@ -252,7 +252,9 @@ def split_top(tok_list, sep=","):
 def signature(d):
     """(return type, [(param text, param name, is char pointer)], variadic) from the
     declarator tokens, or None when it is not `ret name(params)`."""
-    decl = [t for t in d["decl"] if t not in ("static", "extern", "register")]
+    # __noinline is the function's, not its return type's: a wrapper's own is written
+    # separately, and its result variable must not get one (c64tty.c's nh_strncpy, sq20)
+    decl = [t for t in d["decl"] if t not in ("static", "extern", "register", "__noinline")]
     try:
         k = decl.index(d["name"])
     except ValueError:

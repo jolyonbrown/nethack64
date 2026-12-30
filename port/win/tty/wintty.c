@@ -1857,7 +1857,11 @@ tty_putstr(winid window, int attr, const char *str)
 	    if(*ob) ob++;
 	}
 
+#ifdef NH_FAR_CHARS
+	(void) nh_strncpy(&cw->data[cw->cury][j], str, cw->cols - j - 1);
+#else
 	(void) strncpy(&cw->data[cw->cury][j], str, cw->cols - j - 1);
+#endif
 	cw->data[cw->cury][cw->cols-1] = '\0'; /* null terminate */
 	cw->cury = (cw->cury+1) % 2;
 	cw->curx = 0;

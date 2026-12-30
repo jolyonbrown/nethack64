@@ -420,27 +420,35 @@ void nh_farcopy(char *d, const char *p, unsigned n, unsigned char s)
 
 /* n bytes of c at address p of far space s, a page at a time through the page's frame:
    one translation a page, where a far pointer's fill translates every byte (vision's
-   rows; docs/C64-PROFILE.md, sq15) */
+   rows; docs/C64-PROFILE.md, sq15). A piece stays in its page, so the stores are indexed
+   from the frame's page in ADDR (free between the compiler's statements), Y from the low
+   byte to the piece's end: the loop in C, with its 16-bit count, was 1.9% of n5 (sq18) */
 void nh_farset(unsigned p, unsigned char s, unsigned char c, unsigned n)
 {
 	while (n)
 	{
-		unsigned char pg = p >> 8, lo = p & 0xff;
+		unsigned char pg = p >> 8, lo = p & 0xff, e;
 		unsigned k = 256 - lo;
+		if (k > n)
+			k = n;
+		n -= k;
+		p += k;
+		e = lo + (unsigned char)k;
 		__asm
 		{
 			lda s
 			ldx pg
 			jsr nh_far_page
-			sta nh_rpage
+			sta __addr + 1
+			lda #0
+			sta __addr
+			ldy lo
+			lda c
+fsl:		sta (__addr), y
+			iny
+			cpy e
+			bne fsl
 		}
-		char *r = (char *)(((unsigned)nh_rpage << 8) | lo);
-		if (k > n)
-			k = n;
-		n -= k;
-		p += k;
-		while (k--)
-			*r++ = c;
 	}
 }
 #pragma farchars(on)

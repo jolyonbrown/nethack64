@@ -35,6 +35,10 @@ VICE's monitor log, OUT.log, then holds every far reference with the cycle count
 stream tools/measure/farsim.py replays through other caches. A "command N" line from the
 tool's own trace comment would need the text monitor, so commands are not marked.
 
+calls --func NAME counts the callers of a resident function: a checkpoint on its entry
+records the return address on the stack with the banks mapped (a caller reached through
+nh_bankcall shows as nh_bankcall).
+
 banks records every 16 KB code bank load from the REU: a checkpoint on nh_map's store of the
 new window bank, with the bank it replaces, whether a call or a return asked for it (the
 return address nh_map was called with), and for a call its target function (from the
@@ -292,6 +296,15 @@ def run(a):
                 name, kind = "$%04x" % ret, "other"
             loads[(kind, old, new, name)] += 1
         hook = on_load
+    if a.cmd == "calls":
+        s.fault_at = near(m, a.func)
+
+        def on_call():
+            r = s.regs()
+            top = s.v.mem_get(0x100 + ((r["SP"] + 1) & 0xff), 2)
+            bank, _, window = s.v.mem_get(bank_at, 3)
+            callers[((top[0] | top[1] << 8) + 1, bank, window)] += 1
+        hook = on_call
     if a.cmd == "refs":
         s.fault_at = None
         hook = lambda: None  # noqa: E731 - sample nothing, only wait for the key waits
@@ -337,6 +350,9 @@ def run(a):
                         "page_callers": [[sp, pg, pc, b, w, n] for (sp, pg, pc, b, w), n
                                          in sorted(page_callers.items())],
                         "sequence": seq})
+        if a.cmd == "calls":
+            out.update({"func": a.func, "faults": [], "evicted": {},
+                        "callers": [[pc, b, w, n] for (pc, b, w), n in sorted(callers.items())]})
         if a.cmd == "banks":
             out["loads"] = [[k, o, nw, nm, n] for (k, o, nw, nm), n in sorted(loads.items())]
         json.dump(out, open(out_path + ".tmp", "w"))
@@ -506,6 +522,11 @@ def report(a):
         for pc, b, w, n in d["callers"]:
             by[where(pc, b, w, 0x37, ranges)[0]] += n
         nf = sum(by.values())
+        if d.get("func"):
+            print("%d calls of %s by caller:" % (nf, d["func"]))
+            for name, n in by.most_common(a.top):
+                print("  %-32s %6d %5.1f%%" % (name, n, 100.0 * n / nf))
+            return
         print("%d far faults by the function that asked for the page:" % nf)
         for name, n in by.most_common(a.top):
             print("  %-32s %6d %5.1f%%" % (name, n, 100.0 * n / nf))
@@ -565,6 +586,12 @@ def main():
     f.add_argument("build")
     f.add_argument("out")
     f.add_argument("--stop", type=int, help="only the first N logged commands")
+    c = sub.add_parser("calls")
+    c.add_argument("log")
+    c.add_argument("build")
+    c.add_argument("out")
+    c.add_argument("--func", required=True, help="a resident function's name in the map")
+    c.add_argument("--stop", type=int, help="only the first N logged commands")
     p = sub.add_parser("report")
     p.add_argument("data")
     p.add_argument("--top", type=int, default=40)

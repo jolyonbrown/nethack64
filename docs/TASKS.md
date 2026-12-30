@@ -1381,6 +1381,11 @@ Add new tasks at the bottom of the right section.
           `bputc` beside `bwrite`, `mgetc` beside `mread`, the zero-run compression's 7 bytes of
           state near (a plan change only). All 11 games as the host, 0.3-4.3% faster than sq17.
           The 256-byte `outbuf` and `inbuf` stay far.
+        - [x] 2026-12-30 **`nh_farset` in assembly, status rows without the library's
+          `strncpy`** (sq19, sq20): `nh_strncpy` in sys/c64/c64tty.c for `tty_putstr`'s rows
+          (`__noinline`: inlined, it took its caller's farchars setting). All 11 games as the
+          host, 0.1-1.8% faster than sq18. The copy that costs is `update_topl`'s 300 bytes
+          into `toplines`, in the character space: next (sq21).
         - [ ] **Vision's arrays and the glyph buffer** (`could_see`, `viz_clear`, `left_ptrs`,
           `right_ptrs`, `gbuf` in `farglob`): about a fifth of sq13's far faults. No near RAM is
           free, so model a layout or access change in farsim first.

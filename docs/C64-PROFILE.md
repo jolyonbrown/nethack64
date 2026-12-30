@@ -310,6 +310,36 @@ What still faults is vision's arrays in `farglob` (`could_see` 2,894 on the 60 c
 about a fifth of sq13's faults. Near RAM has no room for them (the cache's frames start at
 `$5900`, and below them the near data ends at `$5474`).
 
+sq18's profile on n5 (`c64prof.py run`, 666 commands) put `nh_farset` at 1.9% and the
+library's `strncpy` at 1.9% too. sq19 writes `nh_farset`'s inner loop in assembly, indexed
+from the frame's page; sq20 adds `nh_strncpy` (sys/c64/c64tty.c), which copies a status row
+directly when neither buffer reaches the character space (sq19's copy was inlined into
+`tty_putstr`, so it took that function's farchars setting and translated again: ADR-0010;
+sq20's is `__noinline`). Both heaps are 2,816 bytes. All 11 games as the host:
+
+| Game | sq18 | sq19 | sq20 | sq19 | sq20 |
+|---|---:|---:|---:|---:|---:|
+| s1 | 428,630 | 428,557 | 428,330 | -0.0% | -0.1% |
+| q1 | 418,590 | 417,400 | 411,012 | -0.3% | -1.5% |
+| n4 | 38,716 | 38,694 | 38,656 | -0.1% | -0.1% |
+| n5 | 47,070 | 46,957 | 46,905 | -0.2% | -0.1% |
+| n6 | 37,711 | 37,584 | 37,538 | -0.3% | -0.1% |
+| n9 | 25,253 | 25,173 | 25,157 | -0.3% | -0.1% |
+| n12 | 38,505 | 38,413 | 38,339 | -0.2% | -0.2% |
+| n14 | 88,260 | 88,058 | 88,029 | -0.2% | -0.0% |
+| r1 | 1,261,649 | 1,258,484 | 1,244,125 | -0.3% | -1.1% |
+| r2 | 687,407 | 685,594 | 680,765 | -0.3% | -0.7% |
+| r3 | 1,269,455 | 1,265,809 | 1,250,054 | -0.3% | -1.2% |
+
+(The last two columns are each build against the one before.) The assembly loop gained
+little: most of `nh_farset`'s time was the page lookups and the call. `nh_strncpy` gained
+little on n5 because the status rows were not where `strncpy`'s time went. `c64prof.py
+calls --func strncpy` still counts 219 calls from `tty_putstr` in n5's first 200 commands
+on sq20 (229 on sq18), and their arguments show why: the copy is `update_topl`'s
+`strncpy(toplines, bp, TBUFSZ)` (topl.c, inlined into `tty_putstr`), whose destination is
+the message line's 300 bytes in the character space, translated and zero-filled a byte at a
+time. Only about one call in five is a status row (destination in the near heap).
+
 ## `draw`: a bake-off in assembly
 
 `draw` (src/hal/screen80.c) puts one character on the bitmapped 80-column screen. Four

@@ -59,4 +59,34 @@ tgetch(void)
 	return (unsigned char) sys_waitkey();
 }
 
+#if defined(__OSCAR64C__) && defined(NH_FAR_SPACES) && defined(NH_FAR_CHARS)
+/* strncpy() as the library's, for tty_putstr's status lines (wintty.c): under farchars the
+ * library's strncpy translates both pointers for every byte, about 16,000 cycles for a line
+ * (1.9% of the C64's time on n5, sq18). When neither buffer reaches the character space
+ * ($C100 on), the translation would hand back the same addresses, so the bytes are copied
+ * directly; anything else goes to the library. Not inlined: an inlined function takes its
+ * caller's farchars setting (ADR-0010), and sq19's copy in tty_putstr translated again. */
+#pragma farchars(off)
+__noinline char *
+nh_strncpy(char *dst, const char *src, int n)
+{
+	char *d = dst;
+
+	if (n <= 0 || (unsigned) dst >= 0xc100U || (unsigned) n > 0xc100U - (unsigned) dst
+	    || (unsigned) src >= 0xc100U || (unsigned) n > 0xc100U - (unsigned) src)
+		return strncpy(dst, src, n);
+	while (n && (*d = *src) != 0) {
+		d++;
+		src++;
+		n--;
+	}
+	while (n) {
+		*d++ = 0;
+		n--;
+	}
+	return dst;
+}
+#pragma farchars(on)
+#endif
+
 #endif /* TTY_GRAPHICS && S80_VIDEO */
