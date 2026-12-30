@@ -1377,6 +1377,10 @@ Add new tasks at the bottom of the right section.
         - [x] 2026-12-30 **NetHack's dice without Oscar64's 32-bit division** (sq17):
           `nh_rndmod` in `src/hal/rng.c` (RND in rnd.c on the C64), the same numbers (AUTOTEST:
           40 draws against `lrand48() % x`). All 11 games as the host, 0.5-1.5% faster than sq16.
+        - [x] 2026-12-30 **Saving and restoring a level without a bank call per byte** (sq18):
+          `bputc` beside `bwrite`, `mgetc` beside `mread`, the zero-run compression's 7 bytes of
+          state near (a plan change only). All 11 games as the host, 0.3-4.3% faster than sq17.
+          The 256-byte `outbuf` and `inbuf` stay far.
         - [ ] **Vision's arrays and the glyph buffer** (`could_see`, `viz_clear`, `left_ptrs`,
           `right_ptrs`, `gbuf` in `farglob`): about a fifth of sq13's far faults. No near RAM is
           free, so model a layout or access change in farsim first.

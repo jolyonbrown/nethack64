@@ -283,6 +283,28 @@ than x; the rest (0, negative, over 255) is the C. `rn2` became smaller with the
 the heap is back to 2,816 bytes. All 11 games as the host, 0.5-1.5% faster than sq16
 (s1 429,859, r1 1,270,692, n5 49,198).
 
+On sq16 `bwrite` was 3.3% of n5. It is in cartridge bank 30, but `bputc`, which it calls for
+every byte of a saved level, was in bank 4, so each byte cost a bank call; restoring, `mread`
+(bank 63) called `mgetc` in REU bank 98. The zero-run compression's state (`compressing`,
+`outrunlength`, `inbufp`, `inrunlength`) was far, read for every byte too. sq18 puts each
+helper beside its caller and those 7 bytes near (plan `bankplan-2026-12-30-c64sq18.json`, no
+code changes); the 256-byte buffers `outbuf` and `inbuf` stay far. Its heap is 2,816 bytes,
+sq17's. All 11 games as the host, 0.3-4.3% faster than sq17:
+
+| Game | sq17 | sq18 | |
+|---|---:|---:|---:|
+| s1 | 429,859 | 428,630 | -0.3% |
+| q1 | 420,443 | 418,590 | -0.4% |
+| n4 | 39,691 | 38,716 | -2.5% |
+| n5 | 49,198 | 47,070 | -4.3% |
+| n6 | 38,655 | 37,711 | -2.4% |
+| n9 | 26,235 | 25,253 | -3.7% |
+| n12 | 38,918 | 38,505 | -1.1% |
+| n14 | 89,224 | 88,260 | -1.1% |
+| r1 | 1,270,692 | 1,261,649 | -0.7% |
+| r2 | 711,519 | 687,407 | -3.4% |
+| r3 | 1,279,549 | 1,269,455 | -0.8% |
+
 What still faults is vision's arrays in `farglob` (`could_see` 2,894 on the 60 commands,
 `viz_clear` 752, `left_ptrs` and `right_ptrs` 810 together) and the glyph buffer (1,087),
 about a fifth of sq13's faults. Near RAM has no room for them (the cache's frames start at
