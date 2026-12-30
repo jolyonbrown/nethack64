@@ -304,6 +304,19 @@ static char autotest(void)
 	srand48(-1L);
 	if (lrand48() != 0x26673e37L)
 		return T_RNG;
+	/* nh_rndmod(x) is lrand48() % x (NetHack's RND): the same 40 draws each way, for
+	   dice in its byte loop, its masks and the C it leaves to divmod32 */
+	{
+		static const int dice[10] = { 1, 2, 3, 7, 100, 128, 200, 255, 1000, -7 };
+		long want[40];
+		srand48(1731700000L);
+		for (char i = 0; i < 40; i++)
+			want[i] = lrand48() % (long) dice[i % 10];
+		srand48(1731700000L);
+		for (char i = 0; i < 40; i++)
+			if (nh_rndmod(dice[i % 10]) != (int) want[i])
+				return T_RNG;
+	}
 
 #ifndef __C128__
 	{

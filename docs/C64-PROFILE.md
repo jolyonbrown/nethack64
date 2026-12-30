@@ -270,7 +270,18 @@ a page once and fills its frame, and clears each row's 80 bytes with it:
 | r2 | 739,506 | 718,142 | -2.9% |
 | r3 | 1,312,220 | 1,298,753 | -1.0% |
 
-All 11 as the host. s1 and q1 gain least (not yet profiled on sq16).
+All 11 as the host. s1 and q1 gain least (not yet profiled on sq16). `nh_farset` also
+moved the near region holding the cache a page up (the glue's BSS ended at `$5510`), so
+sq16's near heap is `$6600`-`$7000`, 2,560 bytes: w5 still matches to 2,610 and b1 all
+19,744 commands (980,098 jiffies).
+
+On sq16 `divmod32` is 3.5% of n5's time and `lrand48` 2.4%: NetHack's dice, `RND(x)`,
+`Rand() % (long) x` (rnd.c). sq17's `nh_rndmod` (`src/hal/rng.c`, 136 bytes in `lrand48`'s
+cartridge bank) gives the same number: a power of two is a mask; any other die under 256
+takes the remainder a byte at a time in A, the top byte its own remainder when it is less
+than x; the rest (0, negative, over 255) is the C. `rn2` became smaller with the call, and
+the heap is back to 2,816 bytes. All 11 games as the host, 0.5-1.5% faster than sq16
+(s1 429,859, r1 1,270,692, n5 49,198).
 
 What still faults is vision's arrays in `farglob` (`could_see` 2,894 on the 60 commands,
 `viz_clear` 752, `left_ptrs` and `right_ptrs` 810 together) and the glyph buffer (1,087),

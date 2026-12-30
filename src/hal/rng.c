@@ -346,3 +346,47 @@ __noinline long lrand48(void)
 		sta accu + 0
 	}
 }
+
+/* NetHack's RND(x), (int)(lrand48() % (long) x) (rnd.c).  Oscar64's divmod32 takes some
+ * 34 cycles a bit of its 32 (3.5% of the C64's time on n5, sq16).  Most dice are under
+ * 256: the remainder is then taken a byte at a time, Horner's way, in A (about 24 cycles
+ * a bit), from the top byte down, and the top byte is its own remainder when it is less
+ * than x.  A power of two is a mask.  Any other x (0, negative, over 255) is the C. */
+static volatile unsigned char nh_rm_v[4], nh_rm_x, nh_rm_r;
+
+int nh_rndmod(int x)
+{
+	long v = lrand48();
+
+	if (x <= 0 || x > 255)
+		return (int) (v % (long) x);
+	if (!(x & (x - 1)))
+		return (int) v & (x - 1);
+	nh_rm_v[0] = (unsigned char) v;
+	nh_rm_v[1] = (unsigned char) (v >> 8);
+	nh_rm_v[2] = (unsigned char) (v >> 16);
+	nh_rm_v[3] = (unsigned char) (v >> 24);
+	nh_rm_x = (unsigned char) x;
+	__asm
+	{
+		lda nh_rm_v + 3
+		ldx #2
+		cmp nh_rm_x
+		bcc rmbyte
+		lda #0
+		ldx #3
+rmbyte:	ldy #8
+rmbit:	asl nh_rm_v, x
+		rol
+		bcs rmsub
+		cmp nh_rm_x
+		bcc rmkeep
+rmsub:	sbc nh_rm_x
+rmkeep:	dey
+		bne rmbit
+		dex
+		bpl rmbyte
+		sta nh_rm_r
+	}
+	return nh_rm_r;
+}

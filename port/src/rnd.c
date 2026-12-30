@@ -8,7 +8,11 @@
 extern int NDECL(rand);
 #define RND(x)	(rand() % x)
 #else /* LINT */
- #if defined(UNIX) || defined(RANDOM) || defined(C64)
+ #if defined(C64)
+/* the same number as below: Rand() % (long)(x), its remainder taken a byte at a time
+   (src/hal/rng.c; docs/C64-PROFILE.md) */
+#define RND(x)	nh_rndmod(x)
+ #elif defined(UNIX) || defined(RANDOM)
 #define RND(x)	(int)(Rand() % (long)(x))
  #else
 /* Good luck: the bottom order bits are cyclic. */

@@ -80,6 +80,8 @@
 extern long lrand48(void);
 extern void srand48(long);
 #define Rand()	lrand48()
+/* rnd.c's RND(x), Rand() % x, without Oscar64's general 32-bit division (src/hal/rng.c) */
+extern int nh_rndmod(int);
 
 /* One player per machine and no user ids (hack.h does the same for MICRO). */
 #define getuid()	1

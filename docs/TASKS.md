@@ -1372,7 +1372,11 @@ Add new tasks at the bottom of the right section.
         - [x] 2026-12-29 **Vision's rows cleared a frame at a time** (sq16): `nh_farset` in the far
           runtime translates a page once; `clear_cs_rows` clears each row's 80 bytes with it.
           All 11 games as the host, 0.0-8.1% faster than sq14. (sq15, a far fill of the
-          padded rows, was 0.0-3.5% slower: the fill translates every byte.)
+          padded rows, was 0.0-3.5% slower: the fill translates every byte.) sq16's near heap is
+          2,560 bytes (`nh_farset` moved the cache's region a page): w5 to 2,610, b1 to its end.
+        - [x] 2026-12-30 **NetHack's dice without Oscar64's 32-bit division** (sq17):
+          `nh_rndmod` in `src/hal/rng.c` (RND in rnd.c on the C64), the same numbers (AUTOTEST:
+          40 draws against `lrand48() % x`). All 11 games as the host, 0.5-1.5% faster than sq16.
         - [ ] **Vision's arrays and the glyph buffer** (`could_see`, `viz_clear`, `left_ptrs`,
           `right_ptrs`, `gbuf` in `farglob`): about a fifth of sq13's far faults. No near RAM is
           free, so model a layout or access change in farsim first.
