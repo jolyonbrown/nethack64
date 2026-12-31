@@ -258,6 +258,11 @@ extern void nh_setbuf(FILE *, char *);
 #pragma farchars(6)
 #pragma strings(code, farchars)
 extern char *nh_strncpy(char *, const char *, int);	/* sys/c64/c64tty.c */
+/* n bytes between near d and address p of far space s, NH_FAR_PUT in s for d to p; n of c
+ * at address a of far space sp (tools/bank/farrt.py) */
+#define NH_FAR_PUT 0x80
+extern void nh_farcopy(char *d, const char *p, unsigned n, unsigned char s);
+extern void nh_farset(unsigned a, unsigned char sp, unsigned char c, unsigned n);
 #endif
 
 #endif /* C64CONF_H */

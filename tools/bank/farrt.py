@@ -392,29 +392,46 @@ gmiss:	lda nh_fspace
 
 #pragma farchars(off)
 /* n bytes at address p of far space s into near d, a page at a time (the far names:
-   bankgen.py's nh_name_into(); plain addresses, so no byte test) */
+   bankgen.py's nh_name_into(); plain addresses, so no byte test). With NH_FAR_PUT in s, the
+   other way, d's bytes to p: the C64's nh_strncpy (sys/c64/c64tty.c) into the message line's
+   toplines, in the character space, where the library's strncpy translated both pointers for
+   each of its 300 bytes (1.9% of n5 on sq18). One function for both: a second copy, resident,
+   pushed the glue's BSS past $5500 and the heap down a page (sq21), and two loops in C, by
+   14 bytes (sq22); the copy in assembly is 21 bytes more than sq20's one-way C loop */
 void nh_farcopy(char *d, const char *p, unsigned n, unsigned char s)
 {
 	while (n)
 	{
-		unsigned char pg = (unsigned)p >> 8, lo = (unsigned)p & 0xff;
+		unsigned char pg = (unsigned)p >> 8, lo = (unsigned)p & 0xff, e;
 		unsigned k = 256 - lo;
 		/* the RAM page through a volatile: the compiler does not see an __asm block's
 		   store to a local, and keeps the local's value from before it */
 		__asm
 		{
 			lda s
+			and #$7f
 			ldx pg
 			jsr nh_far_page
 			sta nh_rpage
 		}
-		const char *r = (const char *)(((unsigned)nh_rpage << 8) | lo);
+		char *r = (char *)(((unsigned)nh_rpage << 8) | lo), *from = r, *to = d;
 		if (k > n)
 			k = n;
 		n -= k;
 		p += k;
-		while (k--)
-			*d++ = *r++;
+		d += k;
+		if (s & 0x80)
+			from = to, to = r;
+		e = (unsigned char)k;			/* 0 for a whole page */
+		__asm
+		{
+			ldy #0
+fcl:		lda (from), y
+			sta (to), y
+			iny
+			cpy e
+			bne fcl
+		}
 	}
 }
 

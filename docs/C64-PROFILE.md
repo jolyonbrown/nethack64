@@ -340,6 +340,29 @@ on sq20 (229 on sq18), and their arguments show why: the copy is `update_topl`'s
 the message line's 300 bytes in the character space, translated and zero-filled a byte at a
 time. Only about one call in five is a status row (destination in the near heap).
 
+sq24 writes `toplines` a page at a time: `nh_strncpy` measures the source (near) and copies
+it into the character space through `nh_farcopy`, which with `NH_FAR_PUT` in its space
+argument now copies the other way too, then zero-fills the rest with `nh_farset`; topl.c
+calls it on the C64. A second routine for the write (sq21) and then two loops in C (sq22)
+each pushed the glue's BSS past `$5500` and the heap down to 2,560 bytes; one loop in
+assembly over swapped pointers is 21 bytes more than sq20's `nh_farcopy`, and the heap
+stays at 2,816 bytes (glue to `$54d9`). Tested alone in Oscar64's emulator both ways (1-297
+bytes, across a page). All 11 games as the host, 0.7-4.8% faster than sq20:
+
+| Game | sq20 | sq24 | |
+|---|---:|---:|---:|
+| s1 | 428,330 | 425,119 | -0.7% |
+| q1 | 411,012 | 391,288 | -4.8% |
+| n4 | 38,656 | 37,114 | -4.0% |
+| n5 | 46,905 | 45,800 | -2.4% |
+| n6 | 37,538 | 36,632 | -2.4% |
+| n9 | 25,157 | 24,574 | -2.3% |
+| n12 | 38,339 | 37,338 | -2.6% |
+| n14 | 88,029 | 87,175 | -1.0% |
+| r1 | 1,244,125 | 1,206,685 | -3.0% |
+| r2 | 680,765 | 658,712 | -3.2% |
+| r3 | 1,250,054 | 1,208,459 | -3.3% |
+
 ## `draw`: a bake-off in assembly
 
 `draw` (src/hal/screen80.c) puts one character on the bitmapped 80-column screen. Four

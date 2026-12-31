@@ -1386,6 +1386,10 @@ Add new tasks at the bottom of the right section.
           (`__noinline`: inlined, it took its caller's farchars setting). All 11 games as the
           host, 0.1-1.8% faster than sq18. The copy that costs is `update_topl`'s 300 bytes
           into `toplines`, in the character space: next (sq21).
+        - [x] 2026-12-30 **The message line's `toplines` a page at a time** (sq24): `nh_strncpy`
+          copies into the character space through `nh_farcopy` (both ways now, one assembly
+          loop) and `nh_farset`; topl.c uses it. Heap 2,816 bytes (sq21 and sq22 had 2,560).
+          All 11 games as the host, 0.7-4.8% faster than sq20.
         - [ ] **Vision's arrays and the glyph buffer** (`could_see`, `viz_clear`, `left_ptrs`,
           `right_ptrs`, `gbuf` in `farglob`): about a fifth of sq13's far faults. No near RAM is
           free, so model a layout or access change in farsim first.

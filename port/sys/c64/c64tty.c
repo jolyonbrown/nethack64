@@ -60,20 +60,34 @@ tgetch(void)
 }
 
 #if defined(__OSCAR64C__) && defined(NH_FAR_SPACES) && defined(NH_FAR_CHARS)
-/* strncpy() as the library's, for tty_putstr's status lines (wintty.c): under farchars the
- * library's strncpy translates both pointers for every byte, about 16,000 cycles for a line
- * (1.9% of the C64's time on n5, sq18). When neither buffer reaches the character space
- * ($C100 on), the translation would hand back the same addresses, so the bytes are copied
- * directly; anything else goes to the library. Not inlined: an inlined function takes its
- * caller's farchars setting (ADR-0010), and sq19's copy in tty_putstr translated again. */
+/* strncpy() as the library's, for the message line's toplines (topl.c) and tty_putstr's
+ * status lines (wintty.c): under farchars the library's strncpy translates both pointers for
+ * every byte, about 16,000 cycles for toplines' 300 (1.9% of the C64's time on n5, sq18).
+ * With the source near: a destination below the character space ($C100 on), a status row,
+ * would translate to itself, so the bytes are copied directly; one inside it, toplines, is
+ * written a page at a time through the far runtime. Anything else goes to the library. Not
+ * inlined: an inlined function takes its caller's farchars setting (ADR-0010), and sq19's
+ * copy in tty_putstr translated again. */
 #pragma farchars(off)
 __noinline char *
 nh_strncpy(char *dst, const char *src, int n)
 {
 	char *d = dst;
+	unsigned k;
 
-	if (n <= 0 || (unsigned) dst >= 0xc100U || (unsigned) n > 0xc100U - (unsigned) dst
-	    || (unsigned) src >= 0xc100U || (unsigned) n > 0xc100U - (unsigned) src)
+	if (n <= 0 || (unsigned) src >= 0xc100U || (unsigned) n > 0xc100U - (unsigned) src)
+		return strncpy(dst, src, n);
+	if ((unsigned) dst >= 0xc100U) {
+		if ((unsigned) n > 0U - (unsigned) dst)
+			return strncpy(dst, src, n);
+		for (k = 0; k < (unsigned) n && src[k]; k++)
+			;
+		nh_farcopy((char *) src, dst, k, 6 | NH_FAR_PUT);
+		if (k < (unsigned) n)
+			nh_farset((unsigned) dst + k, 6, 0, (unsigned) n - k);
+		return dst;
+	}
+	if ((unsigned) n > 0xc100U - (unsigned) dst)
 		return strncpy(dst, src, n);
 	while (n && (*d = *src) != 0) {
 		d++;

@@ -280,7 +280,11 @@ update_topl(const char *bp)
 	    }
 	}
 	remember_topl();
+#ifdef NH_FAR_CHARS
+	(void) nh_strncpy(toplines, bp, TBUFSZ);
+#else
 	(void) strncpy(toplines, bp, TBUFSZ);
+#endif
 	toplines[TBUFSZ - 1] = 0;
 
 	for(tl = toplines; n0 >= CO; ){
