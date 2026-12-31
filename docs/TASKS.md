@@ -1390,6 +1390,10 @@ Add new tasks at the bottom of the right section.
           copies into the character space through `nh_farcopy` (both ways now, one assembly
           loop) and `nh_farset`; topl.c uses it. Heap 2,816 bytes (sq21 and sq22 had 2,560).
           All 11 games as the host, 0.7-4.8% faster than sq20.
+        - [x] 2026-12-31 **The level's column table near** (sq25): `nh_levl_cols`, the most-faulted
+          page of sq24 on n5, kept near; `wizkit` to the character space to make room. A plan
+          change; heap 2,816 bytes, 7 bytes left under `$5500`. All 11 games as the host,
+          1.3-8.0% faster than sq24.
         - [ ] **Vision's arrays and the glyph buffer** (`could_see`, `viz_clear`, `left_ptrs`,
           `right_ptrs`, `gbuf` in `farglob`): about a fifth of sq13's far faults. No near RAM is
           free, so model a layout or access change in farsim first.

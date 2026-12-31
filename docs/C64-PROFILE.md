@@ -363,6 +363,33 @@ bytes, across a page). All 11 games as the host, 0.7-4.8% faster than sq20:
 | r2 | 680,765 | 658,712 | -3.2% |
 | r3 | 1,250,054 | 1,208,459 | -3.3% |
 
+sq24's profile on n5 (`c64prof.py run`, 666 commands): `strncpy` is gone, and far data is
+still the largest cost: `nh_far_fault` alone is 12.8% of the time, then `draw` 5.7% and
+`nh_bankcall` 3.8%. Its faults over n5's first 60 commands (`c64prof.py faults`, 14,799 in
+all): the level 35%, spread over its 79 pages at about 120-180 each; vision's arrays and the
+room table 27%. The page faulted most, 685 times, is farmisc's `$81`: `nh_levl_cols`, the
+level's 160-byte column table (sq12), read for every square. sq25 keeps it near. The 39 bytes
+of near RAM free were not enough, so `wizkit` (files.c, a 128-byte file name read once at
+start-up in wizard mode, and looked up on the RAM disk by C code) moves to the character
+space. A plan change only: glue to `$54f9`, heap 2,816 bytes. All 11 games as the host,
+1.3-8.0% faster than sq24:
+
+| Game | sq24 | sq25 | |
+|---|---:|---:|---:|
+| s1 | 425,119 | 403,678 | -5.0% |
+| q1 | 391,288 | 386,350 | -1.3% |
+| n4 | 37,114 | 34,132 | -8.0% |
+| n5 | 45,800 | 44,654 | -2.5% |
+| n6 | 36,632 | 35,768 | -2.4% |
+| n9 | 24,574 | 23,970 | -2.5% |
+| n12 | 37,338 | 36,377 | -2.6% |
+| n14 | 87,175 | 83,409 | -4.3% |
+| r1 | 1,206,685 | 1,178,076 | -2.4% |
+| r2 | 658,712 | 643,464 | -2.3% |
+| r3 | 1,208,459 | 1,178,883 | -2.4% |
+
+Near RAM under `$5500` is now down to 7 bytes: the next moves need room made first.
+
 ## `draw`: a bake-off in assembly
 
 `draw` (src/hal/screen80.c) puts one character on the bitmapped 80-column screen. Four
