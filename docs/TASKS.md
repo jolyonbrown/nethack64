@@ -1394,6 +1394,13 @@ Add new tasks at the bottom of the right section.
           page of sq24 on n5, kept near; `wizkit` to the character space to make room. A plan
           change; heap 2,816 bytes, 7 bytes left under `$5500`. All 11 games as the host,
           1.3-8.0% faster than sq24.
+        - [x] 2027-01-01 **`outbuf` and the small far globals near, `nh_args` smaller** (sq26,
+          sq28): `nh_args` never held more than 52 bytes, so the plan sets its size
+          (`args_size`, 512 in sq28, in the glue region at `$0600`); save.c's `outbuf` and 9 of
+          the 10 small far globals referenced most kept near. sq27, with `ttyDisplay` near too,
+          did not start: compat #138 (r129), found by `tools/bank/carryscan.py`, which
+          `c64_images.py` now runs on every link. 192 bytes left under `$5500`. All 11 games and
+          b1 as the host, 0.4-2.8% faster than sq26 (sq26: 0.1-0.9% faster than sq25).
         - [ ] **Vision's arrays and the glyph buffer** (`could_see`, `viz_clear`, `left_ptrs`,
           `right_ptrs`, `gbuf` in `farglob`): about a fifth of sq13's far faults. No near RAM is
           free, so model a layout or access change in farsim first.

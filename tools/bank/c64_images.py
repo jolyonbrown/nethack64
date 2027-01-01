@@ -9,6 +9,8 @@ power-on. The REU image is still loaded separately (VICE's -reuimage).
 import argparse
 from pathlib import Path
 import struct
+import subprocess
+import sys
 
 from c128_images import BANK, pack_banks
 import c64_boot
@@ -38,7 +40,17 @@ def main():
     ap.add_argument("--disk", help="RAM disk image to place at 2 MB (NH_DISK)")
     ap.add_argument("--no-boot", action="store_true",
                     help="leave bank 0 empty (the monitor boot loads the PRG itself)")
+    ap.add_argument("--no-carry-scan", action="store_true",
+                    help="skip carryscan.py, the check for compat #138's never-taken BCC")
     a = ap.parse_args()
+    if not a.no_carry_scan:
+        # compat #138 (repro r129): wrong code that showed only as a panic at start-up
+        r = subprocess.run([sys.executable, str(Path(__file__).with_name("carryscan.py")),
+                            a.prg])
+        if r.returncode == 1:
+            sys.exit("c64_images: the link has compat #138's shape (above): not made")
+        if r.returncode:
+            sys.exit("c64_images: carryscan.py failed (exit %d): not made" % r.returncode)
     if a.disk and a.reu_kb < 4096:
         ap.error("the RAM disk needs a 4 MB or larger REU")
     # nh_map subtracts 64 before multiplying by 16 KB. Far bank 66 + 4*n

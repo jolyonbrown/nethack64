@@ -7,6 +7,32 @@ TASKS.md, the pin). Session notes point here rather than repeating the questions
 
 ## Open
 
+### Pin addition: the never-taken BCC fix (compat #138, r129)?
+
+**Found 2026-12-31.** sq27 did not start: Oscar64 at `-Os` had made a `JMP` into a `BCC` that
+can never be taken, in `tty_create_nhwindow`. The cause, found by Codex and checked here:
+`BlockSizeCopyReduction()` (`NativeCodeGenerator.cpp`, pin line 55485, upstream's code) turns
+runs of `LDY #n / STA (p),Y` into an `INY / STA / CPY / BNE` loop after the last register
+simulation. It updates the block's known exit carry only when the loop ends the block. With an
+instruction after the loop, the carry stays "known clear" from an earlier compare, and the
+block's closing jump is emitted as `BCC`. Release, pin 132 and upstream main c592e662 all have
+it.
+
+**The fix** (9 lines): after the loop, set the carry known to be set if nothing later in the
+block changes it, otherwise unknown, and Z unknown unless the loop ends the block. On upstream
+main: r129 is right (the listing's `BCC` becomes `BCS`), and every compile-and-run test in its
+autotest suite passes. The suite's 7 script tests fail before they reach the compiler: run this way, the
+variable naming it is empty ("-g: not found").
+
+**Meanwhile:** `ttyDisplay` stays far (sq28), and `c64_images.py` runs
+`tools/bank/carryscan.py` on every link and refuses one with the shape. No other site is in
+sq25, sq26, sq27 or fc102.
+
+**Recommendation:** add it to the pin (commit 133) with r129 as its autotest. Then rebuild,
+replay the comparison set and b1, and move `ttyDisplay` near again (about 14,000 far references
+in n5's first 60 commands, of 445,000). Most code is unchanged; the fix can only turn a `BCC`
+or `BCS` jump back into a `JMP` where the carry was wrongly "known".
+
 ### The C64's font under the I/O: may code read the RAM at `$DF00-$DFFF` with the I/O out?
 *Raised 2026-12-12 (Claude), squeeze step 3.* The C64 keeps its 768-byte font in main RAM. Under
 the I/O, `$D000-$DCC9` holds the screen's data since L1, and the only room for the font is

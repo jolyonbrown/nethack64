@@ -1083,7 +1083,8 @@ def main():
     text = header(sorted(report["banks"]), kept_extern, a.linker_stubs, resident_glue,
                   slice_start if slice_plan else None, a.target,
                   region_banks(a.inc) if a.target == "c128" or a.c64_port else (), a.far_chars, a.io_out,
-                  a.load_log, a.c64_port, shared=bool(shared), nform_bank=planj.get("nform_bank"))
+                  a.load_log, a.c64_port, shared=bool(shared), nform_bank=planj.get("nform_bank"),
+                  args_size=planj.get("args_size", 1024))
     open(os.path.join(a.dir, "nhbank.h"), "w").write(text)
     # a far default (a plan's "far_default": {"near": [...]}; c64conf.h, NH_FAR_DEFAULT): every
     # other global of NetHack's files goes to far space 5, so what must stay near is named in
@@ -1700,8 +1701,9 @@ nh_tramp(unsigned char count)
 
 def header(banks, keep_extern={}, linker_stubs=False, resident_glue=(), slice_start=None, target="c64",
            more_banks=(), far_chars=False, io_out=False, load_log=False, c64_port=False, shared=False,
-           nform_bank=None):
-    """keep_extern: the extern keepers assigned somewhere, with their buffers' sizes"""
+           nform_bank=None, args_size=1024):
+    """keep_extern: the extern keepers assigned somewhere, with their buffers' sizes;
+    args_size: nh_args' bytes (the plan's "args_size"; its peaks are in docs/C64-PROFILE.md)"""
     bufs_decl = "\n".join("extern char nh_keep_%s[%d];" % (n, keep_extern[n]) for n in sorted(keep_extern))
     bufs_def = "\n".join("char nh_keep_%s[%d];" % (n, keep_extern[n]) for n in sorted(keep_extern))
     # Inlined into nh_arg, the overflow arm can discard nh_stash's result
@@ -2003,8 +2005,10 @@ nh_enter(int n, const char *f)
 
 #endif
 """ % (regions, setbank, noinline, bufs_decl, noinline, bufs_def)
+    args_def = "static char nh_args[%d];" % args_size
+    text = text.replace("static char nh_args[1024];", args_def)
     if target == "c128" or c64_port:
-        for d in C128_GLUE_BUFS + tuple("char nh_keep_%s[%d];" % (n, keep_extern[n])
+        for d in tuple(args_def if d.startswith("static char nh_args[") else d for d in C128_GLUE_BUFS) + tuple("char nh_keep_%s[%d];" % (n, keep_extern[n])
                                         for n in C128_GLUE_KEEPS if n in keep_extern):
             # the definition, at the start of its line (not the extern declaration)
             text, n = re.subn(r"(?m)^%s$" % re.escape(d),

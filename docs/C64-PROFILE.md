@@ -390,6 +390,44 @@ space. A plan change only: glue to `$54f9`, heap 2,816 bytes. All 11 games as th
 
 Near RAM under `$5500` is now down to 7 bytes: the next moves need room made first.
 
+sq25's far references over n5's first 60 commands (444,631 in all, 13,966 faults): the level
+110,207, `outbuf` 76,488 (save.c's 256-byte write buffer, translated a byte at a time),
+`objects` 37,609, the monsters 15,059, `could_see` 14,240, `ttyDisplay` 14,170, `toplines`
+13,379. `nh_args`, the 1,024-byte argument stack for strings passed between banks, never held
+more than 52 bytes (n5, and b1 to its end), so the bank plan now sets its size (`args_size`).
+sq26 keeps `outbuf` near in 256 of the 1,024 bytes (`nh_args` 768): all 11 games as the host,
+0.1-0.9% faster than sq25, and b1 to its end in 888,855 jiffies (sq25 890,085). sq27 also
+makes `nh_args` 512 bytes, which fits the glue region at `$0600` in place of three `nh_keep_*`
+buffers, and keeps the 10 small far globals referenced most near: `ttyDisplay`, `nh_rpos`,
+`wins`, `attr`, `tc_gbl_data`, `nh_rfd`, `nh_rlen`, `zerorm`, `nul_gbuf`, `BASE_WINDOW`.
+sq27 did not start ("Tried to create window type 25957"): with `ttyDisplay` near, Oscar64 at
+`-Os` compiled `tty_create_nhwindow`'s menu case into a `BCC` that relies on a carry its
+zeroing loop has just set (compat #138, r129). `tools/bank/carryscan.py` finds that shape in
+a link's banks; `c64_images.py` runs it and refuses a link that has it (sq25, sq26 and the
+C128's fc102 have none). sq28 is sq27 with `ttyDisplay` far: glue to `$5440` (192 bytes free
+under `$5500`), heap 2,816 bytes. All 11 games as the host, 0.4-2.8% faster than sq26, and
+b1 to its end in 877,652 jiffies:
+
+| Game | sq25 | sq26 | sq28 | sq28 against sq26 |
+|---|---:|---:|---:|---:|
+| s1 | 403,678 | 403,454 | 401,734 | -0.4% |
+| q1 | 386,350 | 386,030 | 376,976 | -2.3% |
+| n4 | 34,132 | 33,974 | 33,006 | -2.8% |
+| n5 | 44,654 | 44,236 | 43,315 | -2.1% |
+| n6 | 35,768 | 35,581 | 34,802 | -2.2% |
+| n9 | 23,970 | 23,796 | 23,239 | -2.3% |
+| n12 | 36,377 | 36,289 | 35,443 | -2.3% |
+| n14 | 83,409 | 83,208 | 82,423 | -0.9% |
+| r1 | 1,178,076 | 1,176,476 | 1,159,057 | -1.5% |
+| r2 | 643,464 | 638,979 | 628,451 | -1.6% |
+| r3 | 1,178,883 | 1,176,968 | 1,156,828 | -1.7% |
+| b1 | 890,085 | 888,855 | 877,652 | -1.3% |
+
+The other small far globals are referenced under 500 times each, except questpgr.c's
+`in_line` and `out_line` (about 3,500 each), read while the opening text is paged. What is
+left is structural: the level's pages, `objects`, the monsters and vision's arrays, and
+`ttyDisplay` once compat #138 is fixed.
+
 ## `draw`: a bake-off in assembly
 
 `draw` (src/hal/screen80.c) puts one character on the bitmapped 80-column screen. Four
