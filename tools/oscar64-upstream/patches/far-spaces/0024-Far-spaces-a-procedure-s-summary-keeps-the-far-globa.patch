@@ -1,8 +1,8 @@
-From a128717c168f35e9181759bc5f5bb106f33b60dd Mon Sep 17 00:00:00 2001
+From e06b608c3d1a94e775eb46b0ff1fce23e0663cc5 Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Fri, 4 Dec 2026 21:30:37 +0000
-Subject: [PATCH 24/27] Far spaces: a procedure's summary keeps the far globals
- it reads and writes
+Subject: [PATCH] Far spaces: a procedure's summary keeps the far globals it
+ reads and writes
 
 LowerFarAccesses() turns an access to a far global into an access through the global's
 translated address, which no longer names the global, and Close() then collected the
@@ -123,10 +123,10 @@ index 00000000..f750ffc7
 +	return fails;
 +}
 diff --git a/autotest/makefile b/autotest/makefile
-index a2053737..5f5ccb86 100644
+index 0f01baf2..f2a00388 100644
 --- a/autotest/makefile
 +++ b/autotest/makefile
-@@ -132,6 +132,13 @@ farcondtest: farcondtest.c
+@@ -139,6 +139,13 @@ farcondtest: farcondtest.c
  	$(OSCAR64_CC) -ea -g -O2 -n $<
  	$(OSCAR64_CC) -ea -g -O3 -n $<
  

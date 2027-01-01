@@ -1401,6 +1401,11 @@ Add new tasks at the bottom of the right section.
           did not start: compat #138 (r129), found by `tools/bank/carryscan.py`, which
           `c64_images.py` now runs on every link. 192 bytes left under `$5500`. All 11 games and
           b1 as the host, 0.4-2.8% faster than sq26 (sq26: 0.1-0.9% faster than sq25).
+        - [ ] **`ttyDisplay` near with the fixed compiler** (sq29): compat #138's fix joined the
+          pin as commit 133 on 2027-01-01 (Jolyon: "yes please, whatever you think is best";
+          ADR-0007), far52 is the far series on it: autotest 1,826 emulations clean, corpus
+          changes only the new test and r129, our programs byte-identical, `make test` 6/6.
+          sq29 is sq27's plan linked with far52: link, carryscan, the comparison set and b1.
         - [ ] **Vision's arrays and the glyph buffer** (`could_see`, `viz_clear`, `left_ptrs`,
           `right_ptrs`, `gbuf` in `farglob`): about a fifth of sq13's far faults. No near RAM is
           free, so model a layout or access change in farsim first.

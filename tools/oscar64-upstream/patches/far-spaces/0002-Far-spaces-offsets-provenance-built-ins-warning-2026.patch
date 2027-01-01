@@ -1,8 +1,8 @@
-From 4b46172857c2813e9f0a3bbb77e7076d430f7a71 Mon Sep 17 00:00:00 2001
+From ce8bd4a1e447dd02b4ff999aa8709ef6fa3a16ae Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Tue, 17 Nov 2026 11:12:04 +0000
-Subject: [PATCH 02/27] Far spaces: offsets, provenance, built-ins, warning
- 2026, bytecode error
+Subject: [PATCH] Far spaces: offsets, provenance, built-ins, warning 2026,
+ bytecode error
 
 - farxoN: the address in A and X plus an offset under 256 in Y,
   translated, for accesses at an offset (13 bytes a call instead of an
@@ -162,10 +162,10 @@ index 00000000..6fcbf56c
 +	return fails;
 +}
 diff --git a/autotest/makefile b/autotest/makefile
-index 01bce31e..681182cb 100644
+index b6601228..0f1cb1e9 100644
 --- a/autotest/makefile
 +++ b/autotest/makefile
-@@ -93,6 +93,13 @@ hwinterruptregtest: hwinterruptregtest.c
+@@ -100,6 +100,13 @@ carrybranchafterlooptest: carrybranchafterlooptest.c
  	$(OSCAR64_CC) -ea -g -O3 -n $<
  
  # testn
@@ -492,7 +492,7 @@ index c15bb1c0..2c54852b 100644
  			}
  		}
 diff --git a/oscar64/NativeCodeGenerator.cpp b/oscar64/NativeCodeGenerator.cpp
-index 0c8f83ea..340bf6a8 100644
+index 2e850c55..f046a163 100644
 --- a/oscar64/NativeCodeGenerator.cpp
 +++ b/oscar64/NativeCodeGenerator.cpp
 @@ -13573,21 +13573,36 @@ void NativeCodeBasicBlock::UnaryOperator(InterCodeProcedure* proc, NativeCodePro

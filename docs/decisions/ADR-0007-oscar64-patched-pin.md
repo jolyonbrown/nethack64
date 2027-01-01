@@ -905,3 +905,30 @@ sources, tree `62e7d5dc`):
   beside the new test's); its compiler sources are far50's plus 132; the patch files give
   its tree (`19721dfd`); autotest 1,916 emulations, no new failures against far50. The
   games were not relinked: for the reason above, far51 links them as far50 did.
+
+## Added on 2027-01-01 (commit 133)
+
+Jolyon, 2027-01-01, on the TO-DECIDE item: "yes please, whatever you think is best".
+- 133: a size-reduced copy loop leaves the block's carry unknown unless it ends the block. At
+  `-Os`, `BlockSizeCopyReduction()` turns three or more `LDY #n / STA (p),Y` pairs into an
+  `INY / STA / CPY / BNE` loop after the block's exit flags have been worked out, and set the
+  carry the loop leaves only when the loop ends the block; with an instruction after it, an
+  earlier "carry clear" stayed, and the block's closing `JMP` was emitted as a `BCC` that is
+  never taken. Now the carry counts as set when nothing after the loop changes it, and as
+  unknown otherwise; Z only when the loop ends the block. Compat #138, r129; found in sq27
+  (a start-up panic), cause found by Codex. Upstream main (c592e662) has the same code, so
+  this is not a backport. `autotest/carrybranchafterlooptest.c`.
+
+Results 2027-01-01 (133 commits; `build-pin.sh` from the patch files gives the branch's
+sources, tree `30e17c78`):
+- The new test fails natively on 132 at `-Os` (with or without `-xb`) and passes on 133 at
+  all levels; r129 likewise (`make repros`: FIXED, 74 of 129 pass).
+- Autotest: 1,826 emulations, all 0; `autotest_diff.py` against 132: no new failures.
+- Corpus against 132 (321 files x 5 configurations): 1,468 compiled by both, 1,466
+  identical; the 2 others are the new test and r129 at `n-Os`; no status changes.
+- nethack64: `.crt`, `.prg`, `nethack128.prg` and the three test programs byte-identical to
+  132's; `make test` 6/6.
+- The far-spaces series on 133 (far52): the same 27 commits (one makefile hunk merged beside
+  the new test's); its compiler sources are far51's plus 133; the patch files give its tree
+  (`9621bb54`); autotest 1,921 emulations, no new failures against far51. The game's `-Os`
+  code can change with it, so sq29 is linked with far52 and replayed in full.

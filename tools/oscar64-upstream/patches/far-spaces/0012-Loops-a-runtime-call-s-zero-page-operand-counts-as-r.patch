@@ -1,8 +1,7 @@
-From 50f72f4266297677b9022188f159a09c67578885 Mon Sep 17 00:00:00 2001
+From f7a08bc7dec856ca71dd2e8fc0b5538ae469bc70 Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Sat, 21 Nov 2026 23:55:14 +0000
-Subject: [PATCH 12/27] Loops: a runtime call's zero page operand counts as
- read
+Subject: [PATCH] Loops: a runtime call's zero page operand counts as read
 
 RemoveSimpleLoopUnusedIndex() drops a store to zero page in a one-block loop
 when nothing in the loop or after it reads that byte. At a JSR it counted the
@@ -50,7 +49,7 @@ index 9aa36daa..be553ec6 100644
  	if (*(volatile char *)(char *)0xc100 != (char)0xee) fails |= 4096;
  
 diff --git a/oscar64/NativeCodeGenerator.cpp b/oscar64/NativeCodeGenerator.cpp
-index cdb555db..032986b6 100644
+index 13d3d218..836ecec8 100644
 --- a/oscar64/NativeCodeGenerator.cpp
 +++ b/oscar64/NativeCodeGenerator.cpp
 @@ -48456,6 +48456,13 @@ bool NativeCodeBasicBlock::RemoveSimpleLoopUnusedIndex(void)

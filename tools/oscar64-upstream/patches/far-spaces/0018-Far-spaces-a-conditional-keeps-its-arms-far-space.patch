@@ -1,7 +1,7 @@
-From 608166db80f85cccebc1e32d55789092619a2d39 Mon Sep 17 00:00:00 2001
+From 92d1f5ea852d6758c23b1c036ba26153456fd651 Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Mon, 23 Nov 2026 01:23:26 +0000
-Subject: [PATCH 18/27] Far spaces: a conditional keeps its arms' far space
+Subject: [PATCH] Far spaces: a conditional keeps its arms' far space
 
 c ? a : b, both arms far arrays (or far addresses, or cast to a pointer
 to a near type inside the arms), was a near pointer to the far address:
@@ -130,10 +130,10 @@ index 00000000..1432e752
 +	return fails;
 +}
 diff --git a/autotest/makefile b/autotest/makefile
-index 67c1c6da..a7f8fb56 100644
+index 3efdcee6..c8807754 100644
 --- a/autotest/makefile
 +++ b/autotest/makefile
-@@ -118,6 +118,13 @@ farcharstest: farcharstest.c
+@@ -125,6 +125,13 @@ farcharstest: farcharstest.c
  	$(OSCAR64_CC) -ea -g -Os -n -dFARXZ -dOSCAR_FARCHARS $<
  	$(OSCAR64_CC) -ea -g -O3 -n -dFARXZ -dOSCAR_FARCHARS $<
  

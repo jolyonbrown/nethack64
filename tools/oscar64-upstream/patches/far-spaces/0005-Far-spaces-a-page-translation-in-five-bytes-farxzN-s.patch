@@ -1,8 +1,8 @@
-From b61cb1a1a511426c0c8253f00be710662b9dd4b1 Mon Sep 17 00:00:00 2001
+From abbbd207bd9a93b5f93ec0f8cebb70583026f5e2 Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Wed, 18 Nov 2026 03:45:00 +0000
-Subject: [PATCH 05/27] Far spaces: a page translation in five bytes (farxzN),
- single accesses by page
+Subject: [PATCH] Far spaces: a page translation in five bytes (farxzN), single
+ accesses by page
 
 An access alone within its far object now translates only the page, as a
 group does (an object keeps to a page), and keeps the field's offset in
@@ -52,10 +52,10 @@ index a6236ee3..43a81b4f 100644
  unsigned char xoff, xlo;
  
 diff --git a/autotest/makefile b/autotest/makefile
-index 681182cb..79b83f05 100644
+index 0f1cb1e9..20485b76 100644
 --- a/autotest/makefile
 +++ b/autotest/makefile
-@@ -99,6 +99,11 @@ farspacetest: farspacetest.c
+@@ -106,6 +106,11 @@ farspacetest: farspacetest.c
  	$(OSCAR64_CC) -ea -g -O0 -n $<
  	$(OSCAR64_CC) -ea -g -Os -n $<
  	$(OSCAR64_CC) -ea -g -O3 -n $<
@@ -118,7 +118,7 @@ index 59eec423..6765d4de 100644
  					// through the group's translation, at the field's offset
  					op.mTemp = groups[g[k]].mXTemp;
 diff --git a/oscar64/NativeCodeGenerator.cpp b/oscar64/NativeCodeGenerator.cpp
-index b384b5e8..686079de 100644
+index e9925394..d23a98ad 100644
 --- a/oscar64/NativeCodeGenerator.cpp
 +++ b/oscar64/NativeCodeGenerator.cpp
 @@ -895,7 +895,7 @@ bool NativeCodeInstruction::IsUsedResultInstructions(NumberSet& requiredTemps)
@@ -239,7 +239,7 @@ index b384b5e8..686079de 100644
  							return false;
  					}
  				}
-@@ -73009,6 +73029,14 @@ LinkerObject* NativeCodeGenerator::AllocateShortMulTable(InterOperator op, int f
+@@ -73015,6 +73035,14 @@ LinkerObject* NativeCodeGenerator::AllocateShortMulTable(InterOperator op, int f
  	}
  }
  

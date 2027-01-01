@@ -1,8 +1,8 @@
-From 3c385d8e240b83fd437860da4ea4ca3feab8dbce Mon Sep 17 00:00:00 2001
+From da066999a482b8a4f54956402a858b5ebdee8dd5 Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Thu, 19 Nov 2026 19:26:50 +0000
-Subject: [PATCH 06/27] Bank calls: a call from code in a bank goes through a
- stub in that bank
+Subject: [PATCH] Bank calls: a call from code in a bank goes through a stub in
+ that bank
 
 The linker made one resident stub for each banked function that anything outside its
 bank referred to: 6 bytes of resident memory each, 1,793 of them (10.8 KB) in a whole

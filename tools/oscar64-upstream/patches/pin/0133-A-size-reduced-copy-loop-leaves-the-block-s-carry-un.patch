@@ -1,0 +1,146 @@
+From c7413f2b1a9d9f613eb66f58df7a52e308b83db0 Mon Sep 17 00:00:00 2001
+From: Jolyon Brown <jolyon@limilo.com>
+Date: Fri, 1 Jan 2027 05:18:35 +0000
+Subject: [PATCH] A size-reduced copy loop leaves the block's carry unknown
+ unless it ends it
+
+At -Os, BlockSizeCopyReduction turns three or more LDY #n / STA (p),y pairs
+into LDY #n-1 / INY / STA (p),y / CPY #k / BNE, after the block's exit flags
+have been worked out. It set the carry (and Z) the loop leaves only when the
+loop ends the block; with an instruction after it, the block kept its earlier
+"carry clear", and its closing JMP was emitted as a BCC that is never taken.
+The carry now counts as set when nothing after the loop changes it, and as
+unknown otherwise; Z only when the loop ends the block. Upstream main has the
+same code. autotest/carrybranchafterlooptest.c (right at -O0 to -O3, wrong at
+-Os before).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ autotest/autotest.bat               |  3 ++
+ autotest/carrybranchafterlooptest.c | 55 +++++++++++++++++++++++++++++
+ autotest/makefile                   |  7 ++++
+ oscar64/NativeCodeGenerator.cpp     | 12 +++++--
+ 4 files changed, 74 insertions(+), 3 deletions(-)
+ create mode 100644 autotest/carrybranchafterlooptest.c
+
+diff --git a/autotest/autotest.bat b/autotest/autotest.bat
+index c2f6f7b6..5c43fc14 100644
+--- a/autotest/autotest.bat
++++ b/autotest/autotest.bat
+@@ -435,6 +435,9 @@ rem @echo off
+ @call :testn hwinterruptregtest.c
+ @if %errorlevel% neq 0 goto :error
+ 
++@call :testn carrybranchafterlooptest.c
++@if %errorlevel% neq 0 goto :error
++
+ @call :test constlocaltest.c
+ @if %errorlevel% neq 0 goto :error
+ 
+diff --git a/autotest/carrybranchafterlooptest.c b/autotest/carrybranchafterlooptest.c
+new file mode 100644
+index 00000000..7ac48004
+--- /dev/null
++++ b/autotest/carrybranchafterlooptest.c
+@@ -0,0 +1,55 @@
++// A jump must not become a branch on a carry that a loop has set. At -Os,
++// BlockSizeCopyReduction turns case 4/5's LDY #n / STA (p),y run into a loop
++// ending CPY #imm / BNE after the block's exit flags were worked out; the block
++// still said "carry clear" (from the switch's CMP), so its closing JMP to the
++// shared tail was emitted as a BCC, never taken: types 4 and 5 fell into the
++// default. The layout matters: small changes here hide it.
++
++struct D { unsigned char rows, cols; };
++struct W {
++    short rows, cols, curx, cury, maxrow, maxcol;
++};
++
++struct D dd = { 25, 80 }, *disp = &dd;
++struct W *wins[20];
++int bad;
++static struct W pool[8];
++static int npool;
++
++__noinline void *alloc(unsigned n) { return &pool[npool++]; }
++
++__noinline int f(int type)
++{
++    struct W *w;
++    int i, newid;
++
++    w = (struct W *) alloc(sizeof(struct W));
++    switch (type) {
++    case 6:
++        w->cols = disp->cols;
++    case 3:
++        break;
++    case 4:
++    case 5:
++        w->maxrow = w->maxcol = 0;
++        break;
++    default:
++        bad = type;
++    }
++    for (newid = 0; newid < 20; newid++) {
++        if (wins[newid] == 0) {
++        }
++    }
++    return newid;
++}
++
++int main(void)
++{
++    int t;
++    for (t = 6; t >= 3; t--) {
++        f(t);
++        if (bad)
++            return t;
++    }
++    return 0;
++}
+diff --git a/autotest/makefile b/autotest/makefile
+index 01bce31e..b6601228 100644
+--- a/autotest/makefile
++++ b/autotest/makefile
+@@ -92,6 +92,13 @@ hwinterruptregtest: hwinterruptregtest.c
+ 	$(OSCAR64_CC) -ea -g -Os -n $<
+ 	$(OSCAR64_CC) -ea -g -O3 -n $<
+ 
++carrybranchafterlooptest: carrybranchafterlooptest.c
++	$(OSCAR64_CC) -ea -g -n $<
++	$(OSCAR64_CC) -ea -g -O2 -n $<
++	$(OSCAR64_CC) -ea -g -O0 -n $<
++	$(OSCAR64_CC) -ea -g -Os -n $<
++	$(OSCAR64_CC) -ea -g -O3 -n $<
++
+ # testn
+ stripedarraytest: stripedarraytest.c
+ 	$(OSCAR64_CC) -ea -g -n $<
+diff --git a/oscar64/NativeCodeGenerator.cpp b/oscar64/NativeCodeGenerator.cpp
+index ea92ed77..1f00b3cc 100644
+--- a/oscar64/NativeCodeGenerator.cpp
++++ b/oscar64/NativeCodeGenerator.cpp
+@@ -55482,11 +55482,17 @@ bool NativeCodeBasicBlock::BlockSizeCopyReduction(NativeCodeProcedure* proc, int
+ 				mIns[di + 4] = NativeCodeInstruction(mIns[si + 0].mIns, ASMIT_BNE, ASMIM_RELATIVE, -7);
+ 				di += 5;
+ 				si += 2 * i;
+-				if (si == mIns.Size())
+-				{
++				// the loop's CPY leaves the carry set and Z true; the block's exit flags were
++				// worked out before the loop was made, so they hold only if nothing after it
++				// changes the flag (compat #138: a later JMP became a BCC that was never taken)
++				if (!ChangesCarry(si, mIns.Size()))
+ 					mNDataSet.Set(CPU_REG_C, NRDM_IMMEDIATE, 1);
++				else
++					mNDataSet.Reset(CPU_REG_C);
++				if (si == mIns.Size())
+ 					mNDataSet.Set(CPU_REG_Z, NRDM_IMMEDIATE, 0);
+-				}
++				else
++					mNDataSet.Reset(CPU_REG_Z);
+ 				return true;
+ 			}
+ 		}
+-- 
+2.43.0
+

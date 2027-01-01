@@ -1,8 +1,8 @@
-From bc5b3f5c3bc1735e6cbe90f3d1211365e3b59996 Mon Sep 17 00:00:00 2001
+From ad6c7d501e11fe2723196d0103e53d8283219dd0 Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Sat, 12 Dec 2026 21:02:14 +0000
-Subject: [PATCH 26/27] Far spaces: test a far-characters parameter passed on
- to strcmp()
+Subject: [PATCH] Far spaces: test a far-characters parameter passed on to
+ strcmp()
 
 autotest/farparamfwdtest.c: the far-characters strcmp() writes its translated pointers
 back to its parameters, so a caller passing its own parameter straight on must not read
@@ -226,10 +226,10 @@ index 00000000..7c73721e
 +	return fails;
 +}
 diff --git a/autotest/makefile b/autotest/makefile
-index 6381d4a2..d1873df3 100644
+index 1b4212d7..80b98d92 100644
 --- a/autotest/makefile
 +++ b/autotest/makefile
-@@ -92,6 +92,13 @@ hwinterruptregtest: hwinterruptregtest.c
+@@ -99,6 +99,13 @@ carrybranchafterlooptest: carrybranchafterlooptest.c
  	$(OSCAR64_CC) -ea -g -Os -n $<
  	$(OSCAR64_CC) -ea -g -O3 -n $<
  

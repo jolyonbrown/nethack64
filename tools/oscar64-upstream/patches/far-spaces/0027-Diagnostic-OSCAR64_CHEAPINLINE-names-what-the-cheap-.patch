@@ -1,8 +1,8 @@
-From 9868443c6547c0f287f4f6b011961897931249d8 Mon Sep 17 00:00:00 2001
+From a19f0a316771eb0298abc0e0b1dcde708b3cd990 Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Tue, 15 Dec 2026 14:12:26 +0000
-Subject: [PATCH 27/27] Diagnostic: OSCAR64_CHEAPINLINE names what the cheap
- inlining fixes change
+Subject: [PATCH] Diagnostic: OSCAR64_CHEAPINLINE names what the cheap inlining
+ fixes change
 
 Each procedure that cheap inlining now marks as having a dynamic stack, and each inlined
 parameter whose store the old search would have got wrong, on stderr: for finding which

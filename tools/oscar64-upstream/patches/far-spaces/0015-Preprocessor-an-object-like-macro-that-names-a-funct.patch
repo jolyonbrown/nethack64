@@ -1,8 +1,8 @@
-From b8fa5e3f6e61515c9163fecf58f2076096a62268 Mon Sep 17 00:00:00 2001
+From dc9398a96c15afc01ede6f3e8b409383d97c9c37 Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Sun, 22 Nov 2026 19:49:49 +0000
-Subject: [PATCH 15/27] Preprocessor: an object-like macro that names a
- function-like one
+Subject: [PATCH] Preprocessor: an object-like macro that names a function-like
+ one
 
 #define A1 F1 with #define F1(x) g1(x), then A1(3): C89 3.8.3.4 rescans
 F1 with the rest of the source, so this is g1(3). The scanner crashed

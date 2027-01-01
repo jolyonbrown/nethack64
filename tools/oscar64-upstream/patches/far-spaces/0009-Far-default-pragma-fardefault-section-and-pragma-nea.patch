@@ -1,7 +1,7 @@
-From e936635daa882ceeae79eb4ce81534a18863d318 Mon Sep 17 00:00:00 2001
+From f883e10a2cb567b464d12822dcb70fff338dbca9 Mon Sep 17 00:00:00 2001
 From: Jolyon Brown <jolyon@limilo.com>
 Date: Fri, 20 Nov 2026 22:00:47 +0000
-Subject: [PATCH 09/27] Far default: #pragma fardefault(section) and #pragma
+Subject: [PATCH] Far default: #pragma fardefault(section) and #pragma
  near(name, ...)
 
 A program with many small globals that code reads by name, NetHack's, can put them in
@@ -132,10 +132,10 @@ index 00000000..4b40ac4b
 +	return fails;
 +}
 diff --git a/autotest/makefile b/autotest/makefile
-index 79b83f05..70d9d103 100644
+index 20485b76..fa40f9e5 100644
 --- a/autotest/makefile
 +++ b/autotest/makefile
-@@ -92,6 +92,14 @@ hwinterruptregtest: hwinterruptregtest.c
+@@ -99,6 +99,14 @@ carrybranchafterlooptest: carrybranchafterlooptest.c
  	$(OSCAR64_CC) -ea -g -Os -n $<
  	$(OSCAR64_CC) -ea -g -O3 -n $<
  

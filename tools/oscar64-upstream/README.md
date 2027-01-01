@@ -151,7 +151,10 @@ Jolyon has read its explanation and said yes. Until then, branches stay local.
   series moved onto pin 131: 27 commits, far49's 26 and the diagnostic; with the pin it
   gives far49's compiler sources plus 127-128 (far50). 2026-12-25: the `__hwinterrupt`
   register fix (compat #130, found by the VIC-II demo lab) joined the pin as 132 (Jolyon:
-  "Yes please"), and the series moved onto it unchanged (far51).)
+  "Yes please"), and the series moved onto it unchanged (far51). 2027-01-01: the fix for
+  `-Os`'s never-taken `BCC` (compat #138, r129) joined the pin as 133 (Jolyon: "yes please,
+  whatever you think is best"), and the series moved onto it (far52; one makefile hunk merged
+  beside the new test's).)
 - **Reproducible output.** v1.32.273 and the eight-commit pin read several
   members of their own data structures before anything has written them, so what
   they emit can depend on what the compiler's heap held: the install path, the
